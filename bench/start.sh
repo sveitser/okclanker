@@ -11,6 +11,9 @@ case "$(uname -s) $(uname -m)" in
 esac
 file=$(mktemp)
 trap 'rm -f "$file"' EXIT
-curl -fsSL --retry 3 "https://github.com/sveitser/slopindex/releases/latest/download/bench-$name" -o "$file"
+curl -fsSL --retry 3 "https://github.com/sveitser/slopindex/releases/latest/download/bench-$name" -o "$file" || {
+  echo "The download failed. To build it yourself: https://github.com/sveitser/slopindex#build-it-yourself" >&2
+  exit 1
+}
 chmod +x "$file"
 "$file" "$@"
