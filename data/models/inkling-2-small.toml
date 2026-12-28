@@ -1,0 +1,87 @@
+id = "inkling-2-small"
+name = "Inkling 2 Small"
+org = "Thinking Machines"
+url = "https://huggingface.co/thinkingmachines/Inkling-2-Small"
+licence = "Apache 2.0"
+licence_url = "https://huggingface.co/thinkingmachines/Inkling-2-Small"
+tier = "free"
+checked = 2026-12-28
+
+[eci]
+value = 158.46
+low = 155.92
+high = 161.29
+source = "https://epoch.ai/models/inkling-2-small"
+
+[[framework]]
+name = "vLLM"
+url = "https://recipes.vllm.ai/thinkingmachines/Inkling-2-Small"
+
+[[framework]]
+name = "SGLang"
+url = "https://docs.sglang.io/cookbook/autoregressive/ThinkingMachines/Inkling-2-Small"
+
+[[framework]]
+name = "Ollama"
+url = "https://ollama.com/library/inkling-2-small"
+
+[api]
+hosts = 9
+source = "https://openrouter.ai/thinkingmachines/inkling-2-small#providers"
+
+[[api.offer]]
+host = "PrimeIntellect"
+precision = "fp4"
+in = 0.15
+out = 0.5
+
+[[api.offer]]
+host = "Reka"
+in = 0.3
+out = 1.0
+
+[[api.offer]]
+host = "DigitalOcean"
+in = 0.3
+out = 1.0
+
+[[api.offer]]
+host = "Fireworks"
+in = 0.3
+out = 1.0
+
+[[api.offer]]
+host = "DeepInfra"
+precision = "fp4"
+in = 0.3
+out = 1.0
+
+[[api.offer]]
+host = "Modal"
+precision = "nvfp4"
+in = 0.3
+out = 1.0
+
+[[confidential]]
+host = "tinfoil"
+in = 0.3
+out = 1
+source = "https://confidentialinference.net/providers/tinfoil"
+
+[[confidential]]
+host = "nanogpt"
+in = 0.3
+out = 1
+source = "https://confidentialinference.net/providers/nanogpt"
+
+[[confidential]]
+host = "maple"
+in = 0.45
+out = 1.5
+source = "https://confidentialinference.net/providers/maple"
+
+[[confidential]]
+host = "ppq"
+in = 0.316
+out = 1.055
+source = "https://confidentialinference.net/providers/ppq"

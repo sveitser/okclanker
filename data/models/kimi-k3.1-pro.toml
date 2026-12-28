@@ -1,0 +1,106 @@
+id = "kimi-k3.1-pro"
+name = "Kimi K3.1 Pro"
+org = "Moonshot AI"
+url = "https://huggingface.co/moonshotai/Kimi-K3.1-Pro"
+licence = "kimi-k3.1-pro"
+licence_url = "https://huggingface.co/moonshotai/Kimi-K3.1-Pro/blob/main/LICENSE"
+tier = "open"
+checked = 2026-12-28
+
+[eci]
+value = 161.08
+low = 158.81
+high = 163.6
+source = "https://epoch.ai/models/kimi-k3-1-pro"
+
+[[framework]]
+name = "vLLM"
+url = "https://recipes.vllm.ai/moonshotai/Kimi-K3.1-Pro"
+
+[api]
+hosts = 31
+source = "https://openrouter.ai/moonshotai/kimi-k3.1-pro#providers"
+
+[[api.offer]]
+host = "Ornn"
+precision = "mxfp4"
+in = 0.66
+out = 4.01
+
+[[api.offer]]
+host = "Morph"
+precision = "fp8"
+in = 0.917
+out = 5.953
+
+[[api.offer]]
+host = "KT"
+precision = "mxfp4"
+in = 0.3
+out = 8.0
+
+[[api.offer]]
+host = "Wafer"
+precision = "mxfp4"
+in = 0.54
+out = 8.1
+
+[[api.offer]]
+host = "Thinking Machines"
+precision = "fp4"
+in = 0.65
+out = 8.0
+
+[[api.offer]]
+host = "Nex AGI"
+precision = "mxfp4"
+in = 0.65
+out = 8.0
+
+[[confidential]]
+host = "tinfoil"
+in = 4
+out = 20
+source = "https://confidentialinference.net/providers/tinfoil"
+
+[[confidential]]
+host = "nanogpt"
+in = 4
+out = 20
+source = "https://confidentialinference.net/providers/nanogpt"
+
+[[confidential]]
+host = "redpill"
+in = 2
+out = 10
+source = "https://confidentialinference.net/providers/redpill"
+
+[[confidential]]
+host = "chutes"
+in = 2.7
+out = 13.5
+source = "https://confidentialinference.net/providers/chutes"
+
+[[confidential]]
+host = "near"
+in = 2
+out = 10
+source = "https://confidentialinference.net/providers/near"
+
+[[confidential]]
+host = "maple"
+in = 4
+out = 20
+source = "https://confidentialinference.net/providers/maple"
+
+[[confidential]]
+host = "ppq"
+in = 4.22
+out = 21.1
+source = "https://confidentialinference.net/providers/ppq"
+
+[[confidential]]
+host = "venice"
+in = 2.5
+out = 12.5
+source = "https://confidentialinference.net/providers/venice"

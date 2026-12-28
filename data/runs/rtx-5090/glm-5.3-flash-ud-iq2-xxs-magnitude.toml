@@ -1,0 +1,18 @@
+model = "glm-5.3-flash"
+build = "UD-IQ2_XXS"
+url = "https://huggingface.co/unsloth/GLM-5.3-Flash-GGUF/tree/main/UD-IQ2_XXS"
+engine = "Magnitude"
+file_gb = 102
+speculative = true
+
+[[device]]
+id = "rtx-5090"
+count = 1
+
+[speed]
+decode_tok_s = 10
+prefill_tok_s = 392
+
+[source]
+url = "https://magnitude.dev/benchmarks"
+checked = 2026-12-28

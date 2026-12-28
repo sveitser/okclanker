@@ -1,0 +1,10 @@
+/// Builds the slopindex site from the TOML files under `data/`.
+Package {
+    name: "slopindex"
+    version: "0.1.0"
+    src: "src"
+    entry: "slopindex.main"
+    toolchain: "0.0.25"
+    caps: [.Fs, .Env, .Stdio]
+    deps: [Dep { name: "toml", source: .Blood, caps: [] }]
+}

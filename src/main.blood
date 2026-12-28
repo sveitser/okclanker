@@ -1,0 +1,66 @@
+/// `data/*.toml` in, `out/index.html` and `out/index.json` out.
+namespace slopindex
+
+priv fn load(root: str, path: str) -> Doc needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, toml.Error } {
+    let text = std.sys.Fs.read_text("$root/$path")?
+    let value = try { toml.parse(text)? } catch {
+        toml.Error { line, col, offset, msg } => {
+            std.sys.Stdio.eprintln("$root/$path:$line:$col: $msg")
+            fail toml.Error { line, col, offset, msg }
+        },
+    }
+    Doc { path: path.clone(), value }
+}
+
+/// Every TOML file below `dir`, in name order so that builds repeat exactly.
+priv fn load_dir(root: str, dir: str) -> Vec<Doc> needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, toml.Error } {
+    let names = [(e.name.clone(), e.kind == .Dir) for e in std.sys.Fs.list("$root/$dir")? if !e.hidden]
+    names.sort_by({ a, b => a.0.cmp(b.0) })
+    let docs: Vec<Doc> = []
+    for (name, is_dir) in names {
+        if is_dir { docs.append_move(load_dir(root, "$dir/$name")?) }
+        else if std.text.ends_with(name, ".toml") { docs.push(load(root, "$dir/$name")?) }
+    }
+    docs
+}
+
+priv fn array(docs: [Doc]) -> str {
+    let parts = [toml.encode_json(d.value, false) for d in docs]
+    "[${std.text.join(parts, ",")}]"
+}
+
+priv fn list(d: Doc, key: str) -> str {
+    toml.encode_json(toml.Value.Array { items: d.value.get_array(key) ?? [] }, false)
+}
+
+/// JSON inside a `<script>` element must not be able to close it.
+pub fn script_safe(json: str) -> str { std.text.replace(json, "</", "<\\/") }
+
+pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
+    provide { std.sys.Host } {
+        let devices = load("data", "devices.toml")?
+        let hosts = load("data", "hosts.toml")?
+        let models = load_dir("data", "models")?
+        let runs = load_dir("data", "runs")?
+
+        let device_ids = ids(devices, "device")
+        let host_ids = ids(hosts, "host")
+        let model_ids = [m.value.get_str("id") ?? "" for m in models]
+        let problems = check_list(devices, "device")
+        problems.append_move(check_list(hosts, "host"))
+        for m in models { problems.append_move(check_model(m, host_ids)) }
+        for r in runs { problems.append_move(check_run(r, model_ids, device_ids)) }
+        if problems.len() > 0 {
+            for p in problems { std.sys.Stdio.eprintln("data/${p.path}: ${p.message}") }
+            return 1
+        }
+
+        let json = "{\"models\":${array(models)},\"runs\":${array(runs)},\"devices\":${list(devices, "device")},\"hosts\":${list(hosts, "host")}}"
+        let page = std.text.replace(std.sys.Fs.read_text("site/index.html")?, "/*DATA*/", script_safe(json))
+        std.sys.Fs.make_dir_all("out")?
+        std.sys.write_text("out/index.html", page)?
+        std.sys.write_text("out/index.json", json)?
+        std.sys.Stdio.write_out("${models.len()} models, ${runs.len()} runs, ${device_ids.len()} devices, ${host_ids.len()} hosts\n")?
+        0
+    }
+}

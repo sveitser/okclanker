@@ -1,0 +1,18 @@
+model = "qwen4-35b-a3b"
+build = "NVFP4"
+url = "https://huggingface.co/magnitudedev/Qwen4-35B-A3B-GGUF"
+engine = "Magnitude"
+file_gb = 44
+speculative = true
+
+[[device]]
+id = "mac-mini-m5-pro-48gb"
+count = 1
+
+[speed]
+decode_tok_s = 99
+prefill_tok_s = 2176
+
+[source]
+url = "https://magnitude.dev/benchmarks"
+checked = 2026-12-28

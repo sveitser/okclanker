@@ -1,0 +1,28 @@
+id = "gemini-4-neon"
+name = "Gemini 4 Neon"
+org = "Google"
+url = "https://aistudio.google.com/docs/models/gemini-4-neon"
+licence = "Closed"
+licence_url = "https://epoch.ai/models/gemini-4-neon"
+tier = "closed"
+checked = 2026-12-28
+
+[eci]
+value = 170.89
+low = 167.62
+high = 174.55
+source = "https://epoch.ai/models/gemini-4-neon"
+
+[api]
+hosts = 2
+source = "https://openrouter.ai/google/gemini-4-neon#providers"
+
+[[api.offer]]
+host = "Google AI Studio"
+in = 3.0
+out = 15.0
+
+[[api.offer]]
+host = "Google"
+in = 3.0
+out = 15.0

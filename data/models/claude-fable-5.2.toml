@@ -1,0 +1,33 @@
+id = "claude-fable-5.2"
+name = "Claude Fable 5.2"
+org = "Anthropic"
+url = "https://www.anthropic.com/claude/fable"
+licence = "Closed"
+licence_url = "https://epoch.ai/models/claude-fable-5-2"
+tier = "closed"
+checked = 2026-12-28
+
+[eci]
+value = 172.09
+low = 168.64
+high = 175.92
+source = "https://epoch.ai/models/claude-fable-5-2"
+
+[api]
+hosts = 3
+source = "https://openrouter.ai/anthropic/claude-fable-5.2#providers"
+
+[[api.offer]]
+host = "Anthropic"
+in = 8.0
+out = 40.0
+
+[[api.offer]]
+host = "Google"
+in = 8.0
+out = 40.0
+
+[[api.offer]]
+host = "Azure"
+in = 8.0
+out = 40.0

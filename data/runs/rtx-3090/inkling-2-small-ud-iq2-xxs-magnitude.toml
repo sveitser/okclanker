@@ -1,0 +1,18 @@
+model = "inkling-2-small"
+build = "UD-IQ2_XXS"
+url = "https://huggingface.co/unsloth/Inkling-2-Small-GGUF/tree/main/UD-IQ2_XXS"
+engine = "Magnitude"
+file_gb = 191
+speculative = true
+
+[[device]]
+id = "rtx-3090"
+count = 1
+
+[speed]
+decode_tok_s = 4
+prefill_tok_s = 76
+
+[source]
+url = "https://magnitude.dev/benchmarks"
+checked = 2026-12-28

@@ -1,0 +1,38 @@
+id = "gpt-6.2-sol"
+name = "GPT-6.2 Sol"
+org = "OpenAI"
+url = "https://developers.openai.com/api/docs/models/gpt-6.2-sol"
+licence = "Closed"
+licence_url = "https://epoch.ai/models/gpt-6-2-sol"
+tier = "closed"
+checked = 2026-12-28
+
+[eci]
+value = 169.33
+low = 166.13
+high = 172.89
+source = "https://epoch.ai/models/gpt-6-2-sol"
+
+[api]
+hosts = 4
+source = "https://openrouter.ai/openai/gpt-6.2-sol#providers"
+
+[[api.offer]]
+host = "OpenAI"
+in = 2.0
+out = 10.0
+
+[[api.offer]]
+host = "Google"
+in = 2.0
+out = 10.0
+
+[[api.offer]]
+host = "Azure"
+in = 2.0
+out = 10.0
+
+[[api.offer]]
+host = "Amazon Bedrock"
+in = 2.0
+out = 10.0

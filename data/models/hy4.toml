@@ -1,0 +1,45 @@
+id = "hy4"
+name = "Hy4"
+org = "Tencent"
+url = "https://huggingface.co/tencent/Hy4"
+licence = "tencent-hy-license"
+licence_url = "https://huggingface.co/tencent/Hy4/blob/main/LICENSE"
+tier = "open"
+checked = 2026-12-28
+
+[eci]
+value = 160.29
+low = 157.97
+high = 162.81
+source = "https://epoch.ai/models/tencent-hy4"
+
+[[framework]]
+name = "vLLM"
+url = "https://recipes.vllm.ai/tencent/Hy4"
+
+[api]
+hosts = 4
+source = "https://openrouter.ai/tencent/hy4#providers"
+
+[[api.offer]]
+host = "Tencent"
+precision = "fp4"
+in = 0.417
+out = 1.25
+
+[[api.offer]]
+host = "DeepInfra"
+precision = "fp8"
+in = 0.834
+out = 2.501
+
+[[api.offer]]
+host = "Together"
+in = 0.834
+out = 2.501
+
+[[api.offer]]
+host = "Venice"
+precision = "fp4"
+in = 1.042
+out = 3.126

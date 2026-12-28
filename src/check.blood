@@ -1,0 +1,158 @@
+/// What a data file has to satisfy before it reaches the site.
+namespace slopindex
+
+/// One parsed data file; `path` is relative to `data/`.
+pub struct Doc { pub path: str, pub value: toml.Value }
+
+/// One reason a file is refused.
+@derive(std.Eq, std.Show)
+pub struct Problem { pub path: str, pub message: str }
+
+/// The number under `key`, written with or without a decimal point.
+pub fn number(v: toml.Value, key: str) -> Option<f64> {
+    if v.get_float(key) is .Some(f) { return .Some(f) }
+    if v.get_int(key) is .Some(i) { return .Some(i.to_f64()) }
+    .None
+}
+
+/// `models/kimi-k3.toml` is `kimi-k3`.
+pub fn stem(path: str) -> str {
+    let file = try { std.text.rsplit_once(path, "/")?.after } catch { NotFound { .. } => path.clone() }
+    try { std.text.strip_suffix(file, ".toml")? } catch { NotFound { .. } => file.clone() }
+}
+
+priv fn need_text(d: Doc, v: toml.Value, at: str, keys: [str], mut out: Vec<Problem>) {
+    for key in keys {
+        if (v.get_str(key) ?? "") == "" {
+            out.push(Problem { path: d.path.clone(), message: "$at$key is missing" })
+        }
+    }
+}
+
+priv fn need_numbers(d: Doc, v: toml.Value, at: str, keys: [str], mut out: Vec<Problem>) {
+    for key in keys {
+        if number(v, key) is .None {
+            out.push(Problem { path: d.path.clone(), message: "$at$key must be a number" })
+        }
+    }
+}
+
+priv fn need_date(d: Doc, v: toml.Value, at: str, mut out: Vec<Problem>) {
+    if v.get_datetime("checked") is .None {
+        out.push(Problem { path: d.path.clone(), message: "${at}checked must be a date" })
+    }
+}
+
+/// Every link, at any depth, has to be a full https address.
+priv fn links(d: Doc, v: toml.Value, mut out: Vec<Problem>) {
+    match v {
+        .Table { entries } => for e in entries {
+            let named = e.key == "url" || e.key == "source" || std.text.ends_with(e.key, "_url")
+            if named && e.value is .Str { v: s } {
+                if !std.text.starts_with(s, "https://") {
+                    out.push(Problem { path: d.path.clone(), message: "${e.key} must start with https://" })
+                }
+            }
+            links(d, e.value, mut out)
+        },
+        .Array { items } => for item in items { links(d, item, mut out) },
+        .Str { .. } => {},
+        .Int { .. } => {},
+        .Float { .. } => {},
+        .Bool { .. } => {},
+        .DateTime { .. } => {},
+    }
+}
+
+/// A model: who made it, where it is described, and a source for every score and price.
+pub fn check_model(d: Doc, hosts: Vec<str>) -> Vec<Problem> {
+    let out: Vec<Problem> = []
+    let v = d.value
+    links(d, v, mut out)
+    need_text(d, v, "", ["id", "name", "org", "url", "licence", "licence_url"], mut out)
+    need_date(d, v, "", mut out)
+    if (v.get_str("id") ?? "") != stem(d.path) {
+        out.push(Problem { path: d.path.clone(), message: "id must match the file name" })
+    }
+    let tier = v.get_str("tier") ?? ""
+    if tier != "closed" && tier != "open" && tier != "free" {
+        out.push(Problem { path: d.path.clone(), message: "tier must be closed, open or free" })
+    }
+    for key in ["eci", "eci_4bit"] {
+        if v.get_table(key) is .Some(t) {
+            need_numbers(d, t, "$key.", ["value", "low", "high"], mut out)
+            need_text(d, t, "$key.", ["source"], mut out)
+        }
+    }
+    if v.get_table("api") is .Some(api) {
+        need_text(d, api, "api.", ["source"], mut out)
+        for o in api.get_array("offer") ?? [] {
+            need_text(d, o, "api.offer.", ["host"], mut out)
+            need_numbers(d, o, "api.offer.", ["in", "out"], mut out)
+        }
+    }
+    for o in v.get_array("confidential") ?? [] {
+        need_text(d, o, "confidential.", ["host", "source"], mut out)
+        need_numbers(d, o, "confidential.", ["in", "out"], mut out)
+        let host = o.get_str("host") ?? ""
+        if !hosts.contains(host) {
+            out.push(Problem { path: d.path.clone(), message: "confidential.host $host is not in hosts.toml" })
+        }
+    }
+    let builds = v.get_array("build") ?? []
+    if builds.len() > 0 { need_numbers(d, v, "", ["context_gb"], mut out) }
+    for b in builds {
+        need_text(d, b, "build.", ["name", "by", "engine", "url", "source"], mut out)
+        need_numbers(d, b, "build.", ["file_gb", "gpu_gb", "unified_gb", "score", "low", "high"], mut out)
+    }
+    out
+}
+
+/// A measured speed: a known model on known devices, with a link to the measurement.
+pub fn check_run(d: Doc, models: Vec<str>, devices: Vec<str>) -> Vec<Problem> {
+    let out: Vec<Problem> = []
+    let v = d.value
+    links(d, v, mut out)
+    need_text(d, v, "", ["model", "build", "url", "engine"], mut out)
+    let model = v.get_str("model") ?? ""
+    if model != "" && !models.contains(model) {
+        out.push(Problem { path: d.path.clone(), message: "model $model has no file in models/" })
+    }
+    let used = v.get_array("device") ?? []
+    if used.len() == 0 { out.push(Problem { path: d.path.clone(), message: "device is missing" }) }
+    for u in used {
+        let id = u.get_str("id") ?? ""
+        if !devices.contains(id) {
+            out.push(Problem { path: d.path.clone(), message: "device $id is not in devices.toml" })
+        }
+        if (u.get_int("count") ?? 0) < 1 {
+            out.push(Problem { path: d.path.clone(), message: "device.count must be at least 1" })
+        }
+    }
+    let empty = toml.Value.Table { entries: [] }
+    need_numbers(d, v.get_table("speed") ?? empty.clone(), "speed.", ["decode_tok_s"], mut out)
+    let source = v.get_table("source") ?? empty
+    need_text(d, source, "source.", ["url"], mut out)
+    need_date(d, source, "source.", mut out)
+    out
+}
+
+/// `devices.toml` and `hosts.toml`: a list of named things, each with its own page.
+pub fn check_list(d: Doc, key: str) -> Vec<Problem> {
+    let out: Vec<Problem> = []
+    links(d, d.value, mut out)
+    for item in d.value.get_array(key) ?? [] {
+        need_text(d, item, "$key.", ["id", "name", "url"], mut out)
+        if key == "device" { need_numbers(d, item, "device.", ["memory_gb"], mut out) }
+        if key == "host" {
+            need_text(d, item, "host.", ["attestation", "attestation_url", "source"], mut out)
+            need_date(d, item, "host.", mut out)
+        }
+    }
+    out
+}
+
+/// The `id` of every entry in a list file.
+pub fn ids(d: Doc, key: str) -> Vec<str> {
+    [item.get_str("id") ?? "" for item in d.value.get_array(key) ?? []]
+}

@@ -1,0 +1,17 @@
+model = "muse-glimmer-1.5"
+build = "NVFP4"
+url = "https://ollama.com/library/muse-glimmer-1.5"
+engine = "Ollama"
+speculative = true
+
+[[device]]
+id = "mac-studio-m5-max"
+count = 1
+
+[speed]
+decode_tok_s = 67.23
+prefill_tok_s = 1027
+
+[source]
+url = "https://www.olares.com/benchmarks/models/muse-glimmer-1.5-30b"
+checked = 2026-12-28

@@ -1,0 +1,18 @@
+model = "qwen4-35b-a3b"
+build = "NVFP4"
+url = "https://huggingface.co/magnitudedev/Qwen4-35B-A3B-GGUF"
+engine = "Magnitude"
+file_gb = 44
+speculative = true
+
+[[device]]
+id = "rtx-3090"
+count = 1
+
+[speed]
+decode_tok_s = 277
+prefill_tok_s = 4294
+
+[source]
+url = "https://magnitude.dev/benchmarks"
+checked = 2026-12-28

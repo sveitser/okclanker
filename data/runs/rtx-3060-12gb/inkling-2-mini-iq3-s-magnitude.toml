@@ -1,0 +1,18 @@
+model = "inkling-2-mini"
+build = "IQ3_S"
+url = "https://huggingface.co/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF"
+engine = "Magnitude"
+file_gb = 11
+speculative = true
+
+[[device]]
+id = "rtx-3060-12gb"
+count = 1
+
+[speed]
+decode_tok_s = 73
+prefill_tok_s = 451
+
+[source]
+url = "https://magnitude.dev/benchmarks"
+checked = 2026-12-28

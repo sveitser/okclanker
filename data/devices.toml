@@ -1,0 +1,118 @@
+[[device]]
+id = "rtx-3060-12gb"
+name = "RTX 3060 12 GB"
+memory_gb = 12
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3060-3060ti/"
+
+[[device]]
+id = "rtx-5060-ti-16gb"
+name = "RTX 5060 Ti 16 GB"
+memory_gb = 16
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5060-family/"
+
+[[device]]
+id = "rx-9070-xt"
+name = "RX 9070 XT 16 GB"
+memory_gb = 16
+kind = "gpu"
+url = "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html"
+
+[[device]]
+id = "rtx-5080"
+name = "RTX 5080 16 GB"
+memory_gb = 16
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5080/"
+
+[[device]]
+id = "rtx-3090"
+name = "RTX 3090 24 GB"
+memory_gb = 24
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3090-3090ti/"
+
+[[device]]
+id = "rtx-4090"
+name = "RTX 4090 24 GB"
+memory_gb = 24
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4090/"
+
+[[device]]
+id = "rx-7900-xtx"
+name = "RX 7900 XTX 24 GB"
+memory_gb = 24
+kind = "gpu"
+url = "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xtx.html"
+
+[[device]]
+id = "rtx-5090"
+name = "RTX 5090 32 GB"
+memory_gb = 32
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/"
+
+[[device]]
+id = "rtx-pro-6000"
+name = "RTX PRO 6000 96 GB"
+memory_gb = 96
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-6000/"
+
+[[device]]
+id = "mac-mini-m2-pro-32gb"
+name = "Mac mini M2 Pro 32 GB"
+memory_gb = 32
+kind = "mac"
+url = "https://support.apple.com/en-us/111837"
+
+[[device]]
+id = "mac-mini-m6-32gb"
+name = "Mac mini M6 32 GB"
+memory_gb = 32
+kind = "mac"
+url = "https://www.apple.com/mac-mini/specs/"
+
+[[device]]
+id = "mac-mini-m4-pro-48gb"
+name = "Mac mini M4 Pro 48 GB"
+memory_gb = 48
+kind = "mac"
+url = "https://support.apple.com/en-us/121555"
+
+[[device]]
+id = "mac-mini-m5-pro-48gb"
+name = "Mac mini M5 Pro 48 GB"
+memory_gb = 48
+kind = "mac"
+url = "https://www.apple.com/mac-mini/specs/"
+
+[[device]]
+id = "mac-studio-m5-max"
+name = "Mac Studio M5 Max 128 GB"
+memory_gb = 128
+kind = "mac"
+url = "https://www.apple.com/mac-studio/specs/"
+
+[[device]]
+id = "mac-studio-m5-ultra"
+name = "Mac Studio M5 Ultra 512 GB"
+memory_gb = 512
+kind = "mac"
+url = "https://www.apple.com/mac-studio/specs/"
+
+[[device]]
+id = "dgx-spark"
+name = "DGX Spark 128 GB"
+memory_gb = 128
+kind = "unified"
+url = "https://www.nvidia.com/en-us/products/workstations/dgx-spark/"
+
+[[device]]
+id = "ryzen-ai-max-395"
+name = "Ryzen AI Max+ 395 128 GB"
+memory_gb = 128
+kind = "unified"
+url = "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html"

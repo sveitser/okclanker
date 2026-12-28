@@ -1,0 +1,262 @@
+id = "muse-glimmer-1.5"
+name = "Muse Glimmer 1.5"
+org = "Meta"
+url = "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B"
+licence = "Apache 2.0"
+licence_url = "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B/blob/main/LICENSE"
+tier = "free"
+context_gb = 3.5
+checked = 2026-12-28
+
+[eci]
+value = 156.81
+low = 154.58
+high = 159.18
+source = "https://epoch.ai/models/muse-glimmer-1-5"
+
+[eci_4bit]
+value = 154.76
+low = 152.44
+high = 157.09
+source = "https://epoch.ai/models/muse-glimmer-1-5-int4"
+
+[[framework]]
+name = "vLLM"
+url = "https://recipes.vllm.ai/meta-models/Muse-Glimmer-1.5-30B"
+
+[[framework]]
+name = "Ollama"
+url = "https://ollama.com/library/muse-glimmer-1.5"
+
+[api]
+hosts = 6
+source = "https://openrouter.ai/meta/muse-glimmer-1.5#providers"
+
+[[api.offer]]
+host = "NextBit"
+precision = "fp4"
+in = 0.27
+out = 1.08
+
+[[api.offer]]
+host = "Io Net"
+precision = "fp4"
+in = 0.29
+out = 1.2
+
+[[api.offer]]
+host = "Chutes"
+precision = "fp4"
+in = 0.3
+out = 1.2
+
+[[api.offer]]
+host = "PrimeIntellect"
+precision = "fp4"
+in = 0.3
+out = 1.2
+
+[[api.offer]]
+host = "DeepInfra"
+precision = "fp4"
+in = 0.3
+out = 1.2
+
+[[api.offer]]
+host = "Inworld"
+in = 0.3
+out = 1.2
+
+[[confidential]]
+host = "prem"
+in = 0.3
+out = 1.2
+source = "https://confidentialinference.net/providers/prem"
+
+[[confidential]]
+host = "chutes"
+in = 0.3
+out = 1.2
+source = "https://confidentialinference.net/providers/chutes"
+
+[[build]]
+name = "Q8_0"
+by = "unsloth"
+engine = "llama.cpp"
+url = "https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF/blob/main/Muse-Glimmer-1.5-30B-Q8_0.gguf"
+file_gb = 29.61
+gpu_gb = 33.3
+unified_gb = 34.7
+score = 75.3
+low = 70.4
+high = 80.2
+provisional = false
+source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+
+[[build]]
+name = "UD-Q5_K_M"
+by = "unsloth"
+engine = "llama.cpp"
+url = "https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF/blob/main/Muse-Glimmer-1.5-30B-UD-Q5_K_M.gguf"
+file_gb = 19.19
+gpu_gb = 23.2
+unified_gb = 24.3
+score = 74.95
+low = 69.8
+high = 80.1
+provisional = false
+source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+
+[[build]]
+name = "UD-Q5_K_XL"
+by = "unsloth"
+engine = "llama.cpp"
+url = "https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF/blob/main/Muse-Glimmer-1.5-30B-UD-Q5_K_XL.gguf"
+file_gb = 21.78
+gpu_gb = 25.4
+unified_gb = 26.9
+score = 74.8
+low = 69.7
+high = 79.9
+provisional = false
+source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+
+[[build]]
+name = "NVFP4"
+by = "unsloth"
+engine = "llama.cpp"
+url = "https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF/blob/main/Muse-Glimmer-1.5-30B-NVFP4.gguf"
+file_gb = 16.36
+gpu_gb = 20.0
+unified_gb = 21.4
+score = 74.4
+low = 69.3
+high = 79.5
+provisional = false
+source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+
+[[build]]
+name = "Ora 2.5bpw"
+by = "oracomputing"
+engine = "llama.cpp"
+url = "https://huggingface.co/oracomputing/Muse-Glimmer-1.5-30B-Ora-GGUF/blob/main/Muse-Glimmer-1.5-30B-Ora-2.5bpw.gguf"
+file_gb = 8.88
+gpu_gb = 13.5
+unified_gb = 14.0
+score = 73.1
+low = 67.9
+high = 78.3
+provisional = false
+source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+
+[[build]]
+name = "Ora 3.1bpw"
+by = "oracomputing"
+engine = "llama.cpp"
+url = "https://huggingface.co/oracomputing/Muse-Glimmer-1.5-30B-Ora-GGUF/blob/main/Muse-Glimmer-1.5-30B-Ora-3.1bpw.gguf"
+file_gb = 10.74
+gpu_gb = 15.3
+unified_gb = 15.8
+score = 72.85
+low = 67.8
+high = 77.9
+provisional = false
+source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+
+[[build]]
+name = "GSQ-RCO IQ3_S"
+by = "ISTA-DASLab"
+engine = "llama.cpp"
+url = "https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF/blob/main/Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_S.gguf"
+file_gb = 13.44
+gpu_gb = 15.8
+unified_gb = 18.5
+score = 72.25
+low = 66.8
+high = 77.6
+provisional = false
+source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+
+[[build]]
+name = "UD-Q4_K_XL"
+by = "unsloth"
+engine = "llama.cpp"
+url = "https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF/blob/main/Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf"
+file_gb = 15.69
+gpu_gb = 20.0
+unified_gb = 20.8
+score = 71.2
+low = 66.0
+high = 76.5
+provisional = false
+source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+
+[[build]]
+name = "GSQ-RCO IQ3_XXS"
+by = "ISTA-DASLab"
+engine = "llama.cpp"
+url = "https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF/blob/main/Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_XXS.gguf"
+file_gb = 12.63
+gpu_gb = 15.0
+unified_gb = 17.7
+score = 70.85
+low = 65.2
+high = 76.6
+provisional = false
+source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+
+[[build]]
+name = "Magnitude QAD IQ3_XXS"
+by = "magnitudedev"
+engine = "llama.cpp"
+url = "https://huggingface.co/magnitudedev/Muse-Glimmer-1.5-30B-GGUF/blob/main/IQ3_XXS/Muse-Glimmer-1.5-30B-IQ3_XXS.gguf"
+file_gb = 11.29
+gpu_gb = 15.6
+unified_gb = 16.4
+score = 69.85
+low = 64.3
+high = 75.4
+provisional = false
+source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+
+[[build]]
+name = "GSQ-RCO IQ2_XS"
+by = "ISTA-DASLab"
+engine = "llama.cpp"
+url = "https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF/blob/main/Muse-Glimmer-1.5-30B-GSQ-RCO-IQ2_XS.gguf"
+file_gb = 10.99
+gpu_gb = 13.4
+unified_gb = 16.1
+score = 69.8
+low = 64.2
+high = 75.4
+provisional = false
+source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+
+[[build]]
+name = "GSQ-RCO IQ2_S"
+by = "ISTA-DASLab"
+engine = "llama.cpp"
+url = "https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF/blob/main/Muse-Glimmer-1.5-30B-GSQ-RCO-IQ2_S.gguf"
+file_gb = 11.81
+gpu_gb = 14.2
+unified_gb = 16.9
+score = 69.3
+low = 63.7
+high = 75.0
+provisional = false
+source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+
+[[build]]
+name = "Magnitude QAD IQ2_XXS"
+by = "magnitudedev"
+engine = "llama.cpp"
+url = "https://huggingface.co/magnitudedev/Muse-Glimmer-1.5-30B-GGUF/blob/main/IQ2_XXS/Muse-Glimmer-1.5-30B-IQ2_XXS.gguf"
+file_gb = 8.63
+gpu_gb = 13.0
+unified_gb = 13.7
+score = 59.8
+low = 54.0
+high = 65.6
+provisional = false
+source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"

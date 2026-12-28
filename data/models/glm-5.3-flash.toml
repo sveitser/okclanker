@@ -1,0 +1,98 @@
+id = "glm-5.3-flash"
+name = "GLM-5.3-Flash"
+org = "Z.ai"
+url = "https://huggingface.co/zai-org/GLM-5.3-Flash"
+licence = "MIT"
+licence_url = "https://huggingface.co/zai-org/GLM-5.3-Flash/blob/main/LICENSE"
+tier = "free"
+checked = 2026-12-28
+
+[eci]
+value = 153.42
+low = 151.68
+high = 155.32
+source = "https://epoch.ai/models/glm-5-3-flash"
+
+[[framework]]
+name = "vLLM"
+url = "https://recipes.vllm.ai/zai-org/GLM-5.3-Flash"
+
+[[framework]]
+name = "SGLang"
+url = "https://cookbook.sglang.io/autoregressive/GLM/GLM-5.3-Flash"
+
+[api]
+hosts = 35
+source = "https://openrouter.ai/z-ai/glm-5.3-flash#providers"
+
+[[api.offer]]
+host = "Wafer"
+precision = "nvfp4"
+in = 0.042
+out = 0.184
+
+[[api.offer]]
+host = "Pareto Inference"
+precision = "nvfp4"
+in = 0.059
+out = 0.235
+
+[[api.offer]]
+host = "Pearl Research"
+precision = "fp4"
+in = 0.07
+out = 0.24
+
+[[api.offer]]
+host = "Cohere"
+precision = "nvfp4"
+in = 0.074
+out = 0.24
+
+[[api.offer]]
+host = "KT"
+precision = "fp8"
+in = 0.075
+out = 0.25
+
+[[api.offer]]
+host = "StreamLake"
+precision = "fp8"
+in = 0.089
+out = 0.295
+
+[[confidential]]
+host = "nanogpt"
+in = 0.15
+out = 0.5
+source = "https://confidentialinference.net/providers/nanogpt"
+
+[[confidential]]
+host = "redpill"
+in = 0.15
+out = 0.5
+source = "https://confidentialinference.net/providers/redpill"
+
+[[confidential]]
+host = "near"
+in = 0.08
+out = 0.5
+source = "https://confidentialinference.net/providers/near"
+
+[[confidential]]
+host = "maple"
+in = 0.34
+out = 1.09
+source = "https://confidentialinference.net/providers/maple"
+
+[[confidential]]
+host = "privatemode"
+in = 0.214
+out = 0.695
+source = "https://confidentialinference.net/providers/privatemode"
+
+[[confidential]]
+host = "venice"
+in = 0.16
+out = 0.54
+source = "https://confidentialinference.net/providers/venice"

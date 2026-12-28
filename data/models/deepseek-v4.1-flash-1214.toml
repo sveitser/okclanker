@@ -1,0 +1,187 @@
+id = "deepseek-v4.1-flash-1214"
+name = "DeepSeek V4.1 Flash 1214"
+org = "DeepSeek"
+url = "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214"
+licence = "MIT"
+licence_url = "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/LICENSE"
+tier = "free"
+context_gb = 0.9
+checked = 2026-12-28
+
+[[framework]]
+name = "vLLM"
+url = "https://recipes.vllm.ai/deepseek-ai/DeepSeek-V4.1-Flash-1214"
+
+[[framework]]
+name = "Ollama"
+url = "https://ollama.com/library/deepseek-v4.1-flash"
+
+[api]
+hosts = 48
+source = "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214#providers"
+
+[[api.offer]]
+host = "PrimaLabs"
+precision = "mxfp4"
+in = 0.02
+out = 0.1
+
+[[api.offer]]
+host = "Baidu"
+in = 0.045
+out = 0.18
+
+[[api.offer]]
+host = "ModelRun"
+precision = "fp4"
+in = 0.035
+out = 0.22
+
+[[api.offer]]
+host = "Pareto Inference"
+precision = "fp8"
+in = 0.055
+out = 0.22
+
+[[api.offer]]
+host = "DekaLLM"
+in = 0.036
+out = 0.3
+
+[[api.offer]]
+host = "Tenstorrent"
+precision = "fp8"
+in = 0.06
+out = 0.24
+
+[[confidential]]
+host = "tinfoil"
+in = 0.6
+out = 1.45
+source = "https://confidentialinference.net/providers/tinfoil"
+
+[[confidential]]
+host = "nanogpt"
+in = 0.35
+out = 1.4
+source = "https://confidentialinference.net/providers/nanogpt"
+
+[[confidential]]
+host = "prem"
+in = 0.35
+out = 1.4
+source = "https://confidentialinference.net/providers/prem"
+
+[[confidential]]
+host = "redpill"
+in = 0.3
+out = 1.2
+source = "https://confidentialinference.net/providers/redpill"
+
+[[confidential]]
+host = "chutes"
+in = 0.65
+out = 3.35
+source = "https://confidentialinference.net/providers/chutes"
+
+[[confidential]]
+host = "near"
+in = 0.3
+out = 1.2
+source = "https://confidentialinference.net/providers/near"
+
+[[confidential]]
+host = "maple"
+in = 0.15
+out = 0.8
+source = "https://confidentialinference.net/providers/maple"
+
+[[confidential]]
+host = "privatemode"
+in = 0.214
+out = 0.856
+source = "https://confidentialinference.net/providers/privatemode"
+
+[[build]]
+name = "UD-Q2_K_XL"
+by = "unsloth"
+engine = "llama.cpp"
+url = "https://huggingface.co/unsloth/DeepSeek-V4.1-Flash-1214-GGUF/tree/main/UD-Q2_K_XL"
+file_gb = 334.79
+gpu_gb = 201.3
+unified_gb = 337.2
+score = 81.4
+low = 76.9
+high = 85.9
+provisional = true
+source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+
+[[build]]
+name = "UD-IQ1_S"
+by = "unsloth"
+engine = "llama.cpp"
+url = "https://huggingface.co/unsloth/DeepSeek-V4.1-Flash-1214-GGUF/tree/main/UD-IQ1_S"
+file_gb = 232.98
+gpu_gb = 124.2
+unified_gb = 235.4
+score = 78.0
+low = 73.1
+high = 82.9
+provisional = true
+source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+
+[[build]]
+name = "UD-IQ2_XXS"
+by = "unsloth"
+engine = "llama.cpp"
+url = "https://huggingface.co/unsloth/DeepSeek-V4.1-Flash-1214-GGUF/tree/main/UD-IQ2_XXS"
+file_gb = 300.48
+gpu_gb = 167.0
+unified_gb = 302.9
+score = 77.65
+low = 73.1
+high = 82.2
+provisional = true
+source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+
+[[build]]
+name = "GSQ-RCO IQ2_XXS"
+by = "ISTA-DASLab"
+engine = "llama.cpp"
+url = "https://huggingface.co/ISTA-DASLab/DeepSeek-V4.1-Flash-1214-GSQ-RCO-GGUF/tree/main"
+file_gb = 249.41
+gpu_gb = 140.5
+unified_gb = 251.8
+score = 76.4
+low = 71.1
+high = 81.8
+provisional = true
+source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+
+[[build]]
+name = "GSQ-RCO IQ1_M"
+by = "ISTA-DASLab"
+engine = "llama.cpp"
+url = "https://huggingface.co/ISTA-DASLab/DeepSeek-V4.1-Flash-1214-GSQ-RCO-GGUF/tree/main"
+file_gb = 231.64
+gpu_gb = 123.0
+unified_gb = 234.0
+score = 72.95
+low = 67.3
+high = 78.7
+provisional = true
+source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+
+[[build]]
+name = "GSQ-RCO IQ1_S"
+by = "ISTA-DASLab"
+engine = "llama.cpp"
+url = "https://huggingface.co/ISTA-DASLab/DeepSeek-V4.1-Flash-1214-GSQ-RCO-GGUF/tree/main"
+file_gb = 214.44
+gpu_gb = 105.8
+unified_gb = 216.8
+score = 64.05
+low = 57.9
+high = 70.2
+provisional = true
+source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"

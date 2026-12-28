@@ -1,0 +1,18 @@
+model = "mistral-5-nano"
+build = "IQ2_XXS"
+url = "https://huggingface.co/magnitudedev/NemoChonk-Nano-95B-A7B-Preview-GGUF/tree/main/IQ2_XXS"
+engine = "Magnitude"
+file_gb = 30
+speculative = true
+
+[[device]]
+id = "rtx-5090"
+count = 1
+
+[speed]
+decode_tok_s = 270
+prefill_tok_s = 5471
+
+[source]
+url = "https://magnitude.dev/benchmarks"
+checked = 2026-12-28

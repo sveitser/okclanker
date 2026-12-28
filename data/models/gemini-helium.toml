@@ -1,0 +1,28 @@
+id = "gemini-helium"
+name = "Gemini Helium"
+org = "Google"
+url = "https://aistudio.google.com/docs/models/gemini-helium"
+licence = "Closed"
+licence_url = "https://epoch.ai/models/gemini-helium"
+tier = "closed"
+checked = 2026-12-28
+
+[eci]
+value = 166.72
+low = 163.64
+high = 170.2
+source = "https://epoch.ai/models/gemini-helium"
+
+[api]
+hosts = 2
+source = "https://openrouter.ai/google/gemini-helium#providers"
+
+[[api.offer]]
+host = "Google"
+in = 1.5
+out = 7.5
+
+[[api.offer]]
+host = "Google AI Studio"
+in = 1.5
+out = 7.5

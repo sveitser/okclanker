@@ -1,0 +1,43 @@
+id = "claude-sonnet-5.6"
+name = "Claude Sonnet 5.6"
+org = "Anthropic"
+url = "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+licence = "Closed"
+licence_url = "https://epoch.ai/models/claude-sonnet-5-6"
+tier = "closed"
+checked = 2026-12-28
+
+[eci]
+value = 168.94
+low = 165.36
+high = 172.79
+source = "https://epoch.ai/models/claude-sonnet-5-6"
+
+[api]
+hosts = 5
+source = "https://openrouter.ai/anthropic/claude-sonnet-5.6#providers"
+
+[[api.offer]]
+host = "Anthropic"
+in = 2.0
+out = 10.0
+
+[[api.offer]]
+host = "Google"
+in = 2.0
+out = 10.0
+
+[[api.offer]]
+host = "Claude Platform on AWS"
+in = 2.0
+out = 10.0
+
+[[api.offer]]
+host = "Azure"
+in = 2.0
+out = 10.0
+
+[[api.offer]]
+host = "Amazon Bedrock"
+in = 2.0
+out = 10.0

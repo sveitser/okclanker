@@ -1,0 +1,43 @@
+id = "claude-haiku-5.5"
+name = "Claude Haiku 5.5"
+org = "Anthropic"
+url = "https://www.anthropic.com/claude-haiku-5-5"
+licence = "Closed"
+licence_url = "https://epoch.ai/models/claude-haiku-5-5"
+tier = "closed"
+checked = 2026-12-28
+
+[eci]
+value = 160.05
+low = 157.88
+high = 162.42
+source = "https://epoch.ai/models/claude-haiku-5-5"
+
+[api]
+hosts = 5
+source = "https://openrouter.ai/anthropic/claude-haiku-5.5#providers"
+
+[[api.offer]]
+host = "Anthropic"
+in = 0.1
+out = 0.5
+
+[[api.offer]]
+host = "Google"
+in = 0.1
+out = 0.5
+
+[[api.offer]]
+host = "Claude Platform on AWS"
+in = 0.1
+out = 0.5
+
+[[api.offer]]
+host = "Azure"
+in = 0.1
+out = 0.5
+
+[[api.offer]]
+host = "Amazon Bedrock"
+in = 0.1
+out = 0.5

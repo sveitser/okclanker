@@ -1,0 +1,31 @@
+id = "mistral-5-flash"
+name = "Mistral 5 Flash Preview"
+org = "Mistral"
+url = "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview"
+licence = "mistral-5-ecosystem-open-weight-license"
+licence_url = "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview"
+tier = "open"
+checked = 2026-12-28
+
+[eci]
+value = 160.13
+low = 157.7
+high = 162.71
+source = "https://epoch.ai/models/mistral-5-flash-preview"
+
+[[framework]]
+name = "vLLM"
+url = "https://recipes.vllm.ai/mistralai/NemoChonk-Flash-422B-A24B-Preview"
+
+[[framework]]
+name = "Ollama"
+url = "https://ollama.com/library/mistral-5-flash"
+
+[api]
+hosts = 1
+source = "https://openrouter.ai/mistralai/mistral-5-flash#providers"
+
+[[api.offer]]
+host = "Mistral"
+in = 0.105
+out = 0.3

@@ -1,0 +1,160 @@
+[[host]]
+id = "tinfoil"
+name = "Tinfoil"
+place = "San Francisco, CA"
+url = "https://tinfoil.sh"
+attestation = "verified"
+attestation_url = "https://confidentialinference.net/attestation/tinfoil"
+trust_tier = "hw-verified-tls"
+hardware = ["amd_sev_snp", "intel_tdx", "nvidia_cc"]
+models = 20
+source = "https://confidentialinference.net/providers/tinfoil"
+checked = 2026-12-28
+
+[[host]]
+id = "nanogpt"
+name = "NanoGPT"
+url = "https://nano-gpt.com"
+attestation = "unreachable"
+attestation_url = "https://confidentialinference.net/attestation/nanogpt"
+trust_tier = "tee-only"
+hardware = ["nvidia_cc"]
+models = 30
+source = "https://confidentialinference.net/providers/nanogpt"
+checked = 2026-12-28
+
+[[host]]
+id = "confidentialai"
+name = "Confidential AI"
+url = "https://confidential.ai"
+attestation = "failed"
+attestation_url = "https://confidentialinference.net/attestation/confidentialai"
+trust_tier = "hw-verified-tls"
+hardware = ["intel_tdx", "nvidia_cc"]
+models = 1
+source = "https://confidentialinference.net/providers/confidentialai"
+checked = 2026-12-28
+
+[[host]]
+id = "prem"
+name = "Prem"
+url = "https://www.premai.io"
+attestation = "incomplete"
+attestation_url = "https://confidentialinference.net/attestation/prem"
+trust_tier = "app-e2ee"
+hardware = ["intel_tdx", "amd_sev_snp", "nvidia_cc"]
+models = 3
+source = "https://confidentialinference.net/providers/prem"
+checked = 2026-12-28
+
+[[host]]
+id = "adverserial"
+name = "Adverserial AI"
+url = "https://adverserial.ai/confidential/"
+attestation = "unreachable"
+attestation_url = "https://confidentialinference.net/attestation/adverserial"
+trust_tier = "app-e2ee"
+hardware = ["intel_tdx", "nvidia_cc"]
+models = 3
+source = "https://confidentialinference.net/providers/adverserial"
+checked = 2026-12-28
+
+[[host]]
+id = "libertai"
+name = "LibertAI"
+url = "https://libertai.io"
+attestation = "incomplete"
+attestation_url = "https://confidentialinference.net/attestation/libertai"
+trust_tier = "hw-verified-tls"
+hardware = ["amd_sev_snp", "nvidia_cc"]
+models = 2
+source = "https://confidentialinference.net/providers/libertai"
+checked = 2026-12-28
+
+[[host]]
+id = "redpill"
+name = "Redpill"
+place = "Singapore"
+url = "https://www.redpill.ai"
+attestation = "incomplete"
+attestation_url = "https://confidentialinference.net/attestation/redpill"
+trust_tier = "app-e2ee"
+hardware = ["intel_tdx", "nvidia_cc"]
+models = 39
+source = "https://confidentialinference.net/providers/redpill"
+checked = 2026-12-28
+
+[[host]]
+id = "chutes"
+name = "Chutes"
+url = "https://chutes.ai"
+attestation = "failed"
+attestation_url = "https://confidentialinference.net/attestation/chutes"
+trust_tier = "tee-only"
+hardware = ["amd_sev_snp", "intel_tdx"]
+models = 26
+source = "https://confidentialinference.net/providers/chutes"
+checked = 2026-12-28
+
+[[host]]
+id = "near"
+name = "NEAR AI"
+place = "San Francisco, CA"
+url = "https://cloud.near.ai"
+attestation = "unreachable"
+attestation_url = "https://confidentialinference.net/attestation/near"
+trust_tier = "app-e2ee"
+hardware = ["intel_tdx", "amd_sev_snp", "nvidia_cc"]
+models = 17
+source = "https://confidentialinference.net/providers/near"
+checked = 2026-12-28
+
+[[host]]
+id = "maple"
+name = "Maple"
+url = "https://maple.ai"
+attestation = "verified"
+attestation_url = "https://confidentialinference.net/attestation/maple"
+trust_tier = "app-e2ee"
+hardware = ["aws_nitro_enclave"]
+models = 12
+source = "https://confidentialinference.net/providers/maple"
+checked = 2026-12-28
+
+[[host]]
+id = "privatemode"
+name = "Privatemode"
+place = "Bochum, Germany"
+url = "https://privatemode.ai"
+attestation = "incomplete"
+attestation_url = "https://confidentialinference.net/attestation/privatemode"
+trust_tier = "tee-only"
+hardware = ["amd_sev_snp", "intel_tdx", "nvidia_cc"]
+models = 9
+source = "https://confidentialinference.net/providers/privatemode"
+checked = 2026-12-28
+
+[[host]]
+id = "ppq"
+name = "PPQ.AI"
+url = "https://ppq.ai"
+attestation = "verified"
+attestation_url = "https://confidentialinference.net/attestation/ppq"
+trust_tier = "app-e2ee"
+hardware = ["amd_sev_snp"]
+models = 7
+source = "https://confidentialinference.net/providers/ppq"
+checked = 2026-12-28
+
+[[host]]
+id = "venice"
+name = "Venice.ai"
+place = "United States"
+url = "https://venice.ai"
+attestation = "incomplete"
+attestation_url = "https://confidentialinference.net/attestation/venice"
+trust_tier = "app-e2ee"
+hardware = ["intel_tdx", "nvidia_cc"]
+models = 10
+source = "https://confidentialinference.net/providers/venice"
+checked = 2026-12-28

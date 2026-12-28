@@ -1,0 +1,17 @@
+model = "muse-glimmer-1.5"
+build = "Ora 2.5bpw"
+url = "https://huggingface.co/oracomputing/Muse-Glimmer-1.5-30B-Ora-GGUF"
+engine = "llama.cpp"
+file_gb = 9
+speculative = true
+
+[[device]]
+id = "rtx-4090"
+count = 1
+
+[speed]
+decode_tok_s = 119.3
+
+[source]
+url = "https://huggingface.co/oracomputing/Muse-Glimmer-1.5-30B-Ora-GGUF#speed"
+checked = 2026-12-28

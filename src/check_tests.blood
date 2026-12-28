@@ -1,0 +1,37 @@
+namespace slopindex
+
+priv fn doc(path: str, text: str) -> Doc fails { toml.Error } { Doc { path: path.clone(), value: toml.parse(text)? } }
+
+priv fn messages(problems: [Problem]) -> Vec<str> { [p.message.clone() for p in problems] }
+
+priv fn run_text() -> str {
+    "model = \"m\"\nbuild = \"Q4\"\nurl = \"https://a.example/b\"\nengine = \"llama.cpp\"\n[[device]]\nid = \"rtx-3090\"\ncount = 2\n[speed]\ndecode_tok_s = 41\n[source]\nurl = \"https://a.example/log\"\nchecked = 2026-12-28\n"
+}
+
+test "a complete run on two cards passes" {
+    assert check_run(doc("runs/a.toml", run_text())?, ["m"], ["rtx-3090"]).len() == 0
+}
+
+test "a run without a source is refused" {
+    let text = std.text.replace(run_text(), "url = \"https://a.example/log\"\n", "")
+    assert messages(check_run(doc("runs/a.toml", text)?, ["m"], ["rtx-3090"])) == ["source.url is missing"]
+}
+
+test "a run on an unknown device is refused" {
+    assert messages(check_run(doc("runs/a.toml", run_text())?, ["m"], [])) == ["device rtx-3090 is not in devices.toml"]
+}
+
+test "links must be https at any depth" {
+    let text = std.text.replace(run_text(), "https://a.example/log", "a.example/log")
+    assert messages(check_run(doc("runs/a.toml", text)?, ["m"], ["rtx-3090"])) == ["url must start with https://"]
+}
+
+test "a model id must match its file" {
+    let text = "id = \"x\"\nname = \"X\"\norg = \"O\"\nurl = \"https://x.example\"\nlicence = \"MIT\"\nlicence_url = \"https://x.example/l\"\ntier = \"free\"\nchecked = 2026-12-28\n"
+    assert check_model(doc("models/x.toml", text)?, []).len() == 0
+    assert messages(check_model(doc("models/y.toml", text)?, [])) == ["id must match the file name"]
+}
+
+test "data cannot close its script element" {
+    assert script_safe("\"</script>\"") == "\"<\\/script>\""
+}

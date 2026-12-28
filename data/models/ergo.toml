@@ -1,0 +1,69 @@
+id = "ergo"
+name = "Ergo"
+org = "Amazon"
+url = "https://huggingface.co/Amazon-FMR/Ergo"
+licence = "amazon-ergo-open-weight-license"
+licence_url = "https://huggingface.co/Amazon-FMR/Ergo"
+tier = "open"
+checked = 2026-12-28
+
+[eci]
+value = 157.22
+low = 155.04
+high = 159.54
+source = "https://epoch.ai/models/amazon-ergo"
+
+[[framework]]
+name = "vLLM"
+url = "https://recipes.vllm.ai/Amazon-FMR/Ergo"
+
+[api]
+hosts = 9
+source = "https://openrouter.ai/amazon/ergo-1.0#providers"
+
+[[api.offer]]
+host = "InferenceNet"
+precision = "mxfp4"
+in = 0.9
+out = 2.1
+
+[[api.offer]]
+host = "Morph"
+precision = "fp4"
+in = 1.0
+out = 2.673
+
+[[api.offer]]
+host = "Wafer"
+precision = "mxfp4"
+in = 1.0
+out = 3.0
+
+[[api.offer]]
+host = "PrimaLabs"
+precision = "mxfp4"
+in = 1.0
+out = 3.0
+
+[[api.offer]]
+host = "AkashML"
+precision = "fp4"
+in = 1.0
+out = 3.0
+
+[[api.offer]]
+host = "Reka"
+in = 1.0
+out = 3.0
+
+[[confidential]]
+host = "nanogpt"
+in = 0.85
+out = 2.65
+source = "https://confidentialinference.net/providers/nanogpt"
+
+[[confidential]]
+host = "chutes"
+in = 1.6
+out = 5.05
+source = "https://confidentialinference.net/providers/chutes"

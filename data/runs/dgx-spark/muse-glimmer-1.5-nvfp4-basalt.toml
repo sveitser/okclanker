@@ -1,0 +1,17 @@
+model = "muse-glimmer-1.5"
+build = "NVFP4"
+url = "https://huggingface.co/jesdga/Muse-Glimmer-1.5-Basalt"
+engine = "Basalt"
+speculative = true
+
+[[device]]
+id = "dgx-spark"
+count = 1
+
+[speed]
+decode_tok_s = 52.52
+prefill_tok_s = 2679
+
+[source]
+url = "https://www.olares.com/benchmarks/models/muse-glimmer-1.5-30b"
+checked = 2026-12-28

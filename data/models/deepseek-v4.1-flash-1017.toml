@@ -1,0 +1,80 @@
+id = "deepseek-v4.1-flash-1017"
+name = "DeepSeek V4.1 Flash 1017"
+org = "DeepSeek"
+url = "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017"
+licence = "MIT"
+licence_url = "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/blob/main/LICENSE"
+tier = "free"
+checked = 2026-12-28
+
+[eci]
+value = 158.75
+low = 156.64
+high = 161.14
+source = "https://epoch.ai/models/deepseek-v4-1-flash-1017"
+
+[[framework]]
+name = "vLLM"
+url = "https://recipes.vllm.ai/deepseek-ai/DeepSeek-V4.1-Flash-1017"
+
+[[framework]]
+name = "Ollama"
+url = "https://ollama.com/library/deepseek-v4.1-flash"
+
+[api]
+hosts = 37
+source = "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1017#providers"
+
+[[api.offer]]
+host = "Ambient"
+precision = "fp4"
+in = 0.045
+out = 0.25
+
+[[api.offer]]
+host = "Cohere"
+precision = "fp8"
+in = 0.045
+out = 0.27
+
+[[api.offer]]
+host = "Wafer"
+precision = "mxfp4"
+in = 0.04
+out = 0.3
+
+[[api.offer]]
+host = "Pearl Research"
+precision = "fp4"
+in = 0.05
+out = 0.3
+
+[[api.offer]]
+host = "ModelRun"
+precision = "fp4"
+in = 0.06
+out = 0.28
+
+[[api.offer]]
+host = "Hyperbolic"
+precision = "fp8"
+in = 0.07
+out = 0.28
+
+[[confidential]]
+host = "redpill"
+in = 0.3
+out = 1.2
+source = "https://confidentialinference.net/providers/redpill"
+
+[[confidential]]
+host = "near"
+in = 0.3
+out = 1.2
+source = "https://confidentialinference.net/providers/near"
+
+[[confidential]]
+host = "venice"
+in = 0.3
+out = 1.2
+source = "https://confidentialinference.net/providers/venice"

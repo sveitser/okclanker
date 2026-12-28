@@ -1,0 +1,99 @@
+id = "glm-5.3"
+name = "GLM-5.3"
+org = "Z.ai"
+url = "https://huggingface.co/zai-org/GLM-5.3"
+licence = "glm-5.3"
+licence_url = "https://huggingface.co/zai-org/GLM-5.3/blob/main/LICENSE"
+tier = "open"
+checked = 2026-12-28
+
+[eci]
+value = 156.81
+low = 154.83
+high = 159.01
+source = "https://epoch.ai/models/glm-5-3"
+
+[[framework]]
+name = "vLLM"
+url = "https://recipes.vllm.ai/zai-org/GLM-5.3"
+
+[api]
+hosts = 28
+source = "https://openrouter.ai/z-ai/glm-5.3#providers"
+
+[[api.offer]]
+host = "Wafer"
+precision = "fp4"
+in = 0.077
+out = 1.554
+
+[[api.offer]]
+host = "InferenceNet"
+precision = "fp4"
+in = 0.336
+out = 1.96
+
+[[api.offer]]
+host = "Pearl Research"
+precision = "fp4"
+in = 0.5
+out = 1.5
+
+[[api.offer]]
+host = "Cloudflare"
+in = 0.45
+out = 2.0
+
+[[api.offer]]
+host = "Decart"
+precision = "fp4"
+in = 0.56
+out = 1.78
+
+[[api.offer]]
+host = "ModelRun"
+precision = "fp4"
+in = 0.6
+out = 1.8
+
+[[confidential]]
+host = "tinfoil"
+in = 1.8
+out = 5.75
+source = "https://confidentialinference.net/providers/tinfoil"
+
+[[confidential]]
+host = "nanogpt"
+in = 1.8
+out = 5.75
+source = "https://confidentialinference.net/providers/nanogpt"
+
+[[confidential]]
+host = "redpill"
+in = 1.4
+out = 4.4
+source = "https://confidentialinference.net/providers/redpill"
+
+[[confidential]]
+host = "near"
+in = 1.8
+out = 5.75
+source = "https://confidentialinference.net/providers/near"
+
+[[confidential]]
+host = "maple"
+in = 2.61
+out = 9.66
+source = "https://confidentialinference.net/providers/maple"
+
+[[confidential]]
+host = "privatemode"
+in = 1.658
+out = 6.139
+source = "https://confidentialinference.net/providers/privatemode"
+
+[[confidential]]
+host = "ppq"
+in = 1.899
+out = 6.066
+source = "https://confidentialinference.net/providers/ppq"

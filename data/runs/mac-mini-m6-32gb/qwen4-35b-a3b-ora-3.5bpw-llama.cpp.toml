@@ -1,0 +1,18 @@
+model = "qwen4-35b-a3b"
+build = "Ora 3.5bpw"
+url = "https://huggingface.co/oracomputing/Qwen4-35B-A3B-Ora-GGUF"
+engine = "llama.cpp"
+file_gb = 27
+speculative = true
+
+[[device]]
+id = "mac-mini-m6-32gb"
+count = 1
+
+[speed]
+decode_tok_s = 64
+prefill_tok_s = 852
+
+[source]
+url = "https://huggingface.co/oracomputing/Qwen4-35B-A3B-Ora-GGUF"
+checked = 2026-12-28

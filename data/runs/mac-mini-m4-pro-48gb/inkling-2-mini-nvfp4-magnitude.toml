@@ -1,0 +1,18 @@
+model = "inkling-2-mini"
+build = "NVFP4"
+url = "https://huggingface.co/magnitudedev/Inkling-2-Mini-GGUF"
+engine = "Magnitude"
+file_gb = 19
+speculative = true
+
+[[device]]
+id = "mac-mini-m4-pro-48gb"
+count = 1
+
+[speed]
+decode_tok_s = 60
+prefill_tok_s = 614
+
+[source]
+url = "https://magnitude.dev/benchmarks"
+checked = 2026-12-28

@@ -1,0 +1,23 @@
+id = "qwen4-max"
+name = "Qwen4-Max"
+org = "Alibaba"
+url = "https://qwen.ai/blog?id=qwen4-max"
+licence = "Closed"
+licence_url = "https://epoch.ai/models/qwen4-max"
+tier = "closed"
+checked = 2026-12-28
+
+[eci]
+value = 159.55
+low = 157.32
+high = 162.06
+source = "https://epoch.ai/models/qwen4-max"
+
+[api]
+hosts = 1
+source = "https://openrouter.ai/qwen/qwen4-max#providers"
+
+[[api.offer]]
+host = "Alibaba"
+in = 1.425
+out = 4.275

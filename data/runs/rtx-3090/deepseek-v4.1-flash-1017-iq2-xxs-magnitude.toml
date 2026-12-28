@@ -1,0 +1,18 @@
+model = "deepseek-v4.1-flash-1017"
+build = "IQ2_XXS"
+url = "https://huggingface.co/ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF"
+engine = "Magnitude"
+file_gb = 249
+speculative = true
+
+[[device]]
+id = "rtx-3090"
+count = 1
+
+[speed]
+decode_tok_s = 15
+prefill_tok_s = 293
+
+[source]
+url = "https://magnitude.dev/benchmarks"
+checked = 2026-12-28
