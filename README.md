@@ -78,3 +78,5 @@ blood run    # Blood 0.0.25; prints what is wrong with which file, or writes out
 blood test
 blood run slopindex.update.main    # today's prices, scores, speeds and attestation
 ```
+
+To release the benchmark program, raise `version` in `bench/package.blood`. On `main`, CI then builds it for every system, tries it, tags it and publishes it.

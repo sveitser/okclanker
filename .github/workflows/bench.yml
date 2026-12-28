@@ -1,12 +1,11 @@
 name: bench
 
-# Each change of the benchmark program is checked on Linux. A tag builds it for every system, tries it for real
-# with a small model, and publishes it: git tag bench-v1.2.3 && git push origin bench-v1.2.3
+# Each change of the benchmark program is checked on Linux. A new version in bench/package.blood on main is also
+# built for every system, tried for real with a small model, and published with a tag.
 on:
   push:
     branches: ["**"]
     paths: ["bench/**", "flake.*", ".github/workflows/bench.yml"]
-    tags: ["bench-v*"]
   pull_request:
     paths: ["bench/**", "flake.*", ".github/workflows/bench.yml"]
 
@@ -15,13 +14,14 @@ permissions:
 
 concurrency:
   group: bench-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   check:
-    if: github.ref_type != 'tag'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      release: ${{ steps.version.outputs.release }}
     defaults:
       run:
         working-directory: bench
@@ -32,9 +32,19 @@ jobs:
       - run: blood check
       - run: blood lint
       - run: blood test
+      - name: Is this a new version?
+        id: version
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          name=bench-v$(sed -n 's/^ *version: "\(.*\)"/\1/p' package.blood)
+          released=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')
+          if grep -qxF "$name" <<< "$released"; then echo "$name is out already."; else echo "release=$name" | tee -a "$GITHUB_OUTPUT"; fi
 
   build:
-    if: github.ref_type == 'tag'
+    needs: check
+    if: needs.check.outputs.release
     strategy:
       fail-fast: false
       matrix:
@@ -94,7 +104,7 @@ jobs:
           path: ${{ runner.temp }}/bench-${{ matrix.name }}
 
   publish:
-    needs: build
+    needs: [check, build]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -106,4 +116,5 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release create "$GITHUB_REF_NAME" bench-* --latest --title "$GITHUB_REF_NAME" --notes "Measures how fast models run on your computer. How to start it, or build it yourself, is in https://github.com/$GH_REPO#add-a-measured-speed"
+          NAME: ${{ needs.check.outputs.release }}
+        run: gh release create "$NAME" bench-* --target "$GITHUB_SHA" --latest --title "$NAME" --notes "Measures how fast models run on your computer. How to start it, or build it yourself, is in https://github.com/$GH_REPO#add-a-measured-speed"
