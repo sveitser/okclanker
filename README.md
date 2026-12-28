@@ -16,7 +16,7 @@ Which model to use, and what it runs on. Every value links to its source.
 curl -fsSLO https://sveitser.github.io/slopindex/bench.py && python3 bench.py
 ```
 
-It finds your graphics card or Mac, lists the models that fit and that nobody has measured on it, checks the disk, downloads, measures, deletes the download, and offers to open a pull request with the result. It uses the llama.cpp or MLX you have (`--help` for the options). On NixOS, or a Mac with Nix, `nix run github:sveitser/slopindex` brings llama.cpp along; on NixOS the first run compiles it.
+It finds your graphics card or Mac, lists the models that fit and that nobody has measured on it, checks the disk, downloads, measures, deletes the download, and offers to open a pull request with the result. It uses the llama.cpp or MLX you have (`--help` for the options). On NixOS, or a Mac with Nix, `nix run github:sveitser/slopindex` brings llama.cpp along.
 
 By hand: copy a file in `data/runs/<device>/`, change the values, open a pull request. More than one device: one `[[device]]` block per kind, with a `count`.
 
