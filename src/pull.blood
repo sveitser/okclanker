@@ -10,8 +10,18 @@ pub const LEADERBOARD: str = "https://huggingface.co/spaces/OpenEvals/local-llm-
 @derive(std.Eq, std.Show)
 pub struct Refused { pub why: str }
 
-/// One row of Epoch's list.
-pub struct Eci { pub slug: str, pub name: str, pub value: f64, pub low: f64, pub high: f64 }
+/// One row of Epoch's list. `weights` is open, closed or other; a few rows have no error range.
+@derive(std.Json)
+pub struct Eci {
+    pub slug: str,
+    pub name: str,
+    pub org: str,
+    pub date: str,
+    pub weights: str,
+    pub value: f64,
+    pub low: Option<f64>,
+    pub high: Option<f64>,
+}
 
 /// One row of the Local LLM Leaderboard.
 @derive(std.Json)
@@ -128,36 +138,80 @@ priv fn differs(v: toml.Value, key: str, want: f64) -> bool {
     match number(v, key) { .Some(have) => have != want, .None => true }
 }
 
-/// Reads Epoch's CSV.
-pub fn parse_eci(text: str) -> Vec<Eci> fails { Refused } {
+/// The rows of a CSV file, without the header, which has to start with `columns`.
+priv fn table(text: str, columns: [str]) -> Vec<Vec<str>> fails { Refused } {
     let bytes = std.bytes.of_str(text)
     let options = csv.Options.rfc4180()
     let cursor = csv.Cursor.new(csv.bom_len(bytes), 1)
     let record = csv.OwnedRecord.new()
-    let out: Vec<Eci> = []
+    let out: Vec<Vec<str>> = []
     let header = true
     loop {
         let row = try { cursor.next_record(bytes, options, mut record)? } catch {
             _ => fail Refused { why: "not a CSV file" },
         }
         if row is .None { break }
-        let cells = [std.text.from_utf8_lossy(record.field(i)) for i in 0..5]
-        if header {
-            header = false
-            if std.text.join(cells, ",") != "Model,Display name,eci,eci_ci_low,eci_ci_high" {
-                fail Refused { why: "the columns changed" }
-            }
-        } else if cells[2] != "" && cells[3] != "" && cells[4] != "" {
-            out.push(Eci {
-                slug: slug(cells[1]),
-                name: cells[1].clone(),
-                value: json<f64>(cells[2])?,
-                low: json<f64>(cells[3])?,
-                high: json<f64>(cells[4])?,
-            })
+        if record.len() < columns.len() { fail Refused { why: "the columns changed" } }
+        let cells = [std.text.from_utf8_lossy(record.field(i)) for i in 0..columns.len()]
+        if !header { out.push(cells); continue }
+        header = false
+        for i in 0..columns.len() {
+            if cells[i] != columns[i] { fail Refused { why: "the columns changed" } }
         }
     }
     out
+}
+
+priv fn optional(cell: str) -> Option<f64> fails { Refused } { if cell == "" { .None } else { .Some(json<f64>(cell)?) } }
+
+/// Reads Epoch's CSV. Models without a score are left out.
+pub fn parse_eci(text: str) -> Vec<Eci> fails { Refused } {
+    let out: Vec<Eci> = []
+    for c in table(text, ["Model", "Display name", "eci", "eci_ci_low", "eci_ci_high", "date", "Organization", "Country (of organization)", "Model accessibility", "Accessibility group"])? {
+        if c[2] == "" { continue }
+        let org = try { std.text.split_once(c[6], ",")?.before } catch { NotFound { .. } => c[6].clone() }
+        let weights = if c[9] == "Open weights" { "open" } else if c[9] == "Closed weights" { "closed" } else { "other" }
+        out.push(Eci { slug: slug(c[1]), name: c[1].clone(), org, date: c[5].clone(), weights: weights.clone(), value: json<f64>(c[2])?, low: optional(c[3])?, high: optional(c[4])? })
+    }
+    out
+}
+
+priv const SCORES: [str; 7] = ["name", "org", "date", "weights", "value", "low", "high"]
+
+/// `data/eci.csv`: every model Epoch scores, oldest first.
+pub fn write_scores(list: [Eci]) -> str {
+    let rows = [("${e.date} ${e.name}", [e.name.clone(), e.org.clone(), e.date.clone(), e.weights.clone(), "${e.value}", decimal(e.low), decimal(e.high)]) for e in list]
+    rows.sort_by({ a, b => a.0.cmp(b.0) })
+    let out = std.bytes.Bytes.new()
+    line(mut out, SCORES)
+    for r in rows { line(mut out, r.1) }
+    std.text.from_utf8_lossy(out.view_of())
+}
+
+priv fn decimal(x: Option<f64>) -> str { match x { .Some(v) => "$v", .None => "" } }
+
+priv fn line(mut out: std.bytes.Bytes, cells: [str]) {
+    for i in 0..cells.len() {
+        if i > 0 { out.push_byte(',') }
+        csv.write_field(mut out, std.bytes.of_str(cells[i]), csv.Options.rfc4180())
+    }
+    out.push_byte('\n')
+}
+
+/// Reads `data/eci.csv`.
+pub fn read_scores(text: str) -> Vec<Eci> fails { Refused } {
+    let out: Vec<Eci> = []
+    for c in table(text, SCORES)? {
+        out.push(Eci { slug: slug(c[0]), name: c[0].clone(), org: c[1].clone(), date: c[2].clone(), weights: c[3].clone(), value: json<f64>(c[4])?, low: optional(c[5])?, high: optional(c[6])? })
+    }
+    out
+}
+
+/// The new `data/eci.csv`. A list that lost a tenth of its models is a broken source, not news.
+pub fn apply_list(text: str, list: [Eci]) -> str fails { Refused } {
+    let had = read_scores(text)?.len()
+    if list.len() * 10 < had * 9 { fail Refused { why: "${list.len()} models, was $had" } }
+    write_scores(list)
 }
 
 /// Sets `[eci]` and `[eci_4bit]` to Epoch's values. The model is the last part of `source`.
@@ -172,12 +226,14 @@ pub fn apply_eci(text: str, list: [Eci], today: str) -> str fails { Refused } {
             let found = false
             for e in list {
                 if e.slug != id { continue }
-                found = true
-                if differs(t, "value", e.value) || differs(t, "low", e.low) || differs(t, "high", e.high) {
-                    out = set(out, "$key.value", "${e.value}")?
-                    out = set(out, "$key.low", "${e.low}")?
-                    out = set(out, "$key.high", "${e.high}")?
-                    out = set(out, "$key.checked", today)?
+                if e.low is .Some(low) && e.high is .Some(high) {
+                    found = true
+                    if differs(t, "value", e.value) || differs(t, "low", low) || differs(t, "high", high) {
+                        out = set(out, "$key.value", "${e.value}")?
+                        out = set(out, "$key.low", "$low")?
+                        out = set(out, "$key.high", "$high")?
+                        out = set(out, "$key.checked", today)?
+                    }
                 }
                 break
             }

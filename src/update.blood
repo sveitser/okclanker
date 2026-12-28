@@ -87,6 +87,17 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
             slopindex.Refused { why } => { failed.push("${slopindex.LEADERBOARD}: $why"); [] },
         }
 
+        if scores.len() > 0 {
+            let list = std.sys.Fs.read_text("data/eci.csv")?
+            let next = try { slopindex.apply_list(list, scores)? } catch {
+                slopindex.Refused { why } => { failed.push("data/eci.csv: $why"); list.clone() },
+            }
+            if next != list {
+                std.sys.write_text("data/eci.csv", next)?
+                changed.push("data/eci.csv")
+            }
+        }
+
         let hosts = std.sys.Fs.read_text("data/hosts.toml")?
         let next_hosts = try { slopindex.apply_hosts(hosts, providers, today)? } catch {
             slopindex.Refused { why } => { failed.push("data/hosts.toml: $why"); hosts.clone() },

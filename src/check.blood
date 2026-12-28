@@ -192,6 +192,30 @@ pub fn check_speed(d: Doc) -> Vec<Problem> {
     out
 }
 
+/// `families.toml`: the lines the chart can draw. Every id is used in links to the page, so it is unique and plain.
+pub fn check_families(d: Doc, orgs: Vec<str>) -> Vec<Problem> {
+    let out: Vec<Problem> = []
+    let seen: Vec<str> = []
+    for m in d.value.get_array("maker") ?? [] {
+        need_text(d, m, "maker.", ["id", "name", "org"], mut out)
+        let org = m.get_str("org") ?? ""
+        if org != "" && !orgs.contains(org) {
+            out.push(Problem { path: d.path.clone(), message: "maker.org $org is not in eci.csv" })
+        }
+        let ids: Vec<str> = [m.get_str("id") ?? ""]
+        for f in m.get_array("family") ?? [] {
+            need_text(d, f, "maker.family.", ["id", "name", "match"], mut out)
+            ids.push(f.get_str("id") ?? "")
+        }
+        for id in ids {
+            if id != slug(id) { out.push(Problem { path: d.path.clone(), message: "id $id may only have a-z, 0-9 and -" }) }
+            if seen.contains(id) { out.push(Problem { path: d.path.clone(), message: "id $id is used twice" }) }
+            seen.push(id.clone())
+        }
+    }
+    out
+}
+
 /// The `id` of every entry in a list file.
 pub fn ids(d: Doc, key: str) -> Vec<str> {
     [item.get_str("id") ?? "" for item in d.value.get_array(key) ?? []]

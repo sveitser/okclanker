@@ -15,6 +15,9 @@
   --dot: light-dark(#121314, #eceded); /* dots and bars */
   --guess: light-dark(#55585d, #a3a7ad); /* estimated numbers */
   --hot: #ff4f00; /* the selected or best one */
+  --series-1: light-dark(#257de0, #338ced); /* the three families in the chart */
+  --series-2: light-dark(#f47230, #e76624);
+  --series-3: light-dark(#00b894, #00a888);
   --inv: light-dark(#121314, #eceded); /* pressed button */
   --invink: light-dark(#fff, #141517);
 

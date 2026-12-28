@@ -1,0 +1,159 @@
+# The model families the chart can compare with. Each maker also gets a "best so far" line.
+# org: the maker's name in eci.csv
+# match: a JavaScript regular expression on the model's name in eci.csv
+# id: used in links to the page, so keep it once it is there
+
+[[maker]]
+id = "anthropic"
+name = "Anthropic"
+org = "Anthropic"
+
+[[maker.family]]
+id = "claude-opus"
+name = "Claude Opus"
+match = 'Opus'
+
+[[maker.family]]
+id = "claude-sonnet"
+name = "Claude Sonnet"
+match = 'Sonnet'
+
+[[maker.family]]
+id = "claude-haiku"
+name = "Claude Haiku"
+match = 'Haiku'
+
+[[maker.family]]
+id = "claude-fable"
+name = "Claude Fable"
+match = 'Fable'
+
+[[maker]]
+id = "openai"
+name = "OpenAI"
+org = "OpenAI"
+
+[[maker.family]]
+id = "gpt"
+name = "GPT, up to 5.5"
+match = '^GPT-[\d.]+o?( Turbo)?( \(.*\))?$'
+
+[[maker.family]]
+id = "gpt-pro"
+name = "GPT Pro"
+match = ' Pro$'
+
+[[maker.family]]
+id = "gpt-sol"
+name = "GPT Sol"
+match = ' Sol$'
+
+[[maker.family]]
+id = "gpt-astra"
+name = "GPT Astra"
+match = ' Astra$'
+
+[[maker.family]]
+id = "gpt-luna"
+name = "GPT Luna"
+match = ' Luna$'
+
+[[maker.family]]
+id = "gpt-mini"
+name = "GPT mini"
+match = '^GPT.* [Mm]ini$'
+
+[[maker.family]]
+id = "o-series"
+name = "OpenAI o-series"
+match = '^o\d'
+
+[[maker.family]]
+id = "gpt-oss"
+name = "gpt-oss"
+match = '^gpt-oss'
+
+[[maker]]
+id = "google"
+name = "Google"
+org = "Google DeepMind"
+
+[[maker.family]]
+id = "gemini-pro"
+name = "Gemini Pro"
+match = '^Gemini.* Pro'
+
+[[maker.family]]
+id = "gemini-flash"
+name = "Gemini Flash"
+match = '^Gemini.* Flash(?!-Lite| Thinking)'
+
+[[maker.family]]
+id = "gemma"
+name = "Gemma"
+match = '^Gemma'
+
+[[maker]]
+id = "xai"
+name = "xAI"
+org = "xAI"
+
+[[maker]]
+id = "meta"
+name = "Meta"
+org = "Meta AI"
+
+[[maker.family]]
+id = "llama"
+name = "Llama"
+match = '^L[Ll]a[Mm][Aa]'
+
+[[maker.family]]
+id = "muse"
+name = "Muse"
+match = '^Muse'
+
+[[maker]]
+id = "deepseek"
+name = "DeepSeek"
+org = "DeepSeek"
+
+[[maker.family]]
+id = "deepseek-flash"
+name = "DeepSeek Flash"
+match = 'Flash'
+
+[[maker]]
+id = "alibaba"
+name = "Alibaba"
+org = "Alibaba"
+
+[[maker.family]]
+id = "qwen-max"
+name = "Qwen Max"
+match = 'Max'
+
+[[maker]]
+id = "moonshot"
+name = "Moonshot"
+org = "Moonshot"
+
+[[maker]]
+id = "zai"
+name = "Z.ai"
+org = "Z.ai (Zhipu AI)"
+
+[[maker]]
+id = "mistral"
+name = "Mistral"
+org = "Mistral AI"
+
+[[maker]]
+id = "thinking-machines"
+name = "Thinking Machines"
+org = "Thinking Machines"
+
+[[maker]]
+id = "bytedance"
+name = "ByteDance"
+org = "ByteDance"

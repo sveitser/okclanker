@@ -6,7 +6,7 @@ Which model to use, and what it runs on. Every value links to its source.
 
 - `data/`: one TOML file per model and per measured speed
 - `src/`: Blood program that checks `data/` and writes `out/`
-- `site/`: the page. `theme.css` holds colours, type and shapes, `layout.css` placement, `app.js` the filters, `fuzzy.js` the text search
+- `site/`: the page. `theme.css` holds colours, type and shapes, `layout.css` placement, `app.js` the filters, `chart.js` the chart, `fuzzy.js` the text search
 - [`docs/representation.md`](docs/representation.md): how the data is laid out
 
 ## Add a measured speed
@@ -18,6 +18,10 @@ Copy a file in `data/runs/<device>/`, change the values, open a pull request. Mo
 Open an issue: [API provider](https://github.com/sveitser/slopindex/issues/new?template=provider.yml) or [confidential provider](https://github.com/sveitser/slopindex/issues/new?template=confidential-provider.yml). Or open a pull request: an `[[api.offer]]` with a `source` in the model's file, or a `[[host]]` in `data/hosts.toml` and a `[[confidential]]` per model.
 
 Hosts on OpenRouter and confidentialinference.net are [pulled daily](docs/representation.md#daily-update).
+
+## Add a family to the chart
+
+Add a `[[maker.family]]` to `data/families.toml`: a name, and a pattern for the model names that belong to it.
 
 ## Build
 

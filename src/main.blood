@@ -41,6 +41,11 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
         let devices = load("data", "devices.toml")?
         let hosts = load("data", "hosts.toml")?
         let speed = load("data", "speed.toml")?
+        let families = load("data", "families.toml")?
+        let eci = std.sys.Fs.read_text("data/eci.csv")?
+        let scores = try { read_scores(eci)? } catch {
+            Refused { why } => { std.sys.Stdio.eprintln("data/eci.csv: $why"); return 1 },
+        }
         let models = load_dir("data", "models")?
         let runs = load_dir("data", "runs")?
 
@@ -50,6 +55,7 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
         let problems = check_list(devices, "device")
         problems.append_move(check_list(hosts, "host"))
         problems.append_move(check_speed(speed))
+        problems.append_move(check_families(families, [e.org.clone() for e in scores]))
         for m in models { problems.append_move(check_model(m, host_ids)) }
         for r in runs { problems.append_move(check_run(r, model_ids, device_ids)) }
         if problems.len() > 0 {
@@ -57,15 +63,15 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
             return 1
         }
 
-        let json = "{\"models\":${array(models)},\"runs\":${array(runs)},\"devices\":${list(devices, "device")},\"hosts\":${list(hosts, "host")},\"speed\":${toml.encode_json(speed.value, false)}}"
+        let json = "{\"models\":${array(models)},\"runs\":${array(runs)},\"devices\":${list(devices, "device")},\"hosts\":${list(hosts, "host")},\"speed\":${toml.encode_json(speed.value, false)},\"makers\":${list(families, "maker")},\"eci\":${std.json.encode(scores)}}"
         let page = std.text.replace(std.sys.Fs.read_text("site/index.html")?, "/*DATA*/", script_safe(json))
         std.sys.Fs.make_dir_all("out")?
         std.sys.write_text("out/index.html", page)?
         std.sys.write_text("out/index.json", json)?
-        for file in ["layout.css", "theme.css", "fuzzy.js", "app.js"] {
+        for file in ["layout.css", "theme.css", "fuzzy.js", "app.js", "chart.js"] {
             std.sys.Fs.write("out/$file", std.sys.Fs.read("site/$file")?)?
         }
-        std.sys.Stdio.write_out("${models.len()} models, ${runs.len()} runs, ${device_ids.len()} devices, ${host_ids.len()} hosts\n")?
+        std.sys.Stdio.write_out("${models.len()} models, ${runs.len()} runs, ${device_ids.len()} devices, ${host_ids.len()} hosts, ${scores.len()} scores\n")?
         0
     }
 }

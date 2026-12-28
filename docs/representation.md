@@ -7,6 +7,8 @@
 | Score | `[eci]`, `[eci_4bit]`, `score` in a build | the benchmark's page |
 | Price | `[[api.offer]]`, `[[confidential]]` in the model | the price list it was read from |
 | Framework | `[[framework]]` in the model | recipe or library page for that model |
+| Scores in the chart | `data/eci.csv`, written by the daily update | the model's page at Epoch, from its name |
+| Families in the chart | `data/families.toml` | |
 | Device | `data/devices.toml` | manufacturer's spec |
 | Speed estimate | `data/speed.toml`, `[size]` in the model, bandwidth in the device | [the formula and its tests](speed.md) |
 | Confidential host | `data/hosts.toml` | host, attestation result |
@@ -31,6 +33,7 @@
 
 | Pulled | Matched by |
 |---|---|
+| `data/eci.csv`: every model Epoch scores | whole file |
 | `[eci]`, `[eci_4bit]` | the model in `source` |
 | `score`, `low`, `high`, `provisional` of a build | `row`, the key on the Local LLM Leaderboard |
 | `[[api.offer]]`: the six cheapest | the model in `[api] source` |
@@ -39,8 +42,9 @@
 
 - An `[[api.offer]]` with its own `source`, or a `[[confidential]]` or `[[host]]` with a `source` other than confidentialinference.net, is never touched. Use that for providers these sites don't list.
 - `checked` moves only when a value does.
+- `data/eci.csv` is not replaced if Epoch's list lost a tenth of its models.
 - If a source fails, its values stay, the rest is committed, and the run ends red.
-- New models are not added. The run's summary lists the ones the sources have and the site doesn't.
+- New models appear in the chart, but get no file of their own. The run's summary lists the ones the sources have and the site doesn't.
 - Speeds, memory figures, licences and devices are not pulled.
 
 ## Sources

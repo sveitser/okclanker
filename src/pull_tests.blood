@@ -12,15 +12,19 @@ priv fn provider(state: str, name: str, status: str) -> Vec<Provider> fails { Re
     parse_providers("{\"providers\":[{\"slug\":\"h\",\"name\":\"H\",\"website_url\":\"https://h.example\",\"headquarters\":null,\"trust_tier\":\"tee-only\",\"tee_types\":[{\"type\":\"intel_tdx\"}],\"models\":[{\"name\":\"a\"},{\"name\":\"b\"}],\"pricing\":[{\"model_name\":\"$name\",\"price_per_million_input_tokens\":0.5,\"price_per_million_output_tokens\":1.5,\"source_observation\":{\"status\":\"$status\"}}],\"current_assurance\":{\"state\":\"$state\"}}]}")?
 }
 
+priv fn epoch(rows: str) -> Vec<Eci> fails { Refused } {
+    parse_eci("Model,Display name,eci,eci_ci_low,eci_ci_high,date,Organization,Country (of organization),Model accessibility,Accessibility group\n$rows\n")?
+}
+
 test "names become the slugs Epoch uses" {
     assert slug("Claude Opus 5.6") == "claude-opus-5-6"
     assert slug(" Muse Glimmer 1.5 (INT4)") == "muse-glimmer-1-5-int4"
 }
 
 test "an unchanged score leaves the file alone, a new one keeps comments" {
-    let same = parse_eci("Model,Display name,eci,eci_ci_low,eci_ci_high\nx,\"M 1\",150,149,151\n")?
+    let same = epoch("x,\"M 1\",150,149,151,2026-01-02,Maker,,,Open weights")?
     assert apply_eci(model_text(), same, "2027-01-02")? == model_text()
-    let new = parse_eci("Model,Display name,eci,eci_ci_low,eci_ci_high,date\nx,M 1,152.5,150,155,y\n")?
+    let new = epoch("x,M 1,152.5,150,155,2026-01-02,Maker,,,Open weights")?
     let text = apply_eci(model_text(), new, "2027-01-02")?
     assert std.text.contains(text, "value = 152.5\nlow = 150")
     assert std.text.contains(text, "# checked by hand")
@@ -35,6 +39,19 @@ test "a model Epoch no longer lists is reported" {
 test "changed columns are refused" {
     let why = try { let _ = parse_eci("Model,eci\nx,1\n")?; "" } catch { Refused { why } => why }
     assert why == "the columns changed"
+}
+
+test "the score list reads back the same, oldest first" {
+    let list = epoch("x,New,150.5,149,151,2026-01-02,\"Maker,Other\",,,Open weights\ny,\"Old, \"\"1\"\"\",120,,,2025-01-02,Lab,,API access,Closed weights\nz,No score,,,,2025-01-02,Lab,,,")?
+    let text = write_scores(list)
+    assert text == "name,org,date,weights,value,low,high\n\"Old, \"\"1\"\"\",Lab,2025-01-02,closed,120.0,,\nNew,Maker,2026-01-02,open,150.5,149.0,151.0\n"
+    assert write_scores(read_scores(text)?) == text
+}
+
+test "a list that suddenly shrinks is refused" {
+    let text = write_scores(epoch("x,A,1,,,2026-01-01,M,,,\nx,B,1,,,2026-01-01,M,,,")?)
+    let why = try { apply_list(text, epoch("x,A,1,,,2026-01-01,M,,,")?)? } catch { Refused { why } => why }
+    assert why == "1 models, was 2"
 }
 
 test "a build follows its leaderboard row" {
