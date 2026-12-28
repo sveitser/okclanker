@@ -46,7 +46,10 @@ const near=(f,m)=>f.v.filter(q=>q!=m).reduce((a,b)=>!a||Math.abs(b.value-m.value
 const behind=m=>{const r=act().map(f=>f.v.find(q=>q.value>=m.value)).filter(Boolean).sort((a,b)=>a.t-b.t)[0];return r?(m.t-r.t)/MONTH:null};
 const shown=m=>S.show=='all'||(S.show=='open')==m.open;
 
-function picks(){$('fam').innerHTML=slots.map((k,i)=>`<label class="f"><span><i class="key s${i+1}"></i>${i?'And':'Compare with'}</span><select data-i="${i}"><option value="">–</option>${D.makers.map(d=>`<optgroup label="${esc(d.name)}">${[...FAM].filter(([,f])=>f.maker==d).map(([q,f])=>`<option value="${q}"${q==k?' selected':slots.includes(q)?' disabled':''}>${esc(f.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>`).join('');dress()}
+// families differ by colour, line (solid, dashed, dotted) and mark (square, diamond, triangle), so nobody needs the colour
+const mark=(n,x,y,r)=>`<path d="${n==1?`M${x-r} ${y-r}h${2*r}v${2*r}h${-2*r}z`:n==2?`M${x} ${y-r*1.4}l${r*1.4} ${r*1.4}l${-r*1.4} ${r*1.4}l${-r*1.4} ${-r*1.4}z`:`M${x} ${y-r*1.3}l${r*1.35} ${r*2.3}h${-r*2.7}z`}" class="fam-mark s${n}"/>`;
+const key=n=>`<svg class="key s${n}" viewBox="0 0 34 14" aria-hidden="true"><path d="M1 7H33" class="fam-line s${n}"/>${mark(n,17,7,4)}</svg>`;
+function picks(){$('fam').innerHTML=slots.map((k,i)=>`<label class="f"><span>${key(i+1)}${i?'And':'Compare with'}</span><select data-i="${i}"><option value="">–</option>${D.makers.map(d=>`<optgroup label="${esc(d.name)}">${[...FAM].filter(([,f])=>f.maker==d).map(([q,f])=>`<option value="${q}"${q==k?' selected':slots.includes(q)?' disabled':''}>${esc(f.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>`).join('');dress()}
 
 let P=[]; // what can be pointed at: {m,x,y}
 function draw(){
@@ -92,7 +95,7 @@ function draw(){
   if(time){let d='';f.v.forEach((m,i)=>{const n=f.v[i+1];if(n&&n.t<t0)return;const x=X(Math.max(m.t,t0));d+=(d?'V':`M${x} `)+Y(m.value)+'H'+X(n?n.t:t1)});
    lines+=`<path d="${d}" class="fam-line s${f.n}"/>`;
    for(const m of f.v)if(m.t>=t0){const x=X(m.t),y=Y(m.value),on=tie.includes(m),r=on?6:4;P.push({m,x,y});taken(x,y,5);
-    lines+=`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" rx="1.5" class="fam-mark s${f.n}"/>`;want.push({p:on?1:2,x,y,t:short(m.name),k:on?'fam now':'fam',must:on,step:true})}}
+    lines+=mark(f.n,x,y,r);want.push({p:on?1:2,x,y,t:short(m.name),k:on?'fam now':'fam',must:on,step:true})}}
   else for(const m of[...f.v].reverse()){if(m.value<y0||m.value>y1)continue;const y=Y(m.value),on=tie.includes(m);
    lines+=line(L,y,W-R,y,`fam-rule s${f.n}${on?' now':''}`);want.push({p:on?1:2,y,t:short(m.name),k:on?'fam now':'fam',must:on,side:true})}}
  if(show&&level&&time)lines+=line(L,Y(cur.value),W-R,Y(cur.value),'level');
@@ -106,18 +109,18 @@ function draw(){
   const box=d=>({l:W-R+2,r:W,t:w.y+d-7,b:w.y+d+7}),d=(w.must?[0,-8,8,-15,15]:[0]).find(d=>!hits(box(d)))??(w.must?0:null);if(d==null)continue;
   boxes.push(box(d));names+=`<text class="name ${w.k}" x="${W-R+6}" y="${w.y+d+4}">${esc(w.t)}</text>`}
  s.innerHTML=grid+lines+dots+names;
- $('key').innerHTML=(pool.some(m=>m.open)?`<span>● open weights${S.across=='memory'?', smallest to largest build':''}</span>`:'')+(pool.some(m=>!m.open)?'<span>○ closed</span>':'')+(level?chosen().map(f=>`<span><i class="key s${f.n}"></i>${esc(f.name)}${f.v.length?'':': no results'}</span>`).join(''):'<span>Months. 0 = released the same day as the first chosen model with that score</span>')+(time?'':'<span>Log scale</span>');
+ $('key').innerHTML=(pool.some(m=>m.open)?`<span>● open weights${S.across=='memory'?', smallest to largest build':''}</span>`:'')+(pool.some(m=>!m.open)?'<span>○ closed</span>':'')+(level?chosen().map(f=>`<span>${key(f.n)}${esc(f.name)}${f.v.length?'':': no results'}</span>`).join(''):'<span>Months. 0 = released the same day as the first chosen model with that score</span>')+(time?'':'<span>Log scale</span>');
  read(cur,F)}
 
 function read(m,F){
  $('read').innerHTML=`<h3>${link(page(m),esc(m.name))}</h3><p class="small">${esc(m.org)}, ${day(m.t)}, ${m.value==null?'no result on '+link(by().url,esc(by().name)):score(m)}${by().eci&&m.low!=null?` (${m.low.toFixed(0)} to ${m.high.toFixed(0)})`:''}</p><dl>`+
  (m.value==null?[]:F).map(f=>{const q=near(f,m);if(!q)return'';const d=(m.t-q.t)/MONTH,e=m.value-q.value;
-  return`<div><dt><i class="key s${f.n}"></i>Closest ${esc(f.near)}</dt><dd>${link(page(q),esc(q.name))}<small>${day(q.t)}, ${esc(by().name)} ${text(q.value)}, ${Math.abs(d)<.5?'same month':`${months(d)} ${d>0?'earlier':'later'}`}${Math.abs(e)>3?`. Scores ${Math.abs(e).toFixed(0)} points ${e>0?'lower':'higher'}`:''}</small></dd></div>`}).join('')+
+  return`<div><dt>${key(f.n)}Closest ${esc(f.near)}</dt><dd>${link(page(q),esc(q.name))}<small>${day(q.t)}, ${esc(by().name)} ${text(q.value)}, ${Math.abs(d)<.5?'same month':`${months(d)} ${d>0?'earlier':'later'}`}${Math.abs(e)>3?`. Scores ${Math.abs(e).toFixed(0)} points ${e>0?'lower':'higher'}`:''}</small></dd></div>`}).join('')+
  (m.gb?`<div><dt>Graphics memory, 256k tokens</dt><dd>${m.gb.map(b=>link(b.source,b.gpu_gb.toFixed(0))).join(' to ')} GB</dd></div>`:'')+(m.price?`<div><dt>API, output</dt><dd>${link(m.price.url,money(m.price.out))}<small>per million tokens, ${esc(m.price.host)}</small></dd></div>`:'')+'</dl>'}
 
 function tables(){const F=act(),label=t=>document.querySelectorAll(t+' td').forEach(c=>c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex].textContent),num=v=>`<span class="num">${v}</span>`;
  const row=([q,f])=>{const up=OPEN.filter(m=>m.value>=q.value),a=up[0],g=up.filter(m=>m.gb).sort((a,b)=>a.gb[1].gpu_gb-b.gb[1].gpu_gb)[0],p=up.filter(m=>m.price).sort((a,b)=>a.price.out-b.price.out)[0],d=a&&(a.t-q.t)/MONTH;
-  return[`<b>${link(page(q),esc(q.name))}</b><small><i class="key s${f.n}"></i>${esc(f.name)}</small>`,day(q.t),num(link(scoreLink(q.slug),text(q.value))),
+  return[`<b>${link(page(q),esc(q.name))}</b><small>${key(f.n)}${esc(f.name)}</small>`,day(q.t),num(link(scoreLink(q.slug),text(q.value))),
    a?`${link(page(a),esc(a.name))}<small>${day(a.t)}, ${a==q?'this model is open':Math.abs(d)<.5?'same month':`${months(d)} ${d<0?'before':'later'}`}</small>`:'not yet',
    g?`${link(g.gb[1].source,g.gb[1].gpu_gb.toFixed(0)+' GB')}<small>${esc(g.name)}, ${esc(g.gb[1].name)}</small>`:'–',p?`${link(p.price.url,money(p.price.out))}<small>${esc(p.name)}, ${esc(p.price.host)}</small>`:'–']};
  const tr=c=>`<tr>${c.map(c=>`<td>${c}</td>`).join('')}</tr>`;
