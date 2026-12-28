@@ -22,6 +22,8 @@ jobs:
         with:
           ref: main
       - uses: ./.github/actions/blood
+        with:
+          cache: "false" # once a day, check everything from scratch
       - name: Pull the sources
         id: pull
         continue-on-error: true # what did work is still committed; the last step reports the rest
