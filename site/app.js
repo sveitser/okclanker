@@ -34,7 +34,7 @@ const fits=(m,b,t)=>{
  return!t.uni&&b.engine=='llama.cpp'&&b.experts_gb&&b.experts_gb<=+S.ram&&n-b.experts_gb<=t.gb?{t,n:n-b.experts_gb,ram:b.experts_gb}:null};
 const licOk=m=>S.lic=='any'||(S.lic=='open'?m.tier!='closed':m.tier=='free');
 const money=n=>'$'+(n>=.1?n.toFixed(2):n.toFixed(3)),eci=m=>m.eci?m.eci.value:0;
-const top=x=>Math.max(0,...x.runs.map(r=>r.speed.decode_tok_s));
+const top=(x,k='decode_tok_s')=>Math.max(0,...x.runs.map(r=>r.speed[k]||0));
 function rows(){
  const r=[];
  for(const m of D.models){if(!licOk(m))continue;
@@ -48,7 +48,7 @@ function rows(){
    // measured on this device, but no agent score for that exact build
    const rest={};for(const x of mine)if(!used.has(x)&&(S.fw=='any'||S.fw==x.engine))(rest[x.build+x.url+x.engine]??=[]).push(x);
    for(const runs of Object.values(rest))r.push({m,fit:[],runs})}}
- const own=S.route=='own',key={score:x=>own?-(x.b?.score||0):-eci(x.m),price:x=>x.out,speed:x=>-top(x),eci:x=>-eci(x.m)}[S.sort]||(x=>-eci(x.m));
+ const own=S.route=='own',key={score:x=>own?-(x.b?.score||0):-eci(x.m),price:x=>x.out,speed:x=>-top(x),prompt:x=>-top(x,'prefill_tok_s'),eci:x=>-eci(x.m)}[S.sort]||(x=>-eci(x.m));
  return r.filter(x=>!own||!+S.tps||top(x)>=+S.tps).sort((a,b)=>key(a)-key(b)||eci(b.m)-eci(a.m))}
 
 const LO=148,HI=184,pos=v=>(v-LO)/(HI-LO)*100;
@@ -70,7 +70,7 @@ function controls(){
  const own=S.route=='own',cards=S.rig.every(u=>DEV[u[0]].kind=='gpu');$('rig').hidden=!own;
  if(own)$('rig').innerHTML=`<legend>Devices</legend><div class="rig">`+S.rig.map((u,i)=>`<div class="unit"><select data-n="${i}" aria-label="Count">${[1,2,3,4,5,6,7,8].map(n=>`<option value="${n}"${n==u[1]?' selected':''}>${n}×</option>`).join('')}</select><div class="combo"><input data-d="${i}" type="text" role="combobox" aria-label="Device" aria-expanded="false" aria-autocomplete="list" aria-controls="dl-${i}" autocomplete="off" spellcheck="false" value="${esc(DEV[u[0]].name)}"><div class="list" id="dl-${i}" role="listbox" aria-label="Devices" hidden></div></div>${DEV[u[0]].url?link(DEV[u[0]].url,'Spec'):'<span></span>'}${S.rig.length>1?`<button type="button" class="cp q" data-x="${i}">Remove</button>`:''}</div>`).join('')+
   `<div class="row2"><button type="button" class="cp q" id="add">Add device</button>${units()>1?`<label><input type="radio" name="pool" value="1"${S.pool?' checked':''}><span>Pool memory</span></label><label><input type="radio" name="pool" value=""${S.pool?'':' checked'}><span>Each on its own</span></label>${S.pool?`<small class="small">${link(cards?'https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md':'https://github.com/ggml-org/llama.cpp/blob/master/tools/rpc/README.md',cards?'llama.cpp multi-GPU':'llama.cpp RPC')}</small>`:''}`:''}</div></div>`;
- $('opts').innerHTML=own?sel('ctx','Context',opt(CTX,'ctx'))+(S.rig.some(u=>DEV[u[0]].kind=='gpu')?sel('ram','System RAM',opt(RAM,'ram')):'')+sel('tps','Min tok/s, measured',opt({0:'Any',15:'15',30:'30',60:'60',100:'100'},'tps'))+sel('fw','Framework',opt(FW,'fw'))+sel('sort','Sort by',opt({score:'Agent score',speed:'Tok/s',eci:'ECI'},'sort'))
+ $('opts').innerHTML=own?sel('ctx','Context',opt(CTX,'ctx'))+(S.rig.some(u=>DEV[u[0]].kind=='gpu')?sel('ram','System RAM',opt(RAM,'ram')):'')+sel('tps','Min output tok/s',opt({0:'Any',15:'15',30:'30',60:'60',100:'100'},'tps'))+sel('fw','Framework',opt(FW,'fw'))+sel('sort','Sort by',opt({score:'Agent score',speed:'Output tok/s',prompt:'Prompt tok/s',eci:'ECI'},'sort'))
   :sel('max','Max $/M out',opt({0:'Any',0.5:'$0.50','2':'$2','10':'$10'},'max'))+sel('sort','Sort by',opt({score:'ECI',price:'Price, output'},'sort'))+(S.route=='tee'?`<label class="chk"><input type="checkbox" id="s-ver" name="ver"${S.ver?' checked':''}>Attestation passed</label>`:'')}
 
 const bar=(v,lo,hi,s)=>`<span class="meter ${s||''}"><i style="--w:${Math.max(3,Math.min(100,(v-lo)/(hi-lo)*100))}%"></i></span>`;
@@ -85,12 +85,15 @@ const by1=u=>{const p=new URL(u);return p.host=='huggingface.co'?p.pathname.spli
 const build=x=>{const r=x.runs[0];return x.b?`${link(x.b.url,esc(x.b.name))}<small>${esc(x.b.by)}, ${esc(x.b.engine)}, ${x.b.file_gb.toFixed(0)} GB file</small>`:`${link(r.url,esc(r.build))}<small>${esc(by1(r.url))}, ${esc(r.engine)}${r.file_gb?`, ${r.file_gb} GB file`:''}</small>`};
 const mem=x=>x.fit.length?x.fit.map(f=>`<span class="num">${link(x.b.source||x.b.url,f.n.toFixed(1))} of ${f.t.gb} GB</span>${f.file?'<small>file only, context extra</small>':''}${f.ram?`<small>and ${link(x.b.source,f.ram.toFixed(1))} GB RAM</small>`:''}${S.rig.length>1||pooled()?`<small>${esc(f.t.name)}</small>`:''}${bar(f.n,0,f.t.gb)}`).join(''):'–';
 const on=r=>r.device.map(d=>`${d.count}× ${DEV[d.id].name}`).join(' + ');
-const tps=x=>x.runs.length?x.runs.map(r=>{const t=r.speed.decode_tok_s,p=r.speed.prefill_tok_s;return `<span class="num">${link(r.source.url,t>=100?t.toFixed(0):+t.toFixed(1))}</span><small>${[units()>1?esc(on(r)):'',p?`prompt ${p.toLocaleString('en')}`:''].filter(Boolean).join(', ')}</small>`}).join(''):'–';
+const tps=x=>x.runs.length?x.runs.map(r=>{const t=r.speed.decode_tok_s;return `<span class="num">${link(r.source.url,t>=100?t.toFixed(0):+t.toFixed(1))}</span>${units()>1?`<small>${esc(on(r))}</small>`:''}`}).join('<br>'):'–';
+// time to read a prompt that fills the chosen context, at the measured speed; most runs used a 4k prompt and longer ones are slower
+const wait=n=>n<9.5?n.toFixed(1)+' s':n<90?n.toFixed(0)+' s':(n/60).toFixed(0)+' min';
+const pre=x=>{const R=x.runs.filter(r=>r.speed.prefill_tok_s);return R.length?R.map(r=>{const p=r.speed.prefill_tok_s;return `<span class="num">${link(r.source.url,p.toLocaleString('en'))}</span><small>${CTX[S.ctx].split(' ')[0]}: ${wait(S.ctx/p)} or more</small>`}).join(''):'–'};
 function draw(){
  const R=rows(),keep=find.trim()&&new Set(search(find,[...new Set(R.map(x=>x.m))],m=>[m.name,[m.org,m.id,m.licence,...(m.framework||[]).map(f=>f.name)].join(' ')])),V=keep?R.filter(x=>keep.has(x.m)):R;let h,b;
  if(S.route=='own'){
-  h=['Model','Build','Memory','Tok/s, measured','Agent score','ECI','API $/M in / out'];
-  b=x=>[name(x.m),build(x)+'<!--more-->',mem(x),tps(x),x.b?.score?`<span class="num">${link(x.b.source,x.b.score.toFixed(0))}</span> <small class="same">${x.b.low.toFixed(0)} to ${x.b.high.toFixed(0)}${x.b.provisional?', provisional':''}</small>${bar(x.b.score,0,100,'s')}`:'–',num(x.m),x.m.api?price(x.m.api,x.m.api.offer[0]):'–'];}
+  h=['Model','Build','Memory','Output tok/s','Prompt tok/s','Agent score','ECI','API $/M in / out'];
+  b=x=>[name(x.m),build(x)+'<!--more-->',mem(x),tps(x),pre(x),x.b?.score?`<span class="num">${link(x.b.source,x.b.score.toFixed(0))}</span> <small class="same">${x.b.low.toFixed(0)} to ${x.b.high.toFixed(0)}${x.b.provisional?', provisional':''}</small>${bar(x.b.score,0,100,'s')}`:'–',num(x.m),x.m.api?price(x.m.api,x.m.api.offer[0]):'–'];}
  else if(S.route=='tee'){
   h=['Model','ECI','$/M in / out','Hosts'];
   b=x=>[name(x.m),num(x.m,1),`<span class="num">${link(x.o[0].source,money(x.o[0].in)+' / '+money(x.o[0].out))}</span><small>${esc(P[x.o[0].host].name)}</small>`,x.o.map(o=>`${st(P[o.host])} <small class="same">${link(P[o.host].url,esc(P[o.host].name))}, ${link(o.source,money(o.out)+' out')}</small>`).join('<br>')];}
@@ -104,7 +107,7 @@ function draw(){
  if(V.length)label('#out');
  const one=S.rig.length==1&&S.rig[0][1]==1,u=S.route=='own'?`/for/${one?S.rig[0][0]:S.rig.map(r=>r[1]+'x-'+r[0]).join('+')}.md`:S.route=='tee'?'/for/confidential.md':S.lic=='any'?'/for/any-api.md':`/for/any-api-${S.lic}.md`;
  $('mdurl').textContent=u;
- $('md').textContent=`# ${S.route=='own'?rigName():S.route=='tee'?'Confidential hosts':'Any API'}\n\nfilters: licence=${S.lic}${S.route=='own'?` context=${S.ctx} system_ram_gb=${S.ram} min_tok_s=${S.tps} engine=${S.fw}${units()>1?` memory=${S.pool?'pooled':'separate'}`:''}`:''}\nchecked: 2026-12-28\n\n`+group(R).map(g=>g[0]).slice(0,5).map((x,i)=>`${i+1}. ${x.m.id}\n   about: ${x.m.url}\n`+(S.route=='own'?`   build: ${x.b?x.b.url:x.runs[0].url}\n`+(x.fit[0]?`   ${x.fit[0].file?'file_gb':'memory_gb'}: ${x.fit[0].n.toFixed(1)}\n${x.fit[0].ram?`   system_ram_gb: ${x.fit[0].ram}\n`:''}`:'')+x.runs.map(r=>`   tok_s: ${r.speed.decode_tok_s} on ${r.device.map(d=>d.count+'x '+d.id).join(' + ')}, ${r.engine} (${r.source.url})\n`).join('')+(x.b?.score?`   agent_score: ${x.b.score} [${x.b.low}, ${x.b.high}] (${x.b.source})\n`:''):(x.m.eci?`   eci: ${x.m.eci.value} [${x.m.eci.low}, ${x.m.eci.high}] (${x.m.eci.source})\n`:'')+(o=>`   usd_per_mtok: ${o.in} in, ${o.cached_in?o.cached_in+' cached in, ':''}${o.out} out\n   host: ${o.host} (${o.source||x.m.api.source})\n`)((x.o||x.h)[0]))+`   licence: ${x.m.licence} (${x.m.licence_url})`).join('\n');
+ $('md').textContent=`# ${S.route=='own'?rigName():S.route=='tee'?'Confidential hosts':'Any API'}\n\nfilters: licence=${S.lic}${S.route=='own'?` context=${S.ctx} system_ram_gb=${S.ram} min_tok_s=${S.tps} engine=${S.fw}${units()>1?` memory=${S.pool?'pooled':'separate'}`:''}`:''}\nchecked: 2026-12-28\n\n`+group(R).map(g=>g[0]).slice(0,5).map((x,i)=>`${i+1}. ${x.m.id}\n   about: ${x.m.url}\n`+(S.route=='own'?`   build: ${x.b?x.b.url:x.runs[0].url}\n`+(x.fit[0]?`   ${x.fit[0].file?'file_gb':'memory_gb'}: ${x.fit[0].n.toFixed(1)}\n${x.fit[0].ram?`   system_ram_gb: ${x.fit[0].ram}\n`:''}`:'')+x.runs.map(r=>`   output_tok_s: ${r.speed.decode_tok_s}${r.speed.prefill_tok_s?`, prompt_tok_s: ${r.speed.prefill_tok_s}`:''} on ${r.device.map(d=>d.count+'x '+d.id).join(' + ')}, ${r.engine} (${r.source.url})\n`).join('')+(x.b?.score?`   agent_score: ${x.b.score} [${x.b.low}, ${x.b.high}] (${x.b.source})\n`:''):(x.m.eci?`   eci: ${x.m.eci.value} [${x.m.eci.low}, ${x.m.eci.high}] (${x.m.eci.source})\n`:'')+(o=>`   usd_per_mtok: ${o.in} in, ${o.cached_in?o.cached_in+' cached in, ':''}${o.out} out\n   host: ${o.host} (${o.source||x.m.api.source})\n`)((x.o||x.h)[0]))+`   licence: ${x.m.licence} (${x.m.licence_url})`).join('\n');
  scale();try{localStorage.slopindex2=JSON.stringify(S)}catch{}}
 const HW={amd_sev_snp:'AMD SEV-SNP',intel_tdx:'Intel TDX',nvidia_cc:'NVIDIA CC',aws_nitro_enclave:'AWS Nitro'},O=['verified','incomplete','unreachable','failed'];
 $('prov').innerHTML=[...D.hosts].sort((a,b)=>O.indexOf(a.attestation)-O.indexOf(b.attestation)||b.models-a.models).map(p=>`<tr><td><b>${link(p.url,esc(p.name))}</b>${p.place?`<small>${esc(p.place)}</small>`:''}</td><td>${st(p)}</td><td>${esc(p.trust_tier)}</td><td>${p.hardware.map(t=>HW[t]||esc(t)).join(', ')}</td><td class="num">${link(p.source,p.models)}</td></tr>`).join('');label('#enclaves');
