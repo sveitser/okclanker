@@ -314,7 +314,7 @@ pub fn draw(s: State, mut v: tui.View<Msg>) {
 /// A box that can't be missed: sending, sent, or not sent.
 priv fn draw_sending(s: State, mut v: tui.View<Msg>) {
     let t = v.theme()
-    let (mark, text, pen) = if s.on_way.len() > 0 { (tui.kit.spinner_glyph(v.now() / 100_000_000).clone(), "Opening the pull request on GitHub. This takes a few seconds.", t.accent) }
+    let (mark, text, pen) = if s.on_way.len() > 0 { (tui.kit.spinner_glyph(v.now() / 100_000_000).clone(), "Opening the pull request on GitHub. The first time this can take a minute.", t.accent) }
         else if s.unsent != "" { ("✗", "Not sent, the results are kept. ${s.unsent}", t.danger) }
         else if s.sent != "" { ("✓", "Sent. Your pull request: ${s.sent}", t.ok) }
         else { return }

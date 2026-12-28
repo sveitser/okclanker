@@ -217,7 +217,7 @@ pub fn main() -> u8 {
             stop.store(true, .Release)
             tasks.close()
             // The answer from GitHub still has to come in.
-            if state.on_way.len() == 0 { inbox.close() } else { print("Still sending the results to GitHub, a few seconds more") }
+            if state.on_way.len() == 0 { inbox.close() } else { print("Still sending the results to GitHub, please wait") }
             if state.lines.len() > 0 && !state.finished { print("Cleaning up") }
             std.tasks.Task.join_ok(move t)
         }

@@ -136,22 +136,34 @@ pub fn branch_of(list: [Entry]) -> str {
     "bench-${field(list[0].text, "id")}-${std.enc.hex_32(h.finish())[0..12]}"
 }
 
+/// The last commit on main and its tree. GitHub fills a new fork in the background, so this waits up to two minutes.
+priv fn tip(home: str) -> (str, str) needs { std.sys.Process, std.sys.Clock } fails { Trouble } {
+    let last = ""
+    for _ in 0..40 {
+        let found = try { gh(["api", "repos/$home/commits/main", "--jq", ".sha + \" \" + .commit.tree.sha"])? } catch { Trouble { why } => { last = why; "" } }
+        let parts = std.text.split(found, " ")
+        if parts.len() == 2 { return (parts[0].clone(), parts[1].clone()) }
+        std.sys.Clock.sleep(std.time.millis(3000))
+    }
+    fail Trouble { why: "Your fork $home is not ready yet, try again in a few minutes. $last" }
+}
+
 /// Opens one pull request with all files, in one commit, from the person's own account. Gives its address.
 /// If these files were sent before, that is the address of the first pull request.
-pub fn pull(list: [Entry], cache: str) -> str needs { std.sys.Process, std.sys.Fs } fails { Trouble } {
+pub fn pull(list: [Entry], cache: str) -> str needs { std.sys.Process, std.sys.Fs, std.sys.Clock } fails { Trouble } {
     let what = if list.len() == 1 { title(list[0]) } else { "Speeds: ${list.len()} on ${field(list[0].text, "id")}" }
     let me = gh(["api", "user", "--jq", ".login"])?
     let home = REPO.clone()
     if gh(["api", "repos/$REPO", "--jq", ".permissions.push"])? != "true" {
-        gh(["repo", "fork", REPO, "--clone=false"])?
-        home = "$me/${std.text.split(REPO, "/")[1]}"
+        // Gives the fork that is already there, if any. Its name can differ from ours.
+        home = gh(["api", "-X", "POST", "repos/$REPO/forks", "--jq", ".full_name"])?
     }
     let branch = branch_of(list)
     let owner = std.text.split(home, "/")[0].clone()
     let before = gh(["api", "repos/$REPO/pulls?state=all&head=$owner:$branch", "--jq", ".[0].html_url // \"\""])?
     if before != "" { return before }
-    let head = gh(["api", "repos/$REPO/commits/main", "--jq", ".sha"])?
-    let base = gh(["api", "repos/$REPO/commits/main", "--jq", ".commit.tree.sha"])?
+    // From the fork's own main, which can be older: everything needed is there, and the files are new ones.
+    let (head, base) = tip(home)?
     let body = "$cache/okclanker-bench/tree.json"
     let t = Tree { base_tree: base, tree: [Node { path: e.path.clone(), mode: "100644", r#type: "blob", content: e.text.clone() } for e in list] }
     try { std.sys.write_text(body, std.json.encode(t))? } catch { std.sys.IoError { .. } => fail Trouble { why: "Can't write $body" } }
