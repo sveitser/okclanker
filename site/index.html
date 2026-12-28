@@ -1,13 +1,17 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en" data-look="wash"><head><meta charset="utf-8">
 <title>slopindex</title>
-<meta name="claude:search" content="slopindex, an open index for choosing an AI language model. A visitor picks where prompts may go (any API, attested enclave, own hardware), licence, one or more devices, context and measured speed, and gets a ranked table where every value links to its source. A chart compares models from every maker by score and release date, price or memory, against families the visitor chooses. Aluminium grey instrument look with one orange pointer. Similar to an LLM leaderboard or model picker.">
+<meta name="claude:search" content="slopindex, an open index for choosing an AI language model. A visitor picks where prompts may go (any API, attested enclave, own hardware), licence, one or more devices, context and measured speed, and gets a ranked table where every value links to its source. A chart compares models from every maker by score and release date, price or memory, against families the visitor chooses. Visitors pick one of 13 themes, from watercolour and solarpunk to cyberpunk and a green terminal, each bright or dark, with a robot holding a bowl of slop at the top. Similar to an LLM leaderboard or model picker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="layout.css">
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="looks.css">
+<script>{const r=document.documentElement,q=new URLSearchParams(location.search),l=q.get('look');if(l)r.dataset.look=l;try{const s=localStorage;if(l){s.slopindex_look=l;q.delete('look');history.replaceState(null,'',(q+''?'?'+q:location.pathname)+location.hash)}else if(s.slopindex_look)r.dataset.look=s.slopindex_look;if(s.slopindex_mode)r.dataset.theme=s.slopindex_mode}catch{}}</script>
 </head><body>
+<div id="top"><div id="scene"></div><h1>slopindex</h1>
+<details id="wear"><summary>Theme: <span id="look-now"></span></summary><div></div></details></div>
 <div class="band"><div class="in">
-<header><h1>slopindex</h1><a href="#compare">Compare</a><a href="#find">Models</a><a href="#enclaves">Confidential hosts</a><a href="#tests">Estimates</a><a href="#files">Files</a></header>
+<header><a href="#compare">Compare</a><a href="#find">Models</a><a href="#enclaves">Confidential hosts</a><a href="#tests">Estimates</a><a href="#files">Files</a></header>
 <div id="scale"></div>
 </div></div>
 
@@ -85,4 +89,4 @@ checked = 2026-12-28</pre></div>
 </div></footer>
 
 <script type="application/json" id="data">/*DATA*/</script>
-<script type="module" src="app.js"></script><script type="module" src="chart.js"></script></body></html>
+<script type="module" src="look.js"></script><script type="module" src="app.js"></script><script type="module" src="chart.js"></script></body></html>

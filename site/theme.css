@@ -19,11 +19,14 @@
   --series-1: light-dark(#257de0, #338ced); /* the three families in the chart */
   --series-2: light-dark(#f47230, #e76624);
   --series-3: light-dark(#00b894, #00a888);
+  --sign: var(--ink); /* the title in the picture */
+  --glow: none; /* its text-shadow */
   --inv: light-dark(#121314, #eceded); /* pressed button */
   --invink: light-dark(#fff, #141517);
 
   /* type */
   --font: Geist, system-ui, sans-serif;
+  --display: var(--font); /* headings */
   --mono: "Geist Mono", ui-monospace, monospace;
   --text: 16px;
   --text-m: 15px;

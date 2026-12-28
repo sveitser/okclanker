@@ -138,4 +138,4 @@ combo($('find-m'),{typed:true,current:()=>S.model,shown:()=>bySlug.get(S.model)?
  pick:k=>{pin=bySlug.get(k);S.model=k;hover=null;if(pin.date.slice(0,4)<S.since){$('since').value=S.since=pin.date.slice(0,4);dress()}keep();draw()}});
 $('by').addEventListener('change',e=>judge(e.target.value));
 onChange(()=>{load();if(!S.model)pin=auto();hover=null;$('by').value=by().id;dress();draw();tables()});
-$('by').innerHTML=options();picks();tables();new ResizeObserver(draw).observe($('plot'));
+$('by').innerHTML=options();picks();tables();new ResizeObserver(draw).observe($('plot'));addEventListener('look',()=>draw());
