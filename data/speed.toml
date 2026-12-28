@@ -1,0 +1,92 @@
+# How speeds are estimated where nobody has measured. docs/speed.md explains the formula and the tests.
+source = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks"
+
+[[output]]
+backend = "cuda"
+moe = true
+efficiency = 0.87
+layer_ms = 0.04
+token_ms = 1
+low = 0.59
+high = 1.22
+# held out by device: 81% of 103 measurements on 36 devices fall between low and high
+
+[[output]]
+backend = "metal"
+moe = true
+efficiency = 0.87
+layer_ms = 0.2
+token_ms = 1
+low = 0.72
+high = 1.24
+# held out by device: 81% of 130 measurements on 48 devices fall between low and high
+
+[[output]]
+backend = "rocm"
+moe = false
+efficiency = 0.75
+layer_ms = 0
+token_ms = 1
+low = 0.65
+high = 1.2
+# held out by device: 89% of 19 measurements on 16 devices fall between low and high
+
+[[prompt]]
+generation = "M1"
+low = 89.2
+high = 112
+# 80% of 25 measurements
+
+[[prompt]]
+generation = "M2"
+low = 90
+high = 124
+# 85% of 26 measurements
+
+[[prompt]]
+generation = "M3"
+low = 104
+high = 128
+# 86% of 21 measurements
+
+[[prompt]]
+generation = "M4"
+low = 127
+high = 153
+# 88% of 17 measurements
+
+[[prompt]]
+generation = "RTX 30"
+low = 2.73
+high = 4.12
+# 83% of 29 measurements
+
+[[prompt]]
+generation = "RTX 40"
+low = 3.46
+high = 5.89
+# 85% of 39 measurements
+
+[[prompt]]
+generation = "RTX 50"
+low = 2.67
+high = 5.72
+# 81% of 31 measurements
+
+[[prompt]]
+generation = "RX 6000"
+low = 1.89
+high = 3.39
+# 88% of 16 measurements
+
+[[prompt]]
+generation = "RX 7000"
+low = 2.77
+high = 3.87
+# 100% of 8 measurements
+
+[[prompt]]
+generation = "RX 9000"
+low = 5.38
+high = 8.31
+# 100% of 4 measurements

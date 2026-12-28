@@ -40,6 +40,7 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
     provide { std.sys.Host } {
         let devices = load("data", "devices.toml")?
         let hosts = load("data", "hosts.toml")?
+        let speed = load("data", "speed.toml")?
         let models = load_dir("data", "models")?
         let runs = load_dir("data", "runs")?
 
@@ -48,6 +49,7 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
         let model_ids = [m.value.get_str("id") ?? "" for m in models]
         let problems = check_list(devices, "device")
         problems.append_move(check_list(hosts, "host"))
+        problems.append_move(check_speed(speed))
         for m in models { problems.append_move(check_model(m, host_ids)) }
         for r in runs { problems.append_move(check_run(r, model_ids, device_ids)) }
         if problems.len() > 0 {
@@ -55,7 +57,7 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
             return 1
         }
 
-        let json = "{\"models\":${array(models)},\"runs\":${array(runs)},\"devices\":${list(devices, "device")},\"hosts\":${list(hosts, "host")}}"
+        let json = "{\"models\":${array(models)},\"runs\":${array(runs)},\"devices\":${list(devices, "device")},\"hosts\":${list(hosts, "host")},\"speed\":${toml.encode_json(speed.value, false)}}"
         let page = std.text.replace(std.sys.Fs.read_text("site/index.html")?, "/*DATA*/", script_safe(json))
         std.sys.Fs.make_dir_all("out")?
         std.sys.write_text("out/index.html", page)?

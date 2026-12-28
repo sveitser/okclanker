@@ -13,7 +13,7 @@
 
 ## Rules
 
-- No value without a source and the date it was checked. No estimates: an unmeasured speed is shown as "–".
+- No value without a source and the date it was checked. The one exception is speed: where nobody has measured it, a range marked "estimate" is shown if the formula in [speed.md](speed.md) was tested for that case, otherwise "–".
 - Scores from different benchmarks are never merged into one number.
 - A licence is `closed`, `open` (weights available, restricted) or `free` (MIT, Apache 2.0).
 - Standard prices only. Batch, flex, spot, priority and fast tiers are left out.

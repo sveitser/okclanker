@@ -7,6 +7,13 @@ licence_url = "https://ai.google.dev/gemma/docs/gemma_4_license"
 tier = "free"
 checked = 2026-12-28
 
+[size]
+params_b = 11.96
+active_b = 11.96
+layers = 48
+source = "https://huggingface.co/google/gemma-4-12B-it/blob/main/config.json"
+prompt_estimate = true
+
 [[framework]]
 name = "vLLM"
 url = "https://recipes.vllm.ai/google/gemma-4-12B-it"

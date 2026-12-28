@@ -84,6 +84,10 @@ pub fn check_model(d: Doc, hosts: Vec<str>) -> Vec<Problem> {
             need_text(d, t, "$key.", ["source"], mut out)
         }
     }
+    if v.get_table("size") is .Some(size) {
+        need_text(d, size, "size.", ["source"], mut out)
+        need_numbers(d, size, "size.", ["params_b", "active_b", "layers"], mut out)
+    }
     if v.get_table("api") is .Some(api) {
         need_text(d, api, "api.", ["source"], mut out)
         for o in api.get_array("offer") ?? [] {
@@ -147,11 +151,34 @@ pub fn check_list(d: Doc, key: str) -> Vec<Problem> {
     links(d, d.value, mut out)
     for item in d.value.get_array(key) ?? [] {
         need_text(d, item, "$key.", ["id", "name", "url"], mut out)
-        if key == "device" { need_numbers(d, item, "device.", ["memory_gb"], mut out) }
+        if key == "device" {
+            need_numbers(d, item, "device.", ["memory_gb"], mut out)
+            if item.get("bandwidth_gb_s") is .Some(_) {
+                need_text(d, item, "device.", ["backend", "bandwidth_url"], mut out)
+                need_numbers(d, item, "device.", ["bandwidth_gb_s"], mut out)
+            }
+            if item.get("generation") is .Some(_) { need_numbers(d, item, "device.", ["gpu_cores"], mut out) }
+        }
         if key == "host" {
             need_text(d, item, "host.", ["attestation", "attestation_url", "source"], mut out)
             need_date(d, item, "host.", mut out)
         }
+    }
+    out
+}
+
+/// `speed.toml`: the constants behind the speed estimates, and how far off they were.
+pub fn check_speed(d: Doc) -> Vec<Problem> {
+    let out: Vec<Problem> = []
+    links(d, d.value, mut out)
+    need_text(d, d.value, "", ["source"], mut out)
+    for o in d.value.get_array("output") ?? [] {
+        need_text(d, o, "output.", ["backend"], mut out)
+        need_numbers(d, o, "output.", ["efficiency", "layer_ms", "token_ms", "low", "high"], mut out)
+    }
+    for p in d.value.get_array("prompt") ?? [] {
+        need_text(d, p, "prompt.", ["generation"], mut out)
+        need_numbers(d, p, "prompt.", ["low", "high"], mut out)
     }
     out
 }

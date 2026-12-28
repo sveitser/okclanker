@@ -45,7 +45,7 @@ select,.combo input,.search input{width:100%;height:var(--control);font:var(--te
 table{width:100%;border-collapse:collapse;margin-top:18px;font-size:var(--text-m)}th{font-weight:400;font-size:var(--text-s);color:var(--mute);text-align:left;padding:8px 14px 8px 0;vertical-align:bottom}
 td{border-top:var(--rule) solid var(--line);padding:12px 14px 12px 0;vertical-align:top;line-height:1.35}td small{display:block;color:var(--mute);font-size:var(--text-s)}td small.same{display:inline}td b{font-weight:var(--bold)}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}.meter{display:block;height:var(--bar);background:var(--track);margin-top:7px;border-radius:var(--bar-radius);max-width:150px}.meter i{display:block;width:var(--w);height:100%;background:var(--dot);border-radius:var(--bar-radius)}
-.meter+.num{display:inline-block;margin-top:9px}
+.est{color:var(--guess);font-style:italic}.meter+.num{display:inline-block;margin-top:9px}
 tr:first-child .meter.s i{background:var(--hot)}
 details summary{cursor:pointer;min-height:30px;font-size:var(--text-s);text-decoration:underline;text-underline-offset:3px}details ul{margin:4px 0 0;padding:0;list-style:none;font-size:var(--text-s)}
 .st{white-space:nowrap}.st::before{content:attr(data-i);display:inline-block;width:1.3em}

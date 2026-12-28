@@ -40,6 +40,16 @@ test "a build may have only a file size, but a score needs its memory and source
     assert scored == ["build.source is missing", "build.gpu_gb must be a number", "build.unified_gb must be a number"]
 }
 
+test "a bandwidth needs its source" {
+    let list = "[[device]]\nid = \"d\"\nname = \"D\"\nurl = \"https://d.example\"\nmemory_gb = 8\nbandwidth_gb_s = 100\nbackend = \"cuda\"\n"
+    assert messages(check_list(doc("devices.toml", list)?, "device")) == ["device.bandwidth_url is missing"]
+}
+
+test "an estimate needs its error range" {
+    let text = "source = \"https://d.example\"\n[[output]]\nbackend = \"cuda\"\nefficiency = 0.8\nlayer_ms = 0\ntoken_ms = 1\nlow = 0.7\n"
+    assert messages(check_speed(doc("speed.toml", text)?)) == ["output.high must be a number"]
+}
+
 test "data cannot close its script element" {
     assert script_safe("\"</script>\"") == "\"<\\/script>\""
 }

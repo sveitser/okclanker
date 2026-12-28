@@ -13,6 +13,7 @@
   --under: light-dark(#9a9da3, #6a6f76); /* link underline */
   --track: light-dark(#d5d7da, #2a2d31); /* empty part of a bar */
   --dot: light-dark(#121314, #eceded); /* dots and bars */
+  --guess: light-dark(#55585d, #a3a7ad); /* estimated numbers */
   --hot: #ff4f00; /* the selected or best one */
   --inv: light-dark(#121314, #eceded); /* pressed button */
   --invink: light-dark(#fff, #141517);

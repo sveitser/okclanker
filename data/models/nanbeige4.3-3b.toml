@@ -8,6 +8,13 @@ tier = "free"
 context_gb = 47.24
 checked = 2026-12-28
 
+[size]
+params_b = 4.17
+active_b = 6.81
+# 22 layers, run twice per token
+layers = 44
+source = "https://huggingface.co/Nanbeige/Nanbeige4.3-3B/blob/main/config.json"
+
 [[build]]
 name = "Q8_0"
 by = "Nanbeige"

@@ -4,6 +4,11 @@ name = "RTX 3060 12 GB"
 memory_gb = 12
 kind = "gpu"
 url = "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3060-3060ti/"
+backend = "cuda"
+bandwidth_gb_s = 360
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 30"
+gpu_cores = 3584
 
 [[device]]
 id = "rtx-5060-ti-16gb"
@@ -11,6 +16,11 @@ name = "RTX 5060 Ti 16 GB"
 memory_gb = 16
 kind = "gpu"
 url = "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5060-family/"
+backend = "cuda"
+bandwidth_gb_s = 448
+bandwidth_url = "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+generation = "RTX 50"
+gpu_cores = 4608
 
 [[device]]
 id = "rx-9070-xt"
@@ -18,6 +28,11 @@ name = "RX 9070 XT 16 GB"
 memory_gb = 16
 kind = "gpu"
 url = "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html"
+backend = "rocm"
+bandwidth_gb_s = 640
+bandwidth_url = "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070xt.html"
+generation = "RX 9000"
+gpu_cores = 4096
 
 [[device]]
 id = "rtx-5080"
@@ -25,6 +40,11 @@ name = "RTX 5080 16 GB"
 memory_gb = 16
 kind = "gpu"
 url = "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5080/"
+backend = "cuda"
+bandwidth_gb_s = 960
+bandwidth_url = "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+generation = "RTX 50"
+gpu_cores = 10752
 
 [[device]]
 id = "rtx-3090"
@@ -32,6 +52,11 @@ name = "RTX 3090 24 GB"
 memory_gb = 24
 kind = "gpu"
 url = "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3090-3090ti/"
+backend = "cuda"
+bandwidth_gb_s = 936
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 30"
+gpu_cores = 10496
 
 [[device]]
 id = "rtx-4090"
@@ -39,6 +64,11 @@ name = "RTX 4090 24 GB"
 memory_gb = 24
 kind = "gpu"
 url = "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4090/"
+backend = "cuda"
+bandwidth_gb_s = 1008
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 40"
+gpu_cores = 16384
 
 [[device]]
 id = "rx-7900-xtx"
@@ -46,6 +76,11 @@ name = "RX 7900 XTX 24 GB"
 memory_gb = 24
 kind = "gpu"
 url = "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xtx.html"
+backend = "rocm"
+bandwidth_gb_s = 960
+bandwidth_url = "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xtx.html"
+generation = "RX 7000"
+gpu_cores = 6144
 
 [[device]]
 id = "rtx-5090"
@@ -53,6 +88,11 @@ name = "RTX 5090 32 GB"
 memory_gb = 32
 kind = "gpu"
 url = "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/"
+backend = "cuda"
+bandwidth_gb_s = 1792
+bandwidth_url = "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+generation = "RTX 50"
+gpu_cores = 21760
 
 [[device]]
 id = "rtx-pro-6000"
@@ -60,6 +100,11 @@ name = "RTX PRO 6000 96 GB"
 memory_gb = 96
 kind = "gpu"
 url = "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-6000/"
+backend = "cuda"
+bandwidth_gb_s = 1792
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 50"
+gpu_cores = 24064
 
 [[device]]
 id = "mac-mini-m2-pro-32gb"
@@ -67,6 +112,12 @@ name = "Mac mini M2 Pro 32 GB"
 memory_gb = 32
 kind = "mac"
 url = "https://support.apple.com/en-us/111837"
+backend = "metal"
+bandwidth_gb_s = 200
+bandwidth_url = "https://support.apple.com/en-us/111837"
+generation = "M2"
+gpu_cores = 16
+gpu_cores_max = 19
 
 [[device]]
 id = "mac-mini-m6-32gb"
@@ -74,6 +125,11 @@ name = "Mac mini M6 32 GB"
 memory_gb = 32
 kind = "mac"
 url = "https://www.apple.com/mac-mini/specs/"
+backend = "metal"
+bandwidth_gb_s = 170
+bandwidth_url = "https://www.apple.com/mac-mini/specs/"
+generation = "M6"
+gpu_cores = 12
 
 [[device]]
 id = "mac-mini-m4-pro-48gb"
@@ -81,6 +137,12 @@ name = "Mac mini M4 Pro 48 GB"
 memory_gb = 48
 kind = "mac"
 url = "https://support.apple.com/en-us/121555"
+backend = "metal"
+bandwidth_gb_s = 273
+bandwidth_url = "https://support.apple.com/en-us/121555"
+generation = "M4"
+gpu_cores = 16
+gpu_cores_max = 20
 
 [[device]]
 id = "mac-mini-m5-pro-48gb"
@@ -88,6 +150,12 @@ name = "Mac mini M5 Pro 48 GB"
 memory_gb = 48
 kind = "mac"
 url = "https://www.apple.com/mac-mini/specs/"
+backend = "metal"
+bandwidth_gb_s = 307
+bandwidth_url = "https://www.apple.com/mac-mini/specs/"
+generation = "M5"
+gpu_cores = 16
+gpu_cores_max = 20
 
 [[device]]
 id = "mac-studio-m5-max"
@@ -95,6 +163,11 @@ name = "Mac Studio M5 Max 128 GB"
 memory_gb = 128
 kind = "mac"
 url = "https://www.apple.com/mac-studio/specs/"
+backend = "metal"
+bandwidth_gb_s = 614
+bandwidth_url = "https://www.apple.com/mac-studio/specs/"
+generation = "M5"
+gpu_cores = 40
 
 [[device]]
 id = "mac-studio-m5-ultra"
@@ -102,6 +175,12 @@ name = "Mac Studio M5 Ultra 512 GB"
 memory_gb = 512
 kind = "mac"
 url = "https://www.apple.com/mac-studio/specs/"
+backend = "metal"
+bandwidth_gb_s = 1200
+bandwidth_url = "https://www.apple.com/mac-studio/specs/"
+generation = "M5"
+gpu_cores = 64
+gpu_cores_max = 80
 
 [[device]]
 id = "dgx-spark"
@@ -109,6 +188,11 @@ name = "DGX Spark 128 GB"
 memory_gb = 128
 kind = "unified"
 url = "https://www.nvidia.com/en-us/products/workstations/dgx-spark/"
+backend = "cuda"
+bandwidth_gb_s = 273
+bandwidth_url = "https://www.nvidia.com/en-us/products/workstations/dgx-spark/"
+generation = "RTX 50"
+gpu_cores = 6144
 
 [[device]]
 id = "ryzen-ai-max-395"
@@ -116,6 +200,9 @@ name = "Ryzen AI Max+ 395 128 GB"
 memory_gb = 128
 kind = "unified"
 url = "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html"
+backend = "rocm"
+bandwidth_gb_s = 256
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
 
 [[device]]
 id = "rtx-3050-6gb"
@@ -123,6 +210,11 @@ name = "RTX 3050 6 GB"
 memory_gb = 6
 kind = "gpu"
 url = "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3050/"
+backend = "cuda"
+bandwidth_gb_s = 168
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 30"
+gpu_cores = 2304
 
 [[device]]
 id = "rtx-4050-laptop"
@@ -130,6 +222,11 @@ name = "RTX 4050 Laptop 6 GB"
 memory_gb = 6
 kind = "gpu"
 url = "https://www.nvidia.com/en-us/geforce/laptops/compare/"
+backend = "cuda"
+bandwidth_gb_s = 192
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 40"
+gpu_cores = 2560
 
 [[device]]
 id = "rtx-3050-8gb"
@@ -137,6 +234,11 @@ name = "RTX 3050 8 GB"
 memory_gb = 8
 kind = "gpu"
 url = "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3050/"
+backend = "cuda"
+bandwidth_gb_s = 224
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 30"
+gpu_cores = 2560
 
 [[device]]
 id = "rtx-3060-ti"
@@ -144,6 +246,11 @@ name = "RTX 3060 Ti 8 GB"
 memory_gb = 8
 kind = "gpu"
 url = "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3060-3060ti/"
+backend = "cuda"
+bandwidth_gb_s = 448
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 30"
+gpu_cores = 4864
 
 [[device]]
 id = "rtx-3070"
@@ -151,6 +258,11 @@ name = "RTX 3070 8 GB"
 memory_gb = 8
 kind = "gpu"
 url = "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3070-3070ti/"
+backend = "cuda"
+bandwidth_gb_s = 448
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 30"
+gpu_cores = 5888
 
 [[device]]
 id = "rtx-4060"
@@ -158,6 +270,11 @@ name = "RTX 4060 8 GB"
 memory_gb = 8
 kind = "gpu"
 url = "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4060-4060ti/"
+backend = "cuda"
+bandwidth_gb_s = 272
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 40"
+gpu_cores = 3072
 
 [[device]]
 id = "rtx-4060-laptop"
@@ -165,6 +282,11 @@ name = "RTX 4060 Laptop 8 GB"
 memory_gb = 8
 kind = "gpu"
 url = "https://www.nvidia.com/en-us/geforce/laptops/compare/"
+backend = "cuda"
+bandwidth_gb_s = 256
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 40"
+gpu_cores = 3072
 
 [[device]]
 id = "rtx-4060-ti-8gb"
@@ -172,6 +294,11 @@ name = "RTX 4060 Ti 8 GB"
 memory_gb = 8
 kind = "gpu"
 url = "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4060-4060ti/"
+backend = "cuda"
+bandwidth_gb_s = 288
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 40"
+gpu_cores = 4352
 
 [[device]]
 id = "rtx-5050"
@@ -179,6 +306,11 @@ name = "RTX 5050 8 GB"
 memory_gb = 8
 kind = "gpu"
 url = "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5050/"
+backend = "cuda"
+bandwidth_gb_s = 320
+bandwidth_url = "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+generation = "RTX 50"
+gpu_cores = 2560
 
 [[device]]
 id = "rtx-5060"
@@ -186,6 +318,11 @@ name = "RTX 5060 8 GB"
 memory_gb = 8
 kind = "gpu"
 url = "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5060-family/"
+backend = "cuda"
+bandwidth_gb_s = 448
+bandwidth_url = "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+generation = "RTX 50"
+gpu_cores = 3840
 
 [[device]]
 id = "rtx-5060-laptop"
@@ -193,6 +330,11 @@ name = "RTX 5060 Laptop 8 GB"
 memory_gb = 8
 kind = "gpu"
 url = "https://www.nvidia.com/en-us/geforce/laptops/compare/"
+backend = "cuda"
+bandwidth_gb_s = 384
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 50"
+gpu_cores = 3328
 
 [[device]]
 id = "rtx-5060-ti-8gb"
@@ -200,6 +342,11 @@ name = "RTX 5060 Ti 8 GB"
 memory_gb = 8
 kind = "gpu"
 url = "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5060-family/"
+backend = "cuda"
+bandwidth_gb_s = 448
+bandwidth_url = "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+generation = "RTX 50"
+gpu_cores = 4608
 
 [[device]]
 id = "rx-6600"
@@ -207,6 +354,11 @@ name = "RX 6600 8 GB"
 memory_gb = 8
 kind = "gpu"
 url = "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6600.html"
+backend = "rocm"
+bandwidth_gb_s = 224
+bandwidth_url = "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6600.html"
+generation = "RX 6000"
+gpu_cores = 1792
 
 [[device]]
 id = "rx-7600"
@@ -214,6 +366,11 @@ name = "RX 7600 8 GB"
 memory_gb = 8
 kind = "gpu"
 url = "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7600.html"
+backend = "rocm"
+bandwidth_gb_s = 288
+bandwidth_url = "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7600.html"
+generation = "RX 7000"
+gpu_cores = 2048
 
 [[device]]
 id = "rtx-3080-10gb"
@@ -221,6 +378,11 @@ name = "RTX 3080 10 GB"
 memory_gb = 10
 kind = "gpu"
 url = "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3080-3080ti/"
+backend = "cuda"
+bandwidth_gb_s = 760
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 30"
+gpu_cores = 8704
 
 [[device]]
 id = "rtx-4070"
@@ -228,6 +390,11 @@ name = "RTX 4070 12 GB"
 memory_gb = 12
 kind = "gpu"
 url = "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4070-family/"
+backend = "cuda"
+bandwidth_gb_s = 504
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 40"
+gpu_cores = 5888
 
 [[device]]
 id = "rtx-5070"
@@ -235,6 +402,11 @@ name = "RTX 5070 12 GB"
 memory_gb = 12
 kind = "gpu"
 url = "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5070-family/"
+backend = "cuda"
+bandwidth_gb_s = 672
+bandwidth_url = "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+generation = "RTX 50"
+gpu_cores = 6144
 
 [[device]]
 id = "rx-6700-xt"
@@ -242,6 +414,11 @@ name = "RX 6700 XT 12 GB"
 memory_gb = 12
 kind = "gpu"
 url = "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6700-xt.html"
+backend = "rocm"
+bandwidth_gb_s = 384
+bandwidth_url = "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6700-xt.html"
+generation = "RX 6000"
+gpu_cores = 2560
 
 [[device]]
 id = "rx-7700-xt"
@@ -249,6 +426,11 @@ name = "RX 7700 XT 12 GB"
 memory_gb = 12
 kind = "gpu"
 url = "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7700-xt.html"
+backend = "rocm"
+bandwidth_gb_s = 432
+bandwidth_url = "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7700-xt.html"
+generation = "RX 7000"
+gpu_cores = 3456
 
 [[device]]
 id = "rtx-4060-ti-16gb"
@@ -256,6 +438,11 @@ name = "RTX 4060 Ti 16 GB"
 memory_gb = 16
 kind = "gpu"
 url = "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4060-4060ti/"
+backend = "cuda"
+bandwidth_gb_s = 288
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 40"
+gpu_cores = 4352
 
 [[device]]
 id = "rtx-4070-ti-super"
@@ -263,6 +450,11 @@ name = "RTX 4070 Ti SUPER 16 GB"
 memory_gb = 16
 kind = "gpu"
 url = "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4070-family/"
+backend = "cuda"
+bandwidth_gb_s = 672
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 40"
+gpu_cores = 8448
 
 [[device]]
 id = "rtx-5070-ti"
@@ -270,6 +462,11 @@ name = "RTX 5070 Ti 16 GB"
 memory_gb = 16
 kind = "gpu"
 url = "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5070-family/"
+backend = "cuda"
+bandwidth_gb_s = 896
+bandwidth_url = "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+generation = "RTX 50"
+gpu_cores = 8960
 
 [[device]]
 id = "rx-7600-xt"
@@ -277,6 +474,11 @@ name = "RX 7600 XT 16 GB"
 memory_gb = 16
 kind = "gpu"
 url = "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7600-xt.html"
+backend = "rocm"
+bandwidth_gb_s = 288
+bandwidth_url = "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7600-xt.html"
+generation = "RX 7000"
+gpu_cores = 2048
 
 [[device]]
 id = "rx-7800-xt"
@@ -284,6 +486,11 @@ name = "RX 7800 XT 16 GB"
 memory_gb = 16
 kind = "gpu"
 url = "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7800-xt.html"
+backend = "rocm"
+bandwidth_gb_s = 624
+bandwidth_url = "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7800-xt.html"
+generation = "RX 7000"
+gpu_cores = 3840
 
 [[device]]
 id = "rx-9060-xt-16gb"
@@ -291,6 +498,11 @@ name = "RX 9060 XT 16 GB"
 memory_gb = 16
 kind = "gpu"
 url = "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9060xt.html"
+backend = "rocm"
+bandwidth_gb_s = 320
+bandwidth_url = "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9060xt.html"
+generation = "RX 9000"
+gpu_cores = 2048
 
 [[device]]
 id = "mac-mini-m6-16gb"
@@ -298,6 +510,11 @@ name = "Mac mini M6 16 GB"
 memory_gb = 16
 kind = "mac"
 url = "https://www.apple.com/mac-mini/specs/"
+backend = "metal"
+bandwidth_gb_s = 153
+bandwidth_url = "https://www.apple.com/mac-mini/specs/"
+generation = "M6"
+gpu_cores = 12
 
 [[device]]
 id = "mac-mini-m6-24gb"
@@ -305,6 +522,11 @@ name = "Mac mini M6 24 GB"
 memory_gb = 24
 kind = "mac"
 url = "https://www.apple.com/mac-mini/specs/"
+backend = "metal"
+bandwidth_gb_s = 170
+bandwidth_url = "https://www.apple.com/mac-mini/specs/"
+generation = "M6"
+gpu_cores = 12
 
 [[device]]
 id = "macbook-neo-a18-pro-8gb"
@@ -312,6 +534,11 @@ name = "MacBook Neo A18 Pro 8 GB"
 memory_gb = 8
 kind = "mac"
 url = "https://www.apple.com/macbook-neo/specs/"
+backend = "metal"
+bandwidth_gb_s = 60
+bandwidth_url = "https://www.apple.com/macbook-neo/specs/"
+generation = "A18"
+gpu_cores = 5
 
 [[device]]
 id = "macbook-air-m1-8gb"
@@ -319,6 +546,12 @@ name = "MacBook Air M1 8 GB"
 memory_gb = 8
 kind = "mac"
 url = "https://support.apple.com/en-us/111883"
+backend = "metal"
+bandwidth_gb_s = 68
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "M1"
+gpu_cores = 7
+gpu_cores_max = 8
 
 [[device]]
 id = "macbook-air-m1-16gb"
@@ -326,6 +559,12 @@ name = "MacBook Air M1 16 GB"
 memory_gb = 16
 kind = "mac"
 url = "https://support.apple.com/en-us/111883"
+backend = "metal"
+bandwidth_gb_s = 68
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "M1"
+gpu_cores = 7
+gpu_cores_max = 8
 
 [[device]]
 id = "macbook-air-m2-8gb"
@@ -333,6 +572,12 @@ name = "MacBook Air M2 8 GB"
 memory_gb = 8
 kind = "mac"
 url = "https://support.apple.com/en-us/111867"
+backend = "metal"
+bandwidth_gb_s = 100
+bandwidth_url = "https://support.apple.com/en-us/111867"
+generation = "M2"
+gpu_cores = 8
+gpu_cores_max = 10
 
 [[device]]
 id = "macbook-air-m2-16gb"
@@ -340,6 +585,12 @@ name = "MacBook Air M2 16 GB"
 memory_gb = 16
 kind = "mac"
 url = "https://support.apple.com/en-us/111867"
+backend = "metal"
+bandwidth_gb_s = 100
+bandwidth_url = "https://support.apple.com/en-us/111867"
+generation = "M2"
+gpu_cores = 8
+gpu_cores_max = 10
 
 [[device]]
 id = "macbook-air-m2-24gb"
@@ -347,6 +598,12 @@ name = "MacBook Air M2 24 GB"
 memory_gb = 24
 kind = "mac"
 url = "https://support.apple.com/en-us/111867"
+backend = "metal"
+bandwidth_gb_s = 100
+bandwidth_url = "https://support.apple.com/en-us/111867"
+generation = "M2"
+gpu_cores = 8
+gpu_cores_max = 10
 
 [[device]]
 id = "macbook-air-m3-8gb"
@@ -354,6 +611,12 @@ name = "MacBook Air M3 8 GB"
 memory_gb = 8
 kind = "mac"
 url = "https://support.apple.com/en-us/118551"
+backend = "metal"
+bandwidth_gb_s = 100
+bandwidth_url = "https://support.apple.com/en-us/118551"
+generation = "M3"
+gpu_cores = 8
+gpu_cores_max = 10
 
 [[device]]
 id = "macbook-air-m3-16gb"
@@ -361,6 +624,12 @@ name = "MacBook Air M3 16 GB"
 memory_gb = 16
 kind = "mac"
 url = "https://support.apple.com/en-us/118551"
+backend = "metal"
+bandwidth_gb_s = 100
+bandwidth_url = "https://support.apple.com/en-us/118551"
+generation = "M3"
+gpu_cores = 8
+gpu_cores_max = 10
 
 [[device]]
 id = "macbook-air-m3-24gb"
@@ -368,6 +637,12 @@ name = "MacBook Air M3 24 GB"
 memory_gb = 24
 kind = "mac"
 url = "https://support.apple.com/en-us/118551"
+backend = "metal"
+bandwidth_gb_s = 100
+bandwidth_url = "https://support.apple.com/en-us/118551"
+generation = "M3"
+gpu_cores = 8
+gpu_cores_max = 10
 
 [[device]]
 id = "macbook-air-m4-16gb"
@@ -375,6 +650,12 @@ name = "MacBook Air M4 16 GB"
 memory_gb = 16
 kind = "mac"
 url = "https://support.apple.com/en-us/122209"
+backend = "metal"
+bandwidth_gb_s = 120
+bandwidth_url = "https://support.apple.com/en-us/122209"
+generation = "M4"
+gpu_cores = 8
+gpu_cores_max = 10
 
 [[device]]
 id = "macbook-air-m4-24gb"
@@ -382,6 +663,12 @@ name = "MacBook Air M4 24 GB"
 memory_gb = 24
 kind = "mac"
 url = "https://support.apple.com/en-us/122209"
+backend = "metal"
+bandwidth_gb_s = 120
+bandwidth_url = "https://support.apple.com/en-us/122209"
+generation = "M4"
+gpu_cores = 8
+gpu_cores_max = 10
 
 [[device]]
 id = "macbook-air-m4-32gb"
@@ -389,6 +676,12 @@ name = "MacBook Air M4 32 GB"
 memory_gb = 32
 kind = "mac"
 url = "https://support.apple.com/en-us/122209"
+backend = "metal"
+bandwidth_gb_s = 120
+bandwidth_url = "https://support.apple.com/en-us/122209"
+generation = "M4"
+gpu_cores = 8
+gpu_cores_max = 10
 
 [[device]]
 id = "macbook-air-m5-16gb"
@@ -396,6 +689,12 @@ name = "MacBook Air M5 16 GB"
 memory_gb = 16
 kind = "mac"
 url = "https://support.apple.com/en-us/126320"
+backend = "metal"
+bandwidth_gb_s = 153
+bandwidth_url = "https://support.apple.com/en-us/126320"
+generation = "M5"
+gpu_cores = 8
+gpu_cores_max = 10
 
 [[device]]
 id = "macbook-air-m5-24gb"
@@ -403,6 +702,12 @@ name = "MacBook Air M5 24 GB"
 memory_gb = 24
 kind = "mac"
 url = "https://support.apple.com/en-us/126320"
+backend = "metal"
+bandwidth_gb_s = 153
+bandwidth_url = "https://support.apple.com/en-us/126320"
+generation = "M5"
+gpu_cores = 8
+gpu_cores_max = 10
 
 [[device]]
 id = "macbook-air-m5-32gb"
@@ -410,6 +715,12 @@ name = "MacBook Air M5 32 GB"
 memory_gb = 32
 kind = "mac"
 url = "https://support.apple.com/en-us/126320"
+backend = "metal"
+bandwidth_gb_s = 153
+bandwidth_url = "https://support.apple.com/en-us/126320"
+generation = "M5"
+gpu_cores = 8
+gpu_cores_max = 10
 
 [[device]]
 id = "macbook-pro-m1-8gb"
@@ -417,6 +728,11 @@ name = "MacBook Pro M1 8 GB"
 memory_gb = 8
 kind = "mac"
 url = "https://support.apple.com/en-us/111893"
+backend = "metal"
+bandwidth_gb_s = 68
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "M1"
+gpu_cores = 8
 
 [[device]]
 id = "macbook-pro-m1-16gb"
@@ -424,6 +740,11 @@ name = "MacBook Pro M1 16 GB"
 memory_gb = 16
 kind = "mac"
 url = "https://support.apple.com/en-us/111893"
+backend = "metal"
+bandwidth_gb_s = 68
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "M1"
+gpu_cores = 8
 
 [[device]]
 id = "macbook-pro-m1-pro-16gb"
@@ -431,6 +752,12 @@ name = "MacBook Pro M1 Pro 16 GB"
 memory_gb = 16
 kind = "mac"
 url = "https://support.apple.com/en-us/111902"
+backend = "metal"
+bandwidth_gb_s = 200
+bandwidth_url = "https://support.apple.com/en-us/111902"
+generation = "M1"
+gpu_cores = 14
+gpu_cores_max = 16
 
 [[device]]
 id = "macbook-pro-m1-pro-32gb"
@@ -438,6 +765,12 @@ name = "MacBook Pro M1 Pro 32 GB"
 memory_gb = 32
 kind = "mac"
 url = "https://support.apple.com/en-us/111902"
+backend = "metal"
+bandwidth_gb_s = 200
+bandwidth_url = "https://support.apple.com/en-us/111902"
+generation = "M1"
+gpu_cores = 14
+gpu_cores_max = 16
 
 [[device]]
 id = "macbook-pro-m1-max-32gb"
@@ -445,6 +778,12 @@ name = "MacBook Pro M1 Max 32 GB"
 memory_gb = 32
 kind = "mac"
 url = "https://support.apple.com/en-us/111902"
+backend = "metal"
+bandwidth_gb_s = 400
+bandwidth_url = "https://support.apple.com/en-us/111902"
+generation = "M1"
+gpu_cores = 24
+gpu_cores_max = 32
 
 [[device]]
 id = "macbook-pro-m1-max-64gb"
@@ -452,6 +791,12 @@ name = "MacBook Pro M1 Max 64 GB"
 memory_gb = 64
 kind = "mac"
 url = "https://support.apple.com/en-us/111902"
+backend = "metal"
+bandwidth_gb_s = 400
+bandwidth_url = "https://support.apple.com/en-us/111902"
+generation = "M1"
+gpu_cores = 24
+gpu_cores_max = 32
 
 [[device]]
 id = "macbook-pro-m2-8gb"
@@ -459,6 +804,11 @@ name = "MacBook Pro M2 8 GB"
 memory_gb = 8
 kind = "mac"
 url = "https://support.apple.com/en-us/111869"
+backend = "metal"
+bandwidth_gb_s = 100
+bandwidth_url = "https://support.apple.com/en-us/111869"
+generation = "M2"
+gpu_cores = 10
 
 [[device]]
 id = "macbook-pro-m2-16gb"
@@ -466,6 +816,11 @@ name = "MacBook Pro M2 16 GB"
 memory_gb = 16
 kind = "mac"
 url = "https://support.apple.com/en-us/111869"
+backend = "metal"
+bandwidth_gb_s = 100
+bandwidth_url = "https://support.apple.com/en-us/111869"
+generation = "M2"
+gpu_cores = 10
 
 [[device]]
 id = "macbook-pro-m2-24gb"
@@ -473,6 +828,11 @@ name = "MacBook Pro M2 24 GB"
 memory_gb = 24
 kind = "mac"
 url = "https://support.apple.com/en-us/111869"
+backend = "metal"
+bandwidth_gb_s = 100
+bandwidth_url = "https://support.apple.com/en-us/111869"
+generation = "M2"
+gpu_cores = 10
 
 [[device]]
 id = "macbook-pro-m2-pro-16gb"
@@ -480,6 +840,12 @@ name = "MacBook Pro M2 Pro 16 GB"
 memory_gb = 16
 kind = "mac"
 url = "https://support.apple.com/en-us/111340"
+backend = "metal"
+bandwidth_gb_s = 200
+bandwidth_url = "https://support.apple.com/en-us/111340"
+generation = "M2"
+gpu_cores = 16
+gpu_cores_max = 19
 
 [[device]]
 id = "macbook-pro-m2-pro-32gb"
@@ -487,6 +853,12 @@ name = "MacBook Pro M2 Pro 32 GB"
 memory_gb = 32
 kind = "mac"
 url = "https://support.apple.com/en-us/111340"
+backend = "metal"
+bandwidth_gb_s = 200
+bandwidth_url = "https://support.apple.com/en-us/111340"
+generation = "M2"
+gpu_cores = 16
+gpu_cores_max = 19
 
 [[device]]
 id = "macbook-pro-m2-max-32gb"
@@ -494,6 +866,12 @@ name = "MacBook Pro M2 Max 32 GB"
 memory_gb = 32
 kind = "mac"
 url = "https://support.apple.com/en-us/111340"
+backend = "metal"
+bandwidth_gb_s = 400
+bandwidth_url = "https://support.apple.com/en-us/111340"
+generation = "M2"
+gpu_cores = 30
+gpu_cores_max = 38
 
 [[device]]
 id = "macbook-pro-m2-max-64gb"
@@ -501,6 +879,12 @@ name = "MacBook Pro M2 Max 64 GB"
 memory_gb = 64
 kind = "mac"
 url = "https://support.apple.com/en-us/111340"
+backend = "metal"
+bandwidth_gb_s = 400
+bandwidth_url = "https://support.apple.com/en-us/111340"
+generation = "M2"
+gpu_cores = 30
+gpu_cores_max = 38
 
 [[device]]
 id = "macbook-pro-m2-max-96gb"
@@ -508,6 +892,11 @@ name = "MacBook Pro M2 Max 96 GB"
 memory_gb = 96
 kind = "mac"
 url = "https://support.apple.com/en-us/111340"
+backend = "metal"
+bandwidth_gb_s = 400
+bandwidth_url = "https://support.apple.com/en-us/111340"
+generation = "M2"
+gpu_cores = 38
 
 [[device]]
 id = "macbook-pro-m3-8gb"
@@ -515,6 +904,11 @@ name = "MacBook Pro M3 8 GB"
 memory_gb = 8
 kind = "mac"
 url = "https://support.apple.com/en-us/117735"
+backend = "metal"
+bandwidth_gb_s = 100
+bandwidth_url = "https://support.apple.com/en-us/117735"
+generation = "M3"
+gpu_cores = 10
 
 [[device]]
 id = "macbook-pro-m3-16gb"
@@ -522,6 +916,11 @@ name = "MacBook Pro M3 16 GB"
 memory_gb = 16
 kind = "mac"
 url = "https://support.apple.com/en-us/117735"
+backend = "metal"
+bandwidth_gb_s = 100
+bandwidth_url = "https://support.apple.com/en-us/117735"
+generation = "M3"
+gpu_cores = 10
 
 [[device]]
 id = "macbook-pro-m3-24gb"
@@ -529,6 +928,11 @@ name = "MacBook Pro M3 24 GB"
 memory_gb = 24
 kind = "mac"
 url = "https://support.apple.com/en-us/117735"
+backend = "metal"
+bandwidth_gb_s = 100
+bandwidth_url = "https://support.apple.com/en-us/117735"
+generation = "M3"
+gpu_cores = 10
 
 [[device]]
 id = "macbook-pro-m3-pro-18gb"
@@ -536,6 +940,12 @@ name = "MacBook Pro M3 Pro 18 GB"
 memory_gb = 18
 kind = "mac"
 url = "https://support.apple.com/en-us/117736"
+backend = "metal"
+bandwidth_gb_s = 150
+bandwidth_url = "https://support.apple.com/en-us/117736"
+generation = "M3"
+gpu_cores = 14
+gpu_cores_max = 18
 
 [[device]]
 id = "macbook-pro-m3-pro-36gb"
@@ -543,6 +953,12 @@ name = "MacBook Pro M3 Pro 36 GB"
 memory_gb = 36
 kind = "mac"
 url = "https://support.apple.com/en-us/117736"
+backend = "metal"
+bandwidth_gb_s = 150
+bandwidth_url = "https://support.apple.com/en-us/117736"
+generation = "M3"
+gpu_cores = 14
+gpu_cores_max = 18
 
 [[device]]
 id = "macbook-pro-m3-max-36gb"
@@ -550,6 +966,11 @@ name = "MacBook Pro M3 Max 36 GB"
 memory_gb = 36
 kind = "mac"
 url = "https://support.apple.com/en-us/117736"
+backend = "metal"
+bandwidth_gb_s = 300
+bandwidth_url = "https://support.apple.com/en-us/117736"
+generation = "M3"
+gpu_cores = 30
 
 [[device]]
 id = "macbook-pro-m3-max-48gb"
@@ -557,6 +978,11 @@ name = "MacBook Pro M3 Max 48 GB"
 memory_gb = 48
 kind = "mac"
 url = "https://support.apple.com/en-us/117736"
+backend = "metal"
+bandwidth_gb_s = 400
+bandwidth_url = "https://support.apple.com/en-us/117736"
+generation = "M3"
+gpu_cores = 40
 
 [[device]]
 id = "macbook-pro-m3-max-64gb"
@@ -564,6 +990,11 @@ name = "MacBook Pro M3 Max 64 GB"
 memory_gb = 64
 kind = "mac"
 url = "https://support.apple.com/en-us/117736"
+backend = "metal"
+bandwidth_gb_s = 400
+bandwidth_url = "https://support.apple.com/en-us/117736"
+generation = "M3"
+gpu_cores = 40
 
 [[device]]
 id = "macbook-pro-m3-max-96gb"
@@ -571,6 +1002,11 @@ name = "MacBook Pro M3 Max 96 GB"
 memory_gb = 96
 kind = "mac"
 url = "https://support.apple.com/en-us/117736"
+backend = "metal"
+bandwidth_gb_s = 300
+bandwidth_url = "https://support.apple.com/en-us/117736"
+generation = "M3"
+gpu_cores = 30
 
 [[device]]
 id = "macbook-pro-m3-max-128gb"
@@ -578,6 +1014,11 @@ name = "MacBook Pro M3 Max 128 GB"
 memory_gb = 128
 kind = "mac"
 url = "https://support.apple.com/en-us/117736"
+backend = "metal"
+bandwidth_gb_s = 400
+bandwidth_url = "https://support.apple.com/en-us/117736"
+generation = "M3"
+gpu_cores = 40
 
 [[device]]
 id = "macbook-pro-m4-16gb"
@@ -585,6 +1026,11 @@ name = "MacBook Pro M4 16 GB"
 memory_gb = 16
 kind = "mac"
 url = "https://support.apple.com/en-us/121552"
+backend = "metal"
+bandwidth_gb_s = 120
+bandwidth_url = "https://support.apple.com/en-us/121552"
+generation = "M4"
+gpu_cores = 10
 
 [[device]]
 id = "macbook-pro-m4-24gb"
@@ -592,6 +1038,11 @@ name = "MacBook Pro M4 24 GB"
 memory_gb = 24
 kind = "mac"
 url = "https://support.apple.com/en-us/121552"
+backend = "metal"
+bandwidth_gb_s = 120
+bandwidth_url = "https://support.apple.com/en-us/121552"
+generation = "M4"
+gpu_cores = 10
 
 [[device]]
 id = "macbook-pro-m4-32gb"
@@ -599,6 +1050,11 @@ name = "MacBook Pro M4 32 GB"
 memory_gb = 32
 kind = "mac"
 url = "https://support.apple.com/en-us/121552"
+backend = "metal"
+bandwidth_gb_s = 120
+bandwidth_url = "https://support.apple.com/en-us/121552"
+generation = "M4"
+gpu_cores = 10
 
 [[device]]
 id = "macbook-pro-m4-pro-24gb"
@@ -606,6 +1062,12 @@ name = "MacBook Pro M4 Pro 24 GB"
 memory_gb = 24
 kind = "mac"
 url = "https://support.apple.com/en-us/121553"
+backend = "metal"
+bandwidth_gb_s = 273
+bandwidth_url = "https://support.apple.com/en-us/121553"
+generation = "M4"
+gpu_cores = 16
+gpu_cores_max = 20
 
 [[device]]
 id = "macbook-pro-m4-pro-48gb"
@@ -613,6 +1075,12 @@ name = "MacBook Pro M4 Pro 48 GB"
 memory_gb = 48
 kind = "mac"
 url = "https://support.apple.com/en-us/121553"
+backend = "metal"
+bandwidth_gb_s = 273
+bandwidth_url = "https://support.apple.com/en-us/121553"
+generation = "M4"
+gpu_cores = 16
+gpu_cores_max = 20
 
 [[device]]
 id = "macbook-pro-m4-max-36gb"
@@ -620,6 +1088,11 @@ name = "MacBook Pro M4 Max 36 GB"
 memory_gb = 36
 kind = "mac"
 url = "https://support.apple.com/en-us/121553"
+backend = "metal"
+bandwidth_gb_s = 410
+bandwidth_url = "https://support.apple.com/en-us/121553"
+generation = "M4"
+gpu_cores = 32
 
 [[device]]
 id = "macbook-pro-m4-max-48gb"
@@ -627,6 +1100,11 @@ name = "MacBook Pro M4 Max 48 GB"
 memory_gb = 48
 kind = "mac"
 url = "https://support.apple.com/en-us/121553"
+backend = "metal"
+bandwidth_gb_s = 546
+bandwidth_url = "https://support.apple.com/en-us/121553"
+generation = "M4"
+gpu_cores = 40
 
 [[device]]
 id = "macbook-pro-m4-max-64gb"
@@ -634,6 +1112,11 @@ name = "MacBook Pro M4 Max 64 GB"
 memory_gb = 64
 kind = "mac"
 url = "https://support.apple.com/en-us/121553"
+backend = "metal"
+bandwidth_gb_s = 546
+bandwidth_url = "https://support.apple.com/en-us/121553"
+generation = "M4"
+gpu_cores = 40
 
 [[device]]
 id = "macbook-pro-m4-max-128gb"
@@ -641,6 +1124,11 @@ name = "MacBook Pro M4 Max 128 GB"
 memory_gb = 128
 kind = "mac"
 url = "https://support.apple.com/en-us/121553"
+backend = "metal"
+bandwidth_gb_s = 546
+bandwidth_url = "https://support.apple.com/en-us/121553"
+generation = "M4"
+gpu_cores = 40
 
 [[device]]
 id = "macbook-pro-m5-16gb"
@@ -648,6 +1136,11 @@ name = "MacBook Pro M5 16 GB"
 memory_gb = 16
 kind = "mac"
 url = "https://support.apple.com/en-us/125405"
+backend = "metal"
+bandwidth_gb_s = 153
+bandwidth_url = "https://support.apple.com/en-us/125405"
+generation = "M5"
+gpu_cores = 10
 
 [[device]]
 id = "macbook-pro-m5-24gb"
@@ -655,6 +1148,11 @@ name = "MacBook Pro M5 24 GB"
 memory_gb = 24
 kind = "mac"
 url = "https://support.apple.com/en-us/125405"
+backend = "metal"
+bandwidth_gb_s = 153
+bandwidth_url = "https://support.apple.com/en-us/125405"
+generation = "M5"
+gpu_cores = 10
 
 [[device]]
 id = "macbook-pro-m5-32gb"
@@ -662,6 +1160,11 @@ name = "MacBook Pro M5 32 GB"
 memory_gb = 32
 kind = "mac"
 url = "https://support.apple.com/en-us/125405"
+backend = "metal"
+bandwidth_gb_s = 153
+bandwidth_url = "https://support.apple.com/en-us/125405"
+generation = "M5"
+gpu_cores = 10
 
 [[device]]
 id = "macbook-pro-m5-pro-24gb"
@@ -669,6 +1172,12 @@ name = "MacBook Pro M5 Pro 24 GB"
 memory_gb = 24
 kind = "mac"
 url = "https://support.apple.com/en-us/126318"
+backend = "metal"
+bandwidth_gb_s = 307
+bandwidth_url = "https://support.apple.com/en-us/126318"
+generation = "M5"
+gpu_cores = 16
+gpu_cores_max = 20
 
 [[device]]
 id = "macbook-pro-m5-pro-48gb"
@@ -676,6 +1185,12 @@ name = "MacBook Pro M5 Pro 48 GB"
 memory_gb = 48
 kind = "mac"
 url = "https://support.apple.com/en-us/126318"
+backend = "metal"
+bandwidth_gb_s = 307
+bandwidth_url = "https://support.apple.com/en-us/126318"
+generation = "M5"
+gpu_cores = 16
+gpu_cores_max = 20
 
 [[device]]
 id = "macbook-pro-m5-pro-64gb"
@@ -683,6 +1198,12 @@ name = "MacBook Pro M5 Pro 64 GB"
 memory_gb = 64
 kind = "mac"
 url = "https://support.apple.com/en-us/126318"
+backend = "metal"
+bandwidth_gb_s = 307
+bandwidth_url = "https://support.apple.com/en-us/126318"
+generation = "M5"
+gpu_cores = 16
+gpu_cores_max = 20
 
 [[device]]
 id = "macbook-pro-m5-max-36gb"
@@ -690,6 +1211,11 @@ name = "MacBook Pro M5 Max 36 GB"
 memory_gb = 36
 kind = "mac"
 url = "https://support.apple.com/en-us/126318"
+backend = "metal"
+bandwidth_gb_s = 460
+bandwidth_url = "https://support.apple.com/en-us/126318"
+generation = "M5"
+gpu_cores = 32
 
 [[device]]
 id = "macbook-pro-m5-max-48gb"
@@ -697,6 +1223,11 @@ name = "MacBook Pro M5 Max 48 GB"
 memory_gb = 48
 kind = "mac"
 url = "https://support.apple.com/en-us/126318"
+backend = "metal"
+bandwidth_gb_s = 614
+bandwidth_url = "https://support.apple.com/en-us/126318"
+generation = "M5"
+gpu_cores = 40
 
 [[device]]
 id = "macbook-pro-m5-max-64gb"
@@ -704,6 +1235,11 @@ name = "MacBook Pro M5 Max 64 GB"
 memory_gb = 64
 kind = "mac"
 url = "https://support.apple.com/en-us/126318"
+backend = "metal"
+bandwidth_gb_s = 614
+bandwidth_url = "https://support.apple.com/en-us/126318"
+generation = "M5"
+gpu_cores = 40
 
 [[device]]
 id = "macbook-pro-m5-max-128gb"
@@ -711,6 +1247,11 @@ name = "MacBook Pro M5 Max 128 GB"
 memory_gb = 128
 kind = "mac"
 url = "https://support.apple.com/en-us/126318"
+backend = "metal"
+bandwidth_gb_s = 614
+bandwidth_url = "https://support.apple.com/en-us/126318"
+generation = "M5"
+gpu_cores = 40
 
 [[device]]
 id = "macbook-pro-m6-16gb"
@@ -718,6 +1259,11 @@ name = "MacBook Pro M6 16 GB"
 memory_gb = 16
 kind = "mac"
 url = "https://support.apple.com/en-us/148300"
+backend = "metal"
+bandwidth_gb_s = 153
+bandwidth_url = "https://support.apple.com/en-us/148300"
+generation = "M6"
+gpu_cores = 12
 
 [[device]]
 id = "macbook-pro-m6-24gb"
@@ -725,6 +1271,11 @@ name = "MacBook Pro M6 24 GB"
 memory_gb = 24
 kind = "mac"
 url = "https://support.apple.com/en-us/148300"
+backend = "metal"
+bandwidth_gb_s = 170
+bandwidth_url = "https://support.apple.com/en-us/148300"
+generation = "M6"
+gpu_cores = 12
 
 [[device]]
 id = "macbook-pro-m6-32gb"
@@ -732,6 +1283,11 @@ name = "MacBook Pro M6 32 GB"
 memory_gb = 32
 kind = "mac"
 url = "https://support.apple.com/en-us/148300"
+backend = "metal"
+bandwidth_gb_s = 170
+bandwidth_url = "https://support.apple.com/en-us/148300"
+generation = "M6"
+gpu_cores = 12
 
 [[device]]
 id = "rtx-3070-ti"
@@ -739,6 +1295,11 @@ name = "RTX 3070 Ti 8 GB"
 memory_gb = 8
 kind = "gpu"
 url = "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3070-3070ti/"
+backend = "cuda"
+bandwidth_gb_s = 608
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 30"
+gpu_cores = 6144
 
 [[device]]
 id = "rtx-3080-12gb"
@@ -746,6 +1307,11 @@ name = "RTX 3080 12 GB"
 memory_gb = 12
 kind = "gpu"
 url = "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3080-3080ti/"
+backend = "cuda"
+bandwidth_gb_s = 912
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 30"
+gpu_cores = 8960
 
 [[device]]
 id = "rtx-3080-ti"
@@ -753,6 +1319,11 @@ name = "RTX 3080 Ti 12 GB"
 memory_gb = 12
 kind = "gpu"
 url = "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3080-3080ti/"
+backend = "cuda"
+bandwidth_gb_s = 912
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 30"
+gpu_cores = 10240
 
 [[device]]
 id = "rtx-4070-super"
@@ -760,6 +1331,11 @@ name = "RTX 4070 SUPER 12 GB"
 memory_gb = 12
 kind = "gpu"
 url = "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4070-family/"
+backend = "cuda"
+bandwidth_gb_s = 504
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 40"
+gpu_cores = 7168
 
 [[device]]
 id = "rtx-4070-ti"
@@ -767,6 +1343,11 @@ name = "RTX 4070 Ti 12 GB"
 memory_gb = 12
 kind = "gpu"
 url = "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4070-family/"
+backend = "cuda"
+bandwidth_gb_s = 504
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 40"
+gpu_cores = 7680
 
 [[device]]
 id = "rtx-4080"
@@ -774,6 +1355,11 @@ name = "RTX 4080 16 GB"
 memory_gb = 16
 kind = "gpu"
 url = "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4080-family/"
+backend = "cuda"
+bandwidth_gb_s = 717
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 40"
+gpu_cores = 9728
 
 [[device]]
 id = "rtx-4080-super"
@@ -781,3 +1367,8 @@ name = "RTX 4080 SUPER 16 GB"
 memory_gb = 16
 kind = "gpu"
 url = "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4080-family/"
+backend = "cuda"
+bandwidth_gb_s = 736
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 40"
+gpu_cores = 10240

@@ -8,6 +8,13 @@ tier = "free"
 context_gb = 4.3
 checked = 2026-12-28
 
+[size]
+params_b = 26.39
+active_b = 5.4
+# 24 layers, run three times per token
+layers = 72
+source = "https://magnitude.dev/benchmarks"
+
 [eci]
 value = 150.96
 low = 149.25

@@ -8,6 +8,12 @@ tier = "open"
 context_gb = 5.9
 checked = 2026-12-28
 
+[size]
+params_b = 1.73
+active_b = 1.73
+layers = 24
+source = "https://huggingface.co/LiquidAI/LFM3-1.7B/blob/main/config.json"
+
 [[framework]]
 name = "vLLM"
 url = "https://docs.liquid.ai/deployment/gpu-inference/vllm"

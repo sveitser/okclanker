@@ -8,6 +8,13 @@ tier = "free"
 context_gb = 5.6
 checked = 2026-12-28
 
+[size]
+params_b = 56.82
+active_b = 3
+# params_b counts the lookup tables too, as the files do
+layers = 40
+source = "https://magnitude.dev/benchmarks"
+
 [eci]
 value = 150.88
 low = 148.81

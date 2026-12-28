@@ -8,6 +8,12 @@ tier = "free"
 context_gb = 7.5
 checked = 2026-12-28
 
+[size]
+params_b = 39.79
+active_b = 2.5
+layers = 49
+source = "https://huggingface.co/RecursiveSI/flint-v1.1"
+
 [[framework]]
 name = "Ollama"
 url = "https://ollama.com/library/flint"
