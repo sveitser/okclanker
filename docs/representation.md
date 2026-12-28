@@ -46,7 +46,7 @@
 
 - An `[[api.offer]]` with its own `source`, or a `[[confidential]]` or `[[host]]` with a `source` other than confidentialinference.net, is never touched. Use that for providers these sites don't list.
 - `checked` moves only when a value does.
-- `data/speeds.csv` has one row per model, build, engine and device: the median run, the slowest and the fastest. Runs with a draft model get their own row.
+- `data/speeds.csv` has one row per model, build, engine and device: the median run, the slowest and the fastest. Runs with a draft model get their own row. Of Strata, only released versions from its own repository count, and they count as runs with a draft model unless `--drafting off` is given.
 - Left out of it: runs that failed the site's automatic check, more than one request at a time, different cards mixed, part of the model in system RAM or a file larger than the memory, engines not in `engine_name` in `src/speeds.blood`, prompts over 8k tokens, and changed versions of a model ("Uncensored"). Prompt speed is taken from prompts of 1k to 8k tokens only.
 - `data/eci.csv`, `data/benchmarks.csv` and `data/speeds.csv` are not replaced if a tenth of their rows is suddenly missing.
 - Epoch rescales benchmark results from chance to the best possible score. The update undoes that, so the numbers match each benchmark's own page. One below chance shows as chance.

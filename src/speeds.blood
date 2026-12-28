@@ -14,7 +14,7 @@ priv struct Hardware {
 }
 
 @derive(std.Json)
-priv struct Engine { @std.Json(rename: "engineName") name: str, quantization: Option<str> }
+priv struct Engine { @std.Json(rename: "engineName") name: str, @std.Json(rename: "engineVersion") version: Option<str>, @std.Json(rename: "engineRepository") home: Option<str>, quantization: Option<str> }
 
 @derive(std.Json)
 priv struct Flags {
@@ -44,6 +44,7 @@ pub struct Test {
     hardware: Hardware,
     engine: Engine,
     @std.Json(rename: "engineFlags") flags: Option<Flags>,
+    notes: Option<str>,
 }
 
 @derive(std.Json)
@@ -89,10 +90,21 @@ pub struct Speed {
 
 /// Engines anyone can install, by the name LocalMaxxing uses. Runs of others are left out.
 priv fn engine_name(id: str) -> Option<str> {
-    for (from, to) in [("llama.cpp", "llama.cpp"), ("vllm", "vLLM"), ("sglang", "SGLang"), ("mlx", "MLX"), ("exllamav3", "ExLlamaV3"), ("ollama", "Ollama"), ("lmstudio", "LM Studio")] {
+    for (from, to) in [("llama.cpp", "llama.cpp"), ("vllm", "vLLM"), ("strata", "Strata"), ("sglang", "SGLang"), ("mlx", "MLX"), ("exllamav3", "ExLlamaV3"), ("ollama", "Ollama"), ("lmstudio", "LM Studio")] {
         if from == id { return .Some(to.clone()) }
     }
     .None
+}
+
+/// `0.2.28` or `v0.2.28`, but not `xe0.1.40.2.2` or `Windows port`.
+pub fn is_release(version: str) -> bool {
+    let n: u64 = 0
+    for part in std.text.split(try { std.text.strip_prefix(version, "v")?.clone() } catch { NotFound { .. } => version.clone() }, ".") {
+        if part == "" { return false }
+        for b in std.bytes.of_str(part) { if b < '0' || b > '9' { return false } }
+        n += 1
+    }
+    n > 1
 }
 
 /// The first number in a build's name, which is its bits per weight or just below: `UD-Q4_K_XL` is 4.
@@ -165,6 +177,12 @@ priv fn sort_run(t: Test, model: toml.Value, devices: [toml.Value]) -> Option<Sp
         draft = (f.draft ?? false) || (f.mtp ?? false) || any(command, ["--spec", "--draft"])
     }
     let engine = match engine_name(t.engine.name) { .Some(e) => e, .None => return .None }
+    // Strata has many test versions, forks and patched builds, and drafts unless it is told not to.
+    if engine == "Strata" {
+        if !is_release(t.engine.version ?? "") || (t.engine.home ?? "") != "https://github.com/Niko1221/Strata" || any(lower(t.notes ?? ""), ["patch", "fork"]) { return .None }
+        let command = lower(if t.flags is .Some(f) { "${f.command ?? ""} ${f.extra ?? ""}" } else { "" })
+        draft = !any(command, ["--drafting off", "--drafting=off"])
+    }
     let count = t.hardware.count ?? 1
     let (device, memory) = match device_of(t.hardware, count, devices) { .Some(d) => d, .None => return .None }
 
@@ -178,7 +196,9 @@ priv fn sort_run(t: Test, model: toml.Value, devices: [toml.Value]) -> Option<Sp
         let name = b.get_str("name") ?? ""
         let home = std.text.replace(b.get_str("url") ?? "", "https://huggingface.co/", "")
         let same = slug(name) == slug(build) || (std.text.starts_with(home, "${t.model.id}/") && std.text.ends_with(name, " $build"))
-        if !same || (b.get_str("engine") ?? "") != engine { continue }
+        // Strata runs the files made for llama.cpp.
+        let runs_on = b.get_str("engine") ?? ""
+        if !same || (runs_on != engine && !(engine == "Strata" && runs_on == "llama.cpp")) { continue }
         build = name.clone()
         repo = try { std.text.split_once(home, "/blob/")?.before } catch { NotFound { .. } => home.clone() }
         size = number(b, "file_gb") ?? size

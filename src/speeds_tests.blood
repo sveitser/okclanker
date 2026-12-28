@@ -86,3 +86,14 @@ test "the file reads back as it was written, and is not replaced by much less" {
     let none: Vec<Speed> = []
     assert try { apply_speeds(text, none)? } catch { Refused { why } => why } == "0 speeds, was 1"
 }
+
+priv fn on(version: str, flags: str) -> str { run("a", "9", "300", CARD, "\"engineName\":\"strata\",\"engineVersion\":\"$version\",\"engineRepository\":\"https://github.com/Niko1221/Strata\",\"quantization\":\"UD-Q4_K_XL\"", flags) }
+
+test "Strata: released versions only, with drafts unless switched off" {
+    let rows = boiled([on("0.2.28", "")])?
+    assert rows.len() == 1 && rows[0].engine == "Strata" && rows[0].draft && rows[0].repo == "unsloth/M-1-GGUF"
+    assert !boiled([on("v0.2.28", "\"commandSnippet\":\"strata launch --drafting off\"")])?[0].draft
+    assert boiled([std.text.replace(on("0.2.28", ""), "Niko1221", "somebody")])?.len() == 0
+    assert boiled([std.text.replace(on("0.2.28", ""), "\"notes\":\"x\"", "\"notes\":\"with a Patch\"")])?.len() == 0
+    for version in ["xe0.1.40.2.2", "", "Windows port", "0.2.33+nemochonk-sm61"] { assert boiled([on(version, "")])?.len() == 0 }
+}

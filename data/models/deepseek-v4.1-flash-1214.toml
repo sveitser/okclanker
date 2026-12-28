@@ -17,7 +17,7 @@ name = "Ollama"
 url = "https://ollama.com/library/deepseek-v4.1-flash"
 
 [api]
-hosts = 47
+hosts = 48
 source = "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214#providers"
 checked = 2026-12-28
 
@@ -33,6 +33,13 @@ host = "Baidu"
 in = 0.038
 cached_in = 0.0008
 out = 0.15
+
+[[api.offer]]
+host = "Ornn"
+precision = "fp8"
+in = 0.02
+cached_in = 0.006
+out = 0.22
 
 [[api.offer]]
 host = "ModelRun"
@@ -54,12 +61,6 @@ precision = "fp8"
 in = 0.045
 cached_in = 0.002
 out = 0.27
-
-[[api.offer]]
-host = "DekaLLM"
-in = 0.036
-cached_in = 0.005
-out = 0.3
 
 [[confidential]]
 host = "tinfoil"
