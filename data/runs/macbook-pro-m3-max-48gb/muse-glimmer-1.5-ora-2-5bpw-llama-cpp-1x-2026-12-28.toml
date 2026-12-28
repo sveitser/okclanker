@@ -1,0 +1,28 @@
+model = "muse-glimmer-1.5"
+build = "Ora 2.5bpw"
+url = "https://huggingface.co/oracomputing/Muse-Glimmer-1.5-30B-Ora-GGUF"
+engine = "llama.cpp"
+file_gb = 8.88
+speculative = false
+runs = 5
+
+[[device]]
+id = "macbook-pro-m3-max-48gb"
+count = 1
+
+[speed]
+decode_tok_s = 22.7
+low = 21.4
+high = 23.1
+prefill_tok_s = 213
+
+[test]
+prompt_tokens = 3930
+output_tokens = 256
+engine_version = "1.2.0 (build 13368, commit 7b923e6)"
+system = "macOS arm64"
+
+[source]
+name = "slopindex bench"
+url = "https://github.com/sveitser/slopindex/commits/main/data/runs/macbook-pro-m3-max-48gb/muse-glimmer-1.5-ora-2-5bpw-llama-cpp-1x-2026-12-28.toml"
+checked = 2026-12-28
