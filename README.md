@@ -6,12 +6,19 @@ Which model to use, and what it runs on. Every value links to its source.
 
 - `data/`: one TOML file per model and per measured speed
 - `src/`: Blood program that checks `data/` and writes `out/`
+- `bench/`: measures speeds on your computer
 - `site/`: the page. `theme.css` holds colours, type and shapes, `looks.css` the same for each theme, `look.js` the theme picker, `scenes.js` the pictures, `layout.css` placement, `app.js` the filters, `chart.js` the chart, `score.js` what both judge models by, `pick.js` the lists, `fuzzy.js` their text search
 - [`docs/representation.md`](docs/representation.md): how the data is laid out
 
 ## Add a measured speed
 
-Copy a file in `data/runs/<device>/`, change the values, open a pull request. More than one device: one `[[device]]` block per kind, with a `count`.
+```sh
+curl -fsSLO https://sveitser.github.io/slopindex/bench.py && python3 bench.py
+```
+
+It finds your graphics card or Mac, lists the models that fit and that nobody has measured on it, checks the disk, downloads, measures, deletes the download, and offers to open a pull request with the result. It uses the llama.cpp or MLX you have (`--help` for the options). On NixOS, or a Mac with Nix, `nix run github:sveitser/slopindex` brings llama.cpp along; on NixOS the first run compiles it.
+
+By hand: copy a file in `data/runs/<device>/`, change the values, open a pull request. More than one device: one `[[device]]` block per kind, with a `count`.
 
 Or submit it to [LocalMaxxing](https://www.localmaxxing.com): the daily update [picks it up](docs/representation.md#daily-update).
 

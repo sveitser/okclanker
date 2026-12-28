@@ -20,6 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/blood
+      - run: python3 -m unittest discover bench
       - run: blood check
       - run: blood lint
       - run: blood test

@@ -145,6 +145,33 @@ pub fn check_run(d: Doc, models: Vec<str>, devices: Vec<str>) -> Vec<Problem> {
     out
 }
 
+/// Without a draft model, every token reads the active weights once, so memory bandwidth is a hard limit on output.
+pub fn check_possible(d: Doc, models: [Doc], devices: Doc) -> Vec<Problem> {
+    let out: Vec<Problem> = []
+    let v = d.value
+    if v.get_bool("speculative") ?? false { return out }
+    let bandwidth: f64 = 0.0
+    for u in v.get_array("device") ?? [] {
+        for item in devices.value.get_array("device") ?? [] {
+            if item.get_str("id") != u.get_str("id") { continue }
+            // One without a known bandwidth means there is nothing to compare with.
+            match number(item, "bandwidth_gb_s") { .Some(b) => bandwidth += b * (u.get_int("count") ?? 1).to_f64(), .None => return out }
+        }
+    }
+    let speed = match v.get_table("speed") { .Some(s) => number(s, "decode_tok_s") ?? 0.0, .None => return out }
+    let file = number(v, "file_gb") ?? 0.0
+    for m in models {
+        if m.value.get_str("id") != v.get_str("model") { continue }
+        if m.value.get_table("size") is .Some(size) {
+            let read = file * (number(size, "active_b") ?? 0.0) / (number(size, "params_b") ?? 1.0)
+            if read > 0.0 && bandwidth > 0.0 && speed * read > bandwidth * 1.1 {
+                out.push(Problem { path: d.path.clone(), message: "$speed tok/s is more than the memory can deliver (${round_to(bandwidth / read, 0)}); with a draft model, set speculative = true" })
+            }
+        }
+    }
+    out
+}
+
 /// `speeds.csv`: known models on known devices.
 pub fn check_speeds(list: [Speed], models: Vec<str>, devices: Vec<str>) -> Vec<Problem> {
     let out: Vec<Problem> = []

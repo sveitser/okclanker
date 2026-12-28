@@ -186,7 +186,7 @@ gpu_cores_max = 80
 [[device]]
 id = "dgx-spark"
 name = "DGX Spark 128 GB"
-reported_as = ["GB10 Grace Blackwell"]
+reported_as = ["GB10 Grace Blackwell", "GB10"]
 memory_gb = 128
 kind = "unified"
 url = "https://www.nvidia.com/en-us/products/workstations/dgx-spark/"
@@ -199,7 +199,7 @@ gpu_cores = 6144
 [[device]]
 id = "ryzen-ai-max-395"
 name = "Ryzen AI Max+ 395 128 GB"
-reported_as = ["Ryzen AI Max 395+", "Ryzen AI MAX 395 Radeon 8060S", "395"]
+reported_as = ["Ryzen AI Max 395+", "Ryzen AI MAX 395 Radeon 8060S", "395", "Radeon 8060S"]
 memory_gb = 128
 kind = "unified"
 url = "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html"

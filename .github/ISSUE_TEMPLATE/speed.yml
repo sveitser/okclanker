@@ -1,0 +1,15 @@
+name: Add a measured speed
+description: The result of bench/bench.py, or of your own measurement.
+title: "Speed: "
+body:
+  - type: markdown
+    attributes:
+      value: "`curl -fsSLO https://sveitser.github.io/slopindex/bench.py && python3 bench.py` measures and fills this in."
+  - type: textarea
+    id: file
+    attributes:
+      label: File
+      description: In the format of the files in data/runs.
+      render: toml
+    validations:
+      required: true

@@ -65,3 +65,15 @@ test "a family needs a known maker and an id of its own" {
 test "data cannot close its script element" {
     assert script_safe("\"</script>\"") == "\"<\\/script>\""
 }
+
+priv fn run_at(speed: str, draft: str) -> Doc fails { toml.Error } {
+    doc("r.toml", "model = \"m\"\nfile_gb = 10.0\nspeculative = $draft\n[[device]]\nid = \"d\"\ncount = 1\n[speed]\ndecode_tok_s = $speed\n")?
+}
+
+test "more than the memory can deliver is a problem, except with a draft model" {
+    let models = [doc("m.toml", "id = \"m\"\n[size]\nparams_b = 10.0\nactive_b = 10.0\n")?]
+    let devices = doc("d.toml", "[[device]]\nid = \"d\"\nbandwidth_gb_s = 100\n")?
+    assert check_possible(run_at("9.0", "false")?, models, devices).len() == 0
+    assert check_possible(run_at("20.0", "false")?, models, devices).len() == 1
+    assert check_possible(run_at("20.0", "true")?, models, devices).len() == 0
+}

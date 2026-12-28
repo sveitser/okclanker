@@ -101,7 +101,10 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
         problems.append_move(check_list(benchmarks, "benchmark"))
         problems.append_move(check_families(families, [e.org.clone() for e in scores]))
         for m in models { problems.append_move(check_model(m, host_ids)) }
-        for r in runs { problems.append_move(check_run(r, model_ids, device_ids)) }
+        for r in runs {
+            problems.append_move(check_run(r, model_ids, device_ids))
+            problems.append_move(check_possible(r, models, devices))
+        }
         problems.append_move(check_speeds(speeds_found, model_ids, device_ids))
         if problems.len() > 0 {
             for p in problems { std.sys.Stdio.eprintln("data/${p.path}: ${p.message}") }
@@ -118,6 +121,7 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
         for file in ["layout.css", "theme.css", "fuzzy.js", "pick.js", "look.js", "scenes.js", "looks.css", "score.js", "app.js", "chart.js"] {
             std.sys.Fs.write("out/$file", std.sys.Fs.read("site/$file")?)?
         }
+        std.sys.Fs.write("out/bench.py", std.sys.Fs.read("bench/bench.py")?)?
         std.sys.Stdio.write_out("${models.len()} models, ${runs.len()} runs, ${speeds_found.len()} speeds from LocalMaxxing, ${device_ids.len()} devices, ${host_ids.len()} hosts, ${scores.len()} scores, ${results.len()} benchmark results\n")?
         0
     }
