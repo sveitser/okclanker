@@ -11,7 +11,7 @@
 <div id="top"><div id="scene"></div><h1>slopindex</h1>
 <details id="wear"><summary>Theme: <span id="look-now"></span></summary><div></div></details></div>
 <div class="band"><div class="in">
-<header><a href="#compare">Compare</a><a href="#find">Models</a><a href="#enclaves">Confidential hosts</a><a href="#tests">Estimates</a><a href="#files">Files</a></header>
+<header><a class="cp go" href="#measure">Add your benchmark</a><a href="#compare">Compare</a><a href="#find">Models</a><a href="#enclaves">Confidential hosts</a><a href="#tests">Estimates</a></header>
 <div id="scale"></div>
 </div></div>
 
@@ -33,7 +33,14 @@
 <details><summary>All models in the chart</summary><table class="stack"><thead><tr><th>Model</th><th>Maker</th><th>Released</th><th class="by">ECI</th><th>Weights</th></tr></thead><tbody id="every"></tbody></table></details>
 </div></div>
 
-<div class="band panel" id="find"><div class="in">
+<div class="band panel" id="measure"><div class="in">
+<div class="head"><h2>Add your benchmark</h2></div>
+<p class="add">Measures how fast models run on your computer and opens a pull request with the results. Linux and Apple silicon Macs.</p>
+<div class="cmd"><pre id="sh">sh -c "$(curl -fsSL https://sveitser.github.io/slopindex/bench.sh)"</pre><button class="cp" type="button" data-copy="sh">Copy</button></div>
+<p class="small add">Or build it from source: <code>nix run github:sveitser/slopindex</code>, or <a href="https://github.com/sveitser/slopindex#build-it-yourself">without Nix</a>. <a href="https://github.com/sveitser/slopindex#without-the-program">By hand</a> works too.</p>
+</div></div>
+
+<div class="band" id="find"><div class="in">
 <form id="f">
 <fieldset class="seg"><legend>Runs on</legend><div>
 <label><input type="radio" name="route" id="r-any" value="any"><span>Any API</span></label>
@@ -48,9 +55,10 @@
 </form>
 <label class="f search"><span>Search models</span><input type="search" id="q" autocomplete="off" spellcheck="false"></label>
 <div id="out"></div>
+<details><summary>Top 5 as text, to paste into an AI chat</summary><div class="cmd"><pre id="md"></pre><button class="cp" type="button" data-copy="md">Copy</button></div><p class="small add">All data: <a href="index.json">index.json</a></p></details>
 </div></div>
 
-<div class="band" id="enclaves"><div class="in">
+<div class="band panel" id="enclaves"><div class="in">
 <h2>Confidential hosts</h2>
 <table class="stack"><thead><tr><th>Host</th><th>Attestation</th><th>Trust tier</th><th>Hardware</th><th>Models</th></tr></thead><tbody id="prov"></tbody></table>
 <p class="small add">Add <a href="https://github.com/sveitser/slopindex/issues/new?template=confidential-provider.yml">a confidential provider</a> or <a href="https://github.com/sveitser/slopindex/issues/new?template=provider.yml">an API provider</a></p>
@@ -60,32 +68,6 @@
 <h2>Speed estimates against measurements</h2>
 <p class="small add">Off by: the median error when one measurement, one device or one model is left out of the fit. Most models on this page were never in it, so "one model" is the closest to them. <a href="https://github.com/sveitser/slopindex/blob/main/docs/speed.md">Method and limits</a></p>
 <table class="stack"><thead><tr><th>Speed</th><th>Measurements</th><th>Off by, one measurement</th><th>Off by, one device</th><th>Off by, one model</th><th>Error bar</th><th>Unseen models inside the bar</th></tr></thead><tbody id="loo"></tbody></table>
-</div></div>
-
-<div class="band panel" id="files"><div class="in two">
-<div><div class="head"><h2 id="mdurl"></h2><button class="cp" id="copy" type="button">Copy</button></div><pre id="md"></pre></div>
-<div><div class="head"><h2><a href="https://github.com/sveitser/slopindex#add-a-measured-speed">Measure your own</a></h2></div><pre>sh -c "$(curl -fsSL https://sveitser.github.io/slopindex/bench.sh)"
-
-# or built from source
-nix run github:sveitser/slopindex</pre>
-<p class="small"><a href="https://github.com/sveitser/slopindex#build-it-yourself">From source without Nix</a></p>
-<div class="head"><h2><a href="https://github.com/sveitser/slopindex/tree/main/data">data/runs/*.toml</a></h2></div><pre>model = "muse-glimmer-1.5"
-build = "Ora 3.1bpw"
-url = "https://huggingface.co/oracomputing/Muse-Glimmer-1.5-30B-Ora-GGUF"
-engine = "llama.cpp"
-file_gb = 11
-speculative = true
-
-[[device]]
-id = "rtx-4090"
-count = 1
-
-[speed]
-decode_tok_s = 109.2
-
-[source]
-url = "https://huggingface.co/oracomputing/Muse-Glimmer-1.5-30B-Ora-GGUF#speed"
-checked = 2026-12-28</pre></div>
 </div></div>
 
 <footer class="band panel"><div class="in small">

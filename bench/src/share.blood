@@ -124,8 +124,16 @@ priv struct Node { path: str, mode: str, r#type: str, content: str }
 @derive(std.Json)
 priv struct Tree { base_tree: str, tree: Vec<Node> }
 
+/// The branch for these files. The same files always get the same one, so they can't be sent twice.
+pub fn branch_of(list: [Entry]) -> str {
+    let h = std.crypto.Sha256.new()
+    for e in list { h.update(std.bytes.of_str("${e.path}\n${e.text}\n")) }
+    "bench-${field(list[0].text, "id")}-${std.enc.hex_32(h.finish())[0..12]}"
+}
+
 /// Opens one pull request with all files, in one commit, from the person's own account. Gives its address.
-pub fn pull(list: [Entry], cache: str) -> str needs { std.sys.Process, std.sys.Fs, std.sys.Clock } fails { Trouble } {
+/// If these files were sent before, that is the address of the first pull request.
+pub fn pull(list: [Entry], cache: str) -> str needs { std.sys.Process, std.sys.Fs } fails { Trouble } {
     let what = if list.len() == 1 { title(list[0]) } else { "Speeds: ${list.len()} on ${field(list[0].text, "id")}" }
     let me = gh(["api", "user", "--jq", ".login"])?
     let home = REPO.clone()
@@ -133,7 +141,10 @@ pub fn pull(list: [Entry], cache: str) -> str needs { std.sys.Process, std.sys.F
         gh(["repo", "fork", REPO, "--clone=false"])?
         home = "$me/slopindex"
     }
-    let branch = "bench-${field(list[0].text, "id")}-${std.sys.Clock.wall().ns / 1000000000}"
+    let branch = branch_of(list)
+    let owner = std.text.split(home, "/")[0].clone()
+    let before = gh(["api", "repos/$REPO/pulls?state=all&head=$owner:$branch", "--jq", ".[0].html_url // \"\""])?
+    if before != "" { return before }
     let head = gh(["api", "repos/$REPO/commits/main", "--jq", ".sha"])?
     let base = gh(["api", "repos/$REPO/commits/main", "--jq", ".commit.tree.sha"])?
     let body = "$cache/slopindex-bench/tree.json"
@@ -142,6 +153,9 @@ pub fn pull(list: [Entry], cache: str) -> str needs { std.sys.Process, std.sys.F
     defer { std.sys.Fs.remove(body) ?? () }
     let tree = gh(["api", "repos/$home/git/trees", "--input", body.clone(), "--jq", ".sha"])?
     let commit = gh(["api", "repos/$home/git/commits", "-f", "message=$what", "-f", "tree=$tree", "-f", "parents[]=$head", "--jq", ".sha"])?
-    gh(["api", "repos/$home/git/refs", "-f", "ref=refs/heads/$branch", "-f", "sha=$commit"])?
+    // The branch can be there from a try that broke off before the pull request.
+    try { gh(["api", "repos/$home/git/refs", "-f", "ref=refs/heads/$branch", "-f", "sha=$commit"])? } catch {
+        Trouble { why } => if !std.text.contains(why, "already exists") { fail Trouble { why } } else { "" }
+    }
     gh(["pr", "create", "--repo", REPO, "--base", "main", "--head", if home == REPO { branch.clone() } else { "$me:$branch" }, "--title", what, "--body", "Measured with slopindex's benchmark program."])?
 }

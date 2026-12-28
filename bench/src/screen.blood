@@ -33,6 +33,11 @@ pub struct State {
     pub results: Vec<Entry>,
     pub sending: u64,
     pub note: str,
+    /// Results on their way to GitHub. Until an answer is there, nothing else is sent.
+    pub on_way: Vec<Entry>,
+    /// How the last sending went. Stays on the screen.
+    pub sent: str,
+    pub unsent: str,
     /// Printed when the program ends.
     pub links: Vec<str>,
     pub day: str,
@@ -96,8 +101,15 @@ pub fn hear(mut s: State, msg: Msg) {
         .Failed { why } => { s.lines[s.now].over = true; s.lines[s.now].state = why.clone() }
         .Broken { why } => { s.finished = true; s.note = why.clone(); s.step = "" }
         .Idle => { s.finished = true; s.step = "" }
-        .Sent { url } => { s.note = "Open: $url"; s.links.push(url.clone()); s.results = []; s.page = if s.lines.len() > 0 { .Run } else { .Pick } }
-        .Unsent { why } => s.note = why.clone(),
+        .Sent { url } => {
+            s.sent = url.clone()
+            if !s.links.contains(url) { s.links.push(url.clone()) }
+            s.results = [e.clone() for e in s.results if !s.on_way.contains(e)]
+            s.on_way = []
+            s.sending = 0
+            if s.page is .Send && s.results.len() == 0 { s.page = if s.lines.len() > 0 { .Run } else { .Pick } }
+        }
+        .Unsent { why } => { s.unsent = why.clone(); s.on_way = [] }
     }
 }
 
@@ -210,8 +222,9 @@ pub fn press(mut s: State, ev: terminal.Event) -> Do {
         .Send => {
             if moved(s.sending, s.results.len(), ev) is .Some(n) { s.sending = n; return .Redraw }
             if is(ev, terminal.KEY_ESCAPE) || is(ev, 'q') { s.page = if s.lines.len() > 0 { .Run } else { .Pick }; return .Redraw }
+            if s.on_way.len() > 0 { return .Nothing }
             if is(ev, 'i') { return .Issue { at: s.sending } }
-            if is(ev, 'p') { return .Pull }
+            if is(ev, 'p') && s.results.len() > 0 { s.on_way = s.results.clone(); s.sent = ""; s.unsent = ""; return .Pull }
             if is(ev, 'x') { return .Forget { at: s.sending } }
         }
     }
@@ -231,6 +244,9 @@ priv fn hint(mut v: tui.View<Msg>, key: str, what: str) {
 priv fn cell(mut v: tui.View<Msg>, text: str, width: u16, right: bool, pen: tui.InkPen) {
     v.text_untrusted(text, .{ width: .Fixed(width), foreground: pen.foreground, attributes: pen.attributes, align: if right { .End } else { .Start } })
 }
+
+/// Rows the box about sending takes, with the gap above it.
+priv fn boxed(s: State) -> u64 { if s.on_way.len() > 0 || s.unsent != "" || s.sent != "" { 5 } else { 0 } }
 
 /// The rows of `n` that fit in `room`, with the cursor among them.
 pub fn window(at: u64, n: u64, room: u64) -> (u64, u64) {
@@ -265,6 +281,7 @@ pub fn draw(s: State, mut v: tui.View<Msg>) {
             .Send => draw_send(s, mut v),
             _ => draw_pick(s, mut v),
         }
+        draw_sending(s, mut v)
         if s.note != "" { v.text_untrusted(s.note, .{ foreground: t.warn.foreground, wrap: true, width: .Fill }) }
         v.spacer(.Fixed(1), .Fill)
         v.row(tui.Box { width: .Fill, gap: 3 }) { mut v =>
@@ -288,9 +305,22 @@ pub fn draw(s: State, mut v: tui.View<Msg>) {
                     if s.finished { hint(mut v, "esc", "measure more") }
                     hint(mut v, "q", if s.finished { "quit" } else { "stop and clean up" })
                 }
-                .Send => { hint(mut v, "p", if s.results.len() > 1 { "one pull request with all ${s.results.len()}" } else { "pull request with gh" }); hint(mut v, "i", "issue in the browser"); if s.results.len() > 1 { hint(mut v, "↑↓", "next") }; hint(mut v, "x", "discard"); hint(mut v, "esc", "back") }
+                .Send => if s.on_way.len() > 0 { hint(mut v, "esc", "back, it goes on") } else { hint(mut v, "p", if s.results.len() > 1 { "one pull request with all ${s.results.len()}" } else { "pull request with gh" }); hint(mut v, "i", "issue in the browser"); if s.results.len() > 1 { hint(mut v, "↑↓", "next") }; hint(mut v, "x", "discard"); hint(mut v, "esc", "back") }
             }
         }
+    }
+}
+
+/// A box that can't be missed: sending, sent, or not sent.
+priv fn draw_sending(s: State, mut v: tui.View<Msg>) {
+    let t = v.theme()
+    let (mark, text, pen) = if s.on_way.len() > 0 { (tui.kit.spinner_glyph(v.now() / 100_000_000).clone(), "Opening the pull request on GitHub. This takes a few seconds.", t.accent) }
+        else if s.unsent != "" { ("✗", "Not sent, the results are kept. ${s.unsent}", t.danger) }
+        else if s.sent != "" { ("✓", "Sent. Your pull request: ${s.sent}", t.ok) }
+        else { return }
+    v.row(tui.Box { width: .Fill, gap: 1, border: .Rounded, border_color: pen.foreground, padding: .x(1) }) { mut v =>
+        v.text(mark, .{ foreground: pen.foreground, bold: true })
+        v.text_untrusted(text, .{ foreground: pen.foreground, bold: true, wrap: true, width: .Fill })
     }
 }
 
@@ -311,7 +341,7 @@ priv fn draw_pick(s: State, mut v: tui.View<Msg>) {
             cell(mut v, "Expected", 11, true, t.quiet)
             cell(mut v, "Measured", 9, true, t.quiet)
         }
-        let used: u64 = if s.page is .Search || s.query != "" { 13 } else { 11 }
+        let used = (if s.page is .Search || s.query != "" { 13u64 } else { 11 }) + boxed(s)
         let (from, to) = window(s.at, s.list.len(), if v.height().to_u64() > used + 3 { v.height().to_u64() - used } else { 3 })
         for i in from..to {
             let c = s.list[i]
@@ -365,7 +395,7 @@ priv fn draw_run(s: State, mut v: tui.View<Msg>) {
             cell(mut v, "Prompt tok/s", 13, true, t.quiet)
             cell(mut v, "Runs", 6, true, t.quiet)
         }
-        let (from, to) = window(s.now, s.lines.len(), if v.height() > 17 { v.height().to_u64() - 14 } else { 3 })
+        let (from, to) = window(s.now, s.lines.len(), if v.height().to_u64() > 17 + boxed(s) { v.height().to_u64() - 14 - boxed(s) } else { 3 })
         for i in from..to {
             let l = s.lines[i]
             let here = i == s.now && !s.finished
@@ -406,7 +436,7 @@ priv fn draw_send(s: State, mut v: tui.View<Msg>) {
     let r = s.results[s.sending]
     v.text_untrusted("${title(r)}${if s.results.len() > 1 { "  (${s.sending + 1} of ${s.results.len()})" } else { "" }}", .{ bold: true })
     v.text(if s.results.len() > 1 { "Exactly these files become public, from your GitHub account:" } else { "Exactly this file becomes public, from your GitHub account:" }, .{ foreground: t.quiet.foreground })
-    v.col(tui.Box { width: .Fill, border: .Rounded, border_color: t.border, padding: .x(1), clip: true, max_height: if v.height() > 14 { v.height() - 11 } else { 4 } }) { mut v =>
+    v.col(tui.Box { width: .Fill, border: .Rounded, border_color: t.border, padding: .x(1), clip: true, max_height: if v.height().to_u64() > 14 + boxed(s) { v.height() - 11 - boxed(s).to_u16() } else { 4 } }) { mut v =>
         v.text_untrusted(r.path, .{ foreground: t.accent.foreground })
         for line in std.text.lines(r.text) { v.text_untrusted(line, .{ width: .Fill }) }
     }

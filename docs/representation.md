@@ -70,5 +70,5 @@ Artificial Analysis does not allow its data to be republished without a licence,
 
 ## Not built yet
 
-- The per-device text files for agents (`/for/<device>.md`, `/llms.txt`). The page previews them; `index.json` has all the data.
+- Text files for agents (`/for/<device>.md`, `/llms.txt`). The page has the current list as text to copy; `index.json` has all the data.
 - The filters are JavaScript. A trial of the memory calculation in Blood compiled to a 1.9 kB WebAssembly file with the same result, so they can move.

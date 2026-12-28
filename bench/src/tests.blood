@@ -121,7 +121,7 @@ priv fn state(known: bool) -> State {
     let s = State {
         page: if known { .Pick } else { .Devices }, machine: pc([]), catalog: catalog(), devices: [], device: if known { .Some(d[0].clone()) } else { .None }, count: 1,
         engines: [(engines()[0].clone(), "")], engine: 0, free: 100000000000.0, query: "", list: [], at: 0, picked: [], lines: [], now: 0, step: "", done: 0.0, all: 0.0,
-        finished: false, results: [], sending: 0, note: "", links: [], day: "2026-12-28", quick: false,
+        finished: false, results: [], sending: 0, note: "", on_way: [], sent: "", unsent: "", links: [], day: "2026-12-28", quick: false,
     }
     refresh(mut s)
     s
@@ -210,6 +210,30 @@ test "a whole night: all unmeasured ones, one pull request" {
     assert std.text.contains(seen(s), "one pull request with all 2") && press(mut s, key('p')) is .Pull
     hear(mut s, .Sent { url: "https://github.com/x" })
     assert s.results.len() == 0 && s.page == .Run
+}
+
+test "sending: shown at once, only once, and the answer stays" {
+    let s = state(true)
+    let c = s.list[0].clone()
+    s.results.push(result(c))
+    let _ = press(mut s, key('r'))
+    assert press(mut s, key('p')) is .Pull
+    assert std.text.contains(seen(s), "Opening the pull request on GitHub") && !std.text.contains(seen(s), "discard")
+    let keys: Vec<u32> = ['p', 'i', 'x']
+    for k in keys { assert press(mut s, key(k)) is .Nothing }
+    hear(mut s, .Unsent { why: "gh is not signed in" })
+    let _ = press(mut s, key(terminal.KEY_DOWN))
+    assert std.text.contains(seen(s), "Not sent, the results are kept. gh is not signed in") && s.results.len() == 1
+    assert press(mut s, key('p')) is .Pull
+    hear(mut s, .Sent { url: "https://github.com/x/pull/7" })
+    let _ = press(mut s, key(terminal.KEY_DOWN))
+    assert std.text.contains(seen(s), "Sent. Your pull request: https://github.com/x/pull/7") && s.results.len() == 0
+}
+
+test "the same files get the same branch, others another" {
+    let (a, b) = (result(state(true).list[0]), result(state(true).list[1]))
+    assert branch_of([a.clone()]) == branch_of([a.clone()]) && branch_of([a.clone()]) != branch_of([a.clone(), b.clone()])
+    assert std.text.starts_with(branch_of([a.clone()]), "bench-rtx-4090-")
 }
 
 test "forty models on a small screen: the current one is visible" {

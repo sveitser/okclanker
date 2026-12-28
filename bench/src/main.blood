@@ -30,7 +30,7 @@ priv fn option(args: [str], name: str) -> Option<str> {
 }
 
 /// What the screen asks the background for.
-pub enum Task { Measure { order: Order }, Pull { list: Vec<Entry> } }
+pub enum Task { Measure { order: Order }, Pull { list: Vec<Entry> }, Browse { program: str, url: str } }
 
 /// Reads the catalogue and looks at the computer.
 priv fn prepare(args: [str]) -> State needs { std.sys.Process, std.sys.Fs, std.sys.Env, std.sys.Clock } fails { Trouble } {
@@ -64,7 +64,7 @@ priv fn prepare(args: [str]) -> State needs { std.sys.Process, std.sys.Fs, std.s
         page: if found.len() == 1 { .Pick } else { .Devices }, machine: m.clone(), catalog: c,
         devices: found.clone(), device: if found.len() == 1 { .Some(found[0].clone()) } else { .None }, count,
         engines: list, engine, free: room_on_disk, query: "", list: [], at: 0, picked: [],
-        lines: [], now: 0, step: "", done: 0.0, all: 0.0, finished: false, results: kept(m.cache), sending: 0, note: "", links: [], day: day(), quick: given(args, "--quick"),
+        lines: [], now: 0, step: "", done: 0.0, all: 0.0, finished: false, results: kept(m.cache), sending: 0, note: "", on_way: [], sent: "", unsent: "", links: [], day: day(), quick: given(args, "--quick"),
     }
     refresh(mut s)
     s
@@ -132,6 +132,7 @@ priv fn helper(tasks: std.sync.Channel<Task>, inbox: std.sync.Channel<Msg>, wake
         let t = try { tasks.recv()? } catch { std.sync.ChannelClosed { .. } => return }
         match t {
             .Measure { order } => work(order, m, stop, { msg => say(inbox, waker, msg.clone()) }),
+            .Browse { program, url } => { let _ = ask(program, [url.clone()]) }
             .Pull { list } => {
                 let url = try { pull(list, m.cache)? } catch { Trouble { why } => { say(inbox, waker, .Unsent { why }); continue } }
                 for e in list { drop_kept(m.cache, e) }
@@ -142,7 +143,7 @@ priv fn helper(tasks: std.sync.Channel<Task>, inbox: std.sync.Channel<Msg>, wake
 }
 
 /// What a key leads to, beyond the screen.
-priv fn act(mut s: State, d: Do, tasks: std.sync.Channel<Task>) -> tui.Action needs { std.sys.Process, std.sys.Fs, std.sys.Env } {
+priv fn act(mut s: State, d: Do, tasks: std.sync.Channel<Task>) -> tui.Action needs { std.sys.Fs, std.sys.Env } {
     match d {
         .Nothing => .None,
         .Redraw => .Redraw,
@@ -164,8 +165,8 @@ priv fn act(mut s: State, d: Do, tasks: std.sync.Channel<Task>) -> tui.Action ne
             let url = issue(s.results[at])
             let program = if s.machine.system == .Mac { "open" } else { "xdg-open" }
             // Over SSH there is no browser; the link is printed at the end too.
-            if which(program) is .Some(p) { let _ = ask(p, [url.clone()]) }
-            s.links.push(url)
+            if which(program) is .Some(p) { let _ = tasks.try_send(.Browse { program: p.clone(), url: url.clone() }) }
+            if !s.links.contains(url) { s.links.push(url) }
             s.note = "The form opens in the browser, filled in. If not: the link is printed when you quit."
             .Redraw
         }
@@ -177,8 +178,7 @@ priv fn act(mut s: State, d: Do, tasks: std.sync.Channel<Task>) -> tui.Action ne
             .Redraw
         }
         .Pull => {
-            s.note = "Opening the pull request"
-            let _ = tasks.try_send(.Pull { list: s.results.clone() })
+            let _ = tasks.try_send(.Pull { list: s.on_way.clone() })
             .Redraw
         }
     }
@@ -190,6 +190,7 @@ pub fn main() -> u8 {
         if args.len() == 3 && args[0] == "--guard" { stand_guard(args[1], args[2]); return 0 }
         if given(args, "--help") || given(args, "-h") { print(HELP); return 0 }
         let lines = given(args, "--run") || given(args, "--list")
+        if !lines { print("Looking at this computer and fetching the list of models") }
         let state = try { prepare(args)? } catch { Trouble { why } => { print(why); return 1 } }
         if lines { return plain_run(state, args) }
 
@@ -215,12 +216,17 @@ pub fn main() -> u8 {
             )
             stop.store(true, .Release)
             tasks.close()
-            inbox.close()
-            if state.page is .Run && !state.finished { print("Cleaning up") }
+            // The answer from GitHub still has to come in.
+            if state.on_way.len() == 0 { inbox.close() } else { print("Still sending the results to GitHub, a few seconds more") }
+            if state.lines.len() > 0 && !state.finished { print("Cleaning up") }
             std.tasks.Task.join_ok(move t)
         }
         if status != 0 { print("There is no terminal to draw on. bench --help shows how to run without a screen."); return 1 }
         for l in state.lines { if l.ok { print("${l.choice.name} ${l.choice.build}: ${tenth(median([x.out for x in l.samples]))} tok/s output, ${median([x.prompt for x in l.samples]).to_u64()} tok/s prompt") } }
+        loop {
+            match inbox.try_recv() { .Ok(m) => hear(mut state, m), .Err(_) => break }
+        }
+        if state.unsent != "" { print("Not sent: ${state.unsent}") }
         if state.results.len() > 0 && !state.quick { print("${state.results.len()} not sent yet. They are kept for the next start.") }
         for l in state.links { print("\n$l") }
         0
