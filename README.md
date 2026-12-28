@@ -29,14 +29,14 @@ Press `a` to pick everything that fits and that nobody has measured, then Enter.
 The command above downloads a program that [GitHub builds from this repository](.github/workflows/bench.yml). To build it on your own computer, with Nix:
 
 ```sh
-nix run github:sveitser/slopindex
+nix run github:sveitser/okclanker
 ```
 
 Or with [Blood 0.0.25](https://github.com/anomalyco/blood) and Clang (on Linux `lld` too):
 
 ```sh
-git clone https://github.com/sveitser/slopindex
-cd slopindex/bench
+git clone https://github.com/sveitser/okclanker
+cd okclanker/bench
 blood pkg fetch
 blood build --release -o okclanker-bench
 ./okclanker-bench
@@ -50,7 +50,7 @@ Or submit it to [LocalMaxxing](https://www.localmaxxing.com): the daily update [
 
 ## Add a provider
 
-Open an issue: [API provider](https://github.com/sveitser/slopindex/issues/new?template=provider.yml) or [confidential provider](https://github.com/sveitser/slopindex/issues/new?template=confidential-provider.yml). Or open a pull request: an `[[api.offer]]` with a `source` in the model's file, or a `[[host]]` in `data/hosts.toml` and a `[[confidential]]` per model.
+Open an issue: [API provider](https://github.com/sveitser/okclanker/issues/new?template=provider.yml) or [confidential provider](https://github.com/sveitser/okclanker/issues/new?template=confidential-provider.yml). Or open a pull request: an `[[api.offer]]` with a `source` in the model's file, or a `[[host]]` in `data/hosts.toml` and a `[[confidential]]` per model.
 
 Hosts on OpenRouter and confidentialinference.net are [pulled daily](docs/representation.md#daily-update).
 

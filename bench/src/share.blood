@@ -1,7 +1,7 @@
 /// The file a measurement becomes, and the ways to hand it in.
 namespace bench
 
-pub const REPO: str = "sveitser/slopindex"
+pub const REPO: str = "sveitser/okclanker"
 
 priv fn slug(s: str) -> str {
     let out = ""

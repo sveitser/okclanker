@@ -40,7 +40,7 @@ const T=D.speed.test;
 const ASOF=JSON.stringify(D).match(/"checked":"\d{4}-\d\d-\d\d/g).sort().at(-1).slice(-10);
 // offers added by hand come after the daily ones in the file
 for(const m of D.models)m.api?.offer.sort((a,b)=>a.out+3*a.in-b.out-3*b.in);
-const HOW='https://github.com/sveitser/slopindex/blob/main/docs/speed.md';
+const HOW='https://github.com/sveitser/okclanker/blob/main/docs/speed.md';
 const guess=(m,b,f)=>{
  const z=m.size,d=DEV[f.t.id];if(!z||!d?.bandwidth_gb_s||f.ram||b.engine!='llama.cpp'||units()>1)return null;
  const o=D.speed.output.find(o=>o.backend==d.backend&&(o.moe||z.active_b>=z.params_b)),p=z.prompt_estimate&&D.speed.prompt.find(p=>p.generation==d.generation);

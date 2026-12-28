@@ -4,7 +4,7 @@ title: "Speed: "
 body:
   - type: markdown
     attributes:
-      value: The [benchmark program](https://github.com/sveitser/slopindex#add-a-measured-speed) measures and fills this in.
+      value: The [benchmark program](https://github.com/sveitser/okclanker#add-a-measured-speed) measures and fills this in.
   - type: textarea
     id: file
     attributes:

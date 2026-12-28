@@ -255,5 +255,5 @@ test "what a file says, and the form's address holds all of it" {
     assert field(e.text, "model") == "gemma-4-12b" || field(e.text, "model") == "lfm3"
     assert field(e.text, "id") == "rtx-4090" && std.text.contains(title(e), " on 1 x rtx-4090")
     assert encoded("a b&c=\"é\"\n") == "a%20b%26c%3D%22%C3%A9%22%0A"
-    assert std.text.starts_with(issue(e), "https://github.com/sveitser/slopindex/issues/new?template=speed.yml&title=Speed%3A%20")
+    assert std.text.starts_with(issue(e), "https://github.com/sveitser/okclanker/issues/new?template=speed.yml&title=Speed%3A%20")
 }

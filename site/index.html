@@ -37,7 +37,7 @@
 <div class="head"><h2>Add your benchmark</h2></div>
 <p class="add">Measures how fast models run on your computer and opens a pull request with the results. Linux and Apple silicon Macs.</p>
 <div class="cmd"><pre id="sh">sh -c "$(curl -fsSL https://okclanker.app/bench.sh)"</pre><button class="cp" type="button" data-copy="sh">Copy</button></div>
-<p class="small add">Or build it from source: <code>nix run github:sveitser/slopindex</code>, or <a href="https://github.com/sveitser/slopindex#build-it-yourself">without Nix</a>. <a href="https://github.com/sveitser/slopindex#without-the-program">By hand</a> works too.</p>
+<p class="small add">Or build it from source: <code>nix run github:sveitser/okclanker</code>, or <a href="https://github.com/sveitser/okclanker#build-it-yourself">without Nix</a>. <a href="https://github.com/sveitser/okclanker#without-the-program">By hand</a> works too.</p>
 </div></div>
 
 <div class="band" id="find"><div class="in">
@@ -61,12 +61,12 @@
 <div class="band panel" id="enclaves"><div class="in">
 <h2>Confidential hosts</h2>
 <table class="stack"><thead><tr><th>Host</th><th>Attestation</th><th>Trust tier</th><th>Hardware</th><th>Models</th></tr></thead><tbody id="prov"></tbody></table>
-<p class="small add">Add <a href="https://github.com/sveitser/slopindex/issues/new?template=confidential-provider.yml">a confidential provider</a> or <a href="https://github.com/sveitser/slopindex/issues/new?template=provider.yml">an API provider</a></p>
+<p class="small add">Add <a href="https://github.com/sveitser/okclanker/issues/new?template=confidential-provider.yml">a confidential provider</a> or <a href="https://github.com/sveitser/okclanker/issues/new?template=provider.yml">an API provider</a></p>
 </div></div>
 
 <div class="band" id="tests"><div class="in">
 <h2>Speed estimates against measurements</h2>
-<p class="small add">Off by: the median error when one measurement, one device or one model is left out of the fit. Most models on this page were never in it, so "one model" is the closest to them. <a href="https://github.com/sveitser/slopindex/blob/main/docs/speed.md">Method and limits</a></p>
+<p class="small add">Off by: the median error when one measurement, one device or one model is left out of the fit. Most models on this page were never in it, so "one model" is the closest to them. <a href="https://github.com/sveitser/okclanker/blob/main/docs/speed.md">Method and limits</a></p>
 <table class="stack"><thead><tr><th>Speed</th><th>Measurements</th><th>Off by, one measurement</th><th>Off by, one device</th><th>Off by, one model</th><th>Error bar</th><th>Unseen models inside the bar</th></tr></thead><tbody id="loo"></tbody></table>
 </div></div>
 
