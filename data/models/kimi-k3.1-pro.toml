@@ -32,9 +32,9 @@ out = 4.01
 [[api.offer]]
 host = "Morph"
 precision = "fp8"
-in = 0.846
-cached_in = 0.098
-out = 5.157
+in = 0.811
+cached_in = 0.099
+out = 5.185
 
 [[api.offer]]
 host = "KT"

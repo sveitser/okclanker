@@ -14,6 +14,7 @@
 | Speed estimate | `data/speed.toml`, `[size]` in the model, bandwidth in the device | [the formula and its tests](speed.md) |
 | Confidential host | `data/hosts.toml` | host, attestation result |
 | Measured speed | `data/runs/<device>/<model>-<build>-<engine>.toml` | the measurement |
+| Measured speed, from the users of LocalMaxxing | `data/speeds.csv`, written by the daily update | the median run |
 
 ## Rules
 
@@ -36,6 +37,7 @@
 |---|---|
 | `data/eci.csv`: every model Epoch scores | whole file |
 | `data/benchmarks.csv`: every result on the benchmarks in `data/benchmarks.toml` | `source_name`, the benchmark's name at Epoch |
+| `data/speeds.csv`: speeds from [LocalMaxxing](https://www.localmaxxing.com) | the model's and its builds' Hugging Face repositories; device by name (or `reported_as`) and memory |
 | `[eci]`, `[eci_4bit]` | the model in `source` |
 | `score`, `low`, `high`, `provisional` of a build | `row`, the key on the Local LLM Leaderboard |
 | `[[api.offer]]`: the six cheapest | the model in `[api] source` |
@@ -44,11 +46,13 @@
 
 - An `[[api.offer]]` with its own `source`, or a `[[confidential]]` or `[[host]]` with a `source` other than confidentialinference.net, is never touched. Use that for providers these sites don't list.
 - `checked` moves only when a value does.
-- `data/eci.csv` and `data/benchmarks.csv` are not replaced if a tenth of their rows is suddenly missing.
+- `data/speeds.csv` has one row per model, build, engine and device: the median run, the slowest and the fastest. Runs with a draft model get their own row.
+- Left out of it: runs that failed the site's automatic check, more than one request at a time, different cards mixed, part of the model in system RAM or a file larger than the memory, engines not in `engine_name` in `src/speeds.blood`, prompts over 8k tokens, and changed versions of a model ("Uncensored"). Prompt speed is taken from prompts of 1k to 8k tokens only.
+- `data/eci.csv`, `data/benchmarks.csv` and `data/speeds.csv` are not replaced if a tenth of their rows is suddenly missing.
 - Epoch rescales benchmark results from chance to the best possible score. The update undoes that, so the numbers match each benchmark's own page. One below chance shows as chance.
 - If a source fails, its values stay, the rest is committed, and the run ends red.
 - New models appear in the chart, but get no file of their own. The run's summary lists the ones the sources have and the site doesn't.
-- Speeds, memory figures, licences and devices are not pulled.
+- Speeds in `data/runs/`, memory figures, licences and devices are not pulled.
 
 ## Sources
 
@@ -58,6 +62,8 @@
 | [Hugging Face Local LLM Leaderboard](https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard) | agent score, memory, experts in RAM | none stated |
 | [OpenRouter](https://openrouter.ai/models) | API prices | not checked |
 | [confidentialinference.net](https://confidentialinference.net) | confidential hosts, attestation, prices | none stated |
+| [LocalMaxxing](https://www.localmaxxing.com/en/terms) | measured speeds | public API, no licence stated; users own their runs |
+| [llm-speed](https://llm-speed.com/data) | measured speeds | CC BY 4.0 |
 | [Magnitude](https://magnitude.dev/benchmarks), [Olares](https://www.olares.com/benchmarks/models/muse-glimmer-1.5-30b), [Liquid AI](https://www.liquid.ai/blog/lfm3), Ora model cards | measured speeds | not checked |
 
 Artificial Analysis does not allow its data to be republished without a licence, so it is not used.

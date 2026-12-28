@@ -145,6 +145,17 @@ pub fn check_run(d: Doc, models: Vec<str>, devices: Vec<str>) -> Vec<Problem> {
     out
 }
 
+/// `speeds.csv`: known models on known devices.
+pub fn check_speeds(list: [Speed], models: Vec<str>, devices: Vec<str>) -> Vec<Problem> {
+    let out: Vec<Problem> = []
+    for s in list {
+        if !models.contains(s.model) { out.push(Problem { path: "speeds.csv", message: "model ${s.model} has no file in models/" }) }
+        if !devices.contains(s.device) { out.push(Problem { path: "speeds.csv", message: "device ${s.device} is not in devices.toml" }) }
+        if s.out_run == "" || s.count < 1 { out.push(Problem { path: "speeds.csv", message: "${s.model} on ${s.device} has no run or no device" }) }
+    }
+    out
+}
+
 /// `devices.toml`, `hosts.toml` and `benchmarks.toml`: a list of named things, each with its own page.
 pub fn check_list(d: Doc, key: str) -> Vec<Problem> {
     let out: Vec<Problem> = []

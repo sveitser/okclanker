@@ -22,8 +22,9 @@ name = "SGLang"
 url = "https://cookbook.sglang.io/autoregressive/GLM/GLM-5.3-Flash"
 
 [api]
-hosts = 35
+hosts = 36
 source = "https://openrouter.ai/z-ai/glm-5.3-flash#providers"
+checked = 2026-12-28
 
 [[api.offer]]
 host = "Wafer"

@@ -97,6 +97,7 @@ gpu_cores = 21760
 [[device]]
 id = "rtx-pro-6000"
 name = "RTX PRO 6000 96 GB"
+reported_as = ["RTX PRO 6000 Blackwell Workstation Edition", "RTX PRO 6000 Blackwell"]
 memory_gb = 96
 kind = "gpu"
 url = "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-6000/"
@@ -185,6 +186,7 @@ gpu_cores_max = 80
 [[device]]
 id = "dgx-spark"
 name = "DGX Spark 128 GB"
+reported_as = ["GB10 Grace Blackwell"]
 memory_gb = 128
 kind = "unified"
 url = "https://www.nvidia.com/en-us/products/workstations/dgx-spark/"
@@ -197,6 +199,7 @@ gpu_cores = 6144
 [[device]]
 id = "ryzen-ai-max-395"
 name = "Ryzen AI Max+ 395 128 GB"
+reported_as = ["Ryzen AI Max 395+", "Ryzen AI MAX 395 Radeon 8060S", "395"]
 memory_gb = 128
 kind = "unified"
 url = "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html"
@@ -1372,3 +1375,33 @@ bandwidth_gb_s = 736
 bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
 generation = "RTX 40"
 gpu_cores = 10240
+
+[[device]]
+id = "radeon-ai-pro-r9700"
+name = "Radeon AI Pro R9700 32 GB"
+memory_gb = 32
+kind = "gpu"
+url = "https://www.amd.com/en/products/graphics/workstations/radeon-ai-pro/ai-9000-series/amd-radeon-ai-pro-r9700.html"
+
+[[device]]
+id = "rtx-a6000"
+name = "RTX A6000 48 GB"
+memory_gb = 48
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/products/workstations/rtx-a6000/"
+
+[[device]]
+id = "arc-pro-b65"
+name = "Arc Pro B65 32 GB"
+memory_gb = 32
+kind = "gpu"
+url = "https://www.intel.com/content/www/us/en/newsroom/news/client-computing/arc-pro-b65-super-workstation-graphics.html"
+reported_as = ["Intel Arc Pro B65"]
+
+[[device]]
+id = "arc-pro-b70"
+name = "Arc Pro B70 32 GB"
+memory_gb = 32
+kind = "gpu"
+url = "https://www.intel.com/content/www/us/en/products/sku/245797/intel-arc-pro-b70-graphics/specifications.html"
+reported_as = ["Intel Arc Pro B70"]

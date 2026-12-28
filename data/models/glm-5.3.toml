@@ -49,18 +49,18 @@ in = 0.45
 out = 2.0
 
 [[api.offer]]
-host = "Decart"
-precision = "fp4"
-in = 0.56
-cached_in = 0.1
-out = 1.78
-
-[[api.offer]]
 host = "ModelRun"
 precision = "fp4"
 in = 0.6
 cached_in = 0.1
 out = 1.8
+
+[[api.offer]]
+host = "Doubleword"
+precision = "nvfp4"
+in = 0.54
+cached_in = 0.081
+out = 2.1
 
 [[confidential]]
 host = "tinfoil"

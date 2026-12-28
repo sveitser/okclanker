@@ -1,0 +1,19 @@
+# llm-speed (llm-speed.com), CC BY 4.0: its "chat-long" test, a 3.2k token prompt
+model = "gemma-4-12b"
+build = "QAT Q4_0"
+url = "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf"
+engine = "llama.cpp"
+file_gb = 6.98
+
+[[device]]
+id = "rtx-4090"
+count = 1
+
+[speed]
+decode_tok_s = 86.3
+prefill_tok_s = 1743
+
+[source]
+name = "llm-speed"
+url = "https://llm-speed.com/r/r_jfh0qkngw76"
+checked = 2026-12-28

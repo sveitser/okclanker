@@ -1,0 +1,88 @@
+namespace slopindex
+
+priv fn small() -> toml.Value fails { toml.Error } {
+    toml.parse("id = \"m-1\"\ntier = \"free\"\nurl = \"https://huggingface.co/maker/M-1\"\n[size]\nparams_b = 30.0\n[[build]]\nname = \"UD-Q4_K_XL\"\nengine = \"llama.cpp\"\nurl = \"https://huggingface.co/unsloth/M-1-GGUF/blob/main/m.gguf\"\nfile_gb = 20.0\n[[build]]\nname = \"GSQ-RCO IQ3_S\"\nengine = \"llama.cpp\"\nurl = \"https://huggingface.co/lab/M-1-GSQ-GGUF/blob/main/m.gguf\"\nfile_gb = 12.0\n")?
+}
+
+priv fn cards() -> Vec<toml.Value> fails { toml.Error } {
+    toml.parse("[[device]]\nid = \"rtx-3090\"\nname = \"RTX 3090 24 GB\"\nmemory_gb = 24\n[[device]]\nid = \"rtx-3060-12gb\"\nname = \"RTX 3060 12 GB\"\nmemory_gb = 12\n[[device]]\nid = \"arc-pro-b65\"\nname = \"Arc Pro B65 32 GB\"\nmemory_gb = 32\nreported_as = [\"Intel Arc Pro B65\"]\n")?.get_array("device") ?? []
+}
+
+/// One run: its id, speed and prompt length, then whatever else the test is about.
+priv fn run(id: str, out: str, tokens: str, card: str, engine: str, flags: str) -> str {
+    "{\"id\":\"$id\",\"promptTokens\":$tokens,\"batchSize\":1,\"tokSOut\":$out,\"tokSPrefill\":900,\"verifiedRun\":true,\"createdAt\":\"2026-12-01T10:00:00Z\",\"model\":{\"hfId\":\"maker/M-1\"},\"hardware\":{$card},\"engine\":{$engine},\"engineFlags\":{$flags},\"notes\":\"x\"}"
+}
+
+priv fn boiled(runs: Vec<str>) -> Vec<Speed> fails { Refused, toml.Error } {
+    speeds(parse_tests("{\"speedTests\":[${std.text.join(runs, ",")}],\"total\":1}")?.tests, small()?, cards()?)
+}
+
+priv const CARD: str = "\"gpuName\":\"RTX 3090\",\"gpuCount\":1,\"vramGb\":24"
+priv const LLAMA: str = "\"engineName\":\"llama.cpp\",\"quantization\":\"UD-Q4_K_XL\""
+
+test "bits are the first number in a build's name" {
+    assert bits("UD-Q4_K_XL") == .Some(4.0)
+    assert bits("EXL3 3.05 bpw") == .Some(3.05)
+    assert bits("BF16") == .Some(16.0)
+    assert bits("EXL3") == .None
+}
+
+test "runs that differ only in speed become their median, with a link to that run" {
+    let rows = boiled([run("a", "50", "300", CARD, LLAMA, ""), run("b", "40", "2000", CARD, LLAMA, ""), run("c", "90", "300", CARD, LLAMA, "")])?
+    assert rows.len() == 1
+    assert (rows[0].out, rows[0].low, rows[0].high, rows[0].runs) == (50.0, 40.0, 90.0, 3)
+    assert rows[0].out_run == "a"
+    assert (rows[0].prompt, rows[0].prompt_run.clone()) == (.Some(900.0), "b")
+    assert rows[0].repo == "unsloth/M-1-GGUF"
+}
+
+test "a run submitted twice counts once" {
+    assert boiled([run("a", "50", "300", CARD, LLAMA, ""), run("b", "50", "300", CARD, LLAMA, "")])?[0].runs == 1
+}
+
+test "changed versions of a model are not the model" {
+    assert holds("other/M-1-FP8-Dynamic", small()?)
+    assert holds("lab/M-1-GSQ-GGUF", small()?)
+    assert !holds("other/M-1-Uncensored-GGUF", small()?)
+    assert !holds("other/Another-1", small()?)
+}
+
+test "a draft model is kept apart" {
+    let rows = boiled([run("a", "50", "300", CARD, LLAMA, ""), run("b", "99", "300", CARD, LLAMA, "\"specDecoding\":true"), run("c", "98", "300", CARD, LLAMA, "\"commandSnippet\":\"llama-server --draft-max 8\"")])?
+    assert [(r.draft, r.runs) for r in rows] == [(false, 1), (true, 2)]
+    // A path that happens to have the word in it is not a draft model.
+    assert !boiled([run("a", "50", "300", CARD, LLAMA, "\"commandSnippet\":\"vllm serve -v /src/mtp.py\"")])?[0].draft
+}
+
+test "runs that are not comparable are left out" {
+    assert boiled([run("a", "50", "300", CARD, LLAMA, "\"extraFlags\":\"--n-cpu-moe 20\"")])?.len() == 0
+    assert boiled([run("a", "50", "300", CARD, LLAMA, "\"concurrency\":8")])?.len() == 0
+    assert boiled([run("a", "50", "9000", CARD, LLAMA, "")])?.len() == 0
+    assert boiled([run("a", "50", "300", CARD, "\"engineName\":\"custom\",\"quantization\":\"Q4_0\"", "")])?.len() == 0
+    assert boiled([run("a", "50", "300", "\"gpuName\":\"RTX 3090\",\"vramGb\":24,\"isHeterogeneousGpu\":true", LLAMA, "")])?.len() == 0
+    assert boiled([std.text.replace(run("a", "50", "300", CARD, LLAMA, ""), "\"verifiedRun\":true", "\"verifiedRun\":false")])?.len() == 0
+}
+
+test "a file larger than the card means system RAM did the rest" {
+    let small_card = "\"gpuName\":\"RTX 3060\",\"gpuCount\":1,\"vramGb\":12"
+    assert boiled([run("a", "9", "300", small_card, LLAMA, "")])?.len() == 0
+    assert boiled([run("a", "9", "300", small_card, "\"engineName\":\"vllm\",\"quantization\":\"NVFP4\"", "")])?.len() == 0
+    assert boiled([run("a", "9", "300", "\"gpuName\":\"RTX 3060\",\"gpuCount\":2,\"vramGb\":24", LLAMA, "")])?.len() == 1
+}
+
+test "devices match by name and memory, builds by name and engine" {
+    let rows = boiled([run("a", "9", "300", "\"gpuName\":\"Intel Arc Pro B65\",\"gpuCount\":1,\"vramGb\":32", "\"engineName\":\"vllm\",\"quantization\":\"UD-Q4_K_XL\"", "")])?
+    assert (rows[0].device.clone(), rows[0].engine.clone(), rows[0].repo.clone()) == ("arc-pro-b65", "vLLM", "maker/M-1")
+    assert boiled([run("a", "9", "300", "\"gpuName\":\"RTX 3090\",\"gpuCount\":1,\"vramGb\":48", LLAMA, "")])?.len() == 0
+    let lab = std.text.replace(run("a", "9", "300", CARD, "\"engineName\":\"llama.cpp\",\"quantization\":\"IQ3_S\"", ""), "maker/M-1", "lab/M-1-GSQ-GGUF")
+    assert boiled([lab])?[0].build == "GSQ-RCO IQ3_S"
+}
+
+test "the file reads back as it was written, and is not replaced by much less" {
+    let rows = boiled([run("a", "50.5", "2000", CARD, LLAMA, "")])?
+    let text = write_speeds(rows)
+    assert read_speeds(text)? == rows
+    assert apply_speeds(text, rows)? == text
+    let none: Vec<Speed> = []
+    assert try { apply_speeds(text, none)? } catch { Refused { why } => why } == "0 speeds, was 1"
+}

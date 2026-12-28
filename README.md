@@ -13,6 +13,8 @@ Which model to use, and what it runs on. Every value links to its source.
 
 Copy a file in `data/runs/<device>/`, change the values, open a pull request. More than one device: one `[[device]]` block per kind, with a `count`.
 
+Or submit it to [LocalMaxxing](https://www.localmaxxing.com): the daily update [picks it up](docs/representation.md#daily-update).
+
 ## Add a provider
 
 Open an issue: [API provider](https://github.com/sveitser/slopindex/issues/new?template=provider.yml) or [confidential provider](https://github.com/sveitser/slopindex/issues/new?template=confidential-provider.yml). Or open a pull request: an `[[api.offer]]` with a `source` in the model's file, or a `[[host]]` in `data/hosts.toml` and a `[[confidential]]` per model.
@@ -41,5 +43,5 @@ Add a `[[maker.family]]` to `data/families.toml`: a name, and a pattern for the 
 blood pkg fetch
 blood run    # Blood 0.0.25; prints what is wrong with which file, or writes out/
 blood test
-blood run slopindex.update.main    # today's prices, scores and attestation
+blood run slopindex.update.main    # today's prices, scores, speeds and attestation
 ```

@@ -13,7 +13,7 @@ const chip=d=>d.name.replace(/ \d+ GB$/,'').replace(/ Pro$/,' 1').replace(/ Max$
 const GRP=[['Graphics cards','gpu','',byMem],['MacBook Air and Neo','mac',/^MacBook (Air|Neo)/,byName],['MacBook Pro','mac',/^MacBook Pro/,byName],['Desktop Macs','mac',/^Mac (mini|Studio)/,byMem],['Small AI computers','unified','',byMem]].map(([n,k,m,by])=>[n,Object.values(DEV).filter(d=>d.kind==k&&!d.any&&d.name.match(m)).sort(by).map(d=>d.id)]);
 GRP.splice(1,0,['Other graphics cards',Object.values(DEV).filter(d=>d.any).map(d=>d.id)]);
 // other words people type for a device
-const ALSO=d=>[d.name,d.kind=='mac'?'apple silicon mac'+(d.name.startsWith('MacBook')?' laptop':' desktop'):d.id.startsWith('rtx')?'nvidia geforce gpu':d.id.startsWith('rx-')?'amd radeon gpu':d.any?'gpu graphics nvidia geforce amd radeon intel arc':d.id.startsWith('ryzen')?'amd strix halo unified':'nvidia unified'];
+const ALSO=d=>[d.name,d.kind=='mac'?'apple silicon mac'+(d.name.startsWith('MacBook')?' laptop':' desktop'):d.id.startsWith('rtx')?'nvidia geforce gpu':/^r(x|adeon)-/.test(d.id)?'amd radeon gpu':d.id.startsWith('arc-')?'intel gpu':d.any?'gpu graphics nvidia geforce amd radeon intel arc':d.id.startsWith('ryzen')?'amd strix halo unified':'nvidia unified'];
 const RAM={0:'Not used',8:'8 GB',16:'16 GB',32:'32 GB',64:'64 GB',128:'128 GB'};
 const ECI='https://epoch.ai/eci';
 const CTX={32768:'32k tokens',131072:'128k tokens',262144:'256k tokens'};
@@ -114,10 +114,12 @@ const sig=n=>{const k=10**Math.max(0,Math.floor(Math.log10(n))-1);return (Math.r
 const SPAN={out:[2,1000],prompt:[15,25000]},spot=(n,k)=>{const[a,b]=SPAN[k];return(100*Math.min(1,Math.max(0,Math.log(n/a)/Math.log(b/a)))).toFixed(1)+'%'};
 const rough=(r,k)=>r?`<span class="num est">${link(HOW,'≈ '+sig(r[2]))}</span><small>${sig(r[0])} to ${sig(r[1])}</small><span class="eb" aria-hidden="true" style="--a:${spot(r[0],k)};--z:${spot(r[1],k)};--p:${spot(r[2],k)}"></span>`:'–';
 const dot=(n,k)=>`<span class="eb m" aria-hidden="true" style="--p:${spot(n,k)}"></span>`;
-const tps=x=>x.runs.length?x.runs.map(r=>{const t=r.speed.decode_tok_s;return `<span class="num">${link(r.source.url,t>=100?t.toFixed(0):+t.toFixed(1))}</span>${units()>1?`<small>${esc(on(r))}</small>`:''}${dot(t,'out')}`}).join(''):rough(x.est?.out,'out');
+// how a run was measured: with a draft model, the spread of repeated runs, and who collected them
+const how=r=>{const{low,high}=r.speed,n=t=>t>=100?t.toFixed(0):+t.toFixed(1),w=[r.speculative&&'with draft model',r.runs>1&&(n(low)==n(high)?`${r.runs} runs`:`${n(low)} to ${n(high)} in ${r.runs} runs`),r.source.name&&esc(r.source.name)].filter(Boolean);return w.length?`<small>${w.join(', ')}</small>`:''};
+const tps=x=>x.runs.length?x.runs.map(r=>{const t=r.speed.decode_tok_s;return `<span class="num">${link(r.source.url,t>=100?t.toFixed(0):+t.toFixed(1))}</span>${units()>1?`<small>${esc(on(r))}</small>`:''}${how(r)}${dot(t,'out')}`}).join(''):rough(x.est?.out,'out');
 // time to read a prompt that fills the chosen context, at the measured speed; most runs used a 4k prompt and longer ones are slower
 const wait=n=>n<9.5?n.toFixed(1)+' s':n<90?n.toFixed(0)+' s':(n/60).toFixed(0)+' min';
-const pre=x=>{const R=x.runs.filter(r=>r.speed.prefill_tok_s);return R.length?R.map(r=>{const p=r.speed.prefill_tok_s;return `<span class="num">${link(r.source.url,p.toLocaleString('en'))}</span><small>${CTX[S.ctx].split(' ')[0]}: ${wait(S.ctx/p)} or more</small>${dot(p,'prompt')}`}).join(''):rough(x.est?.prompt,'prompt')};
+const pre=x=>{const R=x.runs.filter(r=>r.speed.prefill_tok_s);return R.length?R.map(r=>{const p=r.speed.prefill_tok_s;return `<span class="num">${link(r.speed.prefill_source||r.source.url,p.toLocaleString('en'))}</span><small>${CTX[S.ctx].split(' ')[0]}: ${wait(S.ctx/p)} or more</small>${dot(p,'prompt')}`}).join(''):rough(x.est?.prompt,'prompt')};
 function draw(){
  const R=rows(),keep=find.trim()&&new Set(search(find,[...new Set(R.map(x=>x.m))],m=>[m.name,[m.org,m.id,m.licence,...(m.framework||[]).map(f=>f.name)].join(' ')])),V=keep?R.filter(x=>keep.has(x.m)):R;let h,b;
  if(S.route=='own'){

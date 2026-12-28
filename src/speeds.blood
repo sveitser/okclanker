@@ -1,0 +1,265 @@
+/// Speeds measured by the users of LocalMaxxing, boiled down to one row per model, build, engine and device.
+namespace slopindex
+
+pub const TESTS: str = "https://www.localmaxxing.com/api/speed-tests?limit=100"
+
+@derive(std.Json)
+priv struct Hardware {
+    @std.Json(rename: "gpuName") gpu: Option<str>,
+    @std.Json(rename: "chipVariant") chip: Option<str>,
+    @std.Json(rename: "gpuCount") count: Option<i64>,
+    @std.Json(rename: "vramGb") vram: Option<f64>,
+    @std.Json(rename: "unifiedMemoryGb") unified: Option<f64>,
+    @std.Json(rename: "isHeterogeneousGpu") mixed: Option<bool>,
+}
+
+@derive(std.Json)
+priv struct Engine { @std.Json(rename: "engineName") name: str, quantization: Option<str> }
+
+@derive(std.Json)
+priv struct Flags {
+    @std.Json(rename: "commandSnippet") command: Option<str>,
+    @std.Json(rename: "extraFlags") extra: Option<str>,
+    @std.Json(rename: "cpuLayers") cpu_layers: Option<f64>,
+    @std.Json(rename: "cpuOffloadGb") cpu_gb: Option<f64>,
+    concurrency: Option<i64>,
+    @std.Json(rename: "specDecoding") draft: Option<bool>,
+    @std.Json(rename: "mtpEnabled") mtp: Option<bool>,
+}
+
+@derive(std.Json)
+priv struct Repo { @std.Json(rename: "hfId") id: str }
+
+/// One run as LocalMaxxing lists it.
+@derive(std.Json)
+pub struct Test {
+    pub id: str,
+    @std.Json(rename: "promptTokens") prompt_tokens: Option<i64>,
+    @std.Json(rename: "batchSize") batch: Option<i64>,
+    @std.Json(rename: "tokSOut") out: Option<f64>,
+    @std.Json(rename: "tokSPrefill") prompt: Option<f64>,
+    @std.Json(rename: "verifiedRun") verified: Option<bool>,
+    @std.Json(rename: "createdAt") created: str,
+    model: Repo,
+    hardware: Hardware,
+    engine: Engine,
+    @std.Json(rename: "engineFlags") flags: Option<Flags>,
+}
+
+@derive(std.Json)
+pub struct Tests { @std.Json(rename: "speedTests") pub tests: Vec<Test>, pub total: i64 }
+
+pub fn parse_tests(text: str) -> Tests fails { Refused } { json<Tests>(text)? }
+
+/// The Hugging Face repositories of a model with open weights: its own, then those of its builds.
+pub fn repos(model: toml.Value) -> Vec<str> {
+    let out: Vec<str> = []
+    if (model.get_str("tier") ?? "") == "closed" { return out }
+    let urls: Vec<str> = [model.get_str("url") ?? ""]
+    for b in model.get_array("build") ?? [] { urls.push(b.get_str("url") ?? "") }
+    for url in urls {
+        let path = try { std.text.strip_prefix(url, "https://huggingface.co/")? } catch { NotFound { .. } => continue }
+        let repo = try { std.text.split_once(path, "/blob/")?.before } catch { NotFound { .. } => path.clone() }
+        if !out.contains(repo) { out.push(repo) }
+    }
+    out
+}
+
+/// The median of the runs that agree on everything but the speed.
+@derive(std.Eq, std.Show)
+pub struct Speed {
+    pub model: str,
+    pub build: str,
+    /// Where the weights are: the listed build's own repository if the name is the same, else the one the run names.
+    pub repo: str,
+    pub engine: str,
+    pub device: str,
+    pub count: i64,
+    pub draft: bool,
+    pub runs: i64,
+    pub out: f64,
+    pub low: f64,
+    pub high: f64,
+    pub prompt: Option<f64>,
+    /// The runs that measured `out` and `prompt`.
+    pub out_run: str,
+    pub prompt_run: str,
+    pub date: str,
+}
+
+/// Engines anyone can install, by the name LocalMaxxing uses. Runs of others are left out.
+priv fn engine_name(id: str) -> Option<str> {
+    for (from, to) in [("llama.cpp", "llama.cpp"), ("vllm", "vLLM"), ("sglang", "SGLang"), ("mlx", "MLX"), ("exllamav3", "ExLlamaV3"), ("ollama", "Ollama"), ("lmstudio", "LM Studio")] {
+        if from == id { return .Some(to.clone()) }
+    }
+    .None
+}
+
+/// The first number in a build's name, which is its bits per weight or just below: `UD-Q4_K_XL` is 4.
+pub fn bits(name: str) -> Option<f64> {
+    let digits = ""
+    for b in std.bytes.of_str(std.text.replace(name, "EXL3", "")) {
+        if (b >= '0' && b <= '9') || (b == '.' && digits.len() > 0) { digits.push_byte(b) }
+        else if digits.len() > 0 { break }
+    }
+    if std.text.ends_with(digits, ".") { digits.push("0") }
+    try { optional(digits)? } catch { Refused { .. } => .None }
+}
+
+/// The device a run names. Name and memory both have to match; some runs give the memory of all cards together.
+priv fn device_of(h: Hardware, count: i64, devices: [toml.Value]) -> Option<(str, f64)> {
+    let name = slug(h.gpu ?? h.chip ?? "")
+    let memory = h.vram ?? h.unified ?? 0.0
+    if name == "" { return .None }
+    for d in devices {
+        let gb = number(d, "memory_gb") ?? 0.0
+        if memory != gb && memory != gb * count.to_f64() { continue }
+        let full = d.get_str("name") ?? ""
+        let names: Vec<str> = [slug(try { std.text.strip_suffix(full, " ${d.get_int("memory_gb") ?? 0} GB")? } catch { NotFound { .. } => full.clone() })]
+        for other in d.get_array("reported_as") ?? [] { if other is .Str { v } { names.push(slug(v)) } }
+        if names.contains(name) { return .Some((d.get_str("id") ?? "", gb * count.to_f64())) }
+    }
+    .None
+}
+
+priv fn repo_name(repo: str) -> str { slug(try { std.text.split_once(repo, "/")?.after } catch { NotFound { .. } => repo.clone() }) }
+
+/// Whether a repository holds the model itself: its name, then nothing but words for formats.
+/// `M-1-FP8-Dynamic` is M-1, `M-1-Uncensored-GGUF` is another model.
+pub fn holds(repo: str, model: toml.Value) -> bool {
+    if repos(model).contains(repo) { return true }
+    let own = repos(model)
+    let formats: Vec<str> = ["gguf", "it", "mlx", "awq", "gptq", "qat", "dynamic", "mixed", "bit", "autoround", "quantized", "gsq", "rco"]
+    if own.len() == 0 { return false }
+    let rest = try { std.text.strip_prefix(repo_name(repo), repo_name(own[0]))? } catch { NotFound { .. } => return false }
+    for word in std.text.split(rest, "-") {
+        let digit = false
+        for b in std.bytes.of_str(word) { if b >= '0' && b <= '9' { digit = true } }
+        if word != "" && !digit && !formats.contains(word) { return false }
+    }
+    true
+}
+
+priv fn lower(text: str) -> str {
+    let out = std.bytes.Bytes.new()
+    for b in std.bytes.of_str(text) { out.push_byte(if b >= 'A' && b <= 'Z' { b + 32 } else { b }) }
+    std.text.from_utf8_lossy(out.view_of())
+}
+
+priv fn any(text: str, words: [str]) -> bool {
+    for w in words { if std.text.contains(text, w) { return true } }
+    false
+}
+
+/// What a run counts as, or nothing if it is not comparable: more than one request at a time,
+/// different cards mixed, or part of the model in system RAM.
+priv fn sort_run(t: Test, model: toml.Value, devices: [toml.Value]) -> Option<Speed> {
+    if !(t.verified ?? false) || (t.batch ?? 1) != 1 || (t.hardware.mixed ?? false) { return .None }
+    let out = round_to(t.out ?? 0.0, 1)
+    if out <= 0.0 || !holds(t.model.id, model) { return .None }
+    let draft = false
+    if t.flags is .Some(f) {
+        if (f.concurrency ?? 1) != 1 || (f.cpu_layers ?? 0.0) > 0.0 || (f.cpu_gb ?? 0.0) > 0.0 { return .None }
+        let command = lower("${f.command ?? ""} ${f.extra ?? ""}")
+        if any(command, ["cpu-moe", "cmoe", "override-tensor", " -ot "]) { return .None }
+        draft = (f.draft ?? false) || (f.mtp ?? false) || any(command, ["--spec", "--draft"])
+    }
+    let engine = match engine_name(t.engine.name) { .Some(e) => e, .None => return .None }
+    let count = t.hardware.count ?? 1
+    let (device, memory) = match device_of(t.hardware, count, devices) { .Some(d) => d, .None => return .None }
+
+    let build: str = t.engine.quantization.clone() ?? ""
+    let repo = t.model.id.clone()
+    let size = match (bits(build), model.get_table("size")) {
+        (.Some(b), .Some(s)) => (number(s, "params_b") ?? 0.0) * b / 8.0 * 0.95,
+        _ => return .None,
+    }
+    for b in model.get_array("build") ?? [] {
+        let name = b.get_str("name") ?? ""
+        let home = std.text.replace(b.get_str("url") ?? "", "https://huggingface.co/", "")
+        let same = slug(name) == slug(build) || (std.text.starts_with(home, "${t.model.id}/") && std.text.ends_with(name, " $build"))
+        if !same || (b.get_str("engine") ?? "") != engine { continue }
+        build = name.clone()
+        repo = try { std.text.split_once(home, "/blob/")?.before } catch { NotFound { .. } => home.clone() }
+        size = number(b, "file_gb") ?? size
+        break
+    }
+    if size > memory { return .None }
+    let date = try { std.text.split_once(t.created, "T")?.before } catch { NotFound { .. } => t.created.clone() }
+    .Some(Speed { model: model.get_str("id") ?? "", build: build.clone(), repo, engine: engine.clone(), device: device.clone(), count, draft, runs: 1, out, low: out, high: out, prompt: .None, out_run: t.id.clone(), prompt_run: "", date })
+}
+
+priv fn key(s: Speed) -> str { "${s.model}|${s.device}|${s.count}|${s.build}|${s.engine}|${s.repo}|${s.draft}" }
+
+/// One row per model, build, engine and device: the median run, and how far the others are from it.
+/// Output is taken from prompts of up to 8k tokens, prompt speed from 1k to 8k: shorter ones mostly measure the start-up.
+pub fn speeds(tests: [Test], model: toml.Value, devices: [toml.Value]) -> Vec<Speed> {
+    let found: Vec<(str, Speed, Option<f64>)> = []
+    for t in tests {
+        let tokens = t.prompt_tokens ?? 0
+        if tokens > 8192 { continue }
+        if sort_run(t, model, devices) is .Some(s) {
+            found.push((key(s), s, if tokens >= 1000 && t.prompt is .Some(p) { .Some(round_to(p, 0)) } else { .None }))
+        }
+    }
+    found.sort_by({ a, b => if a.0 != b.0 { a.0.cmp(b.0) } else if a.1.out < b.1.out { .Less } else if a.1.out > b.1.out { .Greater } else { a.1.out_run.cmp(b.1.out_run) } })
+    // The same run submitted twice counts once.
+    let kept: Vec<(str, Speed, Option<f64>)> = []
+    for f in found {
+        if kept.len() > 0 {
+            let last = kept[kept.len() - 1]
+            if last.0 == f.0 && last.1.out == f.1.out && last.2 == f.2 { continue }
+        }
+        kept.push(f.clone())
+    }
+    found = kept
+    let out: Vec<Speed> = []
+    let from: u64 = 0
+    while from < found.len() {
+        let to = from
+        while to < found.len() && found[to].0 == found[from].0 { to += 1 }
+        let row = found[from + (to - from - 1) / 2].1.clone()
+        row.runs = (to - from).to_i64()
+        row.low = found[from].1.out
+        row.high = found[to - 1].1.out
+        let prompts: Vec<(f64, str)> = []
+        for i in from..to { if found[i].2 is .Some(p) { if p > 0.0 { prompts.push((p, found[i].1.out_run.clone())) } } }
+        prompts.sort_by({ a, b => if a.0 < b.0 { .Less } else if a.0 > b.0 { .Greater } else { a.1.cmp(b.1) } })
+        if prompts.len() > 0 {
+            let middle = prompts[(prompts.len() - 1) / 2].clone()
+            row.prompt = .Some(middle.0)
+            row.prompt_run = middle.1.clone()
+        }
+        out.push(row)
+        from = to
+    }
+    out
+}
+
+priv const SPEEDS: [str; 15] = ["model", "build", "repo", "engine", "device", "count", "draft", "runs", "out", "low", "high", "prompt", "out_run", "prompt_run", "date"]
+
+/// `data/speeds.csv`, by model and device.
+pub fn write_speeds(list: [Speed]) -> str {
+    let rows = [(key(s), [s.model.clone(), s.build.clone(), s.repo.clone(), s.engine.clone(), s.device.clone(), "${s.count}", "${s.draft}", "${s.runs}", "${s.out}", "${s.low}", "${s.high}", decimal(s.prompt), s.out_run.clone(), s.prompt_run.clone(), s.date.clone()]) for s in list]
+    rows.sort_by({ a, b => a.0.cmp(b.0) })
+    let out = std.bytes.Bytes.new()
+    line(mut out, SPEEDS)
+    for r in rows { line(mut out, r.1) }
+    std.text.from_utf8_lossy(out.view_of())
+}
+
+/// Reads `data/speeds.csv`.
+pub fn read_speeds(text: str) -> Vec<Speed> fails { Refused } {
+    let out: Vec<Speed> = []
+    for c in table(text, SPEEDS)? {
+        out.push(Speed { model: c[0].clone(), build: c[1].clone(), repo: c[2].clone(), engine: c[3].clone(), device: c[4].clone(), count: json<i64>(c[5])?, draft: json<bool>(c[6])?, runs: json<i64>(c[7])?, out: json<f64>(c[8])?, low: json<f64>(c[9])?, high: json<f64>(c[10])?, prompt: optional(c[11])?, out_run: c[12].clone(), prompt_run: c[13].clone(), date: c[14].clone() })
+    }
+    out
+}
+
+/// The new `data/speeds.csv`, unless a tenth of the rows is suddenly missing.
+pub fn apply_speeds(text: str, list: [Speed]) -> str fails { Refused } {
+    let had = read_speeds(text)?.len()
+    if list.len() * 10 < had * 9 { fail Refused { why: "${list.len()} speeds, was $had" } }
+    write_speeds(list)
+}

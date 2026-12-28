@@ -9,6 +9,50 @@ priv const SCORES: str = "https://epoch.ai/data/eci_scores.csv"
 priv const RESULTS: str = "https://epoch.ai/data/eci_benchmarks.csv"
 priv const SCALES: str = "https://epoch.ai/data/benchmark_metadata.csv"
 
+/// Every run LocalMaxxing has of our models, page by page, as the new `data/speeds.csv`.
+priv fn measured(old: str, files: [File], devices: [toml.Value]) -> str needs { std.sys.Process } fails { slopindex.Refused, std.sys.IoError } {
+    let urls: Vec<str> = []
+    let docs: Vec<toml.Value> = []
+    for f in files {
+        let doc = try { toml.parse(f.text)? } catch { toml.Error { msg, .. } => fail slopindex.Refused { why: "${f.name}: $msg" } }
+        for repo in slopindex.repos(doc) {
+            urls.push("${slopindex.TESTS}&hfId=${std.text.replace(repo, "/", "%2F")}")
+            docs.push(doc.clone())
+        }
+    }
+    let found: Vec<(Vec<slopindex.Test>, toml.Value)> = []
+    let more: Vec<str> = []
+    let owners: Vec<u64> = []
+    let first = fetch(urls)?
+    for i in 0..urls.len() {
+        let page = slopindex.parse_tests(body(first[i])?)?
+        let at: i64 = 100
+        while at < page.total {
+            more.push("${urls[i]}&offset=$at")
+            owners.push(i)
+            at += 100
+        }
+        found.push((page.tests, docs[i].clone()))
+    }
+    let rest = fetch(more)?
+    for i in 0..more.len() { found[owners[i]].0.append_move(move slopindex.parse_tests(body(rest[i])?)?.tests) }
+
+    // One model can have several repositories, and its runs are compared across them.
+    let rows: Vec<slopindex.Speed> = []
+    let at: u64 = 0
+    while at < found.len() {
+        let id = found[at].1.get_str("id") ?? ""
+        let tests: Vec<slopindex.Test> = []
+        let model = found[at].1.clone()
+        while at < found.len() && (found[at].1.get_str("id") ?? "") == id {
+            tests.append_move(found[at].0.clone())
+            at += 1
+        }
+        rows.append_move(slopindex.speeds(tests, model, devices))
+    }
+    slopindex.apply_speeds(old, rows)?
+}
+
 /// One model file, with the OpenRouter page its prices come from.
 priv struct File { name: str, text: str, prices: Option<str>, org: str }
 
@@ -109,6 +153,17 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
         if next_results != results {
             std.sys.write_text("data/benchmarks.csv", next_results)?
             changed.push("data/benchmarks.csv")
+        }
+
+        let speeds = std.sys.Fs.read_text("data/speeds.csv")?
+        let devices = toml.parse(std.sys.Fs.read_text("data/devices.toml")?)?.get_array("device") ?? []
+        let next_speeds = try { measured(speeds, files, devices)? } catch {
+            slopindex.Refused { why } => { failed.push("data/speeds.csv: $why"); speeds.clone() },
+            _ => ?,
+        }
+        if next_speeds != speeds {
+            std.sys.write_text("data/speeds.csv", next_speeds)?
+            changed.push("data/speeds.csv")
         }
 
         let hosts = std.sys.Fs.read_text("data/hosts.toml")?

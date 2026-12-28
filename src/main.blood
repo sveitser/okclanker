@@ -33,6 +33,30 @@ priv fn list(d: Doc, key: str) -> str {
     toml.encode_json(toml.Value.Array { items: d.value.get_array(key) ?? [] }, false)
 }
 
+@derive(std.Json)
+priv struct Used { id: str, count: i64 }
+
+@derive(std.Json)
+priv struct Measured { decode_tok_s: f64, low: f64, high: f64, prefill_tok_s: Option<f64>, prefill_source: str }
+
+@derive(std.Json)
+priv struct From { name: str, url: str, checked: str }
+
+/// A row of `speeds.csv` in the shape of a file in `runs/`.
+@derive(std.Json)
+priv struct Run { model: str, build: str, url: str, engine: str, speculative: bool, runs: i64, device: Vec<Used>, speed: Measured, source: From }
+
+priv fn run_page(id: str) -> str { "https://www.localmaxxing.com/en/runs/$id" }
+
+pub fn speed_json(s: Speed) -> str {
+    std.json.encode(Run {
+        model: s.model.clone(), build: s.build.clone(), url: "https://huggingface.co/${s.repo}", engine: s.engine.clone(), speculative: s.draft, runs: s.runs,
+        device: [Used { id: s.device.clone(), count: s.count }],
+        speed: Measured { decode_tok_s: s.out, low: s.low, high: s.high, prefill_tok_s: s.prompt, prefill_source: run_page(s.prompt_run) },
+        source: From { name: "LocalMaxxing", url: run_page(s.out_run), checked: s.date.clone() },
+    })
+}
+
 /// Results by benchmark, then by the model's slug: `{"proofbench":{"kimi-k3":87.0}}`.
 pub fn results_json(benchmarks: [str], results: [Result]) -> str {
     let parts: Vec<str> = []
@@ -61,6 +85,10 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
         let results = try { read_results(measured)? } catch {
             Refused { why } => { std.sys.Stdio.eprintln("data/benchmarks.csv: $why"); return 1 },
         }
+        let community = std.sys.Fs.read_text("data/speeds.csv")?
+        let speeds_found = try { read_speeds(community)? } catch {
+            Refused { why } => { std.sys.Stdio.eprintln("data/speeds.csv: $why"); return 1 },
+        }
         let models = load_dir("data", "models")?
         let runs = load_dir("data", "runs")?
 
@@ -74,12 +102,15 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
         problems.append_move(check_families(families, [e.org.clone() for e in scores]))
         for m in models { problems.append_move(check_model(m, host_ids)) }
         for r in runs { problems.append_move(check_run(r, model_ids, device_ids)) }
+        problems.append_move(check_speeds(speeds_found, model_ids, device_ids))
         if problems.len() > 0 {
             for p in problems { std.sys.Stdio.eprintln("data/${p.path}: ${p.message}") }
             return 1
         }
 
-        let json = "{\"models\":${array(models)},\"runs\":${array(runs)},\"devices\":${list(devices, "device")},\"hosts\":${list(hosts, "host")},\"speed\":${toml.encode_json(speed.value, false)},\"makers\":${list(families, "maker")},\"eci\":${std.json.encode(scores)},\"benchmarks\":${list(benchmarks, "benchmark")},\"results\":${results_json(ids(benchmarks, "benchmark"), results)}}"
+        let all_runs = [toml.encode_json(r.value, false) for r in runs]
+        for s in speeds_found { all_runs.push(speed_json(s)) }
+        let json = "{\"models\":${array(models)},\"runs\":[${std.text.join(all_runs, ",")}],\"devices\":${list(devices, "device")},\"hosts\":${list(hosts, "host")},\"speed\":${toml.encode_json(speed.value, false)},\"makers\":${list(families, "maker")},\"eci\":${std.json.encode(scores)},\"benchmarks\":${list(benchmarks, "benchmark")},\"results\":${results_json(ids(benchmarks, "benchmark"), results)}}"
         let page = std.text.replace(std.sys.Fs.read_text("site/index.html")?, "/*DATA*/", script_safe(json))
         std.sys.Fs.make_dir_all("out")?
         std.sys.write_text("out/index.html", page)?
@@ -87,7 +118,7 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
         for file in ["layout.css", "theme.css", "fuzzy.js", "pick.js", "look.js", "scenes.js", "looks.css", "score.js", "app.js", "chart.js"] {
             std.sys.Fs.write("out/$file", std.sys.Fs.read("site/$file")?)?
         }
-        std.sys.Stdio.write_out("${models.len()} models, ${runs.len()} runs, ${device_ids.len()} devices, ${host_ids.len()} hosts, ${scores.len()} scores, ${results.len()} benchmark results\n")?
+        std.sys.Stdio.write_out("${models.len()} models, ${runs.len()} runs, ${speeds_found.len()} speeds from LocalMaxxing, ${device_ids.len()} devices, ${host_ids.len()} hosts, ${scores.len()} scores, ${results.len()} benchmark results\n")?
         0
     }
 }
