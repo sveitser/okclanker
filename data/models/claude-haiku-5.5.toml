@@ -20,24 +20,29 @@ source = "https://openrouter.ai/anthropic/claude-haiku-5.5#providers"
 [[api.offer]]
 host = "Anthropic"
 in = 0.1
+cached_in = 0.01
 out = 0.5
 
 [[api.offer]]
 host = "Google"
 in = 0.1
+cached_in = 0.01
 out = 0.5
 
 [[api.offer]]
 host = "Claude Platform on AWS"
 in = 0.1
+cached_in = 0.01
 out = 0.5
 
 [[api.offer]]
 host = "Azure"
 in = 0.1
+cached_in = 0.01
 out = 0.5
 
 [[api.offer]]
 host = "Amazon Bedrock"
 in = 0.1
+cached_in = 0.01
 out = 0.5

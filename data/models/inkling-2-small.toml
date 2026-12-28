@@ -33,33 +33,39 @@ source = "https://openrouter.ai/thinkingmachines/inkling-2-small#providers"
 host = "PrimeIntellect"
 precision = "fp4"
 in = 0.15
+cached_in = 0.03
 out = 0.5
 
 [[api.offer]]
 host = "Reka"
 in = 0.3
+cached_in = 0.03
 out = 1.0
 
 [[api.offer]]
 host = "DigitalOcean"
 in = 0.3
+cached_in = 0.03
 out = 1.0
 
 [[api.offer]]
 host = "Fireworks"
 in = 0.3
+cached_in = 0.03
 out = 1.0
 
 [[api.offer]]
 host = "DeepInfra"
 precision = "fp4"
 in = 0.3
+cached_in = 0.03
 out = 1.0
 
 [[api.offer]]
 host = "Modal"
 precision = "nvfp4"
 in = 0.3
+cached_in = 0.03
 out = 1.0
 
 [[confidential]]

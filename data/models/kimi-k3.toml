@@ -25,34 +25,40 @@ source = "https://openrouter.ai/moonshotai/kimi-k3#providers"
 host = "Wafer"
 precision = "mxfp4"
 in = 0.398
+cached_in = 0.187
 out = 10.656
 
 [[api.offer]]
 host = "Inferact vLLM"
 in = 1.09
+cached_in = 0.17
 out = 11.8
 
 [[api.offer]]
 host = "Sail Research"
 precision = "fp4"
 in = 0.345
+cached_in = 0.1725
 out = 16.58
 
 [[api.offer]]
 host = "Particle AI"
 precision = "mxfp4"
 in = 2.28
+cached_in = 0.23
 out = 11.39
 
 [[api.offer]]
 host = "InferenceNet"
 precision = "fp4"
 in = 1.18
+cached_in = 0.118
 out = 15.75
 
 [[api.offer]]
 host = "DigitalOcean"
 in = 2.55
+cached_in = 0.255
 out = 12.95
 
 [[confidential]]

@@ -28,4 +28,5 @@ source = "https://openrouter.ai/mistralai/mistral-5-flash#providers"
 [[api.offer]]
 host = "Mistral"
 in = 0.105
+cached_in = 0.0125
 out = 0.3

@@ -25,36 +25,42 @@ source = "https://openrouter.ai/moonshotai/kimi-k3.1-pro#providers"
 host = "Ornn"
 precision = "mxfp4"
 in = 0.66
+cached_in = 0.059
 out = 4.01
 
 [[api.offer]]
 host = "Morph"
 precision = "fp8"
 in = 0.917
+cached_in = 0.113
 out = 5.953
 
 [[api.offer]]
 host = "KT"
 precision = "mxfp4"
 in = 0.3
+cached_in = 0.15
 out = 8.0
 
 [[api.offer]]
 host = "Wafer"
 precision = "mxfp4"
 in = 0.54
+cached_in = 0.117
 out = 8.1
 
 [[api.offer]]
 host = "Thinking Machines"
 precision = "fp4"
 in = 0.65
+cached_in = 0.08
 out = 8.0
 
 [[api.offer]]
 host = "Nex AGI"
 precision = "mxfp4"
 in = 0.65
+cached_in = 0.2
 out = 8.0
 
 [[confidential]]

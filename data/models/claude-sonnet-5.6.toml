@@ -20,24 +20,29 @@ source = "https://openrouter.ai/anthropic/claude-sonnet-5.6#providers"
 [[api.offer]]
 host = "Anthropic"
 in = 2.0
+cached_in = 0.1
 out = 10.0
 
 [[api.offer]]
 host = "Google"
 in = 2.0
+cached_in = 0.1
 out = 10.0
 
 [[api.offer]]
 host = "Claude Platform on AWS"
 in = 2.0
+cached_in = 0.1
 out = 10.0
 
 [[api.offer]]
 host = "Azure"
 in = 2.0
+cached_in = 0.1
 out = 10.0
 
 [[api.offer]]
 host = "Amazon Bedrock"
 in = 2.0
+cached_in = 0.1
 out = 10.0

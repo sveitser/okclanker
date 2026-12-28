@@ -24,34 +24,40 @@ source = "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214#providers"
 host = "PrimaLabs"
 precision = "mxfp4"
 in = 0.02
+cached_in = 0.018
 out = 0.1
 
 [[api.offer]]
 host = "Baidu"
 in = 0.045
+cached_in = 0.0009
 out = 0.18
 
 [[api.offer]]
 host = "ModelRun"
 precision = "fp4"
 in = 0.035
+cached_in = 0.001
 out = 0.22
 
 [[api.offer]]
 host = "Pareto Inference"
 precision = "fp8"
 in = 0.055
+cached_in = 0.0011
 out = 0.22
 
 [[api.offer]]
 host = "DekaLLM"
 in = 0.036
+cached_in = 0.005
 out = 0.3
 
 [[api.offer]]
 host = "Tenstorrent"
 precision = "fp8"
 in = 0.06
+cached_in = 0.006
 out = 0.24
 
 [[confidential]]

@@ -29,6 +29,7 @@ source = "https://openrouter.ai/mistralai/mistral-5-nano#providers"
 [[api.offer]]
 host = "Mistral"
 in = 0.052
+cached_in = 0.0062
 out = 0.15
 
 [[build]]

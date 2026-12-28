@@ -25,35 +25,41 @@ source = "https://openrouter.ai/amazon/ergo-1.0#providers"
 host = "InferenceNet"
 precision = "mxfp4"
 in = 0.9
+cached_in = 0.03
 out = 2.1
 
 [[api.offer]]
 host = "Morph"
 precision = "fp4"
 in = 1.0
+cached_in = 0.03
 out = 2.673
 
 [[api.offer]]
 host = "Wafer"
 precision = "mxfp4"
 in = 1.0
+cached_in = 0.03
 out = 3.0
 
 [[api.offer]]
 host = "PrimaLabs"
 precision = "mxfp4"
 in = 1.0
+cached_in = 0.03
 out = 3.0
 
 [[api.offer]]
 host = "AkashML"
 precision = "fp4"
 in = 1.0
+cached_in = 0.03
 out = 3.0
 
 [[api.offer]]
 host = "Reka"
 in = 1.0
+cached_in = 0.03
 out = 3.0
 
 [[confidential]]

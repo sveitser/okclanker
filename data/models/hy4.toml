@@ -25,21 +25,25 @@ source = "https://openrouter.ai/tencent/hy4#providers"
 host = "Tencent"
 precision = "fp4"
 in = 0.417
+cached_in = 0.021
 out = 1.25
 
 [[api.offer]]
 host = "DeepInfra"
 precision = "fp8"
 in = 0.834
+cached_in = 0.042
 out = 2.501
 
 [[api.offer]]
 host = "Together"
 in = 0.834
+cached_in = 0.042
 out = 2.501
 
 [[api.offer]]
 host = "Venice"
 precision = "fp4"
 in = 1.042
+cached_in = 0.0525
 out = 3.126

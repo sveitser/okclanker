@@ -20,19 +20,23 @@ source = "https://openrouter.ai/openai/gpt-6.2-sol#providers"
 [[api.offer]]
 host = "OpenAI"
 in = 2.0
+cached_in = 0.1
 out = 10.0
 
 [[api.offer]]
 host = "Google"
 in = 2.0
+cached_in = 0.1
 out = 10.0
 
 [[api.offer]]
 host = "Azure"
 in = 2.0
+cached_in = 0.1
 out = 10.0
 
 [[api.offer]]
 host = "Amazon Bedrock"
 in = 2.0
+cached_in = 0.1
 out = 10.0

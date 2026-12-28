@@ -29,36 +29,42 @@ source = "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1017#providers"
 host = "Ambient"
 precision = "fp4"
 in = 0.045
+cached_in = 0.0025
 out = 0.25
 
 [[api.offer]]
 host = "Cohere"
 precision = "fp8"
 in = 0.045
+cached_in = 0.0025
 out = 0.27
 
 [[api.offer]]
 host = "Wafer"
 precision = "mxfp4"
 in = 0.04
+cached_in = 0.0111
 out = 0.3
 
 [[api.offer]]
 host = "Pearl Research"
 precision = "fp4"
 in = 0.05
+cached_in = 0.003
 out = 0.3
 
 [[api.offer]]
 host = "ModelRun"
 precision = "fp4"
 in = 0.06
+cached_in = 0.001
 out = 0.28
 
 [[api.offer]]
 host = "Hyperbolic"
 precision = "fp8"
 in = 0.07
+cached_in = 0.0014
 out = 0.28
 
 [[confidential]]

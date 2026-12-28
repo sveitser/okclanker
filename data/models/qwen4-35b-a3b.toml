@@ -40,29 +40,34 @@ out = 0.15
 host = "Darkbloom"
 precision = "int4"
 in = 0.024
+cached_in = 0.0012
 out = 0.144
 
 [[api.offer]]
 host = "Wafer"
 precision = "fp8"
 in = 0.03
+cached_in = 0.003
 out = 0.18
 
 [[api.offer]]
 host = "DekaLLM"
 in = 0.03
+cached_in = 0.0015
 out = 0.18
 
 [[api.offer]]
 host = "Io Net"
 precision = "fp8"
 in = 0.03
+cached_in = 0.0015
 out = 0.18
 
 [[api.offer]]
 host = "Featherless"
 precision = "bf16"
 in = 0.045
+cached_in = 0.0022
 out = 0.27
 
 [[confidential]]

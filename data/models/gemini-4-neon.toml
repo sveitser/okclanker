@@ -20,9 +20,11 @@ source = "https://openrouter.ai/google/gemini-4-neon#providers"
 [[api.offer]]
 host = "Google AI Studio"
 in = 3.0
+cached_in = 0.15
 out = 15.0
 
 [[api.offer]]
 host = "Google"
 in = 3.0
+cached_in = 0.15
 out = 15.0

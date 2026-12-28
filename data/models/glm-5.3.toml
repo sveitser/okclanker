@@ -25,18 +25,21 @@ source = "https://openrouter.ai/z-ai/glm-5.3#providers"
 host = "Wafer"
 precision = "fp4"
 in = 0.077
+cached_in = 0.0765
 out = 1.554
 
 [[api.offer]]
 host = "InferenceNet"
 precision = "fp4"
 in = 0.336
+cached_in = 0.089
 out = 1.96
 
 [[api.offer]]
 host = "Pearl Research"
 precision = "fp4"
 in = 0.5
+cached_in = 0.03
 out = 1.5
 
 [[api.offer]]
@@ -48,12 +51,14 @@ out = 2.0
 host = "Decart"
 precision = "fp4"
 in = 0.56
+cached_in = 0.1
 out = 1.78
 
 [[api.offer]]
 host = "ModelRun"
 precision = "fp4"
 in = 0.6
+cached_in = 0.1
 out = 1.8
 
 [[confidential]]
