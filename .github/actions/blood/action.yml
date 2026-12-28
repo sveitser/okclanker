@@ -4,6 +4,9 @@ inputs:
   cache:
     description: Reuse compiled code and results from earlier runs. Off = everything from scratch.
     default: "true"
+  project:
+    description: Which Blood project is built, site or bench. Each has its own cache.
+    default: site
 runs:
   using: composite
   steps:
@@ -16,7 +19,7 @@ runs:
         sh "$RUNNER_TEMP/install.sh" --version "$BLOOD_VERSION"
         echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
     # The store must only ever be used from one path: from another one, Blood 0.0.25 returns the old results
-    # without looking at the files. So the path is part of the key.
+    # without looking at the files. So the path and the project are part of the key.
     - if: inputs.cache == 'true'
       shell: bash
       run: |
@@ -28,7 +31,7 @@ runs:
         path: |
           ~/.cache/blood
           ~/.cache/blood-db
-        key: blood-0.0.25-${{ runner.os }}-${{ github.workspace }}-${{ hashFiles('src/**', 'package.*') }}
-        restore-keys: blood-0.0.25-${{ runner.os }}-${{ github.workspace }}-
+        key: blood-0.0.25-${{ runner.os }}-${{ github.workspace }}-${{ inputs.project }}-${{ hashFiles('src/**', 'package.*', 'bench/src/**', 'bench/package.*') }}
+        restore-keys: blood-0.0.25-${{ runner.os }}-${{ github.workspace }}-${{ inputs.project }}-
     - shell: bash
       run: blood pkg fetch
