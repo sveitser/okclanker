@@ -16,15 +16,16 @@ source = "https://epoch.ai/models/gemini-4-neon"
 [api]
 hosts = 2
 source = "https://openrouter.ai/google/gemini-4-neon#providers"
+checked = 2026-12-28
 
 [[api.offer]]
-host = "Google AI Studio"
+host = "Google"
 in = 3.0
 cached_in = 0.15
 out = 15.0
 
 [[api.offer]]
-host = "Google"
+host = "Google AI Studio"
 in = 3.0
 cached_in = 0.15
 out = 15.0

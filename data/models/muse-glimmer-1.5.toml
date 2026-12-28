@@ -38,6 +38,7 @@ url = "https://ollama.com/library/muse-glimmer-1.5"
 [api]
 hosts = 6
 source = "https://openrouter.ai/meta/muse-glimmer-1.5#providers"
+checked = 2026-12-28
 
 [[api.offer]]
 host = "NextBit"
@@ -61,13 +62,6 @@ cached_in = 0.039
 out = 1.2
 
 [[api.offer]]
-host = "PrimeIntellect"
-precision = "fp4"
-in = 0.3
-cached_in = 0.04
-out = 1.2
-
-[[api.offer]]
 host = "DeepInfra"
 precision = "fp4"
 in = 0.3
@@ -80,14 +74,23 @@ in = 0.3
 cached_in = 0.04
 out = 1.2
 
+[[api.offer]]
+host = "PrimeIntellect"
+precision = "fp4"
+in = 0.3
+cached_in = 0.04
+out = 1.2
+
 [[confidential]]
 host = "prem"
+item = "Muse Glimmer 1.5 30B"
 in = 0.3
 out = 1.2
 source = "https://confidentialinference.net/providers/prem"
 
 [[confidential]]
 host = "chutes"
+item = "Meta/Muse Glimmer 1.5 30B"
 in = 0.3
 out = 1.2
 source = "https://confidentialinference.net/providers/chutes"
@@ -100,6 +103,7 @@ url = "https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF/blob/main/Muse-G
 file_gb = 29.61
 gpu_gb = 33.3
 unified_gb = 34.7
+row = "muse15-q8"
 score = 75.3
 low = 70.4
 high = 80.2
@@ -114,11 +118,13 @@ url = "https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF/blob/main/Muse-G
 file_gb = 19.19
 gpu_gb = 23.2
 unified_gb = 24.3
-score = 74.95
-low = 69.8
-high = 80.1
+row = "muse15-q5km"
+score = 75.6
+low = 70.6
+high = 80.6
 provisional = false
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+checked = 2026-12-28
 
 [[build]]
 name = "UD-Q5_K_XL"
@@ -128,11 +134,13 @@ url = "https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF/blob/main/Muse-G
 file_gb = 21.78
 gpu_gb = 25.4
 unified_gb = 26.9
-score = 74.8
-low = 69.7
-high = 79.9
+row = "muse15-q5kxl"
+score = 75.9
+low = 71.1
+high = 80.7
 provisional = false
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+checked = 2026-12-28
 
 [[build]]
 name = "NVFP4"
@@ -142,6 +150,7 @@ url = "https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF/blob/main/Muse-G
 file_gb = 16.36
 gpu_gb = 20.0
 unified_gb = 21.4
+row = "muse15-nvfp4"
 score = 74.4
 low = 69.3
 high = 79.5
@@ -156,6 +165,7 @@ url = "https://huggingface.co/oracomputing/Muse-Glimmer-1.5-30B-Ora-GGUF/blob/ma
 file_gb = 8.88
 gpu_gb = 13.5
 unified_gb = 14.0
+row = "muse15ora-2p5"
 score = 73.1
 low = 67.9
 high = 78.3
@@ -170,6 +180,7 @@ url = "https://huggingface.co/oracomputing/Muse-Glimmer-1.5-30B-Ora-GGUF/blob/ma
 file_gb = 10.74
 gpu_gb = 15.3
 unified_gb = 15.8
+row = "muse15ora-3p1"
 score = 72.85
 low = 67.8
 high = 77.9
@@ -184,11 +195,13 @@ url = "https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF/blob
 file_gb = 13.44
 gpu_gb = 15.8
 unified_gb = 18.5
-score = 72.25
-low = 66.8
-high = 77.6
+row = "muse15gsq-iq3s"
+score = 73.3
+low = 68.2
+high = 78.4
 provisional = false
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+checked = 2026-12-28
 
 [[build]]
 name = "UD-Q4_K_XL"
@@ -198,6 +211,7 @@ url = "https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF/blob/main/Muse-G
 file_gb = 15.69
 gpu_gb = 20.0
 unified_gb = 20.8
+row = "muse15-q4"
 score = 71.2
 low = 66.0
 high = 76.5
@@ -212,6 +226,7 @@ url = "https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF/blob
 file_gb = 12.63
 gpu_gb = 15.0
 unified_gb = 17.7
+row = "muse15gsq-iq3xxs"
 score = 70.85
 low = 65.2
 high = 76.6
@@ -226,6 +241,7 @@ url = "https://huggingface.co/magnitudedev/Muse-Glimmer-1.5-30B-GGUF/blob/main/I
 file_gb = 11.29
 gpu_gb = 15.6
 unified_gb = 16.4
+row = "muse15mag-iq3xxs"
 score = 69.85
 low = 64.3
 high = 75.4
@@ -240,6 +256,7 @@ url = "https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF/blob
 file_gb = 10.99
 gpu_gb = 13.4
 unified_gb = 16.1
+row = "muse15gsq-iq2xs"
 score = 69.8
 low = 64.2
 high = 75.4
@@ -254,6 +271,7 @@ url = "https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF/blob
 file_gb = 11.81
 gpu_gb = 14.2
 unified_gb = 16.9
+row = "muse15gsq-iq2s"
 score = 69.3
 low = 63.7
 high = 75.0
@@ -268,6 +286,7 @@ url = "https://huggingface.co/magnitudedev/Muse-Glimmer-1.5-30B-GGUF/blob/main/I
 file_gb = 8.63
 gpu_gb = 13.0
 unified_gb = 13.7
+row = "muse15mag-iq2xxs"
 score = 59.8
 low = 54.0
 high = 65.6

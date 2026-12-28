@@ -1,0 +1,78 @@
+name: Add a confidential provider
+description: A host that runs models inside attested hardware.
+title: "Confidential provider: "
+body:
+  - type: markdown
+    attributes:
+      value: Hosts on [confidentialinference.net](https://confidentialinference.net/providers) are picked up daily. This form is for the others.
+  - type: input
+    id: name
+    attributes:
+      label: Name
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Website
+      placeholder: https://
+    validations:
+      required: true
+  - type: input
+    id: place
+    attributes:
+      label: Headquarters
+  - type: checkboxes
+    id: hardware
+    attributes:
+      label: Hardware
+      options:
+        - label: AMD SEV-SNP
+        - label: Intel TDX
+        - label: NVIDIA Confidential Computing
+        - label: AWS Nitro Enclaves
+  - type: input
+    id: attestation
+    attributes:
+      label: Attestation
+      description: Where anyone can fetch or verify the attestation report.
+      placeholder: https://
+    validations:
+      required: true
+  - type: dropdown
+    id: encryption
+    attributes:
+      label: Where does the encrypted connection end?
+      options:
+        - Inside the attested hardware
+        - At a proxy in front of it
+        - I don't know
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Public price list
+      placeholder: https://
+    validations:
+      required: true
+  - type: textarea
+    id: prices
+    attributes:
+      label: Models and prices
+      description: US dollars per million tokens. One model per line.
+      value: |
+        | Model | Input | Output |
+        |---|---|---|
+        |  |  |  |
+    validations:
+      required: true
+  - type: dropdown
+    id: affiliation
+    attributes:
+      label: Do you work for this provider?
+      options:
+        - "No"
+        - "Yes"
+    validations:
+      required: true

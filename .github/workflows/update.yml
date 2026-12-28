@@ -1,0 +1,53 @@
+name: update
+
+# Pulls prices, scores and attestation once a day. Plain HTTP and Blood, no language model.
+on:
+  schedule:
+    - cron: "23 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write # to start the site workflow: pushes made here do not start it
+
+concurrency:
+  group: update
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: ./.github/actions/blood
+      - name: Pull the sources
+        id: pull
+        continue-on-error: true # what did work is still committed; the last step reports the rest
+        shell: bash # with pipefail
+        run: blood run slopindex.update.main | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: blood check
+      - run: blood test
+      - name: Check the data
+        run: blood run
+      - name: Commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add data
+          if git diff --cached --quiet; then
+            echo "Nothing new."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update prices, scores and attestation"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          gh workflow run site.yml --ref main
+      - name: Report failed sources
+        if: steps.pull.outcome == 'failure'
+        run: |
+          echo "::error::A source could not be read. The summary of this run says which."
+          exit 1

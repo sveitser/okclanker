@@ -36,6 +36,7 @@ url = "https://ollama.com/library/inkling-2-mini"
 [api]
 hosts = 6
 source = "https://openrouter.ai/thinkingmachines/inkling-2-mini#providers"
+checked = 2026-12-28
 
 [[api.offer]]
 host = "Darkbloom"
@@ -59,14 +60,14 @@ cached_in = 0.012
 out = 0.24
 
 [[api.offer]]
-host = "NextBit"
+host = "DeepInfra"
 precision = "fp4"
 in = 0.075
 cached_in = 0.015
 out = 0.3
 
 [[api.offer]]
-host = "DeepInfra"
+host = "NextBit"
 precision = "fp4"
 in = 0.075
 cached_in = 0.015
@@ -94,6 +95,7 @@ file_gb = 17.63
 gpu_gb = 23.0
 unified_gb = 23.5
 experts_gb = 15.8
+row = "inkling-q4"
 score = 45.6
 low = 38.8
 high = 52.7
@@ -109,6 +111,7 @@ file_gb = 22.87
 gpu_gb = 27.8
 unified_gb = 28.8
 experts_gb = 19.62
+row = "inkling-q8"
 score = 44.55
 low = 37.6
 high = 51.6
@@ -124,6 +127,7 @@ file_gb = 9.14
 gpu_gb = 14.8
 unified_gb = 15.0
 experts_gb = 7.89
+row = "inkling-q2"
 score = 37.4
 low = 31.0
 high = 44.3
@@ -139,6 +143,7 @@ file_gb = 7.76
 gpu_gb = 13.4
 unified_gb = 13.7
 experts_gb = 6.53
+row = "inkling-iq1"
 score = 34.55
 low = 28.3
 high = 41.4

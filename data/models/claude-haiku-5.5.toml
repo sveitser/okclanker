@@ -16,6 +16,7 @@ source = "https://epoch.ai/models/claude-haiku-5-5"
 [api]
 hosts = 5
 source = "https://openrouter.ai/anthropic/claude-haiku-5.5#providers"
+checked = 2026-12-28
 
 [[api.offer]]
 host = "Anthropic"
@@ -24,13 +25,7 @@ cached_in = 0.01
 out = 0.5
 
 [[api.offer]]
-host = "Google"
-in = 0.1
-cached_in = 0.01
-out = 0.5
-
-[[api.offer]]
-host = "Claude Platform on AWS"
+host = "Amazon Bedrock"
 in = 0.1
 cached_in = 0.01
 out = 0.5
@@ -42,7 +37,13 @@ cached_in = 0.01
 out = 0.5
 
 [[api.offer]]
-host = "Amazon Bedrock"
+host = "Claude Platform on AWS"
+in = 0.1
+cached_in = 0.01
+out = 0.5
+
+[[api.offer]]
+host = "Google"
 in = 0.1
 cached_in = 0.01
 out = 0.5

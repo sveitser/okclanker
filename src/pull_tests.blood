@@ -1,0 +1,83 @@
+namespace slopindex
+
+priv fn model_text() -> str {
+    "id = \"m-1\"\nname = \"M 1\"\norg = \"Maker\"\n\n[eci]\nvalue = 150.0\nlow = 149.0\nhigh = 151.0\nsource = \"https://epoch.ai/models/m-1\"\n# checked by hand\n\n[api]\nhosts = 2\nsource = \"https://openrouter.ai/maker/m-1#providers\"\n\n[[api.offer]]\nhost = \"Old\"\nin = 1.0\nout = 2.0\n\n[[api.offer]]\nhost = \"Direct\"\nin = 1.0\nout = 9.0\nsource = \"https://direct.example/prices\"\n\n[[build]]\nname = \"Q4\"\nrow = \"m1-q4\"\nscore = 50.0\nlow = 45.0\nhigh = 55.0\n"
+}
+
+priv fn endpoint(host: str, tag: str, input: str, output: str) -> str {
+    "{\"provider_name\":\"$host\",\"tag\":\"$tag\",\"quantization\":\"fp8\",\"extra\":[1],\"pricing\":{\"prompt\":\"$input\",\"completion\":\"$output\"}}"
+}
+
+priv fn provider(state: str, name: str, status: str) -> Vec<Provider> fails { Refused } {
+    parse_providers("{\"providers\":[{\"slug\":\"h\",\"name\":\"H\",\"website_url\":\"https://h.example\",\"headquarters\":null,\"trust_tier\":\"tee-only\",\"tee_types\":[{\"type\":\"intel_tdx\"}],\"models\":[{\"name\":\"a\"},{\"name\":\"b\"}],\"pricing\":[{\"model_name\":\"$name\",\"price_per_million_input_tokens\":0.5,\"price_per_million_output_tokens\":1.5,\"source_observation\":{\"status\":\"$status\"}}],\"current_assurance\":{\"state\":\"$state\"}}]}")?
+}
+
+test "names become the slugs Epoch uses" {
+    assert slug("Claude Opus 5.6") == "claude-opus-5-6"
+    assert slug(" Muse Glimmer 1.5 (INT4)") == "muse-glimmer-1-5-int4"
+}
+
+test "an unchanged score leaves the file alone, a new one keeps comments" {
+    let same = parse_eci("Model,Display name,eci,eci_ci_low,eci_ci_high\nx,\"M 1\",150,149,151\n")?
+    assert apply_eci(model_text(), same, "2027-01-02")? == model_text()
+    let new = parse_eci("Model,Display name,eci,eci_ci_low,eci_ci_high,date\nx,M 1,152.5,150,155,y\n")?
+    let text = apply_eci(model_text(), new, "2027-01-02")?
+    assert std.text.contains(text, "value = 152.5\nlow = 150")
+    assert std.text.contains(text, "# checked by hand")
+    assert std.text.contains(text, "checked = 2027-01-02")
+}
+
+test "a model Epoch no longer lists is reported" {
+    let why = try { apply_eci(model_text(), [], "2027-01-02")? } catch { Refused { why } => why }
+    assert why == "https://epoch.ai/models/m-1 is gone"
+}
+
+test "changed columns are refused" {
+    let why = try { let _ = parse_eci("Model,eci\nx,1\n")?; "" } catch { Refused { why } => why }
+    assert why == "the columns changed"
+}
+
+test "a build follows its leaderboard row" {
+    let rows = parse_rows("{\"rows\":[{\"key\":\"m1-q4\",\"base_model\":\"M\",\"index\":61.5,\"index_ci_low\":58,\"index_ci_high\":64,\"provisional\":true}]}")?
+    let text = apply_scores(model_text(), rows, "2027-01-02")?
+    assert std.text.contains(text, "score = 61.5")
+    assert std.text.contains(text, "provisional = true")
+}
+
+test "offers: standard tier only, maker first at the same price" {
+    let json = "{\"data\":{\"endpoints\":[${endpoint("A", "a/fp8", "0.000001", "0.000002")},${endpoint("Maker", "maker", "0.000001", "0.000002")},${endpoint("B", "b/fp8", "0.0000005", "0.000001")},${endpoint("C", "c/flex", "0.0000001", "0.0000001")},${endpoint("D", "d", "0", "0")}]}}"
+    assert [o.host.clone() for o in parse_offers(json, "Maker")?] == ["B", "Maker", "A"]
+}
+
+test "new offers replace old ones, but not those with their own source" {
+    let offers = parse_offers("{\"data\":{\"endpoints\":[${endpoint("New", "n", "0.0000005", "0.000001")}]}}", "Maker")?
+    let text = apply_offers(model_text(), offers, "2027-01-02")?
+    assert !std.text.contains(text, "\"Old\"")
+    assert std.text.contains(text, "host = \"New\"\nprecision = \"fp8\"\nin = 0.5\nout = 1.0\n\n[[api.offer]]\nhost = \"Direct\"")
+    assert std.text.contains(text, "hosts = 1\n")
+    assert apply_offers(text, offers, "2027-01-03")? == text
+}
+
+test "no offers at all is refused, not written" {
+    let why = try { apply_offers(model_text(), [], "2027-01-02")? } catch { Refused { why } => why }
+    assert why == "OpenRouter lists no offers"
+}
+
+test "a confidential host appears, changes and disappears with its price list" {
+    let with = apply_confidential(model_text(), provider("verified", "Maker/M 1", "fresh")?)?
+    assert std.text.contains(with, "[[confidential]]\nhost = \"h\"\nin = 0.5\nout = 1.5\nsource = \"${DIRECTORY}h\"\n")
+    assert apply_confidential(with, provider("verified", "Maker/M 1", "fresh")?)? == with
+    assert !std.text.contains(apply_confidential(with, provider("verified", "Other", "fresh")?)?, "[[confidential]]")
+    // Only the host's own claim today: yesterday's price stays.
+    assert apply_confidential(with, provider("verified", "Other", "declared")?)? == with
+    assert apply_confidential(model_text(), provider("verified", "M 1", "declared")?)? == model_text()
+}
+
+test "attestation follows the directory, and new hosts are added" {
+    let added = apply_hosts("", provider("verified", "a", "fresh")?, "2027-01-02")?
+    assert check_list(doc("hosts.toml", added)?, "host").len() == 0
+    assert apply_hosts(added, provider("verified", "a", "fresh")?, "2027-01-03")? == added
+    let failed = apply_hosts(added, provider("failed", "a", "fresh")?, "2027-01-03")?
+    assert std.text.contains(failed, "attestation = \"failed\"")
+    assert std.text.contains(failed, "checked = 2027-01-03")
+}

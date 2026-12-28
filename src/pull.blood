@@ -1,0 +1,430 @@
+/// Turns what the sources publish today into edits of the files in `data/`.
+///
+/// Every function takes text and returns text. Values with another source are left alone.
+namespace slopindex
+
+pub const DIRECTORY: str = "https://confidentialinference.net/providers/"
+pub const LEADERBOARD: str = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+
+/// Why an edit was not made.
+@derive(std.Eq, std.Show)
+pub struct Refused { pub why: str }
+
+/// One row of Epoch's list.
+pub struct Eci { pub slug: str, pub name: str, pub value: f64, pub low: f64, pub high: f64 }
+
+/// One row of the Local LLM Leaderboard.
+@derive(std.Json)
+pub struct Row {
+    pub key: str,
+    pub base_model: str,
+    pub index: Option<f64>,
+    pub index_ci_low: Option<f64>,
+    pub index_ci_high: Option<f64>,
+    pub provisional: bool = false,
+}
+
+@derive(std.Json)
+priv struct Rows { rows: Vec<Row> }
+
+pub fn parse_rows(text: str) -> Vec<Row> fails { Refused } { json<Rows>(text)?.rows }
+
+/// One host's price for a model, in dollars per million tokens.
+@derive(std.Eq, std.Show)
+pub struct Offer { pub host: str, pub precision: str, pub input: f64, pub cached: f64, pub output: f64 }
+
+@derive(std.Json)
+priv struct Pricing { prompt: str = "0", completion: str = "0", input_cache_read: Option<str> }
+
+@derive(std.Json)
+priv struct Endpoint { provider_name: str, tag: str = "", quantization: Option<str>, pricing: Pricing }
+
+@derive(std.Json)
+priv struct Listing { endpoints: Vec<Endpoint> }
+
+@derive(std.Json)
+priv struct ListingReply { data: Listing }
+
+@derive(std.Json)
+pub struct Observation { pub status: str = "" }
+
+@derive(std.Json)
+pub struct Price {
+    pub model_name: str,
+    pub price_per_million_input_tokens: Option<f64>,
+    pub price_per_million_output_tokens: Option<f64>,
+    pub source_observation: Observation,
+}
+
+@derive(std.Json)
+pub struct Enclave { @std.Json(rename: "type") pub kind: str }
+
+@derive(std.Json)
+pub struct Assurance { pub state: str }
+
+/// A model a host sells; only the count is used.
+@derive(std.Json)
+pub struct Sold { pub name: str }
+
+/// A confidential host as the directory describes it.
+@derive(std.Json)
+pub struct Provider {
+    pub slug: str,
+    pub name: str,
+    pub website_url: str,
+    pub headquarters: Option<str>,
+    pub trust_tier: str,
+    pub tee_types: Vec<Enclave>,
+    pub models: Vec<Sold>,
+    pub pricing: Vec<Price>,
+    pub current_assurance: Assurance,
+}
+
+@derive(std.Json)
+priv struct Providers { providers: Vec<Provider> }
+
+pub fn parse_providers(text: str) -> Vec<Provider> fails { Refused } { json<Providers>(text)?.providers }
+
+/// `Claude Opus 5.6` is `claude-opus-5-6`.
+pub fn slug(name: str) -> str {
+    let out = ""
+    let gap = false
+    for b in std.bytes.of_str(name) {
+        let lower = if b >= 'A' && b <= 'Z' { b + 32 } else { b }
+        if (lower >= 'a' && lower <= 'z') || (lower >= '0' && lower <= '9') {
+            if gap && out.len() > 0 { out.push("-") }
+            out.push_byte(lower)
+            gap = false
+        } else { gap = true }
+    }
+    out
+}
+
+/// `x` with at most `digits` decimals.
+pub fn round_to(x: f64, digits: u64) -> f64 {
+    let scale: f64 = 1.0
+    for _ in 0..digits { scale *= 10.0 }
+    std.f64.round(x * scale) / scale
+}
+
+priv fn parse(text: str) -> toml.Value fails { Refused } {
+    try { toml.parse(text)? } catch { toml.Error { line, msg, .. } => fail Refused { why: "line $line: $msg" } }
+}
+
+/// Sets one value and leaves the rest of the file, comments included, as it is.
+priv fn set(text: str, path: str, raw: str) -> str fails { Refused } {
+    try { toml.set_value(text, path, raw)? } catch {
+        toml.EditError.Parse { error } => fail Refused { why: "$path = $raw: ${error.msg}" },
+        toml.EditError.NotFound { path: at } => fail Refused { why: "$at is not in the file" },
+        toml.EditError.Conflict { path: at, msg } => fail Refused { why: "$at: $msg" },
+    }
+}
+
+priv fn json<T: std.Json>(text: str) -> T fails { Refused } {
+    try { std.json.decode<T>(text)? } catch { bad => fail Refused { why: "the format changed: ${bad.format()}" } }
+}
+
+priv fn differs(v: toml.Value, key: str, want: f64) -> bool {
+    match number(v, key) { .Some(have) => have != want, .None => true }
+}
+
+/// Reads Epoch's CSV.
+pub fn parse_eci(text: str) -> Vec<Eci> fails { Refused } {
+    let bytes = std.bytes.of_str(text)
+    let options = csv.Options.rfc4180()
+    let cursor = csv.Cursor.new(csv.bom_len(bytes), 1)
+    let record = csv.OwnedRecord.new()
+    let out: Vec<Eci> = []
+    let header = true
+    loop {
+        let row = try { cursor.next_record(bytes, options, mut record)? } catch {
+            _ => fail Refused { why: "not a CSV file" },
+        }
+        if row is .None { break }
+        let cells = [std.text.from_utf8_lossy(record.field(i)) for i in 0..5]
+        if header {
+            header = false
+            if std.text.join(cells, ",") != "Model,Display name,eci,eci_ci_low,eci_ci_high" {
+                fail Refused { why: "the columns changed" }
+            }
+        } else if cells[2] != "" && cells[3] != "" && cells[4] != "" {
+            out.push(Eci {
+                slug: slug(cells[1]),
+                name: cells[1].clone(),
+                value: json<f64>(cells[2])?,
+                low: json<f64>(cells[3])?,
+                high: json<f64>(cells[4])?,
+            })
+        }
+    }
+    out
+}
+
+/// Sets `[eci]` and `[eci_4bit]` to Epoch's values. The model is the last part of `source`.
+pub fn apply_eci(text: str, list: [Eci], today: str) -> str fails { Refused } {
+    let out = text.clone()
+    let doc = parse(text)?
+    for key in ["eci", "eci_4bit"] {
+        if doc.get_table(key) is .Some(t) {
+            let source = t.get_str("source") ?? ""
+            if !std.text.starts_with(source, "https://epoch.ai/models/") { continue }
+            let id = std.text.replace(source, "https://epoch.ai/models/", "")
+            let found = false
+            for e in list {
+                if e.slug != id { continue }
+                found = true
+                if differs(t, "value", e.value) || differs(t, "low", e.low) || differs(t, "high", e.high) {
+                    out = set(out, "$key.value", "${e.value}")?
+                    out = set(out, "$key.low", "${e.low}")?
+                    out = set(out, "$key.high", "${e.high}")?
+                    out = set(out, "$key.checked", today)?
+                }
+                break
+            }
+            if !found { fail Refused { why: "$source is gone" } }
+        }
+    }
+    out
+}
+
+/// Sets the agent score of every build that names a leaderboard `row`.
+pub fn apply_scores(text: str, rows: [Row], today: str) -> str fails { Refused } {
+    let out = text.clone()
+    let builds = parse(text)?.get_array("build") ?? []
+    for i in 0..builds.len() {
+        let b = builds[i]
+        let key = b.get_str("row") ?? ""
+        if key == "" { continue }
+        let found = false
+        for r in rows {
+            if r.key != key { continue }
+            if r.index is .Some(score) && r.index_ci_low is .Some(low) && r.index_ci_high is .Some(high) {
+                found = true
+                let provisional = b.get_bool("provisional") ?? false
+                if differs(b, "score", score) || differs(b, "low", low) || differs(b, "high", high) || provisional != r.provisional {
+                    out = set(out, "build[$i].score", "$score")?
+                    out = set(out, "build[$i].low", "$low")?
+                    out = set(out, "build[$i].high", "$high")?
+                    out = set(out, "build[$i].provisional", "${r.provisional}")?
+                    out = set(out, "build[$i].checked", today)?
+                }
+            }
+            break
+        }
+        if !found { fail Refused { why: "leaderboard row $key is gone" } }
+    }
+    out
+}
+
+/// Tiers that cost more or less than the standard price.
+priv fn special_tier(tag: str) -> bool {
+    if !std.text.contains(tag, "/") { return false }
+    let tier = std.text.replace(tag, "${std.text.split(tag, "/")[0]}/", "")
+    for word in ["flex", "spot", "contributor", "priority", "fast", "prime", "highspeed"] {
+        if std.text.contains(tier, word) { return true }
+    }
+    false
+}
+
+/// The standard price of each host, cheapest first. At the same price the model's maker leads.
+pub fn parse_offers(text: str, org: str) -> Vec<Offer> fails { Refused } {
+    let best: Vec<Offer> = []
+    for e in json<ListingReply>(text)?.data.endpoints {
+        if special_tier(e.tag) { continue }
+        let input = round_to(json<f64>(e.pricing.prompt)? * 1000000.0, 3)
+        let output = round_to(json<f64>(e.pricing.completion)? * 1000000.0, 3)
+        // Free and variable prices are not standard prices.
+        if input <= 0.0 || output <= 0.0 { continue }
+        let cached = round_to(json<f64>(e.pricing.input_cache_read ?? "0")? * 1000000.0, 4)
+        let precision = e.quantization.clone() ?? "unknown"
+        let offer = Offer {
+            host: e.provider_name.clone(),
+            precision: if precision == "unknown" { "" } else { precision },
+            input,
+            cached: std.f64.max(cached, 0.0),
+            output,
+        }
+        let known = false
+        for i in 0..best.len() {
+            if best[i].host == offer.host {
+                known = true
+                if offer.output < best[i].output { best[i] = offer.clone() }
+                break
+            }
+        }
+        if !known { best.push(offer) }
+    }
+    best.sort_by({ a, b =>
+        let x = a.output + 3.0 * a.input
+        let y = b.output + 3.0 * b.input
+        if x < y { .Less } else if x > y { .Greater } else if (a.host == org) != (b.host == org) { if a.host == org { .Less } else { .Greater } } else { a.host.cmp(b.host) }
+    })
+    best
+}
+
+/// The file cut before each `[header]`, so that joining the parts gives the file back.
+priv fn sections(text: str) -> Vec<str> {
+    let out: Vec<str> = [""]
+    for line in std.text.split(text, "\n") {
+        if std.text.starts_with(line, "[") { out.push("") }
+        let last = out.len() - 1
+        out[last].push(line)
+        out[last].push("\n")
+    }
+    // The text after the final newline is empty, not a line.
+    let last = out.len() - 1
+    out[last] = try { std.text.strip_suffix(out[last], "\n")? } catch { NotFound { .. } => out[last].clone() }
+    out
+}
+
+/// Replaces the sections called `header` with `blocks`, where the first was, or else after `anchor`.
+priv fn put(text: str, header: str, anchor: str, blocks: [str]) -> str {
+    let kept: Vec<str> = []
+    let at: Option<u64> = .None
+    let after: Option<u64> = .None
+    for s in sections(text) {
+        if std.text.starts_with(s, "$header\n") {
+            if at is .None { at = .Some(kept.len()) }
+        } else {
+            kept.push(s.clone())
+            if std.text.starts_with(s, "$anchor\n") { after = .Some(kept.len()) }
+        }
+    }
+    let spot = at ?? (after ?? kept.len())
+    let parts: Vec<str> = []
+    for i in 0..kept.len() + 1 {
+        if i == spot { for b in blocks { parts.push(std.text.trim(b)) } }
+        if i < kept.len() && std.text.trim(kept[i]) != "" { parts.push(std.text.trim_end(kept[i])) }
+    }
+    "${std.text.join(parts, "\n\n")}\n"
+}
+
+priv fn offer_block(o: Offer) -> str {
+    let out = "[[api.offer]]\nhost = ${toml.format_toml_string(o.host)}\n"
+    if o.precision != "" { out.push("precision = ${toml.format_toml_string(o.precision)}\n") }
+    out.push("in = ${o.input}\n")
+    if o.cached > 0.0 { out.push("cached_in = ${o.cached}\n") }
+    out.push("out = ${o.output}\n")
+    out
+}
+
+/// The OpenRouter name in `[api] source`, if prices come from there.
+pub fn listing(doc: toml.Value) -> Option<str> {
+    if doc.get_table("api") is .Some(api) {
+        let source = api.get_str("source") ?? ""
+        if std.text.starts_with(source, "https://openrouter.ai/") {
+            return .Some(std.text.replace(std.text.replace(source, "https://openrouter.ai/", ""), "#providers", ""))
+        }
+    }
+    .None
+}
+
+/// Lists the six cheapest hosts. Offers with their own `source` stay as they are.
+pub fn apply_offers(text: str, offers: [Offer], today: str) -> str fails { Refused } {
+    if offers.len() == 0 { fail Refused { why: "OpenRouter lists no offers" } }
+    let blocks = [offer_block(offers[i]) for i in 0..std.num.min(offers.len(), 6)]
+    let old = parse(text)?.get_table("api")
+    let listed: Vec<toml.Value> = match old { .Some(api) => api.get_array("offer") ?? [], .None => [] }
+    let i: u64 = 0
+    for s in sections(text) {
+        if std.text.starts_with(s, "[[api.offer]]\n") {
+            if listed[i].get_str("source") is .Some(_) { blocks.push(s.clone()) }
+            i += 1
+        }
+    }
+    let out = set(put(text, "[[api.offer]]", "[api]", blocks), "api.hosts", "${offers.len()}")?
+    if out == text { return out }
+    set(out, "api.checked", today)?
+}
+
+/// A host's price for the model, unless it is only the host's own claim.
+priv fn price_of(p: Provider, names: [str]) -> Option<(f64, f64)> {
+    for q in p.pricing {
+        let short = try { std.text.rsplit_once(q.model_name, "/")?.after } catch { NotFound { .. } => q.model_name.clone() }
+        let hit = false
+        for n in names { if n == slug(short) || n == slug(q.model_name) { hit = true } }
+        if !hit || q.source_observation.status != "fresh" { continue }
+        if q.price_per_million_input_tokens is .Some(a) && q.price_per_million_output_tokens is .Some(b) {
+            if a > 0.0 && b > 0.0 { return .Some((round_to(a, 3), round_to(b, 3))) }
+        }
+    }
+    .None
+}
+
+/// Updates what confidential hosts charge for a model, adds hosts that started and drops hosts that stopped selling it.
+pub fn apply_confidential(text: str, providers: [Provider]) -> str fails { Refused } {
+    let doc = parse(text)?
+    let name = doc.get_str("name") ?? ""
+    let names: Vec<str> = [slug(name), slug("${doc.get_str("org") ?? ""} $name")]
+    let listed = doc.get_array("confidential") ?? []
+    let old = [s.clone() for s in sections(text) if std.text.starts_with(s, "[[confidential]]\n")]
+    let blocks: Vec<str> = []
+    let seen: Vec<str> = []
+    for i in 0..old.len() {
+        let host = listed[i].get_str("host") ?? ""
+        let keep = true
+        for p in providers {
+            if p.slug != host || (listed[i].get_str("source") ?? "") != "$DIRECTORY$host" { continue }
+            // A host whose prices could not be read today keeps yesterday's.
+            let fresh = false
+            for q in p.pricing { if q.source_observation.status == "fresh" { fresh = true } }
+            if !fresh { continue }
+            let item = listed[i].get_str("item") ?? ""
+            keep = false
+            let price = if item == "" { price_of(p, names) } else { price_of(p, [slug(item)]) }
+            if price is .Some((a, b)) {
+                if differs(listed[i], "in", a) || differs(listed[i], "out", b) { blocks.push(price_block(host, item, a, b)) }
+                else { blocks.push(old[i].clone()) }
+            }
+        }
+        if keep { blocks.push(old[i].clone()) }
+        seen.push(host)
+    }
+    for p in providers {
+        if seen.contains(p.slug) { continue }
+        if price_of(p, names) is .Some((a, b)) { blocks.push(price_block(p.slug, "", a, b)) }
+    }
+    if blocks.len() == 0 && old.len() == 0 { return text.clone() }
+    put(text, "[[confidential]]", "[api]", blocks)
+}
+
+priv fn price_block(host: str, item: str, input: f64, output: f64) -> str {
+    let out = "[[confidential]]\nhost = ${toml.format_toml_string(host)}\n"
+    if item != "" { out.push("item = ${toml.format_toml_string(item)}\n") }
+    out.push("in = $input\nout = $output\nsource = ${toml.format_toml_string("$DIRECTORY$host")}\n")
+    out
+}
+
+priv fn hardware(p: Provider) -> str {
+    let kinds = [toml.format_toml_string(t.kind) for t in p.tee_types]
+    "[${std.text.join(kinds, ", ")}]"
+}
+
+/// Updates attestation, hardware and model count of every host, and adds hosts new to the directory.
+pub fn apply_hosts(text: str, providers: [Provider], today: str) -> str fails { Refused } {
+    let out = text.clone()
+    let listed = parse(text)?.get_array("host") ?? []
+    let seen: Vec<str> = []
+    for i in 0..listed.len() {
+        let id = listed[i].get_str("id") ?? ""
+        for p in providers {
+            if p.slug != id || (listed[i].get_str("source") ?? "") != "$DIRECTORY$id" { continue }
+            let next = set(out, "host[$i].attestation", toml.format_toml_string(p.current_assurance.state))?
+            next = set(next, "host[$i].trust_tier", toml.format_toml_string(p.trust_tier))?
+            next = set(next, "host[$i].hardware", hardware(p))?
+            next = set(next, "host[$i].models", "${p.models.len()}")?
+            if next != out { out = set(next, "host[$i].checked", today)? }
+        }
+        seen.push(id)
+    }
+    for p in providers {
+        if seen.contains(p.slug) { continue }
+        out = "${std.text.trim_end(out)}\n\n[[host]]\nid = ${toml.format_toml_string(p.slug)}\nname = ${toml.format_toml_string(p.name)}\n"
+        if p.headquarters is .Some(place) { out.push("place = ${toml.format_toml_string(place)}\n") }
+        out.push("url = ${toml.format_toml_string(p.website_url)}\nattestation = ${toml.format_toml_string(p.current_assurance.state)}\n")
+        out.push("attestation_url = ${toml.format_toml_string("https://confidentialinference.net/attestation/${p.slug}")}\n")
+        out.push("trust_tier = ${toml.format_toml_string(p.trust_tier)}\nhardware = ${hardware(p)}\nmodels = ${p.models.len()}\n")
+        out.push("source = ${toml.format_toml_string("$DIRECTORY${p.slug}")}\nchecked = $today\n")
+    }
+    out
+}

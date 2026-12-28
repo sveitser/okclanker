@@ -162,6 +162,11 @@ pub fn check_list(d: Doc, key: str) -> Vec<Problem> {
         if key == "host" {
             need_text(d, item, "host.", ["attestation", "attestation_url", "source"], mut out)
             need_date(d, item, "host.", mut out)
+            let state = item.get_str("attestation") ?? ""
+            let states: Vec<str> = ["verified", "incomplete", "failed", "unreachable"]
+            if !states.contains(state) {
+                out.push(Problem { path: d.path.clone(), message: "host.attestation $state is not known" })
+            }
         }
     }
     out
@@ -179,6 +184,10 @@ pub fn check_speed(d: Doc) -> Vec<Problem> {
     for p in d.value.get_array("prompt") ?? [] {
         need_text(d, p, "prompt.", ["generation"], mut out)
         need_numbers(d, p, "prompt.", ["low", "high"], mut out)
+    }
+    for t in d.value.get_array("test") ?? [] {
+        need_text(d, t, "test.", ["speed", "backend", "left_out"], mut out)
+        need_numbers(d, t, "test.", ["measurements", "inside_pct", "median_error_pct"], mut out)
     }
     out
 }

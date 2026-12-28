@@ -10,13 +10,11 @@ ms per token = file_gb × active_b / params_b ÷ (bandwidth_gb_s × efficiency) 
 
 Writing a token means reading the weights it uses once, so memory bandwidth is the limit. Small and mixture-of-experts models read little, and a fixed cost per layer takes over.
 
-| | efficiency | layer_ms | token_ms | range shown | measurements inside the range |
-|---|---|---|---|---|---|
-| NVIDIA | 0.87 | 0.04 | 1 | ×0.59 to ×1.22 | 81% of 103, 36 devices |
-| Apple | 0.87 | 0.2 | 1 | ×0.72 to ×1.24 | 81% of 130, 48 devices |
-| AMD | 0.75 | 0 | 1 | ×0.65 to ×1.20 | 89% of 19, 16 devices |
-
-Each device was predicted by constants fitted without it. The range is wide because it covers old and current llama.cpp builds.
+| | efficiency | layer_ms | token_ms | range shown |
+|---|---|---|---|---|
+| NVIDIA | 0.87 | 0.04 | 1 | ×0.59 to ×1.22 |
+| Apple | 0.87 | 0.2 | 1 | ×0.72 to ×1.24 |
+| AMD | 0.75 | 0 | 1 | ×0.65 to ×1.20 |
 
 ## Prompt
 
@@ -24,7 +22,27 @@ Each device was predicted by constants fitted without it. The range is wide beca
 tok/s = gpu_cores × k ÷ active_b
 ```
 
-`k` is a range per GPU generation that holds about 80% of the measurements it was taken from. It was not tested on held-out devices.
+`k` is a range per GPU generation. It holds the middle 80% of the measurements it was taken from.
+
+## Leave-one-out tests
+
+One part is left out, constants and range are fitted again from the rest, and the part left out is predicted. This is repeated for every measurement, every device and every model.
+
+Share of measurements inside the predicted range, and how far the middle of the range is off for the median measurement:
+
+| Speed | | Measurements | One measurement left out | One device left out | One model left out |
+|---|---|---|---|---|---|
+| Output | NVIDIA | 103 | 79%, off by 19% | 80%, off by 19% | 62%, off by 22% |
+| Output | Apple | 130 | 78%, off by 16% | 76%, off by 17% | 56%, off by 22% |
+| Output | AMD | 19 | 79%, off by 17% | 63%, off by 17% | 21%, off by 33% |
+| Prompt | NVIDIA | 99 | 78%, off by 17% | 76%, off by 20% | 39%, off by 24% |
+| Prompt | Apple | 89 | 75%, off by 8% | 76%, off by 8% | 51%, off by 11% |
+| Prompt | AMD | 28 | 71%, off by 13% | 71%, off by 12% (24) | only one model |
+
+- Most models on the site were not in the fit (the exceptions are four small ones, on AMD only), so "one model left out" is the closest to them. It is also the hardest version: the data has five models or fewer per vendor, and nearly all runs from current llama.cpp are of one 7B model.
+- With the 7B model left out, 90% or more of its runs were faster than the range. Its runs use current llama.cpp, the others mostly older versions. Expect estimates to be too low rather than too high on current software.
+- AMD output is the weakest: 15 of its 19 measurements are of one model.
+- The figures are in `data/speed.toml` as `[[test]]`.
 
 ## Not estimated
 

@@ -16,6 +16,7 @@ source = "https://epoch.ai/models/claude-opus-5-6"
 [api]
 hosts = 4
 source = "https://openrouter.ai/anthropic/claude-opus-5.6#providers"
+checked = 2026-12-28
 
 [[api.offer]]
 host = "Anthropic"
@@ -24,7 +25,7 @@ cached_in = 0.2
 out = 20.0
 
 [[api.offer]]
-host = "Google"
+host = "Azure"
 in = 4.0
 cached_in = 0.2
 out = 20.0
@@ -36,7 +37,7 @@ cached_in = 0.2
 out = 20.0
 
 [[api.offer]]
-host = "Azure"
+host = "Google"
 in = 4.0
 cached_in = 0.2
 out = 20.0

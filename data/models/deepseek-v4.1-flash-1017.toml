@@ -22,8 +22,9 @@ name = "Ollama"
 url = "https://ollama.com/library/deepseek-v4.1-flash"
 
 [api]
-hosts = 37
+hosts = 36
 source = "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1017#providers"
+checked = 2026-12-28
 
 [[api.offer]]
 host = "Ambient"

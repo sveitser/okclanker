@@ -33,6 +33,10 @@ const fits=(m,b,t)=>{
  if(n<=t.gb)return{t,n};
  return!t.uni&&b.engine=='llama.cpp'&&b.experts_gb&&b.experts_gb<=+S.ram&&n-b.experts_gb<=t.gb?{t,n:n-b.experts_gb,ram:b.experts_gb}:null};
 // Nobody measured it: a range from memory bandwidth, or from GPU cores for the prompt. docs/speed.md has the formula and its error.
+// newest date any value was read
+const ASOF=JSON.stringify(D).match(/"checked":"\d{4}-\d\d-\d\d/g).sort().at(-1).slice(-10);
+// offers added by hand come after the daily ones in the file
+for(const m of D.models)m.api?.offer.sort((a,b)=>a.out+3*a.in-b.out-3*b.in);
 const HOW='https://github.com/sveitser/slopindex/blob/main/docs/speed.md';
 const guess=(m,b,f)=>{
  const z=m.size,d=DEV[f.t.id];if(!z||!d?.bandwidth_gb_s||f.ram||b.engine!='llama.cpp'||units()>1)return null;
@@ -88,7 +92,7 @@ const num=(m,b)=>m.eci?`<span class="num">${link(m.eci.source,m.eci.value.toFixe
 const ST={verified:['✓','Passed'],incomplete:['–','Incomplete'],failed:['✕','Failed'],unreachable:['?','Unreachable']},st=p=>`<span class="st" data-i="${ST[p.attestation][0]}">${link(p.attestation_url,ST[p.attestation][1])}</span>`;
 const prec=o=>o.precision?esc(o.precision.toUpperCase()):'precision not stated';
 const cents=n=>n<.01?'$'+n:money(n);
-const price=(a,o)=>`<span class="num">${link(a.source,money(o.in)+' / '+money(o.out))}</span><small>${o.cached_in?`cached in ${cents(o.cached_in)}<br>`:''}${esc(o.host)}${o.precision?', '+prec(o):''}</small>`;
+const price=(a,o)=>`<span class="num">${link(o.source||a.source,money(o.in)+' / '+money(o.out))}</span><small>${o.cached_in?`cached in ${cents(o.cached_in)}<br>`:''}${esc(o.host)}${o.precision?', '+prec(o):''}</small>`;
 const label=t=>document.querySelectorAll(t+' td').forEach(c=>c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex].textContent);
 const by1=u=>{const p=new URL(u);return p.host=='huggingface.co'?p.pathname.split('/')[1]:p.host};
 const build=x=>{const r=x.runs[0];return x.b?`${link(x.b.url,esc(x.b.name))}<small>${esc(x.b.by)}, ${esc(x.b.engine)}, ${x.b.file_gb.toFixed(0)} GB file</small>`:`${link(r.url,esc(r.build))}<small>${esc(by1(r.url))}, ${esc(r.engine)}${r.file_gb?`, ${r.file_gb} GB file`:''}</small>`};
@@ -110,7 +114,7 @@ function draw(){
   b=x=>[name(x.m),num(x.m,1),`<span class="num">${link(x.o[0].source,money(x.o[0].in)+' / '+money(x.o[0].out))}</span><small>${esc(P[x.o[0].host].name)}</small>`,x.o.map(o=>`${st(P[o.host])} <small class="same">${link(P[o.host].url,esc(P[o.host].name))}, ${link(o.source,money(o.out)+' out')}</small>`).join('<br>')];}
  else{
   h=['Model','ECI','$/M in / out','Hosts'];
-  b=x=>{const a=x.m.api,o=x.h[0];return[name(x.m),num(x.m,1),price(a,o),a.hosts>1?`<details><summary>${a.hosts} hosts</summary><ul>${a.offer.map(o=>`<li>${esc(o.host)}, ${prec(o)}, ${money(o.in)} / ${money(o.out)}${o.cached_in?`, cached in ${cents(o.cached_in)}`:''}</li>`).join('')}${a.hosts>a.offer.length?`<li>${link(a.source,`${a.hosts-a.offer.length} more`)}</li>`:''}</ul></details>`:esc(o.host)]};}
+  b=x=>{const a=x.m.api,o=x.h[0],n=a.hosts+a.offer.filter(o=>o.source).length;return[name(x.m),num(x.m,1),price(a,o),n>1?`<details><summary>${n} hosts</summary><ul>${a.offer.map(o=>`<li>${o.source?link(o.source,esc(o.host)):esc(o.host)}, ${prec(o)}, ${money(o.in)} / ${money(o.out)}${o.cached_in?`, cached in ${cents(o.cached_in)}`:''}</li>`).join('')}${n>a.offer.length?`<li>${link(a.source,`${n-a.offer.length} more`)}</li>`:''}</ul></details>`:esc(o.host)]};}
  // own hardware: one row per model, its other builds on request
  const group=L=>{const G=[];for(const x of L){const g=S.route=='own'&&G.find(g=>g[0].m==x.m);g?g.push(x):G.push([x])}return G},G=group(V);
  const N=all?G.length:12,tr=(x,c)=>`<tr${c?' class="sub2"':''}>${b(x).map((v,i)=>`<td>${c&&!i?`<b>${esc(x.m.name)}</b>`:v}</td>`).join('')}</tr>`;
@@ -118,10 +122,13 @@ function draw(){
  if(V.length)label('#out');
  const one=S.rig.length==1&&S.rig[0][1]==1,u=S.route=='own'?`/for/${one?S.rig[0][0]:S.rig.map(r=>r[1]+'x-'+r[0]).join('+')}.md`:S.route=='tee'?'/for/confidential.md':S.lic=='any'?'/for/any-api.md':`/for/any-api-${S.lic}.md`;
  $('mdurl').textContent=u;
- $('md').textContent=`# ${S.route=='own'?rigName():S.route=='tee'?'Confidential hosts':'Any API'}\n\nfilters: licence=${S.lic}${S.route=='own'?` context=${S.ctx} system_ram_gb=${S.ram} min_tok_s=${S.tps} engine=${S.fw}${units()>1?` memory=${S.pool?'pooled':'separate'}`:''}`:''}\nchecked: 2026-12-28\n\n`+group(R).map(g=>g[0]).slice(0,5).map((x,i)=>`${i+1}. ${x.m.id}\n   about: ${x.m.url}\n`+(S.route=='own'?`   build: ${x.b?x.b.url:x.runs[0].url}\n`+(x.fit[0]?`   ${x.fit[0].file?'file_gb':'memory_gb'}: ${x.fit[0].n.toFixed(1)}\n${x.fit[0].ram?`   system_ram_gb: ${x.fit[0].ram}\n`:''}`:'')+x.runs.map(r=>`   output_tok_s: ${r.speed.decode_tok_s}${r.speed.prefill_tok_s?`, prompt_tok_s: ${r.speed.prefill_tok_s}`:''} on ${r.device.map(d=>d.count+'x '+d.id).join(' + ')}, ${r.engine} (${r.source.url})\n`).join('')+(x.est?`   output_tok_s_estimate: ${x.est.out.map(sig).join('-')} (${HOW})\n`:'')+(x.b?.score?`   agent_score: ${x.b.score} [${x.b.low}, ${x.b.high}] (${x.b.source})\n`:''):(x.m.eci?`   eci: ${x.m.eci.value} [${x.m.eci.low}, ${x.m.eci.high}] (${x.m.eci.source})\n`:'')+(o=>`   usd_per_mtok: ${o.in} in, ${o.cached_in?o.cached_in+' cached in, ':''}${o.out} out\n   host: ${o.host} (${o.source||x.m.api.source})\n`)((x.o||x.h)[0]))+`   licence: ${x.m.licence} (${x.m.licence_url})`).join('\n');
+ $('md').textContent=`# ${S.route=='own'?rigName():S.route=='tee'?'Confidential hosts':'Any API'}\n\nfilters: licence=${S.lic}${S.route=='own'?` context=${S.ctx} system_ram_gb=${S.ram} min_tok_s=${S.tps} engine=${S.fw}${units()>1?` memory=${S.pool?'pooled':'separate'}`:''}`:''}\nchecked: ${ASOF}\n\n`+group(R).map(g=>g[0]).slice(0,5).map((x,i)=>`${i+1}. ${x.m.id}\n   about: ${x.m.url}\n`+(S.route=='own'?`   build: ${x.b?x.b.url:x.runs[0].url}\n`+(x.fit[0]?`   ${x.fit[0].file?'file_gb':'memory_gb'}: ${x.fit[0].n.toFixed(1)}\n${x.fit[0].ram?`   system_ram_gb: ${x.fit[0].ram}\n`:''}`:'')+x.runs.map(r=>`   output_tok_s: ${r.speed.decode_tok_s}${r.speed.prefill_tok_s?`, prompt_tok_s: ${r.speed.prefill_tok_s}`:''} on ${r.device.map(d=>d.count+'x '+d.id).join(' + ')}, ${r.engine} (${r.source.url})\n`).join('')+(x.est?`   output_tok_s_estimate: ${x.est.out.map(sig).join('-')} (${HOW})\n`:'')+(x.b?.score?`   agent_score: ${x.b.score} [${x.b.low}, ${x.b.high}] (${x.b.source})\n`:''):(x.m.eci?`   eci: ${x.m.eci.value} [${x.m.eci.low}, ${x.m.eci.high}] (${x.m.eci.source})\n`:'')+(o=>`   usd_per_mtok: ${o.in} in, ${o.cached_in?o.cached_in+' cached in, ':''}${o.out} out\n   host: ${o.host} (${o.source||x.m.api.source})\n`)((x.o||x.h)[0]))+`   licence: ${x.m.licence} (${x.m.licence_url})`).join('\n');
  scale();try{localStorage.slopindex2=JSON.stringify(S)}catch{}}
 const HW={amd_sev_snp:'AMD SEV-SNP',intel_tdx:'Intel TDX',nvidia_cc:'NVIDIA CC',aws_nitro_enclave:'AWS Nitro'},O=['verified','incomplete','unreachable','failed'];
 $('prov').innerHTML=[...D.hosts].sort((a,b)=>O.indexOf(a.attestation)-O.indexOf(b.attestation)||b.models-a.models).map(p=>`<tr><td><b>${link(p.url,esc(p.name))}</b>${p.place?`<small>${esc(p.place)}</small>`:''}</td><td>${st(p)}</td><td>${esc(p.trust_tier)}</td><td>${p.hardware.map(t=>HW[t]||esc(t)).join(', ')}</td><td class="num">${link(p.source,p.models)}</td></tr>`).join('');label('#enclaves');
+$('asof').textContent=ASOF;
+const T=D.speed.test,cell=t=>t?`<span class="num">${t.inside_pct}%</span> <small class="same">in range</small><small>middle off by ${t.median_error_pct}%, ${t.measurements} measurements</small>`:'–';
+$('loo').innerHTML=[['output','Output'],['prompt','Prompt']].flatMap(([s,n])=>[['cuda','NVIDIA'],['metal','Apple'],['rocm','AMD']].map(([k,v])=>`<tr><td><b>${n}, ${v}</b></td>${['measurement','device','model'].map(l=>`<td>${cell(T.find(t=>t.speed==s&&t.backend==k&&t.left_out==l))}</td>`).join('')}</tr>`)).join('');label('#tests');
 // device picker: a text box with a list under it
 const box=i=>document.querySelector(`[data-d="${i}"]`);
 function list(input,q){

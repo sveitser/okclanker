@@ -8,6 +8,7 @@
 | Price | `[[api.offer]]`, `[[confidential]]` in the model | the price list it was read from |
 | Framework | `[[framework]]` in the model | recipe or library page for that model |
 | Device | `data/devices.toml` | manufacturer's spec |
+| Speed estimate | `data/speed.toml`, `[size]` in the model, bandwidth in the device | [the formula and its tests](speed.md) |
 | Confidential host | `data/hosts.toml` | host, attestation result |
 | Measured speed | `data/runs/<device>/<model>-<build>-<engine>.toml` | the measurement |
 
@@ -23,6 +24,24 @@
 - A build without a published memory figure lists only its file size, and the page says so.
 - Cards whose maker has no page to link to (GTX 16, RTX 20, Intel Arc) are covered by "Any 6 GB card" and similar.
 - Pooled devices add up their memory. Overhead for splitting a model is not included, nor is memory the operating system uses.
+
+## Daily update
+
+`.github/workflows/update.yml` runs `src/update.blood` once a day and commits what changed to `main`. It uses no language model.
+
+| Pulled | Matched by |
+|---|---|
+| `[eci]`, `[eci_4bit]` | the model in `source` |
+| `score`, `low`, `high`, `provisional` of a build | `row`, the key on the Local LLM Leaderboard |
+| `[[api.offer]]`: the six cheapest | the model in `[api] source` |
+| `[[confidential]]` | `source`, and the model's name or `item` |
+| `attestation`, `trust_tier`, `hardware`, `models` of a host, and new hosts | `source` |
+
+- An `[[api.offer]]` with its own `source`, or a `[[confidential]]` or `[[host]]` with a `source` other than confidentialinference.net, is never touched. Use that for providers these sites don't list.
+- `checked` moves only when a value does.
+- If a source fails, its values stay, the rest is committed, and the run ends red.
+- New models are not added. The run's summary lists the ones the sources have and the site doesn't.
+- Speeds, memory figures, licences and devices are not pulled.
 
 ## Sources
 
@@ -40,4 +59,3 @@ Artificial Analysis does not allow its data to be republished without a licence,
 
 - The per-device text files for agents (`/for/<device>.md`, `/llms.txt`). The page previews them; `index.json` has all the data.
 - The filters are JavaScript. A trial of the memory calculation in Blood compiled to a 1.9 kB WebAssembly file with the same result, so they can move.
-- Prices and attestation are a snapshot. They need a scheduled refresh.

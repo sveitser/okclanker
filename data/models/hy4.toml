@@ -20,13 +20,14 @@ url = "https://recipes.vllm.ai/tencent/Hy4"
 [api]
 hosts = 4
 source = "https://openrouter.ai/tencent/hy4#providers"
+checked = 2026-12-28
 
 [[api.offer]]
 host = "Tencent"
 precision = "fp4"
 in = 0.417
 cached_in = 0.021
-out = 1.25
+out = 1.251
 
 [[api.offer]]
 host = "DeepInfra"
@@ -44,6 +45,6 @@ out = 2.501
 [[api.offer]]
 host = "Venice"
 precision = "fp4"
-in = 1.042
+in = 1.043
 cached_in = 0.0525
 out = 3.126
