@@ -1,0 +1,51 @@
+id = "qwen3.5-4b"
+name = "Qwen3.5 4B"
+org = "Alibaba"
+url = "https://huggingface.co/Qwen/Qwen3.5-4B"
+licence = "Apache 2.0"
+licence_url = "https://huggingface.co/Qwen/Qwen3.5-4B/blob/main/LICENSE"
+tier = "free"
+checked = 2026-12-28
+
+[[framework]]
+name = "vLLM"
+url = "https://recipes.vllm.ai/Qwen/Qwen3.5-4B"
+
+[[framework]]
+name = "Ollama"
+url = "https://ollama.com/library/qwen3.5"
+
+[[build]]
+name = "Q8_0"
+by = "unsloth"
+engine = "llama.cpp"
+url = "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/blob/main/Qwen3.5-4B-Q8_0.gguf"
+file_gb = 4.48
+
+[[build]]
+name = "UD-Q6_K_XL"
+by = "unsloth"
+engine = "llama.cpp"
+url = "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/blob/main/Qwen3.5-4B-UD-Q6_K_XL.gguf"
+file_gb = 4.15
+
+[[build]]
+name = "UD-Q4_K_XL"
+by = "unsloth"
+engine = "llama.cpp"
+url = "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/blob/main/Qwen3.5-4B-UD-Q4_K_XL.gguf"
+file_gb = 2.91
+
+[[build]]
+name = "Q4_0"
+by = "unsloth"
+engine = "llama.cpp"
+url = "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/blob/main/Qwen3.5-4B-Q4_0.gguf"
+file_gb = 2.58
+
+[[build]]
+name = "UD-Q2_K_XL"
+by = "unsloth"
+engine = "llama.cpp"
+url = "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/blob/main/Qwen3.5-4B-UD-Q2_K_XL.gguf"
+file_gb = 1.94

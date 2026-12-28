@@ -1,0 +1,44 @@
+id = "gemma-4-e4b"
+name = "Gemma 4 E4B"
+org = "Google"
+url = "https://huggingface.co/google/gemma-4-E4B-it"
+licence = "Apache 2.0"
+licence_url = "https://ai.google.dev/gemma/docs/gemma_4_license"
+tier = "free"
+checked = 2026-12-28
+
+[[framework]]
+name = "vLLM"
+url = "https://recipes.vllm.ai/google/gemma-4-E4B-it"
+
+[[framework]]
+name = "Ollama"
+url = "https://ollama.com/library/gemma4"
+
+[[build]]
+name = "Q8_0"
+by = "unsloth"
+engine = "llama.cpp"
+url = "https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/blob/main/gemma-4-E4B-it-Q8_0.gguf"
+file_gb = 8.19
+
+[[build]]
+name = "UD-Q4_K_XL"
+by = "unsloth"
+engine = "llama.cpp"
+url = "https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/blob/main/gemma-4-E4B-it-UD-Q4_K_XL.gguf"
+file_gb = 5.13
+
+[[build]]
+name = "Q4_0"
+by = "unsloth"
+engine = "llama.cpp"
+url = "https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/blob/main/gemma-4-E4B-it-Q4_0.gguf"
+file_gb = 4.84
+
+[[build]]
+name = "UD-Q2_K_XL"
+by = "unsloth"
+engine = "llama.cpp"
+url = "https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/blob/main/gemma-4-E4B-it-UD-Q2_K_XL.gguf"
+file_gb = 3.76

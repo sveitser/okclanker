@@ -1,0 +1,18 @@
+model = "qwen3.8-flash-next"
+build = "Q2_0"
+url = "https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF/tree/main/Q2_0"
+engine = "Magnitude"
+file_gb = 66
+speculative = true
+
+[[device]]
+id = "dgx-spark"
+count = 1
+
+[speed]
+decode_tok_s = 93
+prefill_tok_s = 2070
+
+[source]
+url = "https://magnitude.dev/benchmarks"
+checked = 2026-12-28

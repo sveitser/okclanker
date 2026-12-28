@@ -1,0 +1,23 @@
+id = "gemma-4-12b"
+name = "Gemma 4 12B"
+org = "Google"
+url = "https://huggingface.co/google/gemma-4-12B-it"
+licence = "Apache 2.0"
+licence_url = "https://ai.google.dev/gemma/docs/gemma_4_license"
+tier = "free"
+checked = 2026-12-28
+
+[[framework]]
+name = "vLLM"
+url = "https://recipes.vllm.ai/google/gemma-4-12B-it"
+
+[[framework]]
+name = "Ollama"
+url = "https://ollama.com/library/gemma4"
+
+[[build]]
+name = "QAT Q4_0"
+by = "google"
+engine = "llama.cpp"
+url = "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/blob/main/gemma-4-12b-it-qat-q4_0.gguf"
+file_gb = 6.98

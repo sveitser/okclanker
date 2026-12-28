@@ -32,6 +32,14 @@ test "a model id must match its file" {
     assert messages(check_model(doc("models/y.toml", text)?, [])) == ["id must match the file name"]
 }
 
+test "a build may have only a file size, but a score needs its memory and source" {
+    let model = "id = \"x\"\nname = \"X\"\norg = \"O\"\nurl = \"https://x.example\"\nlicence = \"MIT\"\nlicence_url = \"https://x.example/l\"\ntier = \"free\"\ncontext_gb = 1\nchecked = 2026-12-28\n"
+    let build = "[[build]]\nname = \"Q4\"\nby = \"b\"\nengine = \"llama.cpp\"\nurl = \"https://x.example/f\"\nfile_gb = 2.5\n"
+    assert check_model(doc("models/x.toml", "$model$build")?, []).len() == 0
+    let scored = messages(check_model(doc("models/x.toml", "$model${build}score = 50\nlow = 40\nhigh = 60\n")?, []))
+    assert scored == ["build.source is missing", "build.gpu_gb must be a number", "build.unified_gb must be a number"]
+}
+
 test "data cannot close its script element" {
     assert script_safe("\"</script>\"") == "\"<\\/script>\""
 }

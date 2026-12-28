@@ -19,6 +19,9 @@
 - Standard prices only. Batch, flex, spot, priority and fast tiers are left out.
 - A run names one or more devices, each with a count.
 - The page works out memory: the build's figure at 262,144 tokens, minus `context_gb` scaled to the chosen context. `gpu_gb` is for graphics cards, `unified_gb` for shared memory.
+- `experts_gb` is the part of a mixture-of-experts build that llama.cpp can keep in system RAM. The figure comes from the same leaderboard; speed drops, and by how much is not measured here.
+- A build without a published memory figure lists only its file size, and the page says so.
+- Cards whose maker has no page to link to (GTX 16, RTX 20, Intel Arc) are covered by "Any 6 GB card" and similar.
 - Pooled devices add up their memory. Overhead for splitting a model is not included, nor is memory the operating system uses.
 
 ## Sources
@@ -26,10 +29,10 @@
 | Source | Used for | Terms |
 |---|---|---|
 | [Epoch AI](https://epoch.ai/eci) | ECI | CC BY 4.0 |
-| [Hugging Face Local LLM Leaderboard](https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard) | agent score, memory | none stated |
+| [Hugging Face Local LLM Leaderboard](https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard) | agent score, memory, experts in RAM | none stated |
 | [OpenRouter](https://openrouter.ai/models) | API prices | not checked |
 | [confidentialinference.net](https://confidentialinference.net) | confidential hosts, attestation, prices | none stated |
-| [Magnitude](https://magnitude.dev/benchmarks), [Olares](https://www.olares.com/benchmarks/models/muse-glimmer-1.5-30b), Ora model cards | measured speeds | not checked |
+| [Magnitude](https://magnitude.dev/benchmarks), [Olares](https://www.olares.com/benchmarks/models/muse-glimmer-1.5-30b), [Liquid AI](https://www.liquid.ai/blog/lfm3), Ora model cards | measured speeds | not checked |
 
 Artificial Analysis does not allow its data to be republished without a licence, so it is not used.
 

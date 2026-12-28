@@ -1,0 +1,17 @@
+model = "lfm3-1.7b"
+build = "Q4_0"
+url = "https://huggingface.co/LiquidAI/LFM3-1.7B"
+engine = "llama.cpp"
+speculative = false
+
+[[device]]
+id = "ryzen-ai-max-395"
+count = 1
+
+[speed]
+decode_tok_s = 129.6
+prefill_tok_s = 3771
+
+[source]
+url = "https://www.liquid.ai/blog/lfm3"
+checked = 2026-12-28

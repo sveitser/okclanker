@@ -99,11 +99,15 @@ pub fn check_model(d: Doc, hosts: Vec<str>) -> Vec<Problem> {
             out.push(Problem { path: d.path.clone(), message: "confidential.host $host is not in hosts.toml" })
         }
     }
-    let builds = v.get_array("build") ?? []
-    if builds.len() > 0 { need_numbers(d, v, "", ["context_gb"], mut out) }
-    for b in builds {
-        need_text(d, b, "build.", ["name", "by", "engine", "url", "source"], mut out)
-        need_numbers(d, b, "build.", ["file_gb", "gpu_gb", "unified_gb", "score", "low", "high"], mut out)
+    for b in v.get_array("build") ?? [] {
+        need_text(d, b, "build.", ["name", "by", "engine", "url"], mut out)
+        need_numbers(d, b, "build.", ["file_gb"], mut out)
+        // Memory and score come together, from one source. Without them only the file size is known.
+        if b.get("score") is .Some(_) || b.get("gpu_gb") is .Some(_) {
+            need_text(d, b, "build.", ["source"], mut out)
+            need_numbers(d, b, "build.", ["gpu_gb", "unified_gb", "score", "low", "high"], mut out)
+            need_numbers(d, v, "", ["context_gb"], mut out)
+        }
     }
     out
 }

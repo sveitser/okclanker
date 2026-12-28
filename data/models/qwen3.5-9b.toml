@@ -1,0 +1,112 @@
+id = "qwen3.5-9b"
+name = "Qwen3.5 9B"
+org = "Alibaba"
+url = "https://huggingface.co/Qwen/Qwen3.5-9B"
+licence = "Apache 2.0"
+licence_url = "https://huggingface.co/Qwen/Qwen3.5-9B/blob/main/LICENSE"
+tier = "free"
+checked = 2026-12-28
+
+[eci]
+value = 139.42
+low = 137.12
+high = 141.67
+source = "https://epoch.ai/models/qwen3-5-9b"
+
+[[framework]]
+name = "vLLM"
+url = "https://recipes.vllm.ai/Qwen/Qwen3.5-9B"
+
+[[framework]]
+name = "Ollama"
+url = "https://ollama.com/library/qwen3.5"
+
+[api]
+hosts = 6
+source = "https://openrouter.ai/qwen/qwen3.5-9b#providers"
+
+[[api.offer]]
+host = "Darkbloom"
+precision = "fp4"
+in = 0.076
+cached_in = 0.04
+out = 0.112
+
+[[api.offer]]
+host = "PrimeIntellect"
+precision = "bf16"
+in = 0.085
+cached_in = 0.0765
+out = 0.125
+
+[[api.offer]]
+host = "SiliconFlow"
+precision = "fp8"
+in = 0.1
+out = 0.15
+
+[[api.offer]]
+host = "DeepInfra"
+precision = "bf16"
+in = 0.1
+out = 0.15
+
+[[api.offer]]
+host = "Parasail"
+precision = "bf16"
+in = 0.1
+out = 0.25
+
+[[api.offer]]
+host = "Together"
+in = 0.17
+out = 0.25
+
+[[build]]
+name = "Q8_0"
+by = "unsloth"
+engine = "llama.cpp"
+url = "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/blob/main/Qwen3.5-9B-Q8_0.gguf"
+file_gb = 9.53
+
+[[build]]
+name = "UD-Q6_K_XL"
+by = "unsloth"
+engine = "llama.cpp"
+url = "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/blob/main/Qwen3.5-9B-UD-Q6_K_XL.gguf"
+file_gb = 8.76
+
+[[build]]
+name = "UD-Q5_K_XL"
+by = "unsloth"
+engine = "llama.cpp"
+url = "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/blob/main/Qwen3.5-9B-UD-Q5_K_XL.gguf"
+file_gb = 6.74
+
+[[build]]
+name = "UD-Q4_K_XL"
+by = "unsloth"
+engine = "llama.cpp"
+url = "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/blob/main/Qwen3.5-9B-UD-Q4_K_XL.gguf"
+file_gb = 5.97
+
+[[build]]
+name = "Q4_0"
+by = "unsloth"
+engine = "llama.cpp"
+url = "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/blob/main/Qwen3.5-9B-Q4_0.gguf"
+file_gb = 5.38
+
+[[build]]
+name = "UD-Q3_K_XL"
+by = "unsloth"
+engine = "llama.cpp"
+url = "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/blob/main/Qwen3.5-9B-UD-Q3_K_XL.gguf"
+file_gb = 5.05
+
+[[build]]
+name = "UD-Q2_K_XL"
+by = "unsloth"
+engine = "llama.cpp"
+url = "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/blob/main/Qwen3.5-9B-UD-Q2_K_XL.gguf"
+file_gb = 4.12

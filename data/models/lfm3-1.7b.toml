@@ -1,0 +1,109 @@
+id = "lfm3-1.7b"
+name = "LFM3 1.7B"
+org = "Liquid AI"
+url = "https://huggingface.co/LiquidAI/LFM3-1.7B"
+licence = "lfm1.0"
+licence_url = "https://huggingface.co/LiquidAI/LFM3-1.7B/blob/main/LICENSE"
+tier = "open"
+context_gb = 5.9
+checked = 2026-12-28
+
+[[framework]]
+name = "vLLM"
+url = "https://docs.liquid.ai/deployment/gpu-inference/vllm"
+
+[[framework]]
+name = "SGLang"
+url = "https://docs.liquid.ai/deployment/gpu-inference/sglang"
+
+[[framework]]
+name = "llama.cpp"
+url = "https://docs.liquid.ai/deployment/on-device/llama-cpp"
+
+[[framework]]
+name = "MLX"
+url = "https://docs.liquid.ai/deployment/on-device/mlx"
+
+[[framework]]
+name = "Ollama"
+url = "https://ollama.com/library/lfm3"
+
+[api]
+hosts = 1
+source = "https://openrouter.ai/liquid/lfm-3-1.7b#providers"
+
+[[api.offer]]
+host = "Liquid"
+in = 0.08
+cached_in = 0.02
+out = 0.2
+
+[[build]]
+name = "Q8_0"
+by = "LiquidAI"
+engine = "llama.cpp"
+url = "https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF/blob/main/LFM3-1.7B-Q8_0.gguf"
+file_gb = 1.85
+gpu_gb = 9.6
+unified_gb = 9.9
+score = 5.7
+low = 2.3
+high = 9.4
+provisional = false
+source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+
+[[build]]
+name = "BF16"
+by = "LiquidAI"
+engine = "llama.cpp"
+url = "https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF/blob/main/LFM3-1.7B-BF16.gguf"
+file_gb = 3.47
+gpu_gb = 11.2
+unified_gb = 11.7
+score = 4.65
+low = 1.5
+high = 8.2
+provisional = false
+source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+
+[[build]]
+name = "QAD-Q4_0"
+by = "LiquidAI"
+engine = "llama.cpp"
+url = "https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF/blob/main/LFM3-1.7B-QAD-Q4_0.gguf"
+file_gb = 1.05
+gpu_gb = 8.8
+unified_gb = 9.0
+score = 4.05
+low = 1.1
+high = 7.4
+provisional = false
+source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+
+[[build]]
+name = "NVFP4"
+by = "LiquidAI"
+engine = "llama.cpp"
+url = "https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF/blob/main/LFM3-1.7B-NVFP4.gguf"
+file_gb = 1.28
+gpu_gb = 9.0
+unified_gb = 9.3
+score = 3.45
+low = 0.8
+high = 6.6
+provisional = false
+source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+
+[[build]]
+name = "Q4_K_M"
+by = "LiquidAI"
+engine = "llama.cpp"
+url = "https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF/blob/main/LFM3-1.7B-Q4_K_M.gguf"
+file_gb = 1.1
+gpu_gb = 8.9
+unified_gb = 9.1
+score = 2.35
+low = 0.0
+high = 5.1
+provisional = false
+source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"

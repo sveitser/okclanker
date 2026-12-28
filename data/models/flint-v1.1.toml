@@ -1,0 +1,73 @@
+id = "flint-v1.1"
+name = "Flint v1.1"
+org = "Recursive Superintelligence"
+url = "https://huggingface.co/RecursiveSI/flint-v1.1"
+licence = "Apache 2.0"
+licence_url = "https://huggingface.co/RecursiveSI/flint-v1.1/blob/main/LICENSE"
+tier = "free"
+context_gb = 7.5
+checked = 2026-12-28
+
+[[framework]]
+name = "Ollama"
+url = "https://ollama.com/library/flint"
+
+[[build]]
+name = "UD-Q4_K_XL"
+by = "unsloth"
+engine = "llama.cpp"
+url = "https://huggingface.co/unsloth/flint-v1.1-GGUF/blob/main/flint-v1.1-UD-Q4_K_XL.gguf"
+file_gb = 25.11
+gpu_gb = 33.9
+unified_gb = 34.2
+experts_gb = 22.97
+score = 36.15
+low = 29.8
+high = 43.0
+provisional = false
+source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+
+[[build]]
+name = "Q8_0"
+by = "unsloth"
+engine = "llama.cpp"
+url = "https://huggingface.co/unsloth/flint-v1.1-GGUF/blob/main/flint-v1.1-Q8_0.gguf"
+file_gb = 42.35
+gpu_gb = 51.1
+unified_gb = 51.5
+experts_gb = 40.21
+score = 30.2
+low = 24.2
+high = 36.8
+provisional = false
+source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+
+[[build]]
+name = "UD-Q2_K_XL"
+by = "unsloth"
+engine = "llama.cpp"
+url = "https://huggingface.co/unsloth/flint-v1.1-GGUF/blob/main/flint-v1.1-UD-Q2_K_XL.gguf"
+file_gb = 13.61
+gpu_gb = 22.5
+unified_gb = 22.7
+experts_gb = 12.22
+score = 29.55
+low = 23.7
+high = 36.0
+provisional = false
+source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+
+[[build]]
+name = "UD-IQ1_M"
+by = "unsloth"
+engine = "llama.cpp"
+url = "https://huggingface.co/unsloth/flint-v1.1-GGUF/blob/main/flint-v1.1-UD-IQ1_M.gguf"
+file_gb = 11.4
+gpu_gb = 20.4
+unified_gb = 20.5
+experts_gb = 10.08
+score = 26.75
+low = 21.0
+high = 33.2
+provisional = false
+source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"

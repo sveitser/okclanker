@@ -1,0 +1,37 @@
+id = "nanbeige4.3-3b"
+name = "Nanbeige4.3 3B"
+org = "Nanbeige"
+url = "https://huggingface.co/Nanbeige/Nanbeige4.3-3B"
+licence = "Apache 2.0"
+licence_url = "https://huggingface.co/Nanbeige/Nanbeige4.3-3B"
+tier = "free"
+context_gb = 47.24
+checked = 2026-12-28
+
+[[build]]
+name = "Q8_0"
+by = "Nanbeige"
+engine = "llama.cpp"
+url = "https://huggingface.co/Nanbeige/Nanbeige4.3-3B-GGUF/blob/main/Nanbeige4.3-3B-Q8_0.gguf"
+file_gb = 4.43
+gpu_gb = 52.6
+unified_gb = 53.2
+score = 26.9
+low = 21.1
+high = 33.3
+provisional = false
+source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+
+[[build]]
+name = "Q4_K_M"
+by = "Nanbeige"
+engine = "llama.cpp"
+url = "https://huggingface.co/Nanbeige/Nanbeige4.3-3B-GGUF/blob/main/Nanbeige4.3-3B-Q4_K_M.gguf"
+file_gb = 2.79
+gpu_gb = 51.1
+unified_gb = 51.5
+score = 25.2
+low = 19.6
+high = 31.3
+provisional = false
+source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"

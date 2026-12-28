@@ -1,0 +1,17 @@
+model = "gemma-4-e4b"
+build = "Q4_0"
+url = "https://huggingface.co/google/gemma-4-E4B-it"
+engine = "llama.cpp"
+speculative = false
+
+[[device]]
+id = "ryzen-ai-max-395"
+count = 1
+
+[speed]
+decode_tok_s = 37.6
+prefill_tok_s = 337
+
+[source]
+url = "https://www.liquid.ai/blog/lfm3"
+checked = 2026-12-28
