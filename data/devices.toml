@@ -305,3 +305,430 @@ name = "Mac mini M6 24 GB"
 memory_gb = 24
 kind = "mac"
 url = "https://www.apple.com/mac-mini/specs/"
+
+[[device]]
+id = "macbook-neo-a18-pro-8gb"
+name = "MacBook Neo A18 Pro 8 GB"
+memory_gb = 8
+kind = "mac"
+url = "https://www.apple.com/macbook-neo/specs/"
+
+[[device]]
+id = "macbook-air-m1-8gb"
+name = "MacBook Air M1 8 GB"
+memory_gb = 8
+kind = "mac"
+url = "https://support.apple.com/en-us/111883"
+
+[[device]]
+id = "macbook-air-m1-16gb"
+name = "MacBook Air M1 16 GB"
+memory_gb = 16
+kind = "mac"
+url = "https://support.apple.com/en-us/111883"
+
+[[device]]
+id = "macbook-air-m2-8gb"
+name = "MacBook Air M2 8 GB"
+memory_gb = 8
+kind = "mac"
+url = "https://support.apple.com/en-us/111867"
+
+[[device]]
+id = "macbook-air-m2-16gb"
+name = "MacBook Air M2 16 GB"
+memory_gb = 16
+kind = "mac"
+url = "https://support.apple.com/en-us/111867"
+
+[[device]]
+id = "macbook-air-m2-24gb"
+name = "MacBook Air M2 24 GB"
+memory_gb = 24
+kind = "mac"
+url = "https://support.apple.com/en-us/111867"
+
+[[device]]
+id = "macbook-air-m3-8gb"
+name = "MacBook Air M3 8 GB"
+memory_gb = 8
+kind = "mac"
+url = "https://support.apple.com/en-us/118551"
+
+[[device]]
+id = "macbook-air-m3-16gb"
+name = "MacBook Air M3 16 GB"
+memory_gb = 16
+kind = "mac"
+url = "https://support.apple.com/en-us/118551"
+
+[[device]]
+id = "macbook-air-m3-24gb"
+name = "MacBook Air M3 24 GB"
+memory_gb = 24
+kind = "mac"
+url = "https://support.apple.com/en-us/118551"
+
+[[device]]
+id = "macbook-air-m4-16gb"
+name = "MacBook Air M4 16 GB"
+memory_gb = 16
+kind = "mac"
+url = "https://support.apple.com/en-us/122209"
+
+[[device]]
+id = "macbook-air-m4-24gb"
+name = "MacBook Air M4 24 GB"
+memory_gb = 24
+kind = "mac"
+url = "https://support.apple.com/en-us/122209"
+
+[[device]]
+id = "macbook-air-m4-32gb"
+name = "MacBook Air M4 32 GB"
+memory_gb = 32
+kind = "mac"
+url = "https://support.apple.com/en-us/122209"
+
+[[device]]
+id = "macbook-air-m5-16gb"
+name = "MacBook Air M5 16 GB"
+memory_gb = 16
+kind = "mac"
+url = "https://support.apple.com/en-us/126320"
+
+[[device]]
+id = "macbook-air-m5-24gb"
+name = "MacBook Air M5 24 GB"
+memory_gb = 24
+kind = "mac"
+url = "https://support.apple.com/en-us/126320"
+
+[[device]]
+id = "macbook-air-m5-32gb"
+name = "MacBook Air M5 32 GB"
+memory_gb = 32
+kind = "mac"
+url = "https://support.apple.com/en-us/126320"
+
+[[device]]
+id = "macbook-pro-m1-8gb"
+name = "MacBook Pro M1 8 GB"
+memory_gb = 8
+kind = "mac"
+url = "https://support.apple.com/en-us/111893"
+
+[[device]]
+id = "macbook-pro-m1-16gb"
+name = "MacBook Pro M1 16 GB"
+memory_gb = 16
+kind = "mac"
+url = "https://support.apple.com/en-us/111893"
+
+[[device]]
+id = "macbook-pro-m1-pro-16gb"
+name = "MacBook Pro M1 Pro 16 GB"
+memory_gb = 16
+kind = "mac"
+url = "https://support.apple.com/en-us/111902"
+
+[[device]]
+id = "macbook-pro-m1-pro-32gb"
+name = "MacBook Pro M1 Pro 32 GB"
+memory_gb = 32
+kind = "mac"
+url = "https://support.apple.com/en-us/111902"
+
+[[device]]
+id = "macbook-pro-m1-max-32gb"
+name = "MacBook Pro M1 Max 32 GB"
+memory_gb = 32
+kind = "mac"
+url = "https://support.apple.com/en-us/111902"
+
+[[device]]
+id = "macbook-pro-m1-max-64gb"
+name = "MacBook Pro M1 Max 64 GB"
+memory_gb = 64
+kind = "mac"
+url = "https://support.apple.com/en-us/111902"
+
+[[device]]
+id = "macbook-pro-m2-8gb"
+name = "MacBook Pro M2 8 GB"
+memory_gb = 8
+kind = "mac"
+url = "https://support.apple.com/en-us/111869"
+
+[[device]]
+id = "macbook-pro-m2-16gb"
+name = "MacBook Pro M2 16 GB"
+memory_gb = 16
+kind = "mac"
+url = "https://support.apple.com/en-us/111869"
+
+[[device]]
+id = "macbook-pro-m2-24gb"
+name = "MacBook Pro M2 24 GB"
+memory_gb = 24
+kind = "mac"
+url = "https://support.apple.com/en-us/111869"
+
+[[device]]
+id = "macbook-pro-m2-pro-16gb"
+name = "MacBook Pro M2 Pro 16 GB"
+memory_gb = 16
+kind = "mac"
+url = "https://support.apple.com/en-us/111340"
+
+[[device]]
+id = "macbook-pro-m2-pro-32gb"
+name = "MacBook Pro M2 Pro 32 GB"
+memory_gb = 32
+kind = "mac"
+url = "https://support.apple.com/en-us/111340"
+
+[[device]]
+id = "macbook-pro-m2-max-32gb"
+name = "MacBook Pro M2 Max 32 GB"
+memory_gb = 32
+kind = "mac"
+url = "https://support.apple.com/en-us/111340"
+
+[[device]]
+id = "macbook-pro-m2-max-64gb"
+name = "MacBook Pro M2 Max 64 GB"
+memory_gb = 64
+kind = "mac"
+url = "https://support.apple.com/en-us/111340"
+
+[[device]]
+id = "macbook-pro-m2-max-96gb"
+name = "MacBook Pro M2 Max 96 GB"
+memory_gb = 96
+kind = "mac"
+url = "https://support.apple.com/en-us/111340"
+
+[[device]]
+id = "macbook-pro-m3-8gb"
+name = "MacBook Pro M3 8 GB"
+memory_gb = 8
+kind = "mac"
+url = "https://support.apple.com/en-us/117735"
+
+[[device]]
+id = "macbook-pro-m3-16gb"
+name = "MacBook Pro M3 16 GB"
+memory_gb = 16
+kind = "mac"
+url = "https://support.apple.com/en-us/117735"
+
+[[device]]
+id = "macbook-pro-m3-24gb"
+name = "MacBook Pro M3 24 GB"
+memory_gb = 24
+kind = "mac"
+url = "https://support.apple.com/en-us/117735"
+
+[[device]]
+id = "macbook-pro-m3-pro-18gb"
+name = "MacBook Pro M3 Pro 18 GB"
+memory_gb = 18
+kind = "mac"
+url = "https://support.apple.com/en-us/117736"
+
+[[device]]
+id = "macbook-pro-m3-pro-36gb"
+name = "MacBook Pro M3 Pro 36 GB"
+memory_gb = 36
+kind = "mac"
+url = "https://support.apple.com/en-us/117736"
+
+[[device]]
+id = "macbook-pro-m3-max-36gb"
+name = "MacBook Pro M3 Max 36 GB"
+memory_gb = 36
+kind = "mac"
+url = "https://support.apple.com/en-us/117736"
+
+[[device]]
+id = "macbook-pro-m3-max-48gb"
+name = "MacBook Pro M3 Max 48 GB"
+memory_gb = 48
+kind = "mac"
+url = "https://support.apple.com/en-us/117736"
+
+[[device]]
+id = "macbook-pro-m3-max-64gb"
+name = "MacBook Pro M3 Max 64 GB"
+memory_gb = 64
+kind = "mac"
+url = "https://support.apple.com/en-us/117736"
+
+[[device]]
+id = "macbook-pro-m3-max-96gb"
+name = "MacBook Pro M3 Max 96 GB"
+memory_gb = 96
+kind = "mac"
+url = "https://support.apple.com/en-us/117736"
+
+[[device]]
+id = "macbook-pro-m3-max-128gb"
+name = "MacBook Pro M3 Max 128 GB"
+memory_gb = 128
+kind = "mac"
+url = "https://support.apple.com/en-us/117736"
+
+[[device]]
+id = "macbook-pro-m4-16gb"
+name = "MacBook Pro M4 16 GB"
+memory_gb = 16
+kind = "mac"
+url = "https://support.apple.com/en-us/121552"
+
+[[device]]
+id = "macbook-pro-m4-24gb"
+name = "MacBook Pro M4 24 GB"
+memory_gb = 24
+kind = "mac"
+url = "https://support.apple.com/en-us/121552"
+
+[[device]]
+id = "macbook-pro-m4-32gb"
+name = "MacBook Pro M4 32 GB"
+memory_gb = 32
+kind = "mac"
+url = "https://support.apple.com/en-us/121552"
+
+[[device]]
+id = "macbook-pro-m4-pro-24gb"
+name = "MacBook Pro M4 Pro 24 GB"
+memory_gb = 24
+kind = "mac"
+url = "https://support.apple.com/en-us/121553"
+
+[[device]]
+id = "macbook-pro-m4-pro-48gb"
+name = "MacBook Pro M4 Pro 48 GB"
+memory_gb = 48
+kind = "mac"
+url = "https://support.apple.com/en-us/121553"
+
+[[device]]
+id = "macbook-pro-m4-max-36gb"
+name = "MacBook Pro M4 Max 36 GB"
+memory_gb = 36
+kind = "mac"
+url = "https://support.apple.com/en-us/121553"
+
+[[device]]
+id = "macbook-pro-m4-max-48gb"
+name = "MacBook Pro M4 Max 48 GB"
+memory_gb = 48
+kind = "mac"
+url = "https://support.apple.com/en-us/121553"
+
+[[device]]
+id = "macbook-pro-m4-max-64gb"
+name = "MacBook Pro M4 Max 64 GB"
+memory_gb = 64
+kind = "mac"
+url = "https://support.apple.com/en-us/121553"
+
+[[device]]
+id = "macbook-pro-m4-max-128gb"
+name = "MacBook Pro M4 Max 128 GB"
+memory_gb = 128
+kind = "mac"
+url = "https://support.apple.com/en-us/121553"
+
+[[device]]
+id = "macbook-pro-m5-16gb"
+name = "MacBook Pro M5 16 GB"
+memory_gb = 16
+kind = "mac"
+url = "https://support.apple.com/en-us/125405"
+
+[[device]]
+id = "macbook-pro-m5-24gb"
+name = "MacBook Pro M5 24 GB"
+memory_gb = 24
+kind = "mac"
+url = "https://support.apple.com/en-us/125405"
+
+[[device]]
+id = "macbook-pro-m5-32gb"
+name = "MacBook Pro M5 32 GB"
+memory_gb = 32
+kind = "mac"
+url = "https://support.apple.com/en-us/125405"
+
+[[device]]
+id = "macbook-pro-m5-pro-24gb"
+name = "MacBook Pro M5 Pro 24 GB"
+memory_gb = 24
+kind = "mac"
+url = "https://support.apple.com/en-us/126318"
+
+[[device]]
+id = "macbook-pro-m5-pro-48gb"
+name = "MacBook Pro M5 Pro 48 GB"
+memory_gb = 48
+kind = "mac"
+url = "https://support.apple.com/en-us/126318"
+
+[[device]]
+id = "macbook-pro-m5-pro-64gb"
+name = "MacBook Pro M5 Pro 64 GB"
+memory_gb = 64
+kind = "mac"
+url = "https://support.apple.com/en-us/126318"
+
+[[device]]
+id = "macbook-pro-m5-max-36gb"
+name = "MacBook Pro M5 Max 36 GB"
+memory_gb = 36
+kind = "mac"
+url = "https://support.apple.com/en-us/126318"
+
+[[device]]
+id = "macbook-pro-m5-max-48gb"
+name = "MacBook Pro M5 Max 48 GB"
+memory_gb = 48
+kind = "mac"
+url = "https://support.apple.com/en-us/126318"
+
+[[device]]
+id = "macbook-pro-m5-max-64gb"
+name = "MacBook Pro M5 Max 64 GB"
+memory_gb = 64
+kind = "mac"
+url = "https://support.apple.com/en-us/126318"
+
+[[device]]
+id = "macbook-pro-m5-max-128gb"
+name = "MacBook Pro M5 Max 128 GB"
+memory_gb = 128
+kind = "mac"
+url = "https://support.apple.com/en-us/126318"
+
+[[device]]
+id = "macbook-pro-m6-16gb"
+name = "MacBook Pro M6 16 GB"
+memory_gb = 16
+kind = "mac"
+url = "https://support.apple.com/en-us/148300"
+
+[[device]]
+id = "macbook-pro-m6-24gb"
+name = "MacBook Pro M6 24 GB"
+memory_gb = 24
+kind = "mac"
+url = "https://support.apple.com/en-us/148300"
+
+[[device]]
+id = "macbook-pro-m6-32gb"
+name = "MacBook Pro M6 32 GB"
+memory_gb = 32
+kind = "mac"
+url = "https://support.apple.com/en-us/148300"
