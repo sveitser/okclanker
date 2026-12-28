@@ -1,4 +1,5 @@
 // Filters and tables. Emits class names only; looks live in theme.css, placement in layout.css.
+import{search}from'./fuzzy.js';
 const $=i=>document.getElementById(i),D=JSON.parse($('data').textContent),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const link=(u,t)=>`<a href="${esc(u)}">${t}</a>`;
 const by=Object.fromEntries(D.models.map(m=>[m.id,m])),P=Object.fromEntries(D.hosts.map(p=>[p.id,p]));
@@ -9,11 +10,13 @@ const byMem=(a,b)=>a.memory_gb-b.memory_gb||a.name.localeCompare(b.name,'en',{nu
 const chip=d=>d.name.replace(/ \d+ GB$/,'').replace(/ Pro$/,' 1').replace(/ Max$/,' 2');
 const GRP=[['Graphics cards','gpu','',byMem],['MacBook Air and Neo','mac',/^MacBook (Air|Neo)/,byName],['MacBook Pro','mac',/^MacBook Pro/,byName],['Desktop Macs','mac',/^Mac (mini|Studio)/,byMem],['Small AI computers','unified','',byMem]].map(([n,k,m,by])=>[n,Object.values(DEV).filter(d=>d.kind==k&&!d.any&&d.name.match(m)).sort(by).map(d=>d.id)]);
 GRP.splice(1,0,['Other graphics cards',Object.values(DEV).filter(d=>d.any).map(d=>d.id)]);
+// other words people type for a device
+const ALSO=d=>[d.name,d.kind=='mac'?'apple silicon mac'+(d.name.startsWith('MacBook')?' laptop':' desktop'):d.id.startsWith('rtx')?'nvidia geforce gpu':d.id.startsWith('rx-')?'amd radeon gpu':d.any?'gpu graphics nvidia geforce amd radeon intel arc':d.id.startsWith('ryzen')?'amd strix halo unified':'nvidia unified'];
 const RAM={0:'Not used',8:'8 GB',16:'16 GB',32:'32 GB',64:'64 GB',128:'128 GB'};
 const ECI='https://epoch.ai/eci';
 const CTX={32768:'32k tokens',131072:'128k tokens',262144:'256k tokens'};
 const FW={any:'Any'};for(const e of['llama.cpp',...D.models.flatMap(m=>(m.build||[]).map(b=>b.engine)),...D.runs.map(r=>r.engine)])FW[e]=e;
-let S={route:'own',lic:'any',rig:[['rtx-4090',1]],pool:true,ctx:'32768',ram:'0',tps:'0',fw:'any',max:'0',ver:true,sort:'score'},all=false,open=new Set;
+let S={route:'own',lic:'any',rig:[['rtx-4090',1]],pool:true,ctx:'32768',ram:'0',tps:'0',fw:'any',max:'0',ver:true,sort:'score'},all=false,find='',open=new Set;
 try{Object.assign(S,JSON.parse(localStorage.slopindex2||'{}'))}catch{}
 S.rig=(Array.isArray(S.rig)?S.rig:[]).filter(u=>DEV[u[0]]&&u[1]>0);if(!S.rig.length)S.rig=[['rtx-4090',1]];if(!FW[S.fw])S.fw='any';
 
@@ -65,7 +68,7 @@ const sel=(k,lab,o)=>`<label class="f"><span>${lab}</span><select id="s-${k}" na
 function controls(){
  for(const n of['route','lic'])for(const e of document.getElementsByName(n))e.checked=e.value==S[n];
  const own=S.route=='own',cards=S.rig.every(u=>DEV[u[0]].kind=='gpu');$('rig').hidden=!own;
- if(own)$('rig').innerHTML=`<legend>Devices</legend><div class="rig">`+S.rig.map((u,i)=>`<div class="unit"><select data-n="${i}" aria-label="Count">${[1,2,3,4,5,6,7,8].map(n=>`<option value="${n}"${n==u[1]?' selected':''}>${n}×</option>`).join('')}</select><select data-d="${i}" aria-label="Device">${GRP.map(g=>`<optgroup label="${g[0]}">${g[1].map(k=>`<option value="${k}"${u[0]==k?' selected':''}>${DEV[k].name}</option>`).join('')}</optgroup>`).join('')}</select>${DEV[u[0]].url?link(DEV[u[0]].url,'Spec'):'<span></span>'}${S.rig.length>1?`<button type="button" class="cp q" data-x="${i}">Remove</button>`:''}</div>`).join('')+
+ if(own)$('rig').innerHTML=`<legend>Devices</legend><div class="rig">`+S.rig.map((u,i)=>`<div class="unit"><select data-n="${i}" aria-label="Count">${[1,2,3,4,5,6,7,8].map(n=>`<option value="${n}"${n==u[1]?' selected':''}>${n}×</option>`).join('')}</select><div class="combo"><input data-d="${i}" type="text" role="combobox" aria-label="Device" aria-expanded="false" aria-autocomplete="list" aria-controls="dl-${i}" autocomplete="off" spellcheck="false" value="${esc(DEV[u[0]].name)}"><div class="list" id="dl-${i}" role="listbox" aria-label="Devices" hidden></div></div>${DEV[u[0]].url?link(DEV[u[0]].url,'Spec'):'<span></span>'}${S.rig.length>1?`<button type="button" class="cp q" data-x="${i}">Remove</button>`:''}</div>`).join('')+
   `<div class="row2"><button type="button" class="cp q" id="add">Add device</button>${units()>1?`<label><input type="radio" name="pool" value="1"${S.pool?' checked':''}><span>Pool memory</span></label><label><input type="radio" name="pool" value=""${S.pool?'':' checked'}><span>Each on its own</span></label>${S.pool?`<small class="small">${link(cards?'https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md':'https://github.com/ggml-org/llama.cpp/blob/master/tools/rpc/README.md',cards?'llama.cpp multi-GPU':'llama.cpp RPC')}</small>`:''}`:''}</div></div>`;
  $('opts').innerHTML=own?sel('ctx','Context',opt(CTX,'ctx'))+(S.rig.some(u=>DEV[u[0]].kind=='gpu')?sel('ram','System RAM',opt(RAM,'ram')):'')+sel('tps','Min tok/s, measured',opt({0:'Any',15:'15',30:'30',60:'60',100:'100'},'tps'))+sel('fw','Framework',opt(FW,'fw'))+sel('sort','Sort by',opt({score:'Agent score',speed:'Tok/s',eci:'ECI'},'sort'))
   :sel('max','Max $/M out',opt({0:'Any',0.5:'$0.50','2':'$2','10':'$10'},'max'))+sel('sort','Sort by',opt({score:'ECI',price:'Price, output'},'sort'))+(S.route=='tee'?`<label class="chk"><input type="checkbox" id="s-ver" name="ver"${S.ver?' checked':''}>Attestation passed</label>`:'')}
@@ -84,7 +87,7 @@ const mem=x=>x.fit.length?x.fit.map(f=>`<span class="num">${link(x.b.source||x.b
 const on=r=>r.device.map(d=>`${d.count}× ${DEV[d.id].name}`).join(' + ');
 const tps=x=>x.runs.length?x.runs.map(r=>{const t=r.speed.decode_tok_s,p=r.speed.prefill_tok_s;return `<span class="num">${link(r.source.url,t>=100?t.toFixed(0):+t.toFixed(1))}</span><small>${[units()>1?esc(on(r)):'',p?`prompt ${p.toLocaleString('en')}`:''].filter(Boolean).join(', ')}</small>`}).join(''):'–';
 function draw(){
- const R=rows();let h,b;
+ const R=rows(),keep=find.trim()&&new Set(search(find,[...new Set(R.map(x=>x.m))],m=>[m.name,[m.org,m.id,m.licence,...(m.framework||[]).map(f=>f.name)].join(' ')])),V=keep?R.filter(x=>keep.has(x.m)):R;let h,b;
  if(S.route=='own'){
   h=['Model','Build','Memory','Tok/s, measured','Agent score','ECI','API $/M in / out'];
   b=x=>[name(x.m),build(x)+'<!--more-->',mem(x),tps(x),x.b?.score?`<span class="num">${link(x.b.source,x.b.score.toFixed(0))}</span> <small class="same">${x.b.low.toFixed(0)} to ${x.b.high.toFixed(0)}${x.b.provisional?', provisional':''}</small>${bar(x.b.score,0,100,'s')}`:'–',num(x.m),x.m.api?price(x.m.api,x.m.api.offer[0]):'–'];}
@@ -95,23 +98,53 @@ function draw(){
   h=['Model','ECI','$/M in / out','Hosts'];
   b=x=>{const a=x.m.api,o=x.h[0];return[name(x.m),num(x.m,1),price(a,o),a.hosts>1?`<details><summary>${a.hosts} hosts</summary><ul>${a.offer.map(o=>`<li>${esc(o.host)}, ${prec(o)}, ${money(o.in)} / ${money(o.out)}${o.cached_in?`, cached in ${cents(o.cached_in)}`:''}</li>`).join('')}${a.hosts>a.offer.length?`<li>${link(a.source,`${a.hosts-a.offer.length} more`)}</li>`:''}</ul></details>`:esc(o.host)]};}
  // own hardware: one row per model, its other builds on request
- const G=[];for(const x of R){const g=S.route=='own'&&G.find(g=>g[0].m==x.m);g?g.push(x):G.push([x])}
+ const group=L=>{const G=[];for(const x of L){const g=S.route=='own'&&G.find(g=>g[0].m==x.m);g?g.push(x):G.push([x])}return G},G=group(V);
  const N=all?G.length:12,tr=(x,c)=>`<tr${c?' class="sub2"':''}>${b(x).map((v,i)=>`<td>${c&&!i?`<b>${esc(x.m.name)}</b>`:v}</td>`).join('')}</tr>`;
- $('out').innerHTML=R.length?`<table class="stack"><thead><tr>${h.map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>${G.slice(0,N).map(g=>{const id=g[0].m.id,on=open.has(id),n=g.length-1,h=tr(g[0]);return (n?h.replace('<!--more-->',`<button type="button" class="ln" data-o="${id}" aria-expanded="${on}">${on?'Hide':n+' more'} build${n>1||on?'s':''}</button>`):h)+(on?g.slice(1).map(x=>tr(x,1)).join(''):'')}).join('')}</tbody></table>${G.length>N?`<button type="button" class="cp more" id="more">Show all ${G.length}</button>`:''}`:`<p class="none">0 results</p>`;
- if(R.length)label('#out');
+ $('out').innerHTML=V.length?`<table class="stack"><thead><tr>${h.map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>${G.slice(0,N).map(g=>{const id=g[0].m.id,on=open.has(id),n=g.length-1,h=tr(g[0]);return (n?h.replace('<!--more-->',`<button type="button" class="ln" data-o="${id}" aria-expanded="${on}">${on?'Hide':n+' more'} build${n>1||on?'s':''}</button>`):h)+(on?g.slice(1).map(x=>tr(x,1)).join(''):'')}).join('')}</tbody></table>${G.length>N?`<button type="button" class="cp more" id="more">Show all ${G.length}</button>`:''}`:`<p class="none">0 results</p>`;
+ if(V.length)label('#out');
  const one=S.rig.length==1&&S.rig[0][1]==1,u=S.route=='own'?`/for/${one?S.rig[0][0]:S.rig.map(r=>r[1]+'x-'+r[0]).join('+')}.md`:S.route=='tee'?'/for/confidential.md':S.lic=='any'?'/for/any-api.md':`/for/any-api-${S.lic}.md`;
  $('mdurl').textContent=u;
- $('md').textContent=`# ${S.route=='own'?rigName():S.route=='tee'?'Confidential hosts':'Any API'}\n\nfilters: licence=${S.lic}${S.route=='own'?` context=${S.ctx} system_ram_gb=${S.ram} min_tok_s=${S.tps} engine=${S.fw}${units()>1?` memory=${S.pool?'pooled':'separate'}`:''}`:''}\nchecked: 2026-12-28\n\n`+(S.route=='own'?G.map(g=>g[0]):R).slice(0,5).map((x,i)=>`${i+1}. ${x.m.id}\n   about: ${x.m.url}\n`+(S.route=='own'?`   build: ${x.b?x.b.url:x.runs[0].url}\n`+(x.fit[0]?`   ${x.fit[0].file?'file_gb':'memory_gb'}: ${x.fit[0].n.toFixed(1)}\n${x.fit[0].ram?`   system_ram_gb: ${x.fit[0].ram}\n`:''}`:'')+x.runs.map(r=>`   tok_s: ${r.speed.decode_tok_s} on ${r.device.map(d=>d.count+'x '+d.id).join(' + ')}, ${r.engine} (${r.source.url})\n`).join('')+(x.b?.score?`   agent_score: ${x.b.score} [${x.b.low}, ${x.b.high}] (${x.b.source})\n`:''):(x.m.eci?`   eci: ${x.m.eci.value} [${x.m.eci.low}, ${x.m.eci.high}] (${x.m.eci.source})\n`:'')+(o=>`   usd_per_mtok: ${o.in} in, ${o.cached_in?o.cached_in+' cached in, ':''}${o.out} out\n   host: ${o.host} (${o.source||x.m.api.source})\n`)((x.o||x.h)[0]))+`   licence: ${x.m.licence} (${x.m.licence_url})`).join('\n');
+ $('md').textContent=`# ${S.route=='own'?rigName():S.route=='tee'?'Confidential hosts':'Any API'}\n\nfilters: licence=${S.lic}${S.route=='own'?` context=${S.ctx} system_ram_gb=${S.ram} min_tok_s=${S.tps} engine=${S.fw}${units()>1?` memory=${S.pool?'pooled':'separate'}`:''}`:''}\nchecked: 2026-12-28\n\n`+group(R).map(g=>g[0]).slice(0,5).map((x,i)=>`${i+1}. ${x.m.id}\n   about: ${x.m.url}\n`+(S.route=='own'?`   build: ${x.b?x.b.url:x.runs[0].url}\n`+(x.fit[0]?`   ${x.fit[0].file?'file_gb':'memory_gb'}: ${x.fit[0].n.toFixed(1)}\n${x.fit[0].ram?`   system_ram_gb: ${x.fit[0].ram}\n`:''}`:'')+x.runs.map(r=>`   tok_s: ${r.speed.decode_tok_s} on ${r.device.map(d=>d.count+'x '+d.id).join(' + ')}, ${r.engine} (${r.source.url})\n`).join('')+(x.b?.score?`   agent_score: ${x.b.score} [${x.b.low}, ${x.b.high}] (${x.b.source})\n`:''):(x.m.eci?`   eci: ${x.m.eci.value} [${x.m.eci.low}, ${x.m.eci.high}] (${x.m.eci.source})\n`:'')+(o=>`   usd_per_mtok: ${o.in} in, ${o.cached_in?o.cached_in+' cached in, ':''}${o.out} out\n   host: ${o.host} (${o.source||x.m.api.source})\n`)((x.o||x.h)[0]))+`   licence: ${x.m.licence} (${x.m.licence_url})`).join('\n');
  scale();try{localStorage.slopindex2=JSON.stringify(S)}catch{}}
 const HW={amd_sev_snp:'AMD SEV-SNP',intel_tdx:'Intel TDX',nvidia_cc:'NVIDIA CC',aws_nitro_enclave:'AWS Nitro'},O=['verified','incomplete','unreachable','failed'];
 $('prov').innerHTML=[...D.hosts].sort((a,b)=>O.indexOf(a.attestation)-O.indexOf(b.attestation)||b.models-a.models).map(p=>`<tr><td><b>${link(p.url,esc(p.name))}</b>${p.place?`<small>${esc(p.place)}</small>`:''}</td><td>${st(p)}</td><td>${esc(p.trust_tier)}</td><td>${p.hardware.map(t=>HW[t]||esc(t)).join(', ')}</td><td class="num">${link(p.source,p.models)}</td></tr>`).join('');label('#enclaves');
-$('f').addEventListener('change',e=>{const t=e.target,d=t.dataset;all=false;
- if(d.n)S.rig[d.n][1]=+t.value;else if(d.d)S.rig[d.d][0]=t.value;else if(t.name=='pool')S.pool=!!t.value;else S[t.name]=t.type=='checkbox'?t.checked:t.value;
+// device picker: a text box with a list under it
+const box=i=>document.querySelector(`[data-d="${i}"]`);
+function list(input,q){
+ const i=input.dataset.d,cur=S.rig[i][0],el=$('dl-'+i),hits=q&&search(q,GRP.flatMap(g=>g[1]),k=>ALSO(DEV[k]));
+ // best match first, still under its group heading
+ const groups=q?GRP.map(([n,k])=>[n,hits.filter(h=>k.includes(h))]).filter(g=>g[1].length).sort((a,b)=>hits.indexOf(a[1][0])-hits.indexOf(b[1][0])):GRP;
+ let n=0;el.innerHTML=groups.map(([t,k])=>`<div role="group" aria-label="${t}"><b aria-hidden="true">${t}</b>${k.map(k=>`<div role="option" id="do-${i}-${n++}" data-k="${k}" aria-selected="${k==cur}">${esc(DEV[k].name)}</div>`).join('')}</div>`).join('')||'<div role="option" aria-disabled="true" aria-selected="false">0 results</div>';
+ el.hidden=false;input.setAttribute('aria-expanded','true');
+ const r=input.getBoundingClientRect();el.classList.toggle('up',innerHeight-r.bottom<el.offsetHeight+8&&r.top>innerHeight-r.bottom);
+ mark(input,(!q&&el.querySelector('[aria-selected=true]'))||el.querySelector('[data-k]'))}
+function mark(input,o){const el=$('dl-'+input.dataset.d);el.querySelector('.at')?.classList.remove('at');
+ if(!o)return input.removeAttribute('aria-activedescendant');
+ o.classList.add('at');input.setAttribute('aria-activedescendant',o.id);
+ const top=o.offsetTop-(o.previousElementSibling?.matches('b')?o.previousElementSibling.offsetHeight:0);
+ if(top<el.scrollTop)el.scrollTop=top;else if(o.offsetTop+o.offsetHeight>el.scrollTop+el.clientHeight)el.scrollTop=o.offsetTop+o.offsetHeight-el.clientHeight}
+function shut(input){const i=input.dataset.d;$('dl-'+i).hidden=true;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');input.value=DEV[S.rig[i][0]].name}
+function pick(input,k){const i=input.dataset.d;S.rig[i][0]=k;all=false;controls();draw();quiet=true;box(i).focus();quiet=false}
+let quiet=false;
+$('rig').addEventListener('focusin',e=>{if(e.target.dataset.d&&!quiet){e.target.select();list(e.target,'')}});
+$('rig').addEventListener('focusout',e=>{if(e.target.dataset.d&&e.target.isConnected)shut(e.target)});
+$('rig').addEventListener('input',e=>{if(e.target.dataset.d)list(e.target,e.target.value.trim())});
+$('rig').addEventListener('mousedown',e=>{if(e.target.closest('.list'))e.preventDefault()}); // keep focus in the box
+$('rig').addEventListener('click',e=>{const o=e.target.closest('[data-k]'),t=e.target;
+ if(o)pick(o.closest('.combo').firstElementChild,o.dataset.k);else if(t.dataset.d&&$('dl-'+t.dataset.d).hidden){t.select();list(t,'')}});
+$('rig').addEventListener('keydown',e=>{const t=e.target;if(!t.dataset.d||e.isComposing)return;
+ const el=$('dl-'+t.dataset.d),o=[...el.querySelectorAll('[data-k]')],at=o.findIndex(x=>x.classList.contains('at')),step={ArrowDown:1,ArrowUp:-1,PageDown:8,PageUp:-8}[e.key];
+ if(step){e.preventDefault();if(el.hidden)list(t,'');else if(o.length)mark(t,o[Math.abs(step)==1?(at+step+o.length)%o.length:Math.max(0,Math.min(o.length-1,at+step))])}
+ else if(e.key=='Enter'){e.preventDefault();if(!el.hidden&&o[at])pick(t,o[at].dataset.k)}
+ else if(e.key=='Escape'&&!el.hidden){e.preventDefault();shut(t);t.select()}});
+$('q').addEventListener('input',e=>{find=e.target.value;all=false;draw()});
+$('f').addEventListener('change',e=>{const t=e.target,d=t.dataset;if(d.d)return;all=false;
+ if(d.n)S.rig[d.n][1]=+t.value;else if(t.name=='pool')S.pool=!!t.value;else S[t.name]=t.type=='checkbox'?t.checked:t.value;
  if(t.name=='route')S.sort='score';
- if(d.n||d.d||t.name=='route'||t.name=='pool'){const k=d.n?`[data-n="${d.n}"]`:d.d?`[data-d="${d.d}"]`:t.name=='pool'?`[name=pool][value="${t.value}"]`:'';controls();if(k)document.querySelector(k)?.focus()}draw()});
+ if(d.n||t.name=='route'||t.name=='pool'){const k=d.n?`[data-n="${d.n}"]`:t.name=='pool'?`[name=pool][value="${t.value}"]`:'';controls();if(k)document.querySelector(k)?.focus()}draw()});
 $('f').addEventListener('submit',e=>e.preventDefault());
-$('rig').addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(x)S.rig.splice(x.dataset.x,1);else if(e.target.id=='add')S.rig.push([S.rig.at(-1)[0],1]);else return;all=false;controls();draw();(x?$('add'):document.querySelector(`[data-d="${S.rig.length-1}"]`)).focus()});
+$('rig').addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(x)S.rig.splice(x.dataset.x,1);else if(e.target.id=='add')S.rig.push([S.rig.at(-1)[0],1]);else return;all=false;controls();draw();(x?$('add'):box(S.rig.length-1)).focus()});
 $('out').addEventListener('click',e=>{const o=e.target.dataset.o;if(e.target.id=='more'){all=true;draw()}else if(o){open.has(o)?open.delete(o):open.add(o);draw();document.querySelector(`[data-o="${o}"]`).focus()}});
-$('scale').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;Object.assign(S,{max:'0',sort:'score'},structuredClone(RUNG[b.dataset.i][2]));all=false;controls();draw();$('find').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+$('scale').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;Object.assign(S,{max:'0',sort:'score'},structuredClone(RUNG[b.dataset.i][2]));all=false;find=$('q').value='';controls();draw();$('find').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 $('copy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText($('md').textContent);e.target.textContent='Copied'}catch{e.target.textContent='Select the text to copy'}setTimeout(()=>e.target.textContent='Copy',1600)});
 controls();draw();
