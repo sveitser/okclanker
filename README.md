@@ -1,6 +1,6 @@
 # okclanker
 
-**https://sveitser.github.io/slopindex/**
+**https://okclanker.app/**
 
 Which model to use, and what it runs on. Every value links to its source.
 
@@ -13,12 +13,12 @@ Which model to use, and what it runs on. Every value links to its source.
 ## Add a measured speed
 
 ```sh
-sh -c "$(curl -fsSL https://sveitser.github.io/slopindex/bench.sh)"
+sh -c "$(curl -fsSL https://okclanker.app/bench.sh)"
 ```
 
 For Linux and Macs with Apple chips. It recognises the computer, lists the models that fit, downloads the ones you pick, measures, deletes the downloads, and offers to open a pull request or an issue with the result. Nothing is sent before that. If llama.cpp isn't installed, it is fetched for the run. Installed [Strata](https://github.com/Niko1221/Strata), [Kapitsa](https://github.com/nace-ai/kapitsa) and [mlx-serve](https://github.com/ddalcu/mlx-serve) can be picked instead.
 
-Options go after a name: `sh -c "$(curl -fsSL https://sveitser.github.io/slopindex/bench.sh)" bench --help`. For example, `--run` measures without a screen.
+Options go after a name: `sh -c "$(curl -fsSL https://okclanker.app/bench.sh)" bench --help`. For example, `--run` measures without a screen.
 
 ### All models overnight
 

@@ -1,7 +1,7 @@
-/// What the site knows: https://sveitser.github.io/slopindex/index.json
+/// What the site knows: https://okclanker.app/index.json
 namespace bench
 
-pub const CATALOG: str = "https://sveitser.github.io/slopindex/index.json"
+pub const CATALOG: str = "https://okclanker.app/index.json"
 
 @derive(std.Json, std.Eq)
 pub struct Device {

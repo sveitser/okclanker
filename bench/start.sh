@@ -1,6 +1,6 @@
 #!/bin/sh
 # Downloads the benchmark program for this computer, starts it, and deletes it again.
-# Start it with: sh -c "$(curl -fsSL https://sveitser.github.io/slopindex/bench.sh)"
+# Start it with: sh -c "$(curl -fsSL https://okclanker.app/bench.sh)"
 # Rather build it yourself? https://github.com/sveitser/slopindex#add-a-measured-speed
 set -eu
 case "$(uname -s) $(uname -m)" in

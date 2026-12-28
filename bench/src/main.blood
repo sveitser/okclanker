@@ -2,7 +2,7 @@
 namespace bench
 
 priv const HELP: str = """
-    Measures how fast models run on this computer, for https://sveitser.github.io/slopindex/
+    Measures how fast models run on this computer, for https://okclanker.app/
 
       bench                 pick models on a screen
       bench --list          print what fits
