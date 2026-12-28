@@ -1,0 +1,200 @@
+/// `bench`: with a terminal it opens a screen, with `--run` or `--list` it prints lines instead.
+namespace bench
+
+priv const HELP: str = """
+    Measures how fast models run on this computer, for https://sveitser.github.io/slopindex/
+
+      bench                 pick models on a screen
+      bench --list          print what fits
+      bench --run           measure without a screen; needs --model, takes --build
+
+    --model ID --build NAME   as on the site
+    --device ID --count N     if this computer is not recognised
+    --engine NAME             llama.cpp (fetched if missing), Strata, Kapitsa, mlx-serve
+    --fetch                   use a fresh llama.cpp, not the installed one
+    --quick                   a short try, not for the site
+    --catalog FILE            the site's index.json, instead of the live one
+    """
+
+priv fn print(s: str) needs { std.sys.Stdio } { std.sys.Stdio.write_out("$s\n") ?? () }
+
+priv fn day() -> str needs { std.sys.Clock } { std.time.format_date(std.time.utc(std.sys.Clock.wall()).date) }
+
+priv fn given(args: [str], name: str) -> bool { for a in args { if a == name { return true } }; false }
+
+priv fn option(args: [str], name: str) -> Option<str> {
+    for i in 0..args.len() { if args[i] == name && i + 1 < args.len() { return .Some(args[i + 1].clone()) } }
+    .None
+}
+
+/// What the screen asks the background for.
+pub enum Task { Measure { order: Order }, Pull { result: Result, day: str, system: str } }
+
+/// Reads the catalogue and looks at the computer.
+priv fn prepare(args: [str]) -> State needs { std.sys.Process, std.sys.Fs, std.sys.Env, std.sys.Clock } fails { Trouble } {
+    let m = look()
+    let text = match option(args, "--catalog") {
+        .Some(p) => std.sys.Fs.read_text(p) ?? "",
+        .None => page(CATALOG)?,
+    }
+    let c = try { std.json.decode<Catalog>(text)? } catch { _ => fail Trouble { why: "Can't read the list of models. Is there a newer version of this program?" } }
+    let (found, count) = identify(m, c.devices)
+    if option(args, "--device") is .Some(id) {
+        found = [d.clone() for d in c.devices if d.id == id]
+        if found.len() == 0 { fail Trouble { why: "There is no device $id. The site lists them." } }
+    }
+    if option(args, "--count") is .Some(n) { count = std.num.parse_i64(n) ?? 1 }
+    if count < 1 { count = 1 }
+    let list: Vec<(Engine, str)> = []
+    for e in engines() {
+        let program = which(e.program) ?? ""
+        if e.name == "llama.cpp" && given(args, "--fetch") { program = "" }
+        if program != "" || e.name == "llama.cpp" { list.push((e.clone(), program)) }
+    }
+    let engine: u64 = 0
+    if option(args, "--engine") is .Some(name) {
+        let known = false
+        for i in 0..list.len() { if list[i].0.name == name { engine = i; known = true } }
+        if !known { fail Trouble { why: "$name is not installed, or this program doesn't know it" } }
+    }
+    let room_on_disk = free(if std.sys.Fs.exists(m.cache) ?? false { m.cache.clone() } else { m.home.clone() })
+    let s = State {
+        page: if found.len() == 1 { .Pick } else { .Devices }, machine: m, catalog: c,
+        devices: found.clone(), device: if found.len() == 1 { .Some(found[0].clone()) } else { .None }, count,
+        engines: list, engine, free: room_on_disk, query: "", list: [], at: 0, picked: [],
+        lines: [], now: 0, step: "", done: 0.0, all: 0.0, finished: false, results: [], sending: 0, note: "", links: [], day: day(), quick: given(args, "--quick"),
+    }
+    refresh(mut s)
+    s
+}
+
+priv fn order(s: State, move list: Vec<Choice>, move device: Device) -> Order {
+    let (engine, program) = s.engines[s.engine].clone()
+    Order { choices: list, engine, program, device, count: s.count, quick: s.quick }
+}
+
+/// Without a screen.
+priv fn plain_run(s: State, args: [str]) -> u8 needs { std.sys.Stdio, std.sys.Process, std.sys.Fs, std.sys.Clock } {
+    let .Some(device) = s.device else {
+        print(if s.devices.len() == 0 { "This computer isn't recognised. Name the device with --device." } else { "Which is it? Name it with --device: ${std.text.join([d.id.clone() for d in s.devices], ", ")}" })
+        return 1
+    }
+    let list = [c.clone() for c in s.list if c.model == (option(args, "--model") ?? c.model) && c.build == (option(args, "--build") ?? c.build)]
+    if given(args, "--list") {
+        for c in list { print("${c.model}  ${c.build}  ${tenth(c.file_gb)} GB  ${if c.known is .Some(k) { "measured ${tenth(k)} tok/s" } else { "not measured" }}") }
+        return 0
+    }
+    if option(args, "--model").is_none() { print("Name a model with --model. --list shows them."); return 1 }
+    if list.len() == 0 { print("That doesn't fit, or isn't there. --list shows what does."); return 1 }
+    let stop = std.sync.Atomic<bool>.new(false)
+    let bad = std.sync.Atomic<bool>.new(false)
+    let tenths = std.sync.Atomic<u64>.new(0)
+    work(order(s, [list[0].clone()], device.clone()), s.machine, stop, { msg => match msg {
+        .Step { text } => print(text),
+        .Loaded { done, all } => {
+            let n = (done / all * 10.0).to_u64()
+            if n != tenths.load(.Acquire) { tenths.store(n, .Release); print("${gb(done)} of ${gb(all)}") }
+        }
+        .Measured { run, sample } => print("$run: ${tenth(sample.out)} tok/s output, ${tenth(sample.prompt)} tok/s prompt"),
+        .Finished { result } => {
+            let t = as_toml(result, s.day, system_of(s.machine))
+            print("\n${path_of(result, s.day)}\n\n$t")
+            if !s.quick { print("To send it, open this link; the form is filled in:\n${issue(result, t)}") }
+        }
+        .Failed { why } | .Broken { why } => { print(why); bad.store(true, .Release) }
+        _ => {}
+    } })
+    if bad.load(.Acquire) { 1 } else { 0 }
+}
+
+/// Does what the screen asks, one thing after the other, until the screen closes.
+priv fn helper(tasks: std.sync.Channel<Task>, inbox: std.sync.Channel<Msg>, waker: terminal.Waker, m: Machine, stop: std.sync.Atomic<bool>) needs { std.sys.Process, std.sys.Fs, std.sys.Clock, terminal.TermWakeSys } {
+    loop {
+        let t = try { tasks.recv()? } catch { std.sync.ChannelClosed { .. } => return }
+        match t {
+            .Measure { order } => work(order, m, stop, { msg => say(inbox, waker, msg.clone()) }),
+            .Pull { result, day, system } => {
+                let url = try { pull(result, day, system)? } catch { Trouble { why } => { say(inbox, waker, .Unsent { why }); continue } }
+                say(inbox, waker, .Sent { url })
+            }
+        }
+    }
+}
+
+/// What a key leads to, beyond the screen.
+priv fn act(mut s: State, d: Do, tasks: std.sync.Channel<Task>) -> tui.Action needs { std.sys.Process, std.sys.Fs, std.sys.Env } {
+    match d {
+        .Nothing => .None,
+        .Redraw => .Redraw,
+        .Quit => .Quit,
+        .Start => {
+            if s.device is .Some(here) { let _ = tasks.try_send(.Measure { order: order(s, chosen(s), here.clone()) }) }
+            .Redraw
+        }
+        .Save => {
+            let names: Vec<str> = []
+            for r in s.results {
+                let name = std.path.file_name(path_of(r, s.day)) ?? "speed.toml"
+                if try { std.sys.write_text(name, as_toml(r, s.day, system_of(s.machine)))?; true } catch { std.sys.IoError { .. } => false } { names.push(name) }
+            }
+            s.note = if names.len() == 0 { "Can't write here" } else { "Saved here: ${std.text.join(names, ", ")}" }
+            .Redraw
+        }
+        .Issue { at } => {
+            let url = issue(s.results[at], as_toml(s.results[at], s.day, system_of(s.machine)))
+            let program = if s.machine.system == .Mac { "open" } else { "xdg-open" }
+            // Over SSH there is no browser; the link is printed at the end too.
+            if which(program) is .Some(p) { let _ = ask(p, [url.clone()]) }
+            s.links.push(url)
+            s.note = "The form opens in the browser, filled in. If not: the link is printed when you quit."
+            .Redraw
+        }
+        .Pull { at } => {
+            s.note = "Opening the pull request"
+            let _ = tasks.try_send(.Pull { result: s.results[at].clone(), day: s.day.clone(), system: system_of(s.machine) })
+            .Redraw
+        }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host, std.os.Libc, std.os.ExitCleanup, terminal.HostSys, terminal.TermWakeCtlSys, terminal.TermWakeSys, std.tasks.PoolTasks } {
+        let args = std.os.args()
+        if args.len() == 3 && args[0] == "--guard" { stand_guard(args[1], args[2]); return 0 }
+        if given(args, "--help") || given(args, "-h") { print(HELP); return 0 }
+        let lines = given(args, "--run") || given(args, "--list")
+        let state = try { prepare(args)? } catch { Trouble { why } => { print(why); return 1 } }
+        if lines { return plain_run(state, args) }
+
+        let config = tui.RunConfig { title: "slopindex bench", tick_ms: 120 }
+        let rt = tui.Runtime.new<Msg>(80, 24, ui.tokens.Theme.Dark, terminal.caps_from_env(), config)
+        let wake = terminal.WakeChannel.open()
+        defer terminal.WakeChannel.close(move wake)
+        let waker = wake.waker()
+        let inbox = std.sync.Channel.new<Msg>(256)
+        defer std.sync.Channel.release(inbox)
+        let tasks = std.sync.Channel.new<Task>(16)
+        defer std.sync.Channel.release(tasks)
+        let stop = std.sync.Atomic<bool>.new(false)
+        let machine = state.machine.clone()
+        let status: i32 = 0
+        scope {
+            let t = fork { helper(tasks, inbox, waker, machine, stop) }
+            status = tui.run(
+                mut rt, mut state, config, wake, inbox,
+                { mut s, mut v => draw(s, mut v) },
+                { mut s, move msg => { hear(mut s, msg); tui.Action.Redraw } },
+                { mut s, ev, _ => act(mut s, press(mut s, ev), tasks) },
+            )
+            stop.store(true, .Release)
+            tasks.close()
+            inbox.close()
+            if state.page is .Run && !state.finished { print("Cleaning up") }
+            std.tasks.Task.join_ok(move t)
+        }
+        if status != 0 { print("There is no terminal to draw on. bench --help shows how to run without a screen."); return 1 }
+        for r in state.results { print("${title(r)}: ${tenth(median([x.out for x in r.samples]))} tok/s output, ${median([x.prompt for x in r.samples]).to_u64()} tok/s prompt") }
+        for l in state.links { print("\n$l") }
+        0
+    }
+}

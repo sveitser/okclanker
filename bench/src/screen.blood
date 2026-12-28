@@ -1,0 +1,377 @@
+/// The screen: pick models, watch them run, hand the results in.
+namespace bench
+
+@derive(std.Eq, std.Show, Copy)
+pub enum Page { Pick, Search, Devices, Engines, Run, Send }
+
+/// One chosen model on its way.
+pub struct Line { pub choice: Choice, pub samples: Vec<Sample>, pub state: str, pub ok: bool, pub over: bool }
+
+pub struct State {
+    pub page: Page,
+    pub machine: Machine,
+    pub catalog: Catalog,
+    /// What this computer could be; every device if it isn't recognised.
+    pub devices: Vec<Device>,
+    pub device: Option<Device>,
+    pub count: i64,
+    pub engines: Vec<(Engine, str)>,
+    pub engine: u64,
+    pub free: f64,
+    pub query: str,
+    pub list: Vec<Choice>,
+    pub at: u64,
+    pub picked: Vec<str>,
+    // While it runs
+    pub lines: Vec<Line>,
+    pub now: u64,
+    pub step: str,
+    pub done: f64,
+    pub all: f64,
+    pub finished: bool,
+    pub results: Vec<Result>,
+    pub sending: u64,
+    pub note: str,
+    /// Printed when the program ends.
+    pub links: Vec<str>,
+    pub day: str,
+    pub quick: bool,
+}
+
+/// What the program does because of a key.
+@derive(Copy)
+pub enum Do { Nothing, Redraw, Start, Quit, Issue { at: u64 }, Pull { at: u64 }, Save }
+
+pub fn key_of(c: Choice) -> str { "${c.model}/${c.build}" }
+
+pub fn system_of(m: Machine) -> str { "${match m.system { .Mac => "macOS", .Linux => "Linux", .Other => "" }} ${if m.arm { "arm64" } else { "x86_64" }}" }
+
+/// Letters in the right order are enough: `gm12` finds Gemma 4 12B.
+priv fn matches(text: str, query: str) -> bool {
+    fuzzy.is_subseq(std.text.replace(plain(query), " ", ""), std.text.replace(plain(text), " ", ""), .Fold)
+}
+
+/// The list for the current device and search.
+pub fn refresh(mut s: State) {
+    s.list = []
+    s.at = 0
+    let .Some(d) = s.device else { return }
+    for c in choices(s.catalog, d, s.count) { if s.query == "" || matches("${c.name} ${c.build}", s.query) { s.list.push(c.clone()) } }
+}
+
+/// The devices to choose from: those this could be, then, with a search, all.
+pub fn candidates(s: State) -> Vec<Device> {
+    let from = if s.query == "" && s.devices.len() > 0 { s.devices.clone() } else { s.catalog.devices.clone() }
+    [d.clone() for d in from if s.query == "" || matches(d.name, s.query)]
+}
+
+pub fn chosen(s: State) -> Vec<Choice> {
+    let .Some(d) = s.device else { return [] }
+    [c.clone() for c in choices(s.catalog, d, s.count) if s.picked.contains(key_of(c))]
+}
+
+/// Bytes the chosen models have together.
+pub fn weight(list: [Choice]) -> f64 {
+    let n: f64 = 0.0
+    for c in list { n += c.file_gb * 1000000000.0 }
+    n
+}
+
+/// News from the work.
+pub fn hear(mut s: State, msg: Msg) {
+    match msg {
+        .Step { text } => { s.step = text.clone(); s.done = 0.0; s.all = 0.0 }
+        .Loaded { done, all } => { s.done = done; s.all = all }
+        .Begin => { if s.lines[s.now].over && s.now + 1 < s.lines.len() { s.now += 1 }; s.lines[s.now].state = "" }
+        .Measured { sample, .. } => s.lines[s.now].samples.push(sample),
+        .Finished { result } => { s.results.push(result.clone()); s.lines[s.now].over = true; s.lines[s.now].ok = true }
+        .Failed { why } => { s.lines[s.now].over = true; s.lines[s.now].state = why.clone() }
+        .Broken { why } => { s.finished = true; s.note = why.clone(); s.step = "" }
+        .Idle => { s.finished = true; s.step = "" }
+        .Sent { url } => { s.note = "Open: $url"; s.links.push(url.clone()) }
+        .Unsent { why } => s.note = why.clone(),
+    }
+}
+
+priv fn is(ev: terminal.Event, code: u32) -> bool { tui.matches_chord(tui.chord(code, 0), ev) }
+
+/// Moves a cursor in a list of `n`.
+priv fn moved(at: u64, n: u64, ev: terminal.Event) -> Option<u64> {
+    if n == 0 { return .None }
+    if is(ev, terminal.KEY_UP) { return .Some(if at == 0 { 0 } else { at - 1 }) }
+    if is(ev, terminal.KEY_DOWN) { return .Some(std.num.min(at + 1, n - 1)) }
+    if is(ev, terminal.KEY_PAGE_UP) { return .Some(if at < 10 { 0 } else { at - 10 }) }
+    if is(ev, terminal.KEY_PAGE_DOWN) { return .Some(std.num.min(at + 10, n - 1)) }
+    if is(ev, terminal.KEY_HOME) { return .Some(0) }
+    if is(ev, terminal.KEY_END) { return .Some(n - 1) }
+    .None
+}
+
+/// Typing in a search field. True if the text changed.
+priv fn typed(mut query: str, ev: terminal.Event) -> bool {
+    if is(ev, terminal.KEY_BACKSPACE) {
+        if query == "" { return false }
+        query = query[0..query.floor_char_boundary(query.len() - 1)].clone()
+        return true
+    }
+    let .Key { code, mods, kind, .. } = ev else { return false }
+    if kind == terminal.KEY_RELEASE || (mods & terminal.MOD_CTRL) != 0 || code < 32 || code > 126 { return false }
+    query.push_byte(code.to_u8())
+    true
+}
+
+pub fn press(mut s: State, ev: terminal.Event) -> Do {
+    s.note = ""
+    match s.page {
+        .Pick => {
+            if moved(s.at, s.list.len(), ev) is .Some(n) { s.at = n; return .Redraw }
+            if is(ev, 'q') { return .Quit }
+            if is(ev, terminal.KEY_ESCAPE) { if s.query == "" { return .Quit }; s.query = ""; refresh(mut s); return .Redraw }
+            if is(ev, '/') { s.page = .Search; return .Redraw }
+            if is(ev, 'd') { s.page = .Devices; s.query = ""; s.at = 0; return .Redraw }
+            if is(ev, 'e') && s.engines.len() > 1 { s.page = .Engines; s.at = s.engine; return .Redraw }
+            if is(ev, ' ') && s.at < s.list.len() {
+                let k = key_of(s.list[s.at])
+                if s.picked.contains(k) { s.picked = [p.clone() for p in s.picked if p != k] } else { s.picked.push(k) }
+                if s.at + 1 < s.list.len() { s.at += 1 }
+                return .Redraw
+            }
+            if is(ev, terminal.KEY_ENTER) {
+                if s.picked.len() == 0 && s.at < s.list.len() { s.picked.push(key_of(s.list[s.at])) }
+                let list = chosen(s)
+                if list.len() == 0 { return .Nothing }
+                // One at a time is on the disk, so the largest has to fit.
+                let most: f64 = 0.0
+                for c in list { if c.file_gb * 1000000000.0 > most { most = c.file_gb * 1000000000.0 } }
+                if most + SPARE > s.free { s.note = "Not enough disk space: ${gb(most)} to download, ${gb(SPARE)} to keep free, ${gb(s.free)} there"; return .Redraw }
+                s.lines = [Line { choice: c.clone(), samples: [], state: "", ok: false, over: false } for c in list]
+                s.now = 0
+                s.page = .Run
+                return .Start
+            }
+        }
+        .Search => {
+            if is(ev, terminal.KEY_ENTER) || is(ev, terminal.KEY_DOWN) { s.page = .Pick; return .Redraw }
+            if is(ev, terminal.KEY_ESCAPE) { s.query = ""; s.page = .Pick; refresh(mut s); return .Redraw }
+            if typed(mut s.query, ev) { refresh(mut s); return .Redraw }
+        }
+        .Devices => {
+            let list = candidates(s)
+            if moved(s.at, list.len(), ev) is .Some(n) { s.at = n; return .Redraw }
+            if is(ev, terminal.KEY_ESCAPE) { if s.device.is_none() { return .Quit }; s.query = ""; s.page = .Pick; refresh(mut s); return .Redraw }
+            if is(ev, terminal.KEY_ENTER) && s.at < list.len() {
+                s.device = .Some(list[s.at].clone())
+                s.picked = []
+                s.query = ""
+                s.page = .Pick
+                refresh(mut s)
+                return .Redraw
+            }
+            if typed(mut s.query, ev) { s.at = 0; return .Redraw }
+        }
+        .Engines => {
+            if moved(s.at, s.engines.len(), ev) is .Some(n) { s.at = n; return .Redraw }
+            if is(ev, terminal.KEY_ENTER) { s.engine = s.at }
+            if is(ev, terminal.KEY_ENTER) || is(ev, terminal.KEY_ESCAPE) { s.page = .Pick; s.at = 0; return .Redraw }
+        }
+        .Run => {
+            if is(ev, 'q') || is(ev, terminal.KEY_ESCAPE) { return .Quit }
+            if s.finished && s.results.len() > 0 && !s.quick {
+                if is(ev, 's') { return .Save }
+                if is(ev, terminal.KEY_ENTER) { s.sending = 0; s.page = .Send; return .Redraw }
+            }
+        }
+        .Send => {
+            if moved(s.sending, s.results.len(), ev) is .Some(n) { s.sending = n; return .Redraw }
+            if is(ev, terminal.KEY_ESCAPE) || is(ev, 'q') { s.page = .Run; return .Redraw }
+            if is(ev, 'i') { return .Issue { at: s.sending } }
+            if is(ev, 'p') { return .Pull { at: s.sending } }
+        }
+    }
+    .Nothing
+}
+
+// --- drawing ---
+
+priv fn hint(mut v: tui.View<Msg>, key: str, what: str) {
+    let t = v.theme()
+    v.rich { mut v =>
+        v.span(key, .{ foreground: t.accent.foreground, bold: true })
+        v.span(" $what", .{ foreground: t.quiet.foreground })
+    }
+}
+
+priv fn cell(mut v: tui.View<Msg>, text: str, width: u16, right: bool, pen: tui.InkPen) {
+    v.text_untrusted(text, .{ width: .Fixed(width), foreground: pen.foreground, attributes: pen.attributes, align: if right { .End } else { .Start } })
+}
+
+/// The rows of `n` that fit in `room`, with the cursor among them.
+pub fn window(at: u64, n: u64, room: u64) -> (u64, u64) {
+    if n <= room { return (0, n) }
+    let from = if at < room / 2 { 0 } else { std.num.min(at - room / 2, n - room) }
+    (from, from + room)
+}
+
+priv fn expected(s: State, c: Choice) -> str {
+    let .Some(d) = s.device else { return "" }
+    if s.count != 1 { return "" }
+    match guess(c.size, c.file_gb, d, s.catalog.speed) { .Some(g) => "${g.low.to_u64()} to ${g.high.to_u64()}", .None => "" }
+}
+
+pub fn engine_line(s: State) -> str {
+    let (e, path) = s.engines[s.engine]
+    if path == "" { "${e.name}, fetched for this run" } else { "${e.name}, installed" }
+}
+
+pub fn draw(s: State, mut v: tui.View<Msg>) {
+    let t = v.theme()
+    v.col(tui.Box { width: .Fill, height: .Fill, padding: .xy(2, 1), gap: 1 }) { mut v =>
+        v.row(tui.Box { width: .Fill, gap: 2 }) { mut v =>
+            v.text("slopindex bench", .{ bold: true, foreground: t.accent.foreground })
+            v.spacer(.Fill, .Fixed(1))
+            v.text("nothing leaves this computer unless you send it", .{ foreground: t.faint.foreground })
+        }
+        match s.page {
+            .Devices => draw_devices(s, mut v),
+            .Engines => draw_engines(s, mut v),
+            .Run => draw_run(s, mut v),
+            .Send => draw_send(s, mut v),
+            _ => draw_pick(s, mut v),
+        }
+        if s.note != "" { v.text_untrusted(s.note, .{ foreground: t.warn.foreground, wrap: true, width: .Fill }) }
+        v.spacer(.Fixed(1), .Fill)
+        v.row(tui.Box { width: .Fill, gap: 3 }) { mut v =>
+            match s.page {
+                .Pick => {
+                    let list = chosen(s)
+                    hint(mut v, "enter", if list.len() < 2 { "measure" } else { "measure ${list.len()} models, ${gb(weight(list))}" })
+                    hint(mut v, "space", "pick")
+                    hint(mut v, "/", "search")
+                    hint(mut v, "d", "device")
+                    if s.engines.len() > 1 { hint(mut v, "e", "engine") }
+                    hint(mut v, "q", "quit")
+                }
+                .Search => { hint(mut v, "enter", "done"); hint(mut v, "esc", "clear") }
+                .Devices => { hint(mut v, "type", "to search all"); hint(mut v, "enter", "choose"); hint(mut v, "esc", "back") }
+                .Engines => { hint(mut v, "enter", "choose"); hint(mut v, "esc", "back") }
+                .Run => {
+                    if s.finished && s.results.len() > 0 && !s.quick { hint(mut v, "enter", "send to the site"); hint(mut v, "s", "save files") }
+                    hint(mut v, "q", if s.finished { "quit" } else { "stop and clean up" })
+                }
+                .Send => { hint(mut v, "p", "pull request with gh"); hint(mut v, "i", "issue in the browser"); if s.results.len() > 1 { hint(mut v, "↑↓", "next") }; hint(mut v, "esc", "back") }
+            }
+        }
+    }
+}
+
+priv fn draw_pick(s: State, mut v: tui.View<Msg>) {
+    let t = v.theme()
+    let name = if s.device is .Some(d) { "${if s.count > 1 { "${s.count} x " } else { "" }}${d.name}" } else { "" }
+    v.rich { mut v =>
+        v.span(name, .{ bold: true })
+        v.span("   ${system_of(s.machine)}   ${gb(s.free)} free   ${engine_line(s)}", .{ foreground: t.quiet.foreground })
+    }
+    if s.page is .Search || s.query != "" { v.text("/ ${s.query}${if s.page is .Search { "▏" } else { "" }}", .{ foreground: t.accent.foreground }) }
+    v.col(tui.Box { width: .Fill }) { mut v =>
+        v.row(tui.Box { width: .Fill, gap: 1 }) { mut v =>
+            cell(mut v, "", 1, false, t.quiet)
+            v.text("Model", .{ width: .Fill, foreground: t.quiet.foreground })
+            cell(mut v, "Build", 20, false, t.quiet)
+            cell(mut v, "Size", 8, true, t.quiet)
+            cell(mut v, "Expected", 11, true, t.quiet)
+            cell(mut v, "Measured", 9, true, t.quiet)
+        }
+        let used: u64 = if s.page is .Search || s.query != "" { 13 } else { 11 }
+        let (from, to) = window(s.at, s.list.len(), if v.height().to_u64() > used + 3 { v.height().to_u64() - used } else { 3 })
+        for i in from..to {
+            let c = s.list[i]
+            let on = i == s.at && s.page is .Pick
+            v.row(tui.Box { width: .Fill, gap: 1, background: if on { t.selected } else { tui.Color {} } }) { mut v =>
+                cell(mut v, if s.picked.contains(key_of(c)) { "●" } else if on { "›" } else { " " }, 1, false, t.accent)
+                v.text_untrusted(c.name, .{ width: .Fill, foreground: t.text.foreground, bold: on })
+                cell(mut v, c.build, 20, false, t.text)
+                cell(mut v, "${tenth(c.file_gb)} GB", 8, true, t.quiet)
+                cell(mut v, expected(s, c), 11, true, t.quiet)
+                cell(mut v, if c.known is .Some(k) { tenth(k) } else { "–" }, 9, true, if c.known.is_some() { t.ok } else { t.faint })
+            }
+        }
+        if s.list.len() == 0 { v.text(if s.query == "" { "No model fits." } else { "Nothing found." }, .{ foreground: t.quiet.foreground }) }
+        else { v.text("${s.at + 1} of ${s.list.len()}, tok/s output, unmeasured first", .{ foreground: t.faint.foreground }) }
+    }
+}
+
+priv fn draw_devices(s: State, mut v: tui.View<Msg>) {
+    let t = v.theme()
+    v.text(if s.device.is_some() { "Which device is this?" } else if s.devices.len() > 0 { "This could be one of these. Which is it?" } else { "This computer isn't recognised. Which device is it?" }, .{ bold: true })
+    v.text("/ ${s.query}▏", .{ foreground: t.accent.foreground })
+    let list = candidates(s)
+    v.col(tui.Box { width: .Fill }) { mut v =>
+        let (from, to) = window(s.at, list.len(), if v.height() > 14 { v.height().to_u64() - 11 } else { 3 })
+        for i in from..to { option_row(mut v, list[i].name, i == s.at) }
+        if list.len() == 0 { v.text("Nothing found.", .{ foreground: t.quiet.foreground }) }
+    }
+}
+
+priv fn option_row(mut v: tui.View<Msg>, text: str, on: bool) {
+    let t = v.theme()
+    v.text_untrusted("${if on { "›" } else { " " }} $text", .{ width: .Fill, bold: on, foreground: t.text.foreground, background: if on { t.selected } else { tui.Color {} } })
+}
+
+priv fn draw_engines(s: State, mut v: tui.View<Msg>) {
+    v.text("Measure with", .{ bold: true })
+    v.col(tui.Box { width: .Fill }) { mut v =>
+        for i in 0..s.engines.len() { option_row(mut v, "${s.engines[i].0.name}${if s.engines[i].1 == "" { ", fetched for this run" } else { "  ${s.engines[i].1}" }}", i == s.at) }
+    }
+}
+
+priv fn draw_run(s: State, mut v: tui.View<Msg>) {
+    let t = v.theme()
+    v.col(tui.Box { width: .Fill }) { mut v =>
+        v.row(tui.Box { width: .Fill, gap: 1 }) { mut v =>
+            cell(mut v, "", 1, false, t.quiet)
+            v.text("Model", .{ width: .Fill, foreground: t.quiet.foreground })
+            cell(mut v, "Output tok/s", 13, true, t.quiet)
+            cell(mut v, "Expected", 11, true, t.quiet)
+            cell(mut v, "Prompt tok/s", 13, true, t.quiet)
+            cell(mut v, "Runs", 6, true, t.quiet)
+        }
+        for i in 0..s.lines.len() {
+            let l = s.lines[i]
+            let here = i == s.now && !s.finished
+            v.row(tui.Box { width: .Fill, gap: 1 }) { mut v =>
+                cell(mut v, if l.over && l.ok { "✓" } else if l.over { "✗" } else if here { tui.kit.spinner_glyph(v.now() / 100_000_000) } else { " " }, 1, false, if l.over && !l.ok { t.danger } else if l.over { t.ok } else { t.accent })
+                v.text_untrusted("${l.choice.name} ${l.choice.build}", .{ width: .Fill, bold: here, foreground: if l.over || here { t.text.foreground } else { t.quiet.foreground } })
+                let n = l.samples.len()
+                cell(mut v, if n == 0 { "" } else { tenth(median([x.out for x in l.samples])) }, 13, true, t.title)
+                cell(mut v, expected(s, l.choice), 11, true, t.quiet)
+                cell(mut v, if n == 0 { "" } else { "${median([x.prompt for x in l.samples]).to_u64()}" }, 13, true, t.text)
+                cell(mut v, if n == 0 { "" } else { "$n/${if s.quick { 2 } else { RUNS }}" }, 6, true, t.quiet)
+            }
+            if l.state != "" { v.text_untrusted("  ${l.state}", .{ width: .Fill, wrap: true, foreground: t.danger.foreground }) }
+        }
+    }
+    if s.step != "" {
+        v.row(tui.Box { width: .Fill, gap: 2 }) { mut v =>
+            v.text_untrusted(s.step, .{ foreground: t.accent.foreground })
+            if s.all > 0.0 {
+                v.progress(.{ foreground: t.accent.foreground, track_color: t.border, permille: (s.done / s.all * 1000.0).to_u16() })
+                v.text("${gb(s.done)} of ${gb(s.all)}", .{ foreground: t.quiet.foreground })
+            }
+        }
+        v.text(if s.step == "Measuring" || s.step == "Warming up" { "Leave the computer alone for now, other programs slow it down." } else { "Everything downloaded is deleted again at the end." }, .{ foreground: t.faint.foreground })
+    }
+    if s.finished {
+        v.text(if s.quick { "Done. A quick try, not for the site." } else if s.results.len() > 0 { "Done, and cleaned up." } else { "Nothing measured. Everything is cleaned up." }, .{ foreground: t.ok.foreground })
+    }
+}
+
+priv fn draw_send(s: State, mut v: tui.View<Msg>) {
+    let t = v.theme()
+    let r = s.results[s.sending]
+    v.text_untrusted("${title(r)}${if s.results.len() > 1 { "  (${s.sending + 1} of ${s.results.len()})" } else { "" }}", .{ bold: true })
+    v.text("Exactly this file becomes public, from your GitHub account:", .{ foreground: t.quiet.foreground })
+    v.col(tui.Box { width: .Fill, border: .Rounded, border_color: t.border, padding: .x(1), clip: true, max_height: if v.height() > 14 { v.height() - 11 } else { 4 } }) { mut v =>
+        v.text_untrusted(path_of(r, s.day), .{ foreground: t.accent.foreground })
+        for line in std.text.lines(as_toml(r, s.day, system_of(s.machine))) { v.text_untrusted(line, .{ width: .Fill }) }
+    }
+}

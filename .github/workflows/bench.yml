@@ -1,0 +1,81 @@
+name: bench
+
+# Builds the benchmark program for each system, tries it for real with a small model, and publishes it.
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths: ["bench/**", ".github/workflows/bench.yml", ".github/actions/blood/**"]
+  pull_request:
+    paths: ["bench/**", ".github/workflows/bench.yml", ".github/actions/blood/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bench-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x64, on: ubuntu-latest, target: "--target x86_64-unknown-linux-musl" }
+          - { name: linux-arm64, on: ubuntu-24.04-arm, target: "--target aarch64-unknown-linux-musl" }
+          - { name: mac-arm64, on: macos-latest, target: "" }
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: bench
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/blood
+        with:
+          cache: "false"
+      - run: blood pkg fetch
+      - run: blood check
+      - run: blood lint
+      - run: blood test
+      # Static, so that it runs on any Linux.
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -qy musl-dev
+      - run: blood build --release ${{ matrix.target }} -o "$RUNNER_TEMP/bench-${{ matrix.name }}"
+      - run: ls -l "$RUNNER_TEMP/bench-${{ matrix.name }}" && file "$RUNNER_TEMP/bench-${{ matrix.name }}"
+      # Fetches llama.cpp and a 1 GB model, measures, cleans up. The runners have no card, so the device is made up.
+      - name: Try it
+        run: |
+          export XDG_CACHE_HOME="$RUNNER_TEMP/cache"
+          for try in 1 2 3; do
+            "$RUNNER_TEMP/bench-${{ matrix.name }}" --run --fetch --quick --device rtx-4090 --model lfm3-1.7b --build QAD-Q4_0 && break
+            [ $try = 3 ] && exit 1
+            sleep 60 # GitHub's list of releases is limited per hour and address
+          done
+          left=$(find "$XDG_CACHE_HOME/slopindex-bench" -mindepth 1 | wc -l)
+          [ "$left" -eq 0 ] || { echo "$left files left behind"; exit 1; }
+      - uses: actions/upload-artifact@v5
+        with:
+          name: bench-${{ matrix.name }}
+          path: ${{ runner.temp }}/bench-${{ matrix.name }}
+
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          merge-multiple: true
+      - name: Replace the files of the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view bench >/dev/null 2>&1 || gh release create bench --target "$GITHUB_SHA" --title "bench" --notes "Measures how fast models run on your computer. Built from \`bench/\` by the workflow \`bench\`. How to start it: https://github.com/$GH_REPO#add-a-measured-speed"
+          gh release upload bench --clobber bench-*

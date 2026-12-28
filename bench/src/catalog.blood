@@ -1,0 +1,126 @@
+/// What the site knows: https://sveitser.github.io/slopindex/index.json
+namespace bench
+
+pub const CATALOG: str = "https://sveitser.github.io/slopindex/index.json"
+
+@derive(std.Json, std.Eq)
+pub struct Device {
+    pub id: str,
+    pub name: str,
+    /// Other names programs give it.
+    pub reported_as: Option<Vec<str>>,
+    pub memory_gb: f64,
+    /// `gpu`, `unified` or `mac`.
+    pub kind: str,
+    pub backend: Option<str>,
+    pub bandwidth_gb_s: Option<f64>,
+}
+
+@derive(std.Json, std.Eq)
+pub struct Build { pub name: str, pub by: Option<str>, pub engine: str, pub url: str, pub file_gb: f64, pub score: Option<f64> }
+
+@derive(std.Json, std.Eq, Copy)
+pub struct Size { pub params_b: f64, pub active_b: f64, pub layers: Option<f64> }
+
+@derive(std.Json, std.Eq)
+pub struct Model { pub id: str, pub name: str, pub org: str, pub size: Option<Size>, pub build: Option<Vec<Build>> }
+
+@derive(std.Json, std.Eq)
+pub struct Used { pub id: str, pub count: i64 }
+
+@derive(std.Json, std.Eq, Copy)
+pub struct Rate { pub decode_tok_s: f64, pub prefill_tok_s: Option<f64> }
+
+@derive(std.Json, std.Eq)
+pub struct Run { pub model: str, pub build: str, pub engine: str, pub speculative: Option<bool>, pub device: Vec<Used>, pub speed: Rate }
+
+/// How the output speed follows from memory bandwidth; docs/speed.md has the formula.
+@derive(std.Json, std.Eq)
+pub struct Fit { pub backend: str, pub moe: bool, pub efficiency: f64, pub layer_ms: f64, pub token_ms: f64, pub low: f64, pub high: f64 }
+
+@derive(std.Json, std.Eq)
+pub struct Fits { pub output: Vec<Fit> }
+
+@derive(std.Json, std.Eq)
+pub struct Catalog { pub models: Vec<Model>, pub devices: Vec<Device>, pub runs: Vec<Run>, pub speed: Fits }
+
+@derive(Copy)
+pub struct Guess { pub low: f64, pub mid: f64, pub high: f64 }
+
+/// The expected output speed of a llama.cpp build on one device.
+pub fn guess(size: Option<Size>, file_gb: f64, device: Device, fits: Fits) -> Option<Guess> {
+    let .Some(z) = size else { return .None }
+    let .Some(bandwidth) = device.bandwidth_gb_s else { return .None }
+    for f in fits.output {
+        if f.backend != (device.backend ?? "") || (!f.moe && z.active_b < z.params_b) { continue }
+        let ms = file_gb * z.active_b / z.params_b / (bandwidth * f.efficiency) * 1000.0 + (z.layers ?? 0.0) * f.layer_ms + f.token_ms
+        let t = 1000.0 / ms
+        return .Some(Guess { low: t * f.low, mid: t, high: t * f.high })
+    }
+    .None
+}
+
+/// Something that can be measured here.
+@derive(std.Eq)
+pub struct Choice {
+    pub model: str,
+    pub name: str,
+    pub build: str,
+    pub url: str,
+    pub file_gb: f64,
+    pub score: Option<f64>,
+    pub size: Option<Size>,
+    /// The fastest run on the site for this build on this device, any engine, without a draft model.
+    pub known: Option<f64>,
+}
+
+/// Memory a model can use. Macs keep about a quarter for the system, a card some for the screen.
+pub fn room(device: Device, count: i64) -> f64 {
+    device.memory_gb * count.to_f64() * (if device.kind == "mac" { 0.72 } else { 0.92 }) - 1.0
+}
+
+/// Every downloadable GGUF build that fits: those nobody has measured first, then the best scores.
+pub fn choices(c: Catalog, device: Device, count: i64) -> Vec<Choice> {
+    let out: Vec<Choice> = []
+    let most = room(device, count)
+    for m in c.models {
+        for b in m.build ?? [] {
+            if b.engine != "llama.cpp" || b.file_gb > most || source(b.url).is_none() { continue }
+            let known: Option<f64> = .None
+            for r in c.runs {
+                if r.model != m.id || r.build != b.name || (r.speculative ?? false) || r.device.len() != 1 { continue }
+                if r.device[0].id != device.id || r.device[0].count != count { continue }
+                if r.speed.decode_tok_s > (known ?? 0.0) { known = .Some(r.speed.decode_tok_s) }
+            }
+            out.push(Choice { model: m.id.clone(), name: m.name.clone(), build: b.name.clone(), url: b.url.clone(), file_gb: b.file_gb, score: b.score, size: m.size, known })
+        }
+    }
+    out.sort_by({ a, b =>
+        if a.known.is_some() != b.known.is_some() { return if a.known.is_some() { .Greater } else { .Less } }
+        let (x, y) = (a.score ?? -1.0, b.score ?? -1.0)
+        if x != y { return if x > y { .Less } else { .Greater } }
+        if a.file_gb < b.file_gb { .Less } else if a.file_gb > b.file_gb { .Greater } else { .Equal }
+    })
+    out
+}
+
+/// Where a build's files are on Hugging Face.
+@derive(std.Eq, std.Show)
+pub struct Source {
+    pub repo: str,
+    pub folder: str,
+    /// Empty: every file in the folder.
+    pub file: str,
+}
+
+pub fn source(url: str) -> Option<Source> {
+    let path = try { std.text.strip_prefix(url, "https://huggingface.co/")? } catch { NotFound { .. } => return .None }
+    for kind in ["/blob/main/", "/tree/main/"] {
+        let cut = try { std.text.split_once(path, kind)? } catch { NotFound { .. } => continue }
+        if cut.after == "" { return .None }
+        if kind == "/tree/main/" { return .Some(Source { repo: cut.before.clone(), folder: cut.after.clone(), file: "" }) }
+        let folder = std.path.parent(cut.after) ?? ""
+        return .Some(Source { repo: cut.before.clone(), folder: if folder == "." { "" } else { folder }, file: cut.after.clone() })
+    }
+    .None
+}

@@ -1,0 +1,110 @@
+/// One measurement: a long prompt goes to an engine's OpenAI-style server, and the answer is timed as it streams in.
+///
+/// Every engine is measured the same way, from the outside, so their speeds can be compared.
+namespace bench
+
+pub const PROMPT_WORDS: u64 = 3000
+pub const OUTPUT: i64 = 256
+pub const RUNS: u64 = 5
+
+@derive(Copy)
+pub struct Sample {
+    pub prompt_tokens: i64,
+    pub output_tokens: i64,
+    /// Tokens per second.
+    pub prompt: f64,
+    pub out: f64,
+}
+
+@derive(std.Json)
+priv struct Delta { content: Option<str>, reasoning_content: Option<str>, reasoning: Option<str> }
+
+@derive(std.Json)
+priv struct Pick { delta: Option<Delta> }
+
+@derive(std.Json, Copy)
+priv struct Usage { prompt_tokens: i64, completion_tokens: i64 }
+
+@derive(std.Json)
+priv struct Fault { message: Option<str> }
+
+@derive(std.Json)
+priv struct Chunk { choices: Option<Vec<Pick>>, usage: Option<Usage>, error: Option<Fault> }
+
+pub enum Piece {
+    /// Part of the answer.
+    Text,
+    Counts { prompt: i64, output: i64 },
+    /// Part of the answer and the counts so far in one.
+    Both { prompt: i64, output: i64 },
+    Failed { why: str },
+    Other,
+}
+
+/// What one line of the stream holds.
+pub fn piece(line: str) -> Piece {
+    let text = std.text.trim(line)
+    let json = if std.text.starts_with(text, "data:") { std.text.trim(text[5..text.len()]).clone() } else { text.clone() }
+    if !std.text.starts_with(json, "{") { return .Other }
+    let c = try { std.json.decode<Chunk>(json)? } catch { std.json.Bad { .. } => return .Other }
+    if c.error is .Some(e) { return .Failed { why: e.message ?? "the engine reported an error" } }
+    let said = false
+    for p in c.choices ?? [] {
+        if p.delta is .Some(d) { if (d.content ?? "") != "" || (d.reasoning_content ?? "") != "" || (d.reasoning ?? "") != "" { said = true } }
+    }
+    if c.usage is .Some(u) {
+        return if said { .Both { prompt: u.prompt_tokens, output: u.completion_tokens } } else { .Counts { prompt: u.prompt_tokens, output: u.completion_tokens } }
+    }
+    if said { .Text } else { .Other }
+}
+
+priv fn seconds(from: u64, to: u64) -> f64 { (to - from).to_f64() / 1000000000.0 }
+
+/// Speeds from the moments (nanoseconds) the request left, the first and the last part of the answer came.
+pub fn rate(start: u64, first: u64, last: u64, prompt: i64, output: i64) -> Option<Sample> {
+    if first <= start || last <= first || prompt < 1 || output < 16 { return .None }
+    .Some(Sample { prompt_tokens: prompt, output_tokens: output, prompt: prompt.to_f64() / seconds(start, first), out: (output - 1).to_f64() / seconds(first, last) })
+}
+
+pub fn median(values: [f64]) -> f64 {
+    let v: Vec<f64> = []
+    for x in values { v.push(x) }
+    if v.len() == 0 { return 0.0 }
+    v.sort_by({ a, b => if a < b { .Less } else if a > b { .Greater } else { .Equal } })
+    let mid = v.len() / 2
+    if v.len() % 2 == 1 { v[mid] } else { (v[mid - 1] + v[mid]) / 2.0 }
+}
+
+/// About 4,000 tokens of plain sentences. `seed` changes them from the first word on, so that no engine can reuse the last prompt.
+pub fn prompt(seed: u64, quick: bool) -> str {
+    let who = ["The engineer", "A young painter", "My neighbour", "The old captain", "Her sister", "The committee", "A travelling merchant", "The night guard"]
+    let does = ["described", "repaired", "forgot", "measured", "sold", "borrowed", "rebuilt", "questioned"]
+    let what = ["the wooden bridge", "a map of the harbour", "the broken clock", "an early engine", "the garden wall", "a letter from the city", "the northern road", "a small observatory"]
+    let when = ["before the storm", "during a quiet winter", "after the long meeting", "on the first day of spring", "while the river was low", "in the year of the great fire", "as the lamps went out", "once the harvest was in"]
+    let out = "Notebook $seed.\n\n"
+    let x = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407)
+    for i in 0..((if quick { 240 } else { PROMPT_WORDS }) / 12) {
+        x = x.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407)
+        let r = x >> 33
+        out.push("${i + 1}. ${who[r % 8]} ${does[(r >> 3) % 8]} ${what[(r >> 6) % 8]} ${when[(r >> 9) % 8]}.\n")
+    }
+    out.push("\nWrite a long, detailed essay about the history of bridges, from tree trunks to steel. Do not stop early and do not mention the notebook.")
+    out
+}
+
+@derive(std.Json)
+priv struct Message { role: str, content: str }
+
+@derive(std.Json, Copy)
+priv struct StreamOptions { include_usage: bool }
+
+@derive(std.Json)
+priv struct Request { model: str, messages: Vec<Message>, max_tokens: i64, temperature: f64, stream: bool, stream_options: StreamOptions, ignore_eos: bool }
+
+pub fn request(model: str, seed: u64, quick: bool) -> str {
+    std.json.encode(Request {
+        model: model.clone(),
+        messages: [Message { role: "user", content: prompt(seed, quick) }],
+        max_tokens: if quick { 32 } else { OUTPUT }, temperature: 0.0, stream: true, stream_options: StreamOptions { include_usage: true }, ignore_eos: true,
+    })
+}

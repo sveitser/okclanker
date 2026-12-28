@@ -1,0 +1,197 @@
+namespace bench
+
+priv fn device(id: str, name: str, gb: f64, kind: str) -> Device {
+    Device { id: id.clone(), name: name.clone(), reported_as: .None, memory_gb: gb, kind: kind.clone(), backend: .None, bandwidth_gb_s: .Some(1008.0) }
+}
+
+priv fn devices() -> Vec<Device> {
+    [
+        device("rtx-4090", "RTX 4090 24 GB", 24.0, "gpu"),
+        device("rtx-5060-ti-16gb", "RTX 5060 Ti 16 GB", 16.0, "gpu"),
+        device("rtx-5060-ti-8gb", "RTX 5060 Ti 8 GB", 8.0, "gpu"),
+        device("rx-9070-xt", "RX 9070 XT 16 GB", 16.0, "gpu"),
+        device("macbook-pro-m5-max-64gb", "MacBook Pro M5 Max 64 GB", 64.0, "mac"),
+    ]
+}
+
+priv fn pc(move cards: Vec<Card>) -> Machine {
+    Machine { system: .Linux, arm: false, nixos: false, cards, processor: "", ram_gb: 64.0, mac: "", home: "/home/me", cache: "/home/me/.cache", shelves: [] }
+}
+
+priv fn found(move cards: Vec<Card>) -> str {
+    let (list, count) = identify(pc(cards), devices())
+    "$count: ${std.text.join([d.id.clone() for d in list], " ")}"
+}
+
+test "cards are recognised by name and memory" {
+    assert found(nvidia("NVIDIA GeForce RTX 4090, 24564\n", 64.0)) == "1: rtx-4090"
+    assert found(nvidia("NVIDIA GeForce RTX 5060 Ti, 16311\n", 64.0)) == "1: rtx-5060-ti-16gb"
+    assert found(nvidia("NVIDIA GeForce RTX 5060 Ti, 8151\n", 64.0)) == "1: rtx-5060-ti-8gb"
+}
+
+test "two of a kind count, a small one beside them doesn't" {
+    let list = nvidia("NVIDIA GeForce RTX 4090, 24564\nNVIDIA GeForce RTX 4090, 24564\n", 64.0)
+    list.push(Card { name: "", gb: 0.5, maker: "amd" })
+    assert found(list) == "2: rtx-4090"
+}
+
+test "a card without a name is asked about, an unknown one too" {
+    assert found([Card { name: "", gb: 15.9, maker: "amd" }]) == "1: rx-9070-xt"
+    assert found(nvidia("NVIDIA GeForce GTX 1060, 6144\n", 64.0)) == "1: "
+    assert found([]) == "0: "
+}
+
+test "a Mac is recognised" {
+    let m = pc([])
+    m.system = .Mac
+    m.mac = mac_name("{\"SPHardwareDataType\":[{\"machine_name\":\"MacBook Pro\",\"chip_type\":\"Apple M5 Max\",\"physical_memory\":\"64 GB\"}]}")
+    let (list, count) = identify(m, devices())
+    assert list.len() == 1 && list[0].id == "macbook-pro-m5-max-64gb" && count == 1
+}
+
+test "free space, also with a space in the name" {
+    assert free_of("Filesystem 1024-blocks Used Available Capacity Mounted on\n/dev/my disk 100 50 48828125 50% /\n") == 50000000000.0
+}
+
+test "only folders of this program are ever deleted" {
+    assert own_folder("/home/me/.cache/slopindex-bench/run-12") && own_folder("/x/slopindex-bench/run-12/model")
+    assert run_of("/x/slopindex-bench/run-12/model") == "/x/slopindex-bench/run-12"
+    for bad in ["", "/", "/home/me", "/home/me/.cache/slopindex-bench", "/home/me/.cache/slopindex-bench/", "/x/slopindex-bench/run-", "/x/slopindex-bench/run-1x", "/x/slopindex-bench/run-1/../..", "/x/slopindex-bench/run-0"] { assert !own_folder(bad) }
+}
+
+test "the stream of an engine is understood" {
+    assert piece("data: {\"choices\":[{\"delta\":{\"content\":\"a\"}}]}") is .Text
+    assert piece("data: {\"choices\":[{\"delta\":{\"role\":\"assistant\",\"content\":null}}]}") is .Other
+    assert piece("data: {\"choices\":[],\"usage\":{\"prompt_tokens\":10,\"completion_tokens\":3}}") is .Counts { .. }
+    assert piece("data: [DONE]") is .Other
+    assert piece("{\"error\":{\"message\":\"no\"}}") is .Failed { .. }
+}
+
+test "speeds: the first token belongs to the prompt" {
+    let s = rate(0, 2_000_000_000, 4_000_000_000, 4000, 101) ?? { assert false; return }
+    assert s.prompt == 2000.0 && s.out == 50.0
+    assert rate(0, 1, 1, 4000, 1).is_none()
+    assert median([3.0, 1.0, 2.0]) == 2.0 && median([1.0, 2.0]) == 1.5
+}
+
+test "prompts differ, so that no engine answers from memory" { assert prompt(1, false) != prompt(2, false) }
+
+test "versions" {
+    assert version_of("ggml: loaded\nversion: 1.2.0 (abc)\nbuilt with gcc\n") == "1.2.0 (abc)"
+    assert version_of("strata 0.2.44\n") == "strata 0.2.44"
+}
+
+test "an llama.cpp without a card is noticed" {
+    assert sees_card("Available devices:\n  Vulkan0: NVIDIA GeForce RTX 4090 (24564 MiB, 24000 MiB free)\n")
+    assert !sees_card("Available devices:\n  (none)\n")
+}
+
+priv const LIST: str = "[{\"tag_name\":\"b2\",\"assets\":[]},{\"tag_name\":\"b1\",\"assets\":[{\"name\":\"llama-b1-bin-ubuntu-cuda-12.8-x64.tar.gz\",\"size\":1,\"browser_download_url\":\"u1\",\"digest\":\"sha256:aa\"},{\"name\":\"cudart-llama-b1-bin-ubuntu-cuda-12.8-x64.tar.gz\",\"size\":2,\"browser_download_url\":\"u2\",\"digest\":null},{\"name\":\"llama-b1-bin-ubuntu-vulkan-x64.tar.gz\",\"size\":3,\"browser_download_url\":\"u3\",\"digest\":null},{\"name\":\"llama-b1-bin-macos-arm64.tar.gz\",\"size\":4,\"browser_download_url\":\"u4\",\"digest\":null}]}]"
+
+test "the right llama.cpp for each computer, from the newest release that has files" {
+    let m = pc(nvidia("NVIDIA GeForce RTX 4090, 24564\n", 64.0))
+    assert kinds(m) == ["ubuntu-cuda-12-x64", "ubuntu-cuda-13-x64", "ubuntu-vulkan-x64"]
+    let a = release_files(LIST, "ubuntu-cuda-12-x64")
+    assert a.len() == 2 && a[0].url == "u1" && a[0].sha256 == "aa" && a[1].url == "u2"
+    assert release_files(LIST, "ubuntu-cuda-13-x64").len() == 0
+    assert release_files(LIST, "ubuntu-vulkan-x64")[0].url == "u3" && release_files(LIST, "macos-arm64")[0].url == "u4"
+}
+
+test "a model in several parts" {
+    let s = Source { repo: "a/b", folder: "Q4", file: "" }
+    let l = "[{\"path\":\"Q4/m-00001-of-00002.gguf\",\"size\":5,\"lfs\":{\"oid\":\"aa\"}},{\"path\":\"Q4/m-00002-of-00002.gguf\",\"size\":6,\"lfs\":null},{\"path\":\"Q4/mmproj.gguf\",\"size\":1,\"lfs\":null}]"
+    let p = parts(s, l)
+    assert p.len() == 2 && p[0].name == "m-00001-of-00002.gguf" && p[0].sha256 == "aa"
+}
+
+// --- the screen ---
+
+priv fn catalog() -> Catalog {
+    Catalog {
+        devices: devices(), runs: [], speed: Fits { output: [] },
+        models: [
+            Model { id: "gemma-4-12b", name: "Gemma 4 12B", org: "Google", size: .None, build: .Some([Build { name: "Q4_K_M", by: .None, engine: "llama.cpp", url: "https://huggingface.co/a/g-GGUF/blob/main/g.gguf", file_gb: 7.0, score: .None }]) },
+            Model { id: "lfm3", name: "LFM3 1.7B", org: "Liquid", size: .None, build: .Some([Build { name: "Q8_0", by: .None, engine: "llama.cpp", url: "https://huggingface.co/a/l-GGUF/blob/main/l.gguf", file_gb: 1.0, score: .None }]) },
+        ],
+    }
+}
+
+priv fn state(known: bool) -> State {
+    let d = devices()
+    let s = State {
+        page: if known { .Pick } else { .Devices }, machine: pc([]), catalog: catalog(), devices: [], device: if known { .Some(d[0].clone()) } else { .None }, count: 1,
+        engines: [(engines()[0].clone(), "")], engine: 0, free: 100000000000.0, query: "", list: [], at: 0, picked: [], lines: [], now: 0, step: "", done: 0.0, all: 0.0,
+        finished: false, results: [], sending: 0, note: "", links: [], day: "2026-12-28", quick: false,
+    }
+    refresh(mut s)
+    s
+}
+
+priv fn key(code: u32) -> terminal.Event { terminal.Event.Key { code, mods: 0, kind: terminal.KEY_PRESS } }
+
+priv fn seen(s: State) -> str {
+    let app = tui.TestApp.new<Msg>(100, 30)
+    app.draw { mut v => draw(s, mut v) }
+    app.text()
+}
+
+priv fn sample(out: f64) -> Sample { Sample { out, prompt: 2000.0, prompt_tokens: 3800, output_tokens: 256 } }
+
+test "search, pick, measure, results" {
+    let s = state(true)
+    assert std.text.contains(seen(s), "RTX 4090") && s.list.len() == 2
+    let _ = press(mut s, key('/'))
+    for c in std.bytes.of_str("gm12") { let _ = press(mut s, key(c.to_u32())) }
+    assert s.list.len() == 1 && s.list[0].model == "gemma-4-12b"
+    let _ = press(mut s, key(terminal.KEY_ENTER))
+    let _ = press(mut s, key(' '))
+    assert press(mut s, key(terminal.KEY_ENTER)) is .Start
+    hear(mut s, .Begin)
+    hear(mut s, .Step { text: "Downloading" })
+    hear(mut s, .Loaded { done: 3500000000.0, all: 7000000000.0 })
+    assert std.text.contains(seen(s), "3.5 GB of 7.0 GB")
+    for x in [50.0f64, 60.0, 55.0] { hear(mut s, .Measured { run: 1, sample: sample(x) }) }
+    assert std.text.contains(seen(s), "55.0") && std.text.contains(seen(s), "3/5")
+    hear(mut s, .Finished { result: Result { choice: s.lines[0].choice.clone(), engine: "llama.cpp", version: "b1", device: devices()[0].clone(), count: 1, samples: [sample(50.0), sample(60.0), sample(55.0)] } })
+    hear(mut s, .Idle)
+    let _ = press(mut s, key(terminal.KEY_ENTER))
+    let text = seen(s)
+    assert std.text.contains(text, "Exactly this file becomes public") && std.text.contains(text, "decode_tok_s = 55.0")
+    assert press(mut s, key('p')) is .Pull { .. }
+}
+
+test "nothing starts without room on the disk" {
+    let s = state(true)
+    s.free = 6000000000.0
+    let _ = press(mut s, key(' '))
+    let _ = press(mut s, key(' '))
+    assert !(press(mut s, key(terminal.KEY_ENTER)) is .Start)
+    assert std.text.contains(seen(s), "Not enough disk space")
+}
+
+test "an unknown computer: the person says which device it is" {
+    let s = state(false)
+    assert std.text.contains(seen(s), "isn't recognised")
+    for c in std.bytes.of_str("4090") { let _ = press(mut s, key(c.to_u32())) }
+    let _ = press(mut s, key(terminal.KEY_ENTER))
+    assert s.page == .Pick && s.list.len() == 2
+}
+
+test "one model that fails doesn't end the others" {
+    let s = state(true)
+    let _ = press(mut s, key(' '))
+    let _ = press(mut s, key(' '))
+    let _ = press(mut s, key(terminal.KEY_ENTER))
+    hear(mut s, .Begin)
+    hear(mut s, .Failed { why: "The download broke off" })
+    hear(mut s, .Begin)
+    assert s.now == 1 && std.text.contains(seen(s), "The download broke off")
+}
+
+test "the file is TOML and the form's address holds all of it" {
+    let s = state(true)
+    let r = Result { choice: s.list[0].clone(), engine: "llama.cpp", version: "b1 \"x\"", device: devices()[0].clone(), count: 1, samples: [sample(50.0)] }
+    let t = as_toml(r, "2026-12-28", "Linux x86_64")
+    assert encoded("a b&c=\"é\"\n") == "a%20b%26c%3D%22%C3%A9%22%0A"
+    assert std.text.starts_with(issue(r, t), "https://github.com/sveitser/slopindex/issues/new?template=speed.yml&title=Speed%3A%20")
+}

@@ -1,0 +1,100 @@
+/// The file a measurement becomes, and the ways to hand it in.
+namespace bench
+
+pub const REPO: str = "sveitser/slopindex"
+
+priv fn slug(s: str) -> str {
+    let out = ""
+    for w in std.text.split(std.text.replace(plain(s), ".", " "), " ") {
+        if w == "" { continue }
+        if out != "" { out.push("-") }
+        out.push(w)
+    }
+    out
+}
+
+/// Where in the repository the file goes.
+pub fn path_of(r: Result, day: str) -> str { "data/runs/${r.device.id}/${r.choice.model}-${slug(r.choice.build)}-${slug(r.engine)}-${r.count}x-$day.toml" }
+
+priv fn q(s: str) -> str { std.json.encode(s) }
+
+/// The file for `data/runs/`. Speeds are medians.
+pub fn as_toml(r: Result, day: str, system: str) -> str {
+    let outs = [s.out for s in r.samples]
+    let prompts = [s.prompt for s in r.samples]
+    let (low, high) = (outs[0], outs[0])
+    for x in outs { if x < low { low = x }; if x > high { high = x } }
+    let page = if source(r.choice.url) is .Some(s) { "https://huggingface.co/${s.repo}" } else { r.choice.url.clone() }
+    """
+    model = ${q(r.choice.model)}
+    build = ${q(r.choice.build)}
+    url = ${q(page)}
+    engine = ${q(r.engine)}
+    file_gb = ${r.choice.file_gb}
+    speculative = false
+    runs = ${r.samples.len()}
+
+    [[device]]
+    id = ${q(r.device.id)}
+    count = ${r.count}
+
+    [speed]
+    decode_tok_s = ${tenth(median(outs))}
+    low = ${tenth(low)}
+    high = ${tenth(high)}
+    prefill_tok_s = ${median(prompts).to_u64()}
+
+    [test]
+    prompt_tokens = ${r.samples[0].prompt_tokens}
+    output_tokens = ${r.samples[0].output_tokens}
+    engine_version = ${q(r.version)}
+    system = ${q(system)}
+
+    [source]
+    name = "slopindex bench"
+    url = "https://github.com/$REPO/commits/main/${path_of(r, day)}"
+    checked = $day
+
+    """
+}
+
+pub fn title(r: Result) -> str { "Speed: ${r.choice.name} ${r.choice.build} on ${r.count} x ${r.device.name}" }
+
+/// For addresses.
+pub fn encoded(s: str) -> str {
+    let out = ""
+    std.enc.push_percent(mut out, s, .Component)
+    out
+}
+
+/// A GitHub form with everything filled in.
+pub fn issue(r: Result, toml: str) -> str {
+    "https://github.com/$REPO/issues/new?template=speed.yml&title=${encoded(title(r))}&file=${encoded(toml)}"
+}
+
+priv fn gh(args: [str]) -> str needs { std.sys.Process } fails { Trouble } {
+    let cmd = std.sys.command("gh")
+    for a in args { cmd.args.push(a.clone()) }
+    cmd.timeout_ns = 60_000_000_000
+    try { std.text.trim(std.sys.Process.run(cmd)?.stdout).clone() } catch {
+        std.sys.Nonzero { output } => fail Trouble { why: "gh ${args[0]} ${args[1]}: ${std.text.trim(output.stderr)}" }
+        _ => fail Trouble { why: "GitHub's program gh is not installed. The issue form needs only a browser." }
+    }
+}
+
+/// Opens a pull request with the file, from the person's own account. Gives its address.
+pub fn pull(r: Result, day: str, system: str) -> str needs { std.sys.Process, std.sys.Clock } fails { Trouble } {
+    let text = as_toml(r, day, system)
+    let path = path_of(r, day)
+    let me = gh(["api", "user", "--jq", ".login"])?
+    let home = REPO.clone()
+    if gh(["api", "repos/$REPO", "--jq", ".permissions.push"])? != "true" {
+        gh(["repo", "fork", REPO, "--clone=false"])?
+        home = "$me/slopindex"
+    }
+    let branch = "bench-${r.device.id}-${r.choice.model}-${std.sys.Clock.wall().ns / 1000000000}"
+    let head = gh(["api", "repos/$REPO/git/ref/heads/main", "--jq", ".object.sha"])?
+    gh(["api", "repos/$home/git/refs", "-f", "ref=refs/heads/$branch", "-f", "sha=$head"])?
+    gh(["api", "-X", "PUT", "repos/$home/contents/$path", "-f", "message=${title(r)}", "-f", "branch=$branch", "-f", "content=${std.enc.base64_str(std.bytes.of_str(text), .Standard)}"])?
+    gh(["pr", "create", "--repo", REPO, "--base", "main", "--head", if home == REPO { branch.clone() } else { "$me:$branch" }, "--title", title(r), "--body", "Measured with slopindex's `bench`."])?
+}

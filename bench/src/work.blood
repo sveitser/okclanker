@@ -1,0 +1,485 @@
+/// The work behind the screen: getting a model, starting the engine, measuring, cleaning up. Runs in its own task.
+namespace bench
+
+/// Bytes to leave free on the disk.
+pub const SPARE: f64 = 5000000000.0
+
+pub enum Msg {
+    /// What is happening to the current model.
+    Step { text: str },
+    /// Bytes so far, of all.
+    Loaded { done: f64, all: f64 },
+    Measured { run: u64, sample: Sample },
+    Finished { result: Result },
+    Failed { why: str },
+    /// The next model begins.
+    Begin,
+    /// Without an engine nothing can be measured.
+    Broken { why: str },
+    /// The queue is done.
+    Idle,
+    /// The pull request is open, or not.
+    Sent { url: str },
+    Unsent { why: str },
+}
+
+pub struct Order {
+    pub choices: Vec<Choice>,
+    pub engine: Engine,
+    /// Empty: get the engine first.
+    pub program: str,
+    pub device: Device,
+    pub count: i64,
+    /// Short prompts and answers, to try the program out. Not for the site.
+    pub quick: bool,
+}
+
+/// A finished measurement.
+pub struct Result {
+    pub choice: Choice,
+    pub engine: str,
+    pub version: str,
+    pub device: Device,
+    pub count: i64,
+    pub samples: Vec<Sample>,
+}
+
+/// Something the person should read.
+@derive(std.Show)
+pub struct Trouble { pub why: str }
+
+/// The person closed the program.
+@derive(std.Show, Copy)
+pub struct Stopped {}
+
+/// Sends messages to the screen and wakes it.
+pub struct Post { pub inbox: std.sync.Channel<Msg>, pub waker: terminal.Waker }
+
+priv fn say(inbox: std.sync.Channel<Msg>, waker: terminal.Waker, move m: Msg) needs { terminal.TermWakeSys } {
+    let _ = inbox.send(move m)
+    let _ = waker.wake()
+}
+
+@derive(std.Json)
+priv struct Lfs { oid: str }
+
+@derive(std.Json)
+priv struct Entry { path: str, size: i64, lfs: Option<Lfs> }
+
+/// One file to download.
+@derive(std.Eq, std.Show)
+pub struct Part { pub url: str, pub name: str, pub size: i64, pub sha256: str }
+
+/// The files of a build, from Hugging Face's list of the folder. Large models come in several parts.
+pub fn parts(s: Source, listing: str) -> Vec<Part> {
+    let out: Vec<Part> = []
+    let all = try { std.json.decode<Vec<Entry>>(listing)? } catch { std.json.Bad { .. } => return out }
+    for e in all {
+        if (if s.file == "" { !std.text.ends_with(e.path, ".gguf") || std.text.contains(e.path, "mmproj") } else { e.path != s.file }) { continue }
+        let sha = if e.lfs is .Some(l) { l.oid.clone() } else { "" }
+        out.push(Part { url: "https://huggingface.co/${s.repo}/resolve/main/${e.path}", name: std.path.file_name(e.path) ?? e.path.clone(), size: e.size, sha256: sha })
+    }
+    out.sort_by({ a, b => a.name.cmp(b.name) })
+    out
+}
+
+pub fn listing_url(s: Source) -> str { "https://huggingface.co/api/models/${s.repo}/tree/main${if s.folder == "" { "" } else { "/${s.folder}" }}" }
+
+/// A page's text.
+pub fn page(url: str) -> str needs { std.sys.Process } fails { Trouble } {
+    let cmd = std.sys.command("curl")
+    cmd.args = ["-fsSL", "--retry", "3", "--max-time", "60", url.clone()]
+    let out = try { std.sys.Process.run(cmd)? } catch {
+        std.sys.Nonzero { .. } => fail Trouble { why: "Could not read $url" }
+        std.sys.IoError { .. } => fail Trouble { why: "curl is missing" }
+    }
+    out.stdout.clone()
+}
+
+/// Whether every part is in `dir` with the right size.
+priv fn complete(dir: str, list: [Part]) -> bool needs { std.sys.Fs } {
+    for p in list {
+        let s = try { std.sys.Fs.stat(std.path.join(dir, p.name))? } catch { std.sys.IoError { .. } => return false }
+        // The caches of Hugging Face hold links to the files.
+        if s.len != p.size.to_u64() { return false }
+    }
+    list.len() > 0
+}
+
+/// The first part, if all parts are already on this computer, in one folder.
+pub fn at_home(list: [Part], shelves: [str]) -> Option<str> needs { std.sys.Process, std.sys.Fs } {
+    if list.len() == 0 { return .None }
+    for place in shelves {
+        if place == "" || !(std.sys.Fs.exists(place) ?? false) { continue }
+        for hit in std.text.lines(ask("find", ["-L", place.clone(), "-name", list[0].name.clone(), "-type", "f"])) {
+            let dir = try { std.path.parent(hit)? } catch { NotFound { .. } => continue }
+            if complete(dir, list) { return .Some(hit.clone()) }
+        }
+    }
+    .None
+}
+
+/// Waits; `stop` is set when the person quits.
+priv fn pause(ms: i64, stop: std.sync.Atomic<bool>) needs { std.sys.Clock } fails { Stopped } {
+    std.sys.Clock.sleep(std.time.millis(ms))
+    if stop.load(.Acquire) { fail Stopped {} }
+}
+
+/// Starts a program that is killed with everything it started when `abort` is called.
+/// The guard of `dir` does the same if this program disappears.
+priv fn start(dir: str, program: str, args: [str], stdout: std.sys.Stream, stderr: std.sys.Stream) -> std.sys.IoChild needs { std.sys.Process, std.sys.Fs } fails { Trouble } {
+    let cmd = std.sys.command(program)
+    for a in args { cmd.args.push(a.clone()) }
+    let o = std.sys.SpawnOptions.piped()
+    o.stdin = .Null
+    o.stdout = stdout.clone()
+    o.stderr = stderr.clone()
+    o.own_group = true
+    let c = try { std.sys.spawn_io(cmd, o)? } catch { std.sys.IoError { .. } => fail Trouble { why: "$program does not start" } }
+    if own_folder(dir) { std.sys.write_text("${run_of(dir)}/pid", "${c.pid()}") ?? () }
+    c
+}
+
+/// Stops it, if it still runs, and forgets its number, which may soon be another program's.
+priv fn end(move c: std.sys.IoChild, dir: str) needs { std.sys.Process, std.sys.Fs } {
+    c.abort()
+    if own_folder(dir) { std.sys.Fs.remove("${run_of(dir)}/pid") ?? () }
+}
+
+/// Whether a folder is one this program makes: `.../slopindex-bench/run-123` or inside it.
+pub fn own_folder(dir: str) -> bool { run_of(dir) != "" && !std.text.contains(dir, "..") }
+
+/// The run's folder of a folder inside it.
+pub fn run_of(dir: str) -> str {
+    let cut = try { std.text.split_once(dir, "/slopindex-bench/run-")? } catch { NotFound { .. } => return "" }
+    let number = std.text.split(cut.after, "/")[0].clone()
+    if (std.num.parse_u64(number) ?? 0) == 0 { return "" }
+    "${cut.before}/slopindex-bench/run-$number"
+}
+
+priv fn size_of(path: str) -> f64 needs { std.sys.Fs } {
+    try { std.sys.Fs.stat(path)?.len.to_f64() } catch { std.sys.IoError { .. } => 0.0 }
+}
+
+/// The SHA-256 of a file, read in pieces.
+pub fn checksum(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError } {
+    let fd = std.sys.Fs.open(path, std.sys.OpenHow.Read)?
+    defer std.sys.Fs.close_quiet(move fd)
+    let h = std.crypto.Sha256.new()
+    let piece = std.bytes.Bytes.with_capacity(1048576)
+    while true {
+        piece.clear()
+        if std.sys.Fs.read_some_max(fd, mut piece, 1048576)? == 0 { break }
+        h.update(piece)
+    }
+    let sum = h.finish()
+    std.enc.hex_32(sum)
+}
+
+/// Downloads into `dir`, telling how far it is, and checks every file against Hugging Face's checksum.
+pub fn download(list: [Part], dir: str, stop: std.sync.Atomic<bool>, tell: (f64, f64) -> ()) -> () needs { std.sys.Process, std.sys.Fs, std.sys.Clock } fails { Trouble, Stopped } {
+    let all: f64 = 0.0
+    for p in list { all += p.size.to_f64() }
+    let left = free(dir)
+    if left < all + SPARE { fail Trouble { why: "Not enough disk space: ${gb(all)} to download and ${gb(SPARE)} to keep free, but only ${gb(left)} are free" } }
+    let before: f64 = 0.0
+    for p in list {
+        let path = std.path.join(dir, p.name)
+        let c = start(dir, "curl", ["-fsSL", "--retry", "10", "--retry-all-errors", "-C", "-", "-o", path.clone(), p.url.clone()], .Null, .Null)?
+        let ended: Option<std.sys.Exit> = .None
+        while ended.is_none() {
+            ended = try { pause(250, stop)?; c.try_wait()? } catch {
+                Stopped { .. } => { end(move c, dir); fail Stopped {} }
+                std.sys.IoError { .. } => { end(move c, dir); fail Trouble { why: "Lost track of the download" } }
+            }
+            tell(before + size_of(path), all)
+        }
+        end(move c, dir)
+        if size_of(path) != p.size.to_f64() { fail Trouble { why: "The download of ${p.name} broke off" } }
+        let sum = checksum(path) ?? ""
+        if p.sha256 != "" && sum != p.sha256 { fail Trouble { why: "${p.name} arrived damaged" } }
+        before += p.size.to_f64()
+    }
+}
+
+/// Bytes for people: `4.4 GB`.
+pub fn gb(bytes: f64) -> str { "${tenth(bytes / 1000000000.0)} GB" }
+
+pub fn tenth(x: f64) -> str {
+    let n = (x * 10.0 + 0.5).to_u64()
+    "${n / 10}.${n % 10}"
+}
+
+/// A folder of our own for one run. It goes when the run ends.
+pub fn workdir(cache: str) -> str needs { std.sys.Process, std.sys.Fs } fails { Trouble } {
+    let base = "$cache/slopindex-bench"
+    // What a run left behind that was killed.
+    for e in std.sys.Fs.list(base) ?? [] {
+        let pid = std.num.parse_u64(try { std.text.strip_prefix(e.name, "run-")? } catch { NotFound { .. } => continue }) ?? 0
+        if pid > 0 && !alive("$pid") { clear("$base/${e.name}") }
+    }
+    let dir = "$base/run-${std.sys.Process.pid()}"
+    try { std.sys.Fs.make_dir_all(dir)? } catch { std.sys.IoError { .. } => fail Trouble { why: "Can't create $dir" } }
+    guard(dir)?
+    dir
+}
+
+/// Starts this program a second time, as the guard of the first.
+priv fn guard(dir: str) needs { std.sys.Process, std.sys.Fs } fails { Trouble } {
+    let me = "${std.sys.Process.pid()}"
+    let cmd = std.sys.command(if std.sys.Fs.exists("/proc/$me/exe") ?? false { "/proc/$me/exe" } else { std.text.trim(ask("ps", ["-p", me.clone(), "-o", "comm="])).clone() })
+    cmd.args = ["--guard", me, dir.clone()]
+    let o = std.sys.SpawnOptions.piped()
+    o.stdin = .Null
+    o.stdout = .Null
+    o.stderr = .Null
+    o.detached = true
+    let c = try { std.sys.spawn_io(cmd, o)? } catch { std.sys.IoError { .. } => fail Trouble { why: "Can't start the part that cleans up" } }
+    match move c.detach() { .Ok(_) => {}, .Err(e) => { let std.sys.IoDetachError { child, .. } = move e; child.abort() } }
+}
+
+priv fn alive(pid: str) -> bool needs { std.sys.Process } { ask("ps", ["-p", pid.clone(), "-o", "pid="]) != "" }
+
+/// Waits for the first program to end, in whatever way. If its folder is still there then, it was killed:
+/// stops what it had started and deletes the folder.
+pub fn stand_guard(pid: str, dir: str) needs { std.sys.Process, std.sys.Fs, std.sys.Clock } {
+    if !own_folder(dir) || run_of(dir) != dir { return }
+    while alive(pid) {
+        std.sys.Clock.sleep(std.time.millis(1000))
+        if !(std.sys.Fs.exists(dir) ?? false) { return }
+    }
+    let halt = std.text.lines(std.sys.Fs.read_text("$dir/stop") ?? "")
+    if halt.len() > 1 { let _ = ask(halt[0], halt[1..halt.len()]) }
+    let child = std.num.parse_u64(std.sys.Fs.read_text("$dir/pid") ?? "") ?? 0
+    if child > 1 { let _ = ask("sh", ["-c", "kill -9 -- -$child"]) }
+    std.sys.Clock.sleep(std.time.millis(500))
+    clear(dir)
+}
+
+/// Deletes a folder this program made, and nothing else.
+pub fn clear(dir: str) needs { std.sys.Fs } { if own_folder(dir) { std.sys.Fs.remove_tree(dir) ?? () } }
+
+/// Whether the server answers yet.
+priv fn up(port: u64) -> bool needs { std.sys.Process } {
+    let cmd = std.sys.command("curl")
+    cmd.args = ["-fsS", "--max-time", "2", "http://127.0.0.1:$port/v1/models"]
+    try { std.sys.Process.run(cmd)?; true } catch { std.sys.IoError { .. } | std.sys.Nonzero { .. } => false }
+}
+
+/// The name the server gives the model.
+@derive(std.Json)
+priv struct Listed { id: str }
+
+@derive(std.Json)
+priv struct Listing { data: Vec<Listed> }
+
+pub fn first_model(text: str) -> str {
+    let l = try { std.json.decode<Listing>(text)? } catch { std.json.Bad { .. } => return "default" }
+    if l.data.len() == 0 { "default" } else { l.data[0].id.clone() }
+}
+
+/// Sends one prompt and times the answer.
+priv fn once(url: str, model: str, quick: bool, seed: u64, dir: str, stop: std.sync.Atomic<bool>) -> Sample needs { std.sys.Process, std.sys.Fs, std.sys.Clock } fails { Trouble, Stopped } {
+    let body = "$dir/request.json"
+    try { std.sys.write_text(body, request(model, seed, quick))? } catch { std.sys.IoError { .. } => fail Trouble { why: "Can't write to $dir" } }
+    let start_ns = std.sys.Clock.now()
+    let c = start("", "curl", ["-sSN", "--max-time", "1800", "-H", "Content-Type: application/json", "-d", "@$body", "$url/chat/completions"], .Capture, .MergeStdout)?
+    let (first, last) = (0u64, 0u64)
+    let (sent, made) = (0i64, 0i64)
+    let line = std.bytes.Bytes.new()
+    let got = std.bytes.Bytes.new()
+    let why = ""
+    let quit = false
+    while true {
+        got.clear()
+        let n = try { c.read_stdout_within(mut got, 250_000_000)? } catch {
+            std.sys.IoError { kind: .TimedOut, .. } => { if stop.load(.Acquire) { quit = true; break }; continue }
+            std.sys.IoError { .. } => break
+        }
+        if n == 0 { break }
+        let now = std.sys.Clock.now()
+        for b in got.view_of() {
+            if b != '\n' { line.push_byte(b); continue }
+            let text = line.to_str() ?? ""
+            line.clear()
+            let said = false
+            match piece(text) {
+                .Text => said = true,
+                .Counts { prompt, output } => { sent = prompt; made = output }
+                .Both { prompt, output } => { said = true; sent = prompt; made = output }
+                .Failed { why: w } => why = w,
+                .Other => {}
+            }
+            if said { if first == 0 { first = now }; last = now }
+        }
+    }
+    end(move c, dir)
+    if quit { fail Stopped {} }
+    if why != "" { fail Trouble { why } }
+    match rate(start_ns, first, last, sent, made) {
+        .Some(s) => s,
+        .None => fail Trouble { why: if first == 0 { "The engine gave no answer. ${line.to_str() ?? ""}" } else { "The engine doesn't say how many tokens it made" } },
+    }
+}
+
+/// A port nobody uses.
+priv fn port() -> u64 needs { std.sys.Process } {
+    let p: u64 = 18080 + (std.sys.Process.pid().to_u64() % 1000)
+    while up(p) { p += 1 }
+    p
+}
+
+/// The last lines of a log, for an error message.
+priv fn tail(path: str) -> str needs { std.sys.Fs } {
+    let lines = std.text.lines(std.sys.Fs.read_text(path) ?? "")
+    let from = if lines.len() > 4 { lines.len() - 4 } else { 0 }
+    std.text.join(lines.slice(from, lines.len()), "\n")
+}
+
+/// Runs a program to its end, however long it takes, and gives its output.
+priv fn finish(dir: str, program: str, args: [str], stop: std.sync.Atomic<bool>) -> str needs { std.sys.Process, std.sys.Fs, std.sys.Clock } fails { Trouble, Stopped } {
+    let out = "$dir/output"
+    let c = start(dir, program, args, .File { path: out.clone() }, .File { path: "$dir/errors" })?
+    let ended: Option<std.sys.Exit> = .None
+    while ended.is_none() {
+        ended = try { pause(200, stop)?; c.try_wait()? } catch {
+            Stopped { .. } => { end(move c, dir); fail Stopped {} }
+            std.sys.IoError { .. } => .Some(.Unknown)
+        }
+    }
+    end(move c, dir)
+    if ended != .Some(.Code { code: 0 }) { fail Trouble { why: "$program failed:\n${tail("$dir/errors")}" } }
+    std.sys.Fs.read_text(out) ?? ""
+}
+
+/// Gets llama.cpp for this run only, and gives the path of its server and which build it is.
+priv fn fetch_engine(m: Machine, dir: str, quick: bool, stop: std.sync.Atomic<bool>, tell: (Msg) -> ()) -> (str, str) needs { std.sys.Process, std.sys.Fs, std.sys.Clock } fails { Trouble, Stopped } {
+    if m.nixos {
+        tell(.Step { text: "Getting llama.cpp from nixpkgs" })
+        let path = std.text.trim(finish(dir, "nix", ["--extra-experimental-features", "nix-command flakes", "build", "--no-link", "--print-out-paths", NIX], stop)?).clone()
+        return ("$path/bin/llama-server", "Vulkan")
+    }
+    let list = page(RELEASES)?
+    let why = "There is no llama.cpp to download for this computer"
+    for kind in kinds(m) {
+        let files = release_files(list, kind)
+        if files.len() == 0 { continue }
+        tell(.Step { text: "Getting llama.cpp ($kind)" })
+        let at = "$dir/$kind"
+        try { std.sys.Fs.make_dir_all(at)? } catch { std.sys.IoError { .. } => fail Trouble { why: "Can't create $at" } }
+        download(files, at, stop, { done, all => tell(.Loaded { done, all }) })?
+        // Everything flat in one folder, because the programs look for their libraries beside them.
+        for f in files { let _ = finish(dir, "tar", ["-xzf", "$at/${f.name}", "-C", at.clone(), "--strip-components=1"], stop)? }
+        let server = "$at/llama-server"
+        if quick || sees_card(ask(server, ["--list-devices"])) { return (server, if std.text.contains(kind, "cuda") { "CUDA" } else if std.text.contains(kind, "macos") { "Metal" } else { "Vulkan" }) }
+        why = "llama.cpp ($kind) starts, but sees no graphics card. Is its driver installed?"
+        clear(at)
+    }
+    fail Trouble { why }
+}
+
+/// Measures one model from start to end. Whatever happens, the engine is stopped and what was downloaded is deleted.
+priv fn job(o: Order, m: Machine, c: Choice, program: str, kind: str, dir: str, stop: std.sync.Atomic<bool>, tell: (Msg) -> ()) -> Result needs { std.sys.Process, std.sys.Fs, std.sys.Clock } fails { Trouble, Stopped } {
+    tell(.Step { text: "Looking for the files" })
+    let .Some(from) = source(c.url) else { fail Trouble { why: "${c.url} is not a file" } }
+    let list = parts(from, page(listing_url(from))?)
+    if list.len() == 0 { fail Trouble { why: "${c.url} is gone" } }
+    let own = "$dir/model"
+    defer clear(own)
+    let path = at_home(list, m.shelves) ?? ""
+    if path == "" {
+        tell(.Step { text: "Downloading" })
+        try { std.sys.Fs.make_dir_all(own)? } catch { std.sys.IoError { .. } => fail Trouble { why: "Can't create $own" } }
+        download(list, own, stop, { done, all => tell(.Loaded { done, all }) })?
+        path = std.path.join(own, list[0].name)
+    }
+
+    tell(.Step { text: "Starting ${o.engine.name}" })
+    let at = port()
+    let log = "$dir/engine.log"
+    // The guard runs this if the program disappears.
+    if o.engine.stop.len() > 0 { std.sys.write_text("$dir/stop", "$program\n${std.text.join(o.engine.stop, "\n")}") ?? () }
+    let server = start(dir, program, filled(o.engine.serve, path, at), .File { path: log.clone() }, .MergeStdout)?
+    let samples: Vec<Sample> = []
+    let why = ""
+    let quit = false
+    try { samples = measured(o, at, dir, log, mut server, stop, tell)? } catch {
+        Trouble { why: w } => why = w,
+        Stopped { .. } => quit = true,
+    }
+    end(move server, dir)
+    halt(o.engine, program, dir)
+    if quit { fail Stopped {} }
+    if why != "" { fail Trouble { why } }
+    let version = said(program, o.engine.version)
+    Result { choice: c.clone(), engine: o.engine.name.clone(), version: if kind == "" { version } else { "$version, $kind" }, device: o.device.clone(), count: o.count, samples }
+}
+
+priv fn halt(e: Engine, program: str, dir: str) needs { std.sys.Process, std.sys.Fs } {
+    if e.stop.len() > 0 { let _ = ask(program, e.stop); std.sys.Fs.remove("$dir/stop") ?? () }
+}
+
+priv fn said(program: str, args: [str]) -> str needs { std.sys.Process } {
+    let v = std.sys.command(program)
+    for a in args { v.args.push(a.clone()) }
+    v.stderr = .MergeStdout
+    v.timeout_ns = 20_000_000_000
+    version_of(output(v) ?? "")
+}
+
+/// Waits for the server, warms it up and measures.
+priv fn measured(o: Order, at: u64, dir: str, log: str, mut server: std.sys.IoChild, stop: std.sync.Atomic<bool>, tell: (Msg) -> ()) -> Vec<Sample> needs { std.sys.Process, std.sys.Fs, std.sys.Clock } fails { Trouble, Stopped } {
+    let waited: u64 = 0
+    while !up(at) {
+        pause(500, stop)?
+        let ended = try { server.try_wait()? } catch { std.sys.IoError { .. } => .None }
+        // One that goes on in the background ends well at once.
+        if ended.is_some() && (o.engine.stop.len() == 0 || ended != .Some(.Code { code: 0 })) { fail Trouble { why: "${o.engine.name} stopped:\n${tail(log)}" } }
+        waited += 1
+        if waited > 1200 { fail Trouble { why: "${o.engine.name} did not start within 10 minutes" } }
+    }
+    series("http://127.0.0.1:$at/v1", o.quick, dir, stop, tell)?
+}
+
+/// Warms a running server up and measures it.
+pub fn series(url: str, quick: bool, dir: str, stop: std.sync.Atomic<bool>, tell: (Msg) -> ()) -> Vec<Sample> needs { std.sys.Process, std.sys.Fs, std.sys.Clock } fails { Trouble, Stopped } {
+    let name = first_model(page("$url/models")?)
+    let seed = std.sys.Clock.wall().ns.to_u64()
+    let samples: Vec<Sample> = []
+    tell(.Step { text: "Warming up" })
+    let _ = once(url, name, quick, seed, dir, stop)?
+    tell(.Step { text: "Measuring" })
+    for i in 1..((if quick { 2 } else { RUNS }) + 1) {
+        let s = once(url, name, quick, seed + i, dir, stop)?
+        samples.push(s)
+        tell(.Measured { run: i, sample: s })
+    }
+    samples
+}
+
+/// Works through the chosen models. One that fails doesn't stop the others.
+pub fn work(o: Order, m: Machine, stop: std.sync.Atomic<bool>, tell: (Msg) -> ()) needs { std.sys.Process, std.sys.Fs, std.sys.Clock } {
+    try {
+        let dir = workdir(m.cache)?
+        defer clear(dir)
+        let (program, kind) = (o.program.clone(), "")
+        // An installed llama.cpp without support for the card is no use.
+        if program != "" && o.engine.name == "llama.cpp" && !o.quick && m.system == .Linux && !sees_card(ask(program, ["--list-devices"])) { program = "" }
+        if program == "" {
+            let got = fetch_engine(m, dir, o.quick, stop, tell)?
+            program = got.0
+            kind = got.1
+        }
+        for c in o.choices {
+            tell(.Begin)
+            try { tell(.Finished { result: job(o, m, c, program, kind, dir, stop, tell)? }) } catch {
+                Trouble { why } => tell(.Failed { why })
+                Stopped { .. } => return
+            }
+        }
+    } catch {
+        Trouble { why } => tell(.Broken { why })
+        Stopped { .. } => return
+    }
+    tell(.Idle)
+}

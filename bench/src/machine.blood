@@ -1,0 +1,182 @@
+/// What this computer is: system, graphics cards, memory, free disk space.
+namespace bench
+
+@derive(Copy, std.Eq, std.Show)
+pub enum System { Mac, Linux, Other }
+
+@derive(std.Eq, std.Show)
+pub struct Card {
+    pub name: str,
+    pub gb: f64,
+    /// `nvidia`, `amd` or `intel`.
+    pub maker: str,
+}
+
+pub struct Machine {
+    pub system: System,
+    pub arm: bool,
+    /// Programs built for other Linux systems don't start here.
+    pub nixos: bool,
+    pub cards: Vec<Card>,
+    pub processor: str,
+    pub ram_gb: f64,
+    /// On a Mac: "MacBook Pro M5 Max 64 GB".
+    pub mac: str,
+    pub home: str,
+    /// Where programs keep what they can lose.
+    pub cache: str,
+    /// Folders that may have models already.
+    pub shelves: Vec<str>,
+}
+
+/// The output of a program, or nothing if it isn't there or fails.
+pub fn ask(program: str, args: [str]) -> str needs { std.sys.Process } {
+    let cmd = std.sys.command(program)
+    for a in args { cmd.args.push(a.clone()) }
+    cmd.timeout_ns = 20_000_000_000
+    cmd.stderr = .Null
+    output(cmd) ?? ""
+}
+
+pub fn output(cmd: std.sys.Command) -> str needs { std.sys.Process } fails { std.sys.IoError, std.sys.Nonzero } { std.sys.Process.run(cmd)?.stdout.clone() }
+
+priv fn file(path: str) -> str needs { std.sys.Fs } {
+    std.text.trim(std.sys.Fs.read_text(path) ?? "").clone()
+}
+
+pub fn look() -> Machine needs { std.sys.Process, std.sys.Fs, std.sys.Env } {
+    let system: System = match std.os.target() { .MacOs => .Mac, .Linux => .Linux, _ => .Other }
+    let home = std.sys.Env.var("HOME") ?? "/tmp"
+    let shelves: Vec<str> = [
+        std.sys.Env.var("HF_HUB_CACHE") ?? "", std.sys.Env.var("LLAMA_CACHE") ?? "", "${std.sys.Env.var("HF_HOME") ?? "$home/.cache/huggingface"}/hub",
+        "$home/.cache/llama.cpp", "$home/Library/Caches/llama.cpp", "$home/.lmstudio/models", "$home/models",
+    ]
+    let out = Machine { system, arm: std.os.uname_arch() == .Some(.Aarch64), nixos: false, cards: [], processor: "", ram_gb: 0.0, mac: "", home: home.clone(), cache: std.sys.Env.var("XDG_CACHE_HOME") ?? "$home/.cache", shelves }
+    match system {
+        .Mac => out.mac = mac_name(ask("system_profiler", ["-json", "SPHardwareDataType"])),
+        .Linux => {
+            out.nixos = std.sys.Fs.exists("/etc/NIXOS") ?? false
+            out.processor = processor(file("/proc/cpuinfo"))
+            out.ram_gb = ram(file("/proc/meminfo"))
+            out.cards = nvidia(ask("nvidia-smi", ["--query-gpu=name,memory.total", "--format=csv,noheader,nounits"]), out.ram_gb)
+            for i in 0..16 {
+                let at = "/sys/class/drm/card$i/device"
+                let id = file("$at/vendor")
+                let maker = if id == "0x1002" { "amd" } else if id == "0x8086" { "intel" } else { continue }
+                let bytes = std.num.parse_f64(file("$at/mem_info_vram_total")) ?? 0.0
+                out.cards.push(Card { name: file("$at/product_name"), gb: bytes / 1073741824.0, maker })
+            }
+        }
+        .Other => {}
+    }
+    out
+}
+
+@derive(std.Json)
+priv struct MacInfo { machine_name: Option<str>, chip_type: Option<str>, physical_memory: Option<str> }
+
+@derive(std.Json)
+priv struct MacReport { SPHardwareDataType: Vec<MacInfo> }
+
+pub fn mac_name(report: str) -> str {
+    let all = try { std.json.decode<MacReport>(report)?.SPHardwareDataType } catch { std.json.Bad { .. } => return "" }
+    if all.len() == 0 { return "" }
+    let chip = std.text.replace(all[0].chip_type ?? "", "Apple ", "")
+    "${all[0].machine_name ?? "Mac"} $chip ${all[0].physical_memory ?? ""}"
+}
+
+pub fn processor(cpuinfo: str) -> str {
+    for line in std.text.lines(cpuinfo) {
+        if std.text.starts_with(line, "model name") { return std.text.trim(std.text.split(line, ":")[1]).clone() }
+    }
+    ""
+}
+
+pub fn ram(meminfo: str) -> f64 {
+    for line in std.text.lines(meminfo) {
+        if !std.text.starts_with(line, "MemTotal:") { continue }
+        let kb = std.text.trim(std.text.replace(std.text.replace(line, "MemTotal:", ""), "kB", ""))
+        return (std.num.parse_f64(kb) ?? 0.0) / 1048576.0
+    }
+    0.0
+}
+
+/// `NVIDIA GeForce RTX 4090, 24564` per card. Chips that share the computer's memory say `[N/A]`.
+pub fn nvidia(list: str, ram_gb: f64) -> Vec<Card> {
+    let out: Vec<Card> = []
+    for line in std.text.lines(list) {
+        let parts = std.text.split(line, ",")
+        if parts.len() != 2 { continue }
+        let mib = std.num.parse_f64(std.text.trim(parts[1])) ?? (ram_gb * 1024.0)
+        out.push(Card { name: std.text.trim(parts[0]).clone(), gb: mib / 1024.0, maker: "nvidia" })
+    }
+    out
+}
+
+/// A name without maker and decoration: `NVIDIA GeForce RTX 4090` is `rtx 4090`.
+pub fn plain(name: str) -> str {
+    let low = ""
+    let depth: i64 = 0
+    for c in std.bytes.of_str(name) {
+        if c == '(' { depth += 1; low.push(" ") }
+        else if c == ')' { depth -= 1 }
+        else if depth > 0 { continue }
+        else if c >= 'A' && c <= 'Z' { low.push_byte(c + 32) }
+        else if (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '+' || c == '.' { low.push_byte(c) }
+        else { low.push(" ") }
+    }
+    let words: Vec<str> = []
+    let drop: Vec<str> = ["nvidia", "geforce", "amd", "intel", "graphics", "gpu", "apple"]
+    for w in std.text.split(low, " ") { if w != "" && !drop.contains(w) { words.push(w.clone()) } }
+    if words.len() > 1 && words[0] == "radeon" && words[1] == "rx" { let _ = words.remove(0) ?? "" }
+    std.text.join(words, " ")
+}
+
+priv fn names(d: Device) -> Vec<str> {
+    let gb = " ${d.memory_gb.to_u64()} GB"
+    let out: Vec<str> = [plain(try { std.text.strip_suffix(d.name, gb)?.clone() } catch { NotFound { .. } => d.name.clone() })]
+    for n in d.reported_as ?? [] { out.push(plain(n)) }
+    out
+}
+
+priv fn near(a: f64, b: f64, share: f64) -> bool { a > b * (1.0 - share) && a < b * (1.0 + share) }
+
+/// The site's entries this computer could be, and how many of that card are in it. One entry means it is certain.
+pub fn identify(m: Machine, devices: [Device]) -> (Vec<Device>, i64) {
+    let out: Vec<Device> = []
+    if m.system == .Mac {
+        for d in devices { if d.kind == "mac" && plain(d.name) == plain(m.mac) { out.push(d.clone()) } }
+        return (out, 1)
+    }
+    // Processor and graphics in one chip: the processor tells.
+    for d in devices {
+        if d.kind != "unified" || !near(m.ram_gb, d.memory_gb, 0.12) { continue }
+        for n in names(d) { if n != "" && std.text.contains(plain(m.processor), n) { return ([d.clone()], 1) } }
+    }
+    if m.cards.len() == 0 { return (out, 0) }
+    let card = m.cards[0].clone()
+    for c in m.cards { if c.gb > card.gb { card = c.clone() } }
+    let count: i64 = 0
+    for c in m.cards { if c == card { count += 1 } }
+    for d in devices { if d.kind != "mac" && names(d).contains(plain(card.name)) && near(card.gb, d.memory_gb, 0.12) { out.push(d.clone()) } }
+    if out.len() > 0 { return (out, count) }
+    // Linux doesn't always know the name of an AMD or Intel card. Memory narrows it down.
+    for d in devices {
+        let made = if std.text.starts_with(d.id, "rx-") || std.text.starts_with(d.id, "radeon-") { "amd" } else if std.text.starts_with(d.id, "arc-") { "intel" } else { "nvidia" }
+        if d.kind == "gpu" && made == card.maker && made != "nvidia" && (card.gb == 0.0 || near(card.gb, d.memory_gb, 0.08)) { out.push(d.clone()) }
+    }
+    (out, count)
+}
+
+/// Free bytes where `path` is.
+pub fn free(path: str) -> f64 needs { std.sys.Process } { free_of(ask("df", ["-Pk", path.clone()])) }
+
+pub fn free_of(df: str) -> f64 {
+    let lines = std.text.lines(df)
+    if lines.len() < 2 { return 0.0 }
+    let cells: Vec<str> = []
+    for w in std.text.split(lines[lines.len() - 1], " ") { if w != "" { cells.push(w.clone()) } }
+    // The number before the percentage, because names can have spaces.
+    for i in 1..cells.len() { if std.text.ends_with(cells[i], "%") { return (std.num.parse_f64(cells[i - 1]) ?? 0.0) * 1024.0 } }
+    0.0
+}

@@ -1,0 +1,126 @@
+/// The programs that run models. A new one is one more entry in `engines()`.
+namespace bench
+
+@derive(std.Eq, std.Show)
+pub struct Engine {
+    /// The name the site uses.
+    pub name: str,
+    pub program: str,
+    /// Serves one GGUF file, on this computer only: `{model}` and `{port}` are filled in.
+    /// Draft models are off, because what they gain depends on the text.
+    pub serve: Vec<str>,
+    /// For one that goes on in the background: how to stop it.
+    pub stop: Vec<str>,
+    pub version: Vec<str>,
+    pub url: str,
+}
+
+priv fn words(line: str) -> Vec<str> { std.text.split(line, " ") }
+
+pub fn engines() -> Vec<Engine> {
+    [
+        Engine {
+            name: "llama.cpp", program: "llama-server", url: "https://github.com/ggml-org/llama.cpp",
+            serve: words("-m {model} --host 127.0.0.1 --port {port} -ngl 999 -c 8192 -np 1"), stop: [], version: ["--version"],
+        },
+        Engine {
+            name: "Strata", program: "strata", url: "https://github.com/Niko1221/Strata",
+            serve: words("launch --model-path {model} --port {port} --access local --yes --no-tui --drafting off"), stop: words("launch --stop"), version: ["--version"],
+        },
+        Engine {
+            name: "Kapitsa", program: "kapitsa", url: "https://github.com/nace-ai/kapitsa",
+            serve: words("serve --model {model} --port {port} --private --dflash none --spec 0"), stop: [], version: ["--version"],
+        },
+        Engine {
+            name: "mlx-serve", program: "mlx-serve", url: "https://github.com/ddalcu/mlx-serve",
+            serve: words("--model {model} --serve --host 127.0.0.1 --port {port} --no-pld --no-mtp --no-drafter --no-splash --llama-mtp-drafts 0"), stop: [], version: ["--version"],
+        },
+    ]
+}
+
+/// The full path of a program on `PATH`, or where installers without root put it.
+pub fn which(program: str) -> Option<str> needs { std.sys.Fs, std.sys.Env } {
+    let dirs = std.text.split(std.sys.Env.var("PATH") ?? "", ":")
+    dirs.push("${std.sys.Env.var("HOME") ?? ""}/.local/bin")
+    for dir in dirs {
+        let path = std.path.join(dir, program)
+        if dir != "" && (std.sys.Fs.exists(path) ?? false) { return .Some(path) }
+    }
+    .None
+}
+
+pub fn filled(args: [str], model: str, port: u64) -> Vec<str> {
+    [std.text.replace(std.text.replace(a, "{model}", model), "{port}", "$port") for a in args]
+}
+
+/// What an engine says its version is.
+pub fn version_of(text: str) -> str {
+    for line in std.text.lines(text) {
+        let l = std.text.trim(line)
+        if std.text.starts_with(l, "version:") { return std.text.trim(l[8..l.len()]).clone() }
+    }
+    for line in std.text.lines(text) { if std.text.trim(line) != "" { return std.text.trim(line).clone() } }
+    ""
+}
+
+/// Whether llama.cpp sees a graphics card. Without one it would measure the processor.
+pub fn sees_card(devices: str) -> bool {
+    for line in std.text.lines(devices) {
+        let l = std.text.trim(line)
+        // `  Vulkan0: NVIDIA GeForce RTX 4090 (24564 MiB, 24000 MiB free)`
+        if l.len() < line.len() && std.text.contains(l, " MiB free)") && !std.text.contains(l, "(0 MiB,") { return true }
+    }
+    false
+}
+
+// --- getting llama.cpp for one run ---
+
+pub const RELEASES: str = "https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=12"
+/// NixOS can't start programs built for other systems.
+pub const NIX: str = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.xz#llama-cpp-vulkan"
+
+@derive(std.Json)
+priv struct Asset { name: str, size: i64, browser_download_url: str, digest: Option<str> }
+
+@derive(std.Json)
+priv struct Release { tag_name: str, assets: Vec<Asset> }
+
+/// The builds that suit a computer, best first, as the end of the file name.
+pub fn kinds(m: Machine) -> Vec<str> {
+    if m.system == .Mac { return if m.arm { ["macos-arm64"] } else { [] } }
+    if m.system != .Linux { return [] }
+    let cpu = if m.arm { "arm64" } else { "x64" }
+    let out: Vec<str> = []
+    for c in m.cards { if c.maker == "nvidia" { out.push("ubuntu-cuda-12-$cpu"); out.push("ubuntu-cuda-13-$cpu"); break } }
+    out.push("ubuntu-vulkan-$cpu")
+    out
+}
+
+/// `llama-b13747-bin-ubuntu-cuda-12.8-x64.tar.gz` is of the kind `ubuntu-cuda-12-x64`.
+priv fn is_kind(name: str, tag: str, kind: str) -> bool {
+    let rest = try { std.text.strip_suffix(std.text.strip_prefix(name, "llama-$tag-bin-")?, ".tar.gz")? } catch { NotFound { .. } => return false }
+    if rest == kind { return true }
+    for major in ["12", "13"] {
+        let cut = try { std.text.split_once(kind, "cuda-$major-")? } catch { NotFound { .. } => continue }
+        return std.text.starts_with(rest, "${cut.before}cuda-$major.") && std.text.ends_with(rest, "-${cut.after}")
+    }
+    false
+}
+
+/// The files of the newest release that has this kind. CUDA's own libraries come as a second file.
+pub fn release_files(releases: str, kind: str) -> Vec<Part> {
+    let all = try { std.json.decode<Vec<Release>>(releases)? } catch { std.json.Bad { .. } => return [] }
+    for r in all {
+        for a in r.assets {
+            if !is_kind(a.name, r.tag_name, kind) { continue }
+            let out: Vec<Part> = [part(a)]
+            if !std.text.contains(kind, "cuda") { return out }
+            for b in r.assets { if b.name == "cudart-${a.name}" { out.push(part(b)); return out } }
+        }
+    }
+    []
+}
+
+priv fn part(a: Asset) -> Part {
+    Part { url: a.browser_download_url.clone(), name: a.name.clone(), size: a.size, sha256: std.text.replace(a.digest ?? "", "sha256:", "") }
+}
