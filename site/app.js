@@ -1,5 +1,6 @@
 // Filters and tables. Emits class names only; looks live in theme.css, placement in layout.css.
 import{search}from'./fuzzy.js';
+import{combo,dress}from'./pick.js';
 import{D,by as judgedBy,value,text,link as scoreLink,range,judge,onChange,options}from'./score.js';
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const link=(u,t)=>`<a href="${esc(u)}">${t}</a>`;
@@ -86,10 +87,15 @@ const sel=(k,lab,o)=>`<label class="f"><span>${lab}</span><select id="s-${k}" na
 function controls(){
  for(const n of['route','lic'])for(const e of document.getElementsByName(n))e.checked=e.value==S[n];
  const own=S.route=='own',cards=S.rig.every(u=>DEV[u[0]].kind=='gpu');$('rig').hidden=!own;
- if(own)$('rig').innerHTML=`<legend>Devices</legend><div class="rig">`+S.rig.map((u,i)=>`<div class="unit"><select data-n="${i}" aria-label="Count">${[1,2,3,4,5,6,7,8].map(n=>`<option value="${n}"${n==u[1]?' selected':''}>${n}×</option>`).join('')}</select><div class="combo"><input data-d="${i}" type="text" role="combobox" aria-label="Device" aria-expanded="false" aria-autocomplete="list" aria-controls="dl-${i}" autocomplete="off" spellcheck="false" value="${esc(DEV[u[0]].name)}"><div class="list" id="dl-${i}" role="listbox" aria-label="Devices" hidden></div></div>${DEV[u[0]].url?link(DEV[u[0]].url,'Spec'):'<span></span>'}${S.rig.length>1?`<button type="button" class="cp q" data-x="${i}">Remove</button>`:''}</div>`).join('')+
+ if(own)$('rig').innerHTML=`<legend>Devices</legend><div class="rig">`+S.rig.map((u,i)=>`<div class="unit"><select data-n="${i}" aria-label="Count">${[1,2,3,4,5,6,7,8].map(n=>`<option value="${n}"${n==u[1]?' selected':''}>${n}×</option>`).join('')}</select><div class="combo"><input data-d="${i}" type="text" aria-label="Device"></div>${DEV[u[0]].url?link(DEV[u[0]].url,'Spec'):'<span></span>'}${S.rig.length>1?`<button type="button" class="cp q" data-x="${i}">Remove</button>`:''}</div>`).join('')+
   `<div class="row2"><button type="button" class="cp q" id="add">Add device</button>${units()>1?`<label><input type="radio" name="pool" value="1"${S.pool?' checked':''}><span>Pool memory</span></label><label><input type="radio" name="pool" value=""${S.pool?'':' checked'}><span>Each on its own</span></label>${S.pool?`<small class="small">${link(cards?'https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md':'https://github.com/ggml-org/llama.cpp/blob/master/tools/rpc/README.md',cards?'llama.cpp multi-GPU':'llama.cpp RPC')}</small>`:''}`:''}</div></div>`;
  $('opts').innerHTML=`<label class="f"><span>Judge by</span><select id="s-by" name="by">${options()}</select></label>`+(own?sel('ctx','Context',opt(CTX,'ctx'))+(S.rig.some(u=>DEV[u[0]].kind=='gpu')?sel('ram','System RAM',opt(RAM,'ram')):'')+sel('tps','Min output tok/s',opt({0:'Any',15:'15',30:'30',60:'60',100:'100'},'tps'))+`<label class="chk"><input type="checkbox" id="s-est" name="est"${S.est?' checked':''}>Filter and sort estimates too</label>`+sel('fw','Framework',opt(FW,'fw'))+sel('sort','Sort by',opt({score:'Agent score',speed:'Output tok/s',prompt:'Prompt tok/s',eci:judgedBy().name},'sort'))
-  :sel('max','Max $/M out',opt({0:'Any',0.5:'$0.50','2':'$2','10':'$10'},'max'))+sel('sort','Sort by',opt({score:judgedBy().name,price:'Price, output'},'sort'))+(S.route=='tee'?`<label class="chk"><input type="checkbox" id="s-ver" name="ver"${S.ver?' checked':''}>Attestation passed</label>`:''))}
+  :sel('max','Max $/M out',opt({0:'Any',0.5:'$0.50','2':'$2','10':'$10'},'max'))+sel('sort','Sort by',opt({score:judgedBy().name,price:'Price, output'},'sort'))+(S.route=='tee'?`<label class="chk"><input type="checkbox" id="s-ver" name="ver"${S.ver?' checked':''}>Attestation passed</label>`:''));
+ dress();
+ if(own)S.rig.forEach((u,i)=>combo(box(i),{typed:true,current:()=>u[0],shown:()=>DEV[u[0]].name,
+  groups:()=>GRP.map(([t,k])=>[t,k.map(k=>({value:k,name:DEV[k].name,extra:ALSO(DEV[k])[1]}))]),
+  pick:k=>{u[0]=k;all=false;controls();draw();box(i).focus()}}))}
+const box=i=>document.querySelector(`[data-d="${i}"]`)
 
 const bar=(v,lo,hi,s)=>`<span class="meter ${s||''}"><i style="--w:${Math.max(3,Math.min(100,(v-lo)/(hi-lo)*100))}%"></i></span>`;
 const name=m=>`<b>${link(m.url,esc(m.name))}</b><small>${esc(m.org)}, ${link(m.licence_url,esc(m.licence))}</small>${m.framework?`<small>${m.framework.map(f=>link(f.url,esc(f.name))).join(', ')}</small>`:''}`;
@@ -138,40 +144,11 @@ $('asof').textContent=ASOF;
 const V={cuda:'NVIDIA',metal:'Apple',rocm:'AMD'};
 $('loo').innerHTML=T.map(t=>{const o=D.speed[t.speed].find(o=>t.speed=='output'?o.backend==t.backend:o.generation.startsWith('M')==(t.backend=='metal')),n=v=>`<span class="num">${v}</span>`;
  return`<tr><td><b>${t.speed=='output'?'Output':'Prompt'}, ${V[t.backend]}</b></td>${[t.measurements,...['measurement','device','model'].map(k=>'±'+t[`error_${k}_pct`]+'%'),`×${o.low} to ×${o.high}`,t.inside_pct+'%'].map(v=>`<td>${n(v)}</td>`).join('')}</tr>`}).join('');label('#tests');
-// device picker: a text box with a list under it
-const box=i=>document.querySelector(`[data-d="${i}"]`);
-function list(input,q){
- const i=input.dataset.d,cur=S.rig[i][0],el=$('dl-'+i),hits=q&&search(q,GRP.flatMap(g=>g[1]),k=>ALSO(DEV[k]));
- // best match first, still under its group heading
- const groups=q?GRP.map(([n,k])=>[n,hits.filter(h=>k.includes(h))]).filter(g=>g[1].length).sort((a,b)=>hits.indexOf(a[1][0])-hits.indexOf(b[1][0])):GRP;
- let n=0;el.innerHTML=groups.map(([t,k])=>`<div role="group" aria-label="${t}"><b aria-hidden="true">${t}</b>${k.map(k=>`<div role="option" id="do-${i}-${n++}" data-k="${k}" aria-selected="${k==cur}">${esc(DEV[k].name)}</div>`).join('')}</div>`).join('')||'<div role="option" aria-disabled="true" aria-selected="false">0 results</div>';
- el.hidden=false;input.setAttribute('aria-expanded','true');
- const r=input.getBoundingClientRect();el.classList.toggle('up',innerHeight-r.bottom<el.offsetHeight+8&&r.top>innerHeight-r.bottom);
- mark(input,(!q&&el.querySelector('[aria-selected=true]'))||el.querySelector('[data-k]'))}
-function mark(input,o){const el=$('dl-'+input.dataset.d);el.querySelector('.at')?.classList.remove('at');
- if(!o)return input.removeAttribute('aria-activedescendant');
- o.classList.add('at');input.setAttribute('aria-activedescendant',o.id);
- const top=o.offsetTop-(o.previousElementSibling?.matches('b')?o.previousElementSibling.offsetHeight:0);
- if(top<el.scrollTop)el.scrollTop=top;else if(o.offsetTop+o.offsetHeight>el.scrollTop+el.clientHeight)el.scrollTop=o.offsetTop+o.offsetHeight-el.clientHeight}
-function shut(input){const i=input.dataset.d;$('dl-'+i).hidden=true;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');input.value=DEV[S.rig[i][0]].name}
-function pick(input,k){const i=input.dataset.d;S.rig[i][0]=k;all=false;controls();draw();quiet=true;box(i).focus();quiet=false}
-let quiet=false;
-$('rig').addEventListener('focusin',e=>{if(e.target.dataset.d&&!quiet){e.target.select();list(e.target,'')}});
-$('rig').addEventListener('focusout',e=>{if(e.target.dataset.d&&e.target.isConnected)shut(e.target)});
-$('rig').addEventListener('input',e=>{if(e.target.dataset.d)list(e.target,e.target.value.trim())});
-$('rig').addEventListener('mousedown',e=>{if(e.target.closest('.list'))e.preventDefault()}); // keep focus in the box
-$('rig').addEventListener('click',e=>{const o=e.target.closest('[data-k]'),t=e.target;
- if(o)pick(o.closest('.combo').firstElementChild,o.dataset.k);else if(t.dataset.d&&$('dl-'+t.dataset.d).hidden){t.select();list(t,'')}});
-$('rig').addEventListener('keydown',e=>{const t=e.target;if(!t.dataset.d||e.isComposing)return;
- const el=$('dl-'+t.dataset.d),o=[...el.querySelectorAll('[data-k]')],at=o.findIndex(x=>x.classList.contains('at')),step={ArrowDown:1,ArrowUp:-1,PageDown:8,PageUp:-8}[e.key];
- if(step){e.preventDefault();if(el.hidden)list(t,'');else if(o.length)mark(t,o[Math.abs(step)==1?(at+step+o.length)%o.length:Math.max(0,Math.min(o.length-1,at+step))])}
- else if(e.key=='Enter'){e.preventDefault();if(!el.hidden&&o[at])pick(t,o[at].dataset.k)}
- else if(e.key=='Escape'&&!el.hidden){e.preventDefault();shut(t);t.select()}});
 $('q').addEventListener('input',e=>{find=e.target.value;all=false;draw()});
-$('f').addEventListener('change',e=>{const t=e.target,d=t.dataset;if(d.d)return;all=false;if(t.name=='by'){judge(t.value);$('s-by').focus();return}
+$('f').addEventListener('change',e=>{const t=e.target,d=t.dataset;all=false;if(t.name=='by'){judge(t.value);$('s-by').box.focus();return}
  if(d.n)S.rig[d.n][1]=+t.value;else if(t.name=='pool')S.pool=!!t.value;else S[t.name]=t.type=='checkbox'?t.checked:t.value;
  if(t.name=='route')S.sort=first();
- if(d.n||t.name=='route'||t.name=='pool'){const k=d.n?`[data-n="${d.n}"]`:t.name=='pool'?`[name=pool][value="${t.value}"]`:'';controls();if(k)document.querySelector(k)?.focus()}draw()});
+ if(d.n||t.name=='route'||t.name=='pool'){const k=d.n?`[data-n="${d.n}"]`:t.name=='pool'?`[name=pool][value="${t.value}"]`:'';controls();if(k){const x=document.querySelector(k);(x?.box||x)?.focus()}}draw()});
 $('f').addEventListener('submit',e=>e.preventDefault());
 $('rig').addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(x)S.rig.splice(x.dataset.x,1);else if(e.target.id=='add')S.rig.push([S.rig.at(-1)[0],1]);else return;all=false;controls();draw();(x?$('add'):box(S.rig.length-1)).focus()});
 $('out').addEventListener('click',e=>{const o=e.target.dataset.o;if(e.target.id=='more'){all=true;draw()}else if(o){open.has(o)?open.delete(o):open.add(o);draw();document.querySelector(`[data-o="${o}"]`).focus()}});

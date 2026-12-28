@@ -6,7 +6,7 @@ Which model to use, and what it runs on. Every value links to its source.
 
 - `data/`: one TOML file per model and per measured speed
 - `src/`: Blood program that checks `data/` and writes `out/`
-- `site/`: the page. `theme.css` holds colours, type and shapes, `layout.css` placement, `app.js` the filters, `chart.js` the chart, `score.js` what both judge models by, `fuzzy.js` the text search
+- `site/`: the page. `theme.css` holds colours, type and shapes, `layout.css` placement, `app.js` the filters, `chart.js` the chart, `score.js` what both judge models by, `pick.js` the lists, `fuzzy.js` their text search
 - [`docs/representation.md`](docs/representation.md): how the data is laid out
 
 ## Add a measured speed

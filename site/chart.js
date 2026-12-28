@@ -1,6 +1,6 @@
 // The chart: every scored model against families the reader knows. Families are in data/families.toml.
 // Emits class names only; colours are in theme.css, placement in layout.css.
-import{search}from'./fuzzy.js';
+import{combo,dress}from'./pick.js';
 import{D,by,value,text,link as scoreLink,judge,onChange,options,address}from'./score.js';
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const DAY=864e5,MONTH=30.44*DAY,link=(u,t)=>`<a href="${esc(u)}">${t}</a>`,money=n=>'$'+(n>=.1?n.toFixed(2):n.toFixed(3)),page=m=>'https://epoch.ai/models/'+m.slug,score=m=>`${link(scoreLink(m.slug),esc(by().name))} ${text(m.value)}`;
@@ -46,7 +46,7 @@ const near=(f,m)=>f.v.filter(q=>q!=m).reduce((a,b)=>!a||Math.abs(b.value-m.value
 const behind=m=>{const r=act().map(f=>f.v.find(q=>q.value>=m.value)).filter(Boolean).sort((a,b)=>a.t-b.t)[0];return r?(m.t-r.t)/MONTH:null};
 const shown=m=>S.show=='all'||(S.show=='open')==m.open;
 
-function picks(){$('fam').innerHTML=slots.map((k,i)=>`<label class="f"><span><i class="key s${i+1}"></i>${i?'And':'Compare with'}</span><select data-i="${i}"><option value="">–</option>${D.makers.map(d=>`<optgroup label="${esc(d.name)}">${[...FAM].filter(([,f])=>f.maker==d).map(([q,f])=>`<option value="${q}"${q==k?' selected':slots.includes(q)?' disabled':''}>${esc(f.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>`).join('')}
+function picks(){$('fam').innerHTML=slots.map((k,i)=>`<label class="f"><span><i class="key s${i+1}"></i>${i?'And':'Compare with'}</span><select data-i="${i}"><option value="">–</option>${D.makers.map(d=>`<optgroup label="${esc(d.name)}">${[...FAM].filter(([,f])=>f.maker==d).map(([q,f])=>`<option value="${q}"${q==k?' selected':slots.includes(q)?' disabled':''}>${esc(f.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>`).join('');dress()}
 
 let P=[]; // what can be pointed at: {m,x,y}
 function draw(){
@@ -130,13 +130,12 @@ function tables(){const F=act(),label=t=>document.querySelectorAll(t+' td').forE
 const hit=e=>{const r=$('plot').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let b=null,d=34;for(const p of P){const q=Math.hypot(p.x-x,p.y-y);if(q<d){d=q;b=p.m}}return b};
 $('plot').addEventListener('pointermove',e=>{if(e.pointerType=='touch')return;const h=hit(e);if(h!=hover){hover=h;draw()}});
 $('plot').addEventListener('pointerleave',()=>{if(hover){hover=null;draw()}});
-$('plot').addEventListener('click',e=>{const h=hit(e);if(h){pin=h;S.model=h.slug;hover=null;$('find-m').value='';keep();draw()}});
-$('fam').addEventListener('change',e=>{const i=e.target.dataset.i;slots[i]=e.target.value;keep();picks();document.querySelector(`#fam [data-i="${i}"]`).focus();draw();tables()});
+$('plot').addEventListener('click',e=>{const h=hit(e);if(h){pin=h;S.model=h.slug;hover=null;$('find-m').value=h.name;keep();draw()}});
+$('fam').addEventListener('change',e=>{const i=e.target.dataset.i;slots[i]=e.target.value;keep();picks();document.querySelector(`#fam [data-i="${i}"]`).box.focus();draw();tables()});
 for(const k of['across','up','since','show']){const el=$(k);if(k=='since')el.innerHTML=YEARS.map(y=>`<option>${y}</option>`).join('');el.value=S[k];el.addEventListener('change',()=>{S[k]=el.value;keep();draw();if(k=='show')tables()})}
-$('names').innerHTML=[...ALL].sort((a,b)=>b.t-a.t).map(m=>`<option value="${esc(m.name)}">`).join('');
-$('find-m').addEventListener('input',e=>{const q=e.target.value.trim();if(q.length<2)return;
- const m=ALL.find(m=>m.name.toLowerCase()==q.toLowerCase())||search(q,[...ALL].sort((a,b)=>b.t-a.t),m=>[m.name,m.org])[0];if(!m)return;
- pin=m;S.model=m.slug;hover=null;if(m.date.slice(0,4)<S.since)$('since').value=S.since=m.date.slice(0,4);keep();draw()});
+combo($('find-m'),{typed:true,current:()=>S.model,shown:()=>bySlug.get(S.model)?.name||'',
+ groups:()=>[['',[...ALL].sort((a,b)=>b.t-a.t).map(m=>({value:m.slug,name:m.name,extra:m.org}))]],
+ pick:k=>{pin=bySlug.get(k);S.model=k;hover=null;if(pin.date.slice(0,4)<S.since){$('since').value=S.since=pin.date.slice(0,4);dress()}keep();draw()}});
 $('by').addEventListener('change',e=>judge(e.target.value));
-onChange(()=>{load();if(!S.model)pin=auto();hover=null;$('by').value=by().id;draw();tables()});
+onChange(()=>{load();if(!S.model)pin=auto();hover=null;$('by').value=by().id;dress();draw();tables()});
 $('by').innerHTML=options();picks();tables();new ResizeObserver(draw).observe($('plot'));

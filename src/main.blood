@@ -84,7 +84,7 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
         std.sys.Fs.make_dir_all("out")?
         std.sys.write_text("out/index.html", page)?
         std.sys.write_text("out/index.json", json)?
-        for file in ["layout.css", "theme.css", "fuzzy.js", "score.js", "app.js", "chart.js"] {
+        for file in ["layout.css", "theme.css", "fuzzy.js", "pick.js", "score.js", "app.js", "chart.js"] {
             std.sys.Fs.write("out/$file", std.sys.Fs.read("site/$file")?)?
         }
         std.sys.Stdio.write_out("${models.len()} models, ${runs.len()} runs, ${device_ids.len()} devices, ${host_ids.len()} hosts, ${scores.len()} scores, ${results.len()} benchmark results\n")?

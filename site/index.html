@@ -21,7 +21,7 @@
 <label class="f"><span>Up</span><select id="up"><option value="score">Score</option><option value="behind">Months behind</option></select></label>
 <label class="f" id="since-f"><span>Since</span><select id="since"></select></label>
 <label class="f"><span>Models shown</span><select id="show"><option value="open">Open weights</option><option value="closed">Closed</option><option value="all">All</option></select></label>
-<label class="f"><span>Find a model</span><input type="text" id="find-m" list="names" autocomplete="off" spellcheck="false"><datalist id="names"></datalist></label>
+<label class="f"><span>Find a model</span><div class="combo"><input type="text" id="find-m" aria-label="Find a model"></div></label>
 </div>
 <div class="chart"><div><svg id="plot" role="img" aria-label="Models by score and time against the chosen families. The tables below have the same data."></svg><p class="small" id="key"></p></div><div id="read" aria-live="polite"></div></div>
 <p class="small add" id="about"></p>
