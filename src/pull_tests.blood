@@ -1,4 +1,4 @@
-namespace slopindex
+namespace okclanker
 
 priv fn model_text() -> str {
     "id = \"m-1\"\nname = \"M 1\"\norg = \"Maker\"\n\n[eci]\nvalue = 150.0\nlow = 149.0\nhigh = 151.0\nsource = \"https://epoch.ai/models/m-1\"\n# checked by hand\n\n[api]\nhosts = 2\nsource = \"https://openrouter.ai/maker/m-1#providers\"\n\n[[api.offer]]\nhost = \"Old\"\nin = 1.0\nout = 2.0\n\n[[api.offer]]\nhost = \"Direct\"\nin = 1.0\nout = 9.0\nsource = \"https://direct.example/prices\"\n\n[[build]]\nname = \"Q4\"\nrow = \"m1-q4\"\nscore = 50.0\nlow = 45.0\nhigh = 55.0\n"

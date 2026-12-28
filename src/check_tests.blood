@@ -1,4 +1,4 @@
-namespace slopindex
+namespace okclanker
 
 priv fn doc(path: str, text: str) -> Doc fails { toml.Error } { Doc { path: path.clone(), value: toml.parse(text)? } }
 

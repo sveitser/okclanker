@@ -1,4 +1,4 @@
-/// Measures how fast models run on this computer, for slopindex.
+/// Measures how fast models run on this computer, for okclanker.
 Package {
     name: "bench"
     version: "0.1.1"

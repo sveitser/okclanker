@@ -28,7 +28,7 @@ jobs:
         id: pull
         continue-on-error: true # what did work is still committed; the last step reports the rest
         shell: bash # with pipefail
-        run: blood run slopindex.update.main | tee -a "$GITHUB_STEP_SUMMARY"
+        run: blood run okclanker.update.main | tee -a "$GITHUB_STEP_SUMMARY"
       - run: blood check
       - run: blood test
       - name: Check the data

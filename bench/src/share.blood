@@ -51,7 +51,7 @@ pub fn as_toml(r: Result, day: str, system: str) -> str {
     system = ${q(system)}
 
     [source]
-    name = "slopindex bench"
+    name = "okclanker bench"
     url = "https://github.com/$REPO/commits/main/${path_of(r, day)}"
     checked = $day
 
@@ -76,7 +76,7 @@ pub fn title(e: Entry) -> str { "Speed: ${field(e.text, "model")} ${field(e.text
 
 // --- results wait here until they are sent ---
 
-priv fn drawer(cache: str) -> str { "$cache/slopindex-bench/results" }
+priv fn drawer(cache: str) -> str { "$cache/okclanker-bench/results" }
 
 priv fn file_of(e: Entry) -> str { std.text.replace(std.text.replace(e.path, "data/runs/", ""), "/", "__") }
 
@@ -88,6 +88,11 @@ pub fn keep(cache: str, e: Entry) needs { std.sys.Fs } {
 pub fn drop_kept(cache: str, e: Entry) needs { std.sys.Fs } { std.sys.Fs.remove("${drawer(cache)}/${file_of(e)}") ?? () }
 
 pub fn kept(cache: str) -> Vec<Entry> needs { std.sys.Fs } {
+    // Up to version 0.1.1 the program was called slopindex.
+    if !(std.sys.Fs.exists(drawer(cache)) ?? false) && (std.sys.Fs.exists("$cache/slopindex-bench/results") ?? false) {
+        std.sys.Fs.make_dir_all("$cache/okclanker-bench") ?? ()
+        std.sys.Fs.rename("$cache/slopindex-bench/results", drawer(cache)) ?? ()
+    }
     let out: Vec<Entry> = []
     for f in std.sys.Fs.list(drawer(cache)) ?? [] {
         let text = std.sys.Fs.read_text("${drawer(cache)}/${f.name}") ?? ""
@@ -139,7 +144,7 @@ pub fn pull(list: [Entry], cache: str) -> str needs { std.sys.Process, std.sys.F
     let home = REPO.clone()
     if gh(["api", "repos/$REPO", "--jq", ".permissions.push"])? != "true" {
         gh(["repo", "fork", REPO, "--clone=false"])?
-        home = "$me/slopindex"
+        home = "$me/${std.text.split(REPO, "/")[1]}"
     }
     let branch = branch_of(list)
     let owner = std.text.split(home, "/")[0].clone()
@@ -147,7 +152,7 @@ pub fn pull(list: [Entry], cache: str) -> str needs { std.sys.Process, std.sys.F
     if before != "" { return before }
     let head = gh(["api", "repos/$REPO/commits/main", "--jq", ".sha"])?
     let base = gh(["api", "repos/$REPO/commits/main", "--jq", ".commit.tree.sha"])?
-    let body = "$cache/slopindex-bench/tree.json"
+    let body = "$cache/okclanker-bench/tree.json"
     let t = Tree { base_tree: base, tree: [Node { path: e.path.clone(), mode: "100644", r#type: "blob", content: e.text.clone() } for e in list] }
     try { std.sys.write_text(body, std.json.encode(t))? } catch { std.sys.IoError { .. } => fail Trouble { why: "Can't write $body" } }
     defer { std.sys.Fs.remove(body) ?? () }
@@ -157,5 +162,5 @@ pub fn pull(list: [Entry], cache: str) -> str needs { std.sys.Process, std.sys.F
     try { gh(["api", "repos/$home/git/refs", "-f", "ref=refs/heads/$branch", "-f", "sha=$commit"])? } catch {
         Trouble { why } => if !std.text.contains(why, "already exists") { fail Trouble { why } } else { "" }
     }
-    gh(["pr", "create", "--repo", REPO, "--base", "main", "--head", if home == REPO { branch.clone() } else { "$me:$branch" }, "--title", what, "--body", "Measured with slopindex's benchmark program."])?
+    gh(["pr", "create", "--repo", REPO, "--base", "main", "--head", if home == REPO { branch.clone() } else { "$me:$branch" }, "--title", what, "--body", "Measured with okclanker's benchmark program."])?
 }

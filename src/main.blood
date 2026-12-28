@@ -1,5 +1,5 @@
 /// `data/` and `site/` in, `out/` out.
-namespace slopindex
+namespace okclanker
 
 priv fn load(root: str, path: str) -> Doc needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, toml.Error } {
     let text = std.sys.Fs.read_text("$root/$path")?

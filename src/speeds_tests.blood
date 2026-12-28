@@ -1,4 +1,4 @@
-namespace slopindex
+namespace okclanker
 
 priv fn small() -> toml.Value fails { toml.Error } {
     toml.parse("id = \"m-1\"\ntier = \"free\"\nurl = \"https://huggingface.co/maker/M-1\"\n[size]\nparams_b = 30.0\n[[build]]\nname = \"UD-Q4_K_XL\"\nengine = \"llama.cpp\"\nurl = \"https://huggingface.co/unsloth/M-1-GGUF/blob/main/m.gguf\"\nfile_gb = 20.0\n[[build]]\nname = \"GSQ-RCO IQ3_S\"\nengine = \"llama.cpp\"\nurl = \"https://huggingface.co/lab/M-1-GSQ-GGUF/blob/main/m.gguf\"\nfile_gb = 12.0\n")?

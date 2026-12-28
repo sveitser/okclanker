@@ -80,7 +80,7 @@ jobs:
             [ $try = 3 ] && exit 1
             sleep 60 # GitHub's list of releases is limited per hour and address
           done
-          left=$(find "$XDG_CACHE_HOME/slopindex-bench" -mindepth 1 | wc -l)
+          left=$(find "$XDG_CACHE_HOME/okclanker-bench" -mindepth 1 | wc -l)
           [ "$left" -eq 0 ] || { echo "$left files left behind"; exit 1; }
       - name: Open the screen
         run: |

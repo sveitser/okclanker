@@ -27,7 +27,7 @@ const START={vs:'anthropic,openai,google',model:'',across:'date',up:'score',sinc
 const ALLOWED={across:['date','price','memory'],up:['score','behind'],since:YEARS,show:['open','closed','all']};
 const S={...START};let hover=null;
 {let from={};const q=new URLSearchParams(location.search);
- if(location.search)from=Object.fromEntries(q);else try{from=JSON.parse(localStorage.slopindex_chart||'{}')}catch{}
+ if(location.search)from=Object.fromEntries(q);else try{from=JSON.parse(localStorage.okclanker_chart||'{}')}catch{}
  for(const k in START){const v=from[k];if(typeof v!='string')continue;
   if(k=='vs'?v.split(',').every(f=>!f||FAM.has(f)):k=='model'?bySlug.has(v):ALLOWED[k].includes(v))S[k]=v}}
 let slots=[...new Set(S.vs.split(','))].slice(0,3);while(slots.length<3)slots.push('');
@@ -35,7 +35,7 @@ let pin=bySlug.get(S.model)||auto();
 // the choice goes into the address, so it can be shared, and into the browser for next time
 function keep(){S.vs=slots.join(',').replace(/,+$/,'');
  const q=new URLSearchParams(location.search);for(const k in START)S[k]==START[k]?q.delete(k):q.set(k,S[k]);
- try{history.replaceState(null,'',address(q));localStorage.slopindex_chart=JSON.stringify(S)}catch{}}
+ try{history.replaceState(null,'',address(q));localStorage.okclanker_chart=JSON.stringify(S)}catch{}}
 
 const short=n=>n.replace(/ \(.*\)$/,'').replace(/^Claude (?=.*[a-z])/,'');
 const fmt=o=>t=>new Date(t).toLocaleDateString('en-GB',{...o,year:'numeric',timeZone:'UTC'}),day=fmt({day:'numeric',month:'short'}),mon=t=>new Date(t).toLocaleDateString('en-GB',{month:'short',timeZone:'UTC'}).slice(0,3);

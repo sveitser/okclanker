@@ -194,7 +194,7 @@ pub fn main() -> u8 {
         let state = try { prepare(args)? } catch { Trouble { why } => { print(why); return 1 } }
         if lines { return plain_run(state, args) }
 
-        let config = tui.RunConfig { title: "slopindex bench", tick_ms: 120 }
+        let config = tui.RunConfig { title: "okclanker bench", tick_ms: 120 }
         let rt = tui.Runtime.new<Msg>(80, 24, ui.tokens.Theme.Dark, terminal.caps_from_env(), config)
         let wake = terminal.WakeChannel.open()
         defer terminal.WakeChannel.close(move wake)

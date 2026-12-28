@@ -54,9 +54,9 @@ test "free space, also with a space in the name" {
 }
 
 test "only folders of this program are ever deleted" {
-    assert own_folder("/home/me/.cache/slopindex-bench/run-12") && own_folder("/x/slopindex-bench/run-12/model")
-    assert run_of("/x/slopindex-bench/run-12/model") == "/x/slopindex-bench/run-12"
-    for bad in ["", "/", "/home/me", "/home/me/.cache/slopindex-bench", "/home/me/.cache/slopindex-bench/", "/x/slopindex-bench/run-", "/x/slopindex-bench/run-1x", "/x/slopindex-bench/run-1/../..", "/x/slopindex-bench/run-0"] { assert !own_folder(bad) }
+    assert own_folder("/home/me/.cache/okclanker-bench/run-12") && own_folder("/x/okclanker-bench/run-12/model")
+    assert run_of("/x/okclanker-bench/run-12/model") == "/x/okclanker-bench/run-12"
+    for bad in ["", "/", "/home/me", "/home/me/.cache/okclanker-bench", "/home/me/.cache/okclanker-bench/", "/x/okclanker-bench/run-", "/x/okclanker-bench/run-1x", "/x/okclanker-bench/run-1/../..", "/x/okclanker-bench/run-0"] { assert !own_folder(bad) }
 }
 
 test "the stream of an engine is understood" {

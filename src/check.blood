@@ -1,5 +1,5 @@
 /// What a data file has to satisfy before it reaches the site.
-namespace slopindex
+namespace okclanker
 
 /// One parsed data file; `path` is relative to `data/`.
 pub struct Doc { pub path: str, pub value: toml.Value }

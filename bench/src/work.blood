@@ -147,15 +147,15 @@ priv fn end(move c: std.sys.IoChild, dir: str) needs { std.sys.Process, std.sys.
     if own_folder(dir) { std.sys.Fs.remove("${run_of(dir)}/pid") ?? () }
 }
 
-/// Whether a folder is one this program makes: `.../slopindex-bench/run-123` or inside it.
+/// Whether a folder is one this program makes: `.../okclanker-bench/run-123` or inside it.
 pub fn own_folder(dir: str) -> bool { run_of(dir) != "" && !std.text.contains(dir, "..") }
 
 /// The run's folder of a folder inside it.
 pub fn run_of(dir: str) -> str {
-    let cut = try { std.text.split_once(dir, "/slopindex-bench/run-")? } catch { NotFound { .. } => return "" }
+    let cut = try { std.text.split_once(dir, "/okclanker-bench/run-")? } catch { NotFound { .. } => return "" }
     let number = std.text.split(cut.after, "/")[0].clone()
     if (std.num.parse_u64(number) ?? 0) == 0 { return "" }
-    "${cut.before}/slopindex-bench/run-$number"
+    "${cut.before}/okclanker-bench/run-$number"
 }
 
 priv fn size_of(path: str) -> f64 needs { std.sys.Fs } {
@@ -213,7 +213,7 @@ pub fn tenth(x: f64) -> str {
 
 /// A folder of our own for one run. It goes when the run ends.
 pub fn workdir(cache: str) -> str needs { std.sys.Process, std.sys.Fs } fails { Trouble } {
-    let base = "$cache/slopindex-bench"
+    let base = "$cache/okclanker-bench"
     // What a run left behind that was killed.
     for e in std.sys.Fs.list(base) ?? [] {
         let pid = std.num.parse_u64(try { std.text.strip_prefix(e.name, "run-")? } catch { NotFound { .. } => continue }) ?? 0
@@ -463,7 +463,7 @@ priv fn awake(m: Machine) -> Option<std.sys.IoChild> needs { std.sys.Process, st
     let me = "${std.sys.Process.pid()}"
     try {
         if m.system == .Mac { .Some(start("", "caffeinate", ["-i", "-w", me], .Null, .Null)?) }
-        else { .Some(start("", "systemd-inhibit", ["--what=sleep:idle", "--who=slopindex bench", "--why=Measuring", "tail", "--pid=$me", "-f", "/dev/null"], .Null, .Null)?) }
+        else { .Some(start("", "systemd-inhibit", ["--what=sleep:idle", "--who=okclanker bench", "--why=Measuring", "tail", "--pid=$me", "-f", "/dev/null"], .Null, .Null)?) }
     } catch { Trouble { .. } => .None }
 }
 

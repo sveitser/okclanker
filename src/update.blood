@@ -1,8 +1,8 @@
 /// The daily update: fetches the sources, edits `data/`, prints what happened as Markdown.
 ///
-/// Run it with `blood run slopindex.update.main`. It exits with 1 if a source failed; what comes
+/// Run it with `blood run okclanker.update.main`. It exits with 1 if a source failed; what comes
 /// from that source stays as it was, the rest is still updated.
-namespace slopindex.update
+namespace okclanker.update
 
 priv const HOSTS: str = "https://confidentialinference.net/api/providers.json"
 priv const SCORES: str = "https://epoch.ai/data/eci_scores.csv"
@@ -10,22 +10,22 @@ priv const RESULTS: str = "https://epoch.ai/data/eci_benchmarks.csv"
 priv const SCALES: str = "https://epoch.ai/data/benchmark_metadata.csv"
 
 /// Every run LocalMaxxing has of our models, page by page, as the new `data/speeds.csv`.
-priv fn measured(old: str, files: [File], devices: [toml.Value]) -> str needs { std.sys.Process } fails { slopindex.Refused, std.sys.IoError } {
+priv fn measured(old: str, files: [File], devices: [toml.Value]) -> str needs { std.sys.Process } fails { okclanker.Refused, std.sys.IoError } {
     let urls: Vec<str> = []
     let docs: Vec<toml.Value> = []
     for f in files {
-        let doc = try { toml.parse(f.text)? } catch { toml.Error { msg, .. } => fail slopindex.Refused { why: "${f.name}: $msg" } }
-        for repo in slopindex.repos(doc) {
-            urls.push("${slopindex.TESTS}&hfId=${std.text.replace(repo, "/", "%2F")}")
+        let doc = try { toml.parse(f.text)? } catch { toml.Error { msg, .. } => fail okclanker.Refused { why: "${f.name}: $msg" } }
+        for repo in okclanker.repos(doc) {
+            urls.push("${okclanker.TESTS}&hfId=${std.text.replace(repo, "/", "%2F")}")
             docs.push(doc.clone())
         }
     }
-    let found: Vec<(Vec<slopindex.Test>, toml.Value)> = []
+    let found: Vec<(Vec<okclanker.Test>, toml.Value)> = []
     let more: Vec<str> = []
     let owners: Vec<u64> = []
     let first = fetch(urls)?
     for i in 0..urls.len() {
-        let page = slopindex.parse_tests(body(first[i])?)?
+        let page = okclanker.parse_tests(body(first[i])?)?
         let at: i64 = 100
         while at < page.total {
             more.push("${urls[i]}&offset=$at")
@@ -35,22 +35,22 @@ priv fn measured(old: str, files: [File], devices: [toml.Value]) -> str needs { 
         found.push((page.tests, docs[i].clone()))
     }
     let rest = fetch(more)?
-    for i in 0..more.len() { found[owners[i]].0.append_move(move slopindex.parse_tests(body(rest[i])?)?.tests) }
+    for i in 0..more.len() { found[owners[i]].0.append_move(move okclanker.parse_tests(body(rest[i])?)?.tests) }
 
     // One model can have several repositories, and its runs are compared across them.
-    let rows: Vec<slopindex.Speed> = []
+    let rows: Vec<okclanker.Speed> = []
     let at: u64 = 0
     while at < found.len() {
         let id = found[at].1.get_str("id") ?? ""
-        let tests: Vec<slopindex.Test> = []
+        let tests: Vec<okclanker.Test> = []
         let model = found[at].1.clone()
         while at < found.len() && (found[at].1.get_str("id") ?? "") == id {
             tests.append_move(found[at].0.clone())
             at += 1
         }
-        rows.append_move(slopindex.speeds(tests, model, devices))
+        rows.append_move(okclanker.speeds(tests, model, devices))
     }
-    slopindex.apply_speeds(old, rows)?
+    okclanker.apply_speeds(old, rows)?
 }
 
 /// One model file, with the OpenRouter page its prices come from.
@@ -69,12 +69,12 @@ priv fn fetch(urls: [str]) -> Vec<std.sys.Output> needs { std.sys.Process } fail
 }
 
 /// The answer, or why there is none.
-priv fn body(o: std.sys.Output) -> str fails { slopindex.Refused } {
+priv fn body(o: std.sys.Output) -> str fails { okclanker.Refused } {
     match o.status {
         .Code { code } => if code == 0 { return o.stdout.clone() },
         _ => {},
     }
-    fail slopindex.Refused { why: std.text.trim(o.stderr) }
+    fail okclanker.Refused { why: std.text.trim(o.stderr) }
 }
 
 priv fn section(title: str, items: [str]) -> str {
@@ -86,7 +86,7 @@ priv fn section(title: str, items: [str]) -> str {
 }
 
 /// What the sources list and `data/` does not, for a person to decide on.
-priv fn missing(scores: [slopindex.Eci], rows: [slopindex.Row], files: [File]) -> Vec<str> {
+priv fn missing(scores: [okclanker.Eci], rows: [okclanker.Row], files: [File]) -> Vec<str> {
     let all = ""
     for f in files { all.push(f.text) }
     let out: Vec<str> = []
@@ -115,28 +115,28 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
             if !std.text.ends_with(e.name, ".toml") { continue }
             let text = std.sys.Fs.read_text("data/models/${e.name}")?
             let doc = toml.parse(text)?
-            files.push(File { name: e.name.clone(), text, prices: slopindex.listing(doc), org: doc.get_str("org") ?? "" })
+            files.push(File { name: e.name.clone(), text, prices: okclanker.listing(doc), org: doc.get_str("org") ?? "" })
         }
         files.sort_by({ a, b => a.name.cmp(b.name) })
 
-        let wanted: Vec<str> = [HOSTS.clone(), SCORES.clone(), "${slopindex.LEADERBOARD}/raw/main/index.json", RESULTS.clone(), SCALES.clone()]
+        let wanted: Vec<str> = [HOSTS.clone(), SCORES.clone(), "${okclanker.LEADERBOARD}/raw/main/index.json", RESULTS.clone(), SCALES.clone()]
         for f in files { if f.prices is .Some(id) { wanted.push("https://openrouter.ai/api/v1/models/$id/endpoints") } }
         let answers = fetch(wanted)?
 
-        let providers: Vec<slopindex.Provider> = try { slopindex.parse_providers(body(answers[0])?)? } catch {
-            slopindex.Refused { why } => { failed.push("$HOSTS: $why"); [] },
+        let providers: Vec<okclanker.Provider> = try { okclanker.parse_providers(body(answers[0])?)? } catch {
+            okclanker.Refused { why } => { failed.push("$HOSTS: $why"); [] },
         }
-        let scores: Vec<slopindex.Eci> = try { slopindex.parse_eci(body(answers[1])?)? } catch {
-            slopindex.Refused { why } => { failed.push("$SCORES: $why"); [] },
+        let scores: Vec<okclanker.Eci> = try { okclanker.parse_eci(body(answers[1])?)? } catch {
+            okclanker.Refused { why } => { failed.push("$SCORES: $why"); [] },
         }
-        let rows: Vec<slopindex.Row> = try { slopindex.parse_rows(body(answers[2])?)? } catch {
-            slopindex.Refused { why } => { failed.push("${slopindex.LEADERBOARD}: $why"); [] },
+        let rows: Vec<okclanker.Row> = try { okclanker.parse_rows(body(answers[2])?)? } catch {
+            okclanker.Refused { why } => { failed.push("${okclanker.LEADERBOARD}: $why"); [] },
         }
 
         if scores.len() > 0 {
             let list = std.sys.Fs.read_text("data/eci.csv")?
-            let next = try { slopindex.apply_list(list, scores)? } catch {
-                slopindex.Refused { why } => { failed.push("data/eci.csv: $why"); list.clone() },
+            let next = try { okclanker.apply_list(list, scores)? } catch {
+                okclanker.Refused { why } => { failed.push("data/eci.csv: $why"); list.clone() },
             }
             if next != list {
                 std.sys.write_text("data/eci.csv", next)?
@@ -146,9 +146,9 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
 
         let results = std.sys.Fs.read_text("data/benchmarks.csv")?
         let listed = toml.parse(std.sys.Fs.read_text("data/benchmarks.toml")?)?
-        let benchmarks = [slopindex.Wanted { id: b.get_str("id") ?? "", name: b.get_str("source_name") ?? "" } for b in listed.get_array("benchmark") ?? []]
-        let next_results = try { slopindex.apply_results(results, slopindex.parse_results(body(answers[3])?, body(answers[4])?, benchmarks)?)? } catch {
-            slopindex.Refused { why } => { failed.push("data/benchmarks.csv: $why"); results.clone() },
+        let benchmarks = [okclanker.Wanted { id: b.get_str("id") ?? "", name: b.get_str("source_name") ?? "" } for b in listed.get_array("benchmark") ?? []]
+        let next_results = try { okclanker.apply_results(results, okclanker.parse_results(body(answers[3])?, body(answers[4])?, benchmarks)?)? } catch {
+            okclanker.Refused { why } => { failed.push("data/benchmarks.csv: $why"); results.clone() },
         }
         if next_results != results {
             std.sys.write_text("data/benchmarks.csv", next_results)?
@@ -158,7 +158,7 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
         let speeds = std.sys.Fs.read_text("data/speeds.csv")?
         let devices = toml.parse(std.sys.Fs.read_text("data/devices.toml")?)?.get_array("device") ?? []
         let next_speeds = try { measured(speeds, files, devices)? } catch {
-            slopindex.Refused { why } => { failed.push("data/speeds.csv: $why"); speeds.clone() },
+            okclanker.Refused { why } => { failed.push("data/speeds.csv: $why"); speeds.clone() },
             _ => ?,
         }
         if next_speeds != speeds {
@@ -167,17 +167,17 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
         }
 
         let hosts = std.sys.Fs.read_text("data/hosts.toml")?
-        let next_hosts = try { slopindex.apply_hosts(hosts, providers, today)? } catch {
-            slopindex.Refused { why } => { failed.push("data/hosts.toml: $why"); hosts.clone() },
+        let next_hosts = try { okclanker.apply_hosts(hosts, providers, today)? } catch {
+            okclanker.Refused { why } => { failed.push("data/hosts.toml: $why"); hosts.clone() },
         }
-        let problems = slopindex.check_list(slopindex.Doc { path: "hosts.toml", value: toml.parse(next_hosts)? }, "host")
+        let problems = okclanker.check_list(okclanker.Doc { path: "hosts.toml", value: toml.parse(next_hosts)? }, "host")
         for p in problems { failed.push("data/hosts.toml: ${p.message}") }
         if problems.len() > 0 { next_hosts = hosts.clone() }
         if next_hosts != hosts {
             std.sys.write_text("data/hosts.toml", next_hosts)?
             changed.push("data/hosts.toml")
         }
-        let host_ids = slopindex.ids(slopindex.Doc { path: "hosts.toml", value: toml.parse(next_hosts)? }, "host")
+        let host_ids = okclanker.ids(okclanker.Doc { path: "hosts.toml", value: toml.parse(next_hosts)? }, "host")
 
         let at: u64 = 5
         for f in files {
@@ -185,28 +185,28 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
             let text = f.text.clone()
             // Each source on its own, so that one failing does not hold back the others.
             if scores.len() > 0 {
-                text = try { slopindex.apply_eci(text, scores, today)? } catch {
-                    slopindex.Refused { why } => { failed.push("$path: $why"); text },
+                text = try { okclanker.apply_eci(text, scores, today)? } catch {
+                    okclanker.Refused { why } => { failed.push("$path: $why"); text },
                 }
             }
             if rows.len() > 0 {
-                text = try { slopindex.apply_scores(text, rows, today)? } catch {
-                    slopindex.Refused { why } => { failed.push("$path: $why"); text },
+                text = try { okclanker.apply_scores(text, rows, today)? } catch {
+                    okclanker.Refused { why } => { failed.push("$path: $why"); text },
                 }
             }
             if f.prices is .Some(_) {
-                text = try { slopindex.apply_offers(text, slopindex.parse_offers(body(answers[at])?, f.org)?, today)? } catch {
-                    slopindex.Refused { why } => { failed.push("$path: $why"); text },
+                text = try { okclanker.apply_offers(text, okclanker.parse_offers(body(answers[at])?, f.org)?, today)? } catch {
+                    okclanker.Refused { why } => { failed.push("$path: $why"); text },
                 }
                 at += 1
             }
             if providers.len() > 0 {
-                text = try { slopindex.apply_confidential(text, providers)? } catch {
-                    slopindex.Refused { why } => { failed.push("$path: $why"); text },
+                text = try { okclanker.apply_confidential(text, providers)? } catch {
+                    okclanker.Refused { why } => { failed.push("$path: $why"); text },
                 }
             }
             if text == f.text { continue }
-            let wrong = slopindex.check_model(slopindex.Doc { path: "models/${f.name}", value: toml.parse(text)? }, host_ids)
+            let wrong = okclanker.check_model(okclanker.Doc { path: "models/${f.name}", value: toml.parse(text)? }, host_ids)
             for p in wrong { failed.push("$path: ${p.message}") }
             if wrong.len() == 0 {
                 std.sys.write_text(path, text)?

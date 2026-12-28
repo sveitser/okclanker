@@ -270,7 +270,7 @@ pub fn draw(s: State, mut v: tui.View<Msg>) {
     let t = v.theme()
     v.col(tui.Box { width: .Fill, height: .Fill, padding: .xy(2, 1), gap: 1 }) { mut v =>
         v.row(tui.Box { width: .Fill, gap: 2 }) { mut v =>
-            v.text("slopindex bench", .{ bold: true, foreground: t.accent.foreground })
+            v.text("okclanker bench", .{ bold: true, foreground: t.accent.foreground })
             v.spacer(.Fill, .Fixed(1))
             v.text("nothing leaves this computer unless you send it", .{ foreground: t.faint.foreground })
         }

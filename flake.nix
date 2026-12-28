@@ -1,5 +1,5 @@
 {
-  description = "Measure model speeds for slopindex; built from the source in bench/";
+  description = "Measure model speeds for okclanker; built from the source in bench/";
 
   # Each has llama.cpp prebuilt for its systems; the Vulkan one in unstable does not build.
   inputs.linux.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.xz";
@@ -72,7 +72,7 @@
         in
         {
           # An installed llama.cpp or gh comes first, these are the fallback.
-          default = pkgs.writeShellScriptBin "slopindex-bench" ''
+          default = pkgs.writeShellScriptBin "okclanker-bench" ''
             export PATH="$PATH:${pkgs.lib.makeBinPath [ llama pkgs.gh pkgs.curl ]}"
             exec ${program}/bin/bench "$@"
           '';

@@ -1,5 +1,5 @@
 /// Speeds measured by the users of LocalMaxxing, boiled down to one row per model, build, engine and device.
-namespace slopindex
+namespace okclanker
 
 pub const TESTS: str = "https://www.localmaxxing.com/api/speed-tests?limit=100"
 

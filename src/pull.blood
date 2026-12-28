@@ -1,7 +1,7 @@
 /// Turns what the sources publish today into edits of the files in `data/`.
 ///
 /// Every function takes text and returns text. Values with another source are left alone.
-namespace slopindex
+namespace okclanker
 
 pub const DIRECTORY: str = "https://confidentialinference.net/providers/"
 pub const LEADERBOARD: str = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"

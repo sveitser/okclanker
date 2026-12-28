@@ -26,7 +26,7 @@ const wear=()=>{let k=root.dataset.look;if(!LOOKS[k])k=root.dataset.look='wash';
 const tell=()=>dispatchEvent(new Event('look')); // the chart measures its text again
 $('wear').querySelector('div').innerHTML=`<p>${MODES.map(([v,n])=>`<button type="button" data-m="${v}">${n}</button>`).join('')}</p>`+Object.entries(LOOKS).map(([k,[n,c]])=>`<button type="button" data-k="${k}"><span aria-hidden="true">${c.map(x=>`<i style="background:${x}"></i>`).join('')}</span>${n}</button>`).join('');
 $('wear').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.k)save('slopindex_look',root.dataset.look=b.dataset.k);else{b.dataset.m?root.dataset.theme=b.dataset.m:delete root.dataset.theme;save('slopindex_mode',b.dataset.m)}wear()});
+ if(b.dataset.k)save('okclanker_look',root.dataset.look=b.dataset.k);else{b.dataset.m?root.dataset.theme=b.dataset.m:delete root.dataset.theme;save('okclanker_mode',b.dataset.m)}wear()});
 addEventListener('click',e=>{if(!$('wear').contains(e.target))$('wear').open=false});
 addEventListener('keydown',e=>{if(e.key=='Escape'&&$('wear').open){$('wear').open=false;$('wear').firstElementChild.focus()}});
 night.addEventListener('change',wear);wear();
