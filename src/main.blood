@@ -1,4 +1,4 @@
-/// `data/*.toml` in, `out/index.html` and `out/index.json` out.
+/// `data/` and `site/` in, `out/` out.
 namespace slopindex
 
 priv fn load(root: str, path: str) -> Doc needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, toml.Error } {
@@ -60,6 +60,9 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
         std.sys.Fs.make_dir_all("out")?
         std.sys.write_text("out/index.html", page)?
         std.sys.write_text("out/index.json", json)?
+        for file in ["layout.css", "theme.css", "app.js"] {
+            std.sys.Fs.write("out/$file", std.sys.Fs.read("site/$file")?)?
+        }
         std.sys.Stdio.write_out("${models.len()} models, ${runs.len()} runs, ${device_ids.len()} devices, ${host_ids.len()} hosts\n")?
         0
     }

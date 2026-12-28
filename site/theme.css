@@ -1,0 +1,41 @@
+/* How things look. To restyle the site, change this file or add another one after it. */
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono&display=swap");
+
+:root {
+  color-scheme: light dark;
+
+  /* colours: light, dark */
+  --bg: light-dark(#e9eaec, #141517);
+  --panel: light-dark(#f7f7f8, #1d1f22);
+  --ink: light-dark(#121314, #eceded);
+  --mute: light-dark(#55585d, #a3a7ad);
+  --line: light-dark(#c6c8cc, #34373b);
+  --under: light-dark(#9a9da3, #6a6f76); /* link underline */
+  --track: light-dark(#d5d7da, #2a2d31); /* empty part of a bar */
+  --dot: light-dark(#121314, #eceded); /* dots and bars */
+  --hot: #ff4f00; /* the selected or best one */
+  --inv: light-dark(#121314, #eceded); /* pressed button */
+  --invink: light-dark(#fff, #141517);
+
+  /* type */
+  --font: Geist, system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, monospace;
+  --text: 16px;
+  --text-m: 15px;
+  --text-s: 14px;
+  --heading: 22px;
+  --title: 24px;
+  --figure: 25px;
+  --bold: 600;
+
+  /* shapes and spacing */
+  --radius: 4px;
+  --rule: 1px;
+  --bar: 6px;
+  --bar-radius: 0 4px 4px 0;
+  --control: 44px;
+  --space: clamp(18px, 2.2vw, 32px);
+  --page: 1240px;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
