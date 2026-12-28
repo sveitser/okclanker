@@ -8,6 +8,7 @@
 | Price | `[[api.offer]]`, `[[confidential]]` in the model | the price list it was read from |
 | Framework | `[[framework]]` in the model | recipe or library page for that model |
 | Scores in the chart | `data/eci.csv`, written by the daily update | the model's page at Epoch, from its name |
+| Benchmarks to judge by | `data/benchmarks.toml`; results in `data/benchmarks.csv`, written by the daily update | the benchmark's page at Epoch |
 | Families in the chart | `data/families.toml` | |
 | Device | `data/devices.toml` | manufacturer's spec |
 | Speed estimate | `data/speed.toml`, `[size]` in the model, bandwidth in the device | [the formula and its tests](speed.md) |
@@ -34,6 +35,7 @@
 | Pulled | Matched by |
 |---|---|
 | `data/eci.csv`: every model Epoch scores | whole file |
+| `data/benchmarks.csv`: every result on the benchmarks in `data/benchmarks.toml` | `source_name`, the benchmark's name at Epoch |
 | `[eci]`, `[eci_4bit]` | the model in `source` |
 | `score`, `low`, `high`, `provisional` of a build | `row`, the key on the Local LLM Leaderboard |
 | `[[api.offer]]`: the six cheapest | the model in `[api] source` |
@@ -42,7 +44,8 @@
 
 - An `[[api.offer]]` with its own `source`, or a `[[confidential]]` or `[[host]]` with a `source` other than confidentialinference.net, is never touched. Use that for providers these sites don't list.
 - `checked` moves only when a value does.
-- `data/eci.csv` is not replaced if Epoch's list lost a tenth of its models.
+- `data/eci.csv` and `data/benchmarks.csv` are not replaced if a tenth of their rows is suddenly missing.
+- Epoch rescales benchmark results from chance to the best possible score. The update undoes that, so the numbers match each benchmark's own page. One below chance shows as chance.
 - If a source fails, its values stay, the rest is committed, and the run ends red.
 - New models appear in the chart, but get no file of their own. The run's summary lists the ones the sources have and the site doesn't.
 - Speeds, memory figures, licences and devices are not pulled.

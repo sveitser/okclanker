@@ -227,11 +227,12 @@ file_gb = 12.63
 gpu_gb = 15.0
 unified_gb = 17.7
 row = "muse15gsq-iq3xxs"
-score = 70.85
-low = 65.2
-high = 76.6
+score = 71.45
+low = 65.9
+high = 77.0
 provisional = false
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+checked = 2026-12-28
 
 [[build]]
 name = "Magnitude QAD IQ3_XXS"
@@ -257,11 +258,12 @@ file_gb = 10.99
 gpu_gb = 13.4
 unified_gb = 16.1
 row = "muse15gsq-iq2xs"
-score = 69.8
-low = 64.2
+score = 70.05
+low = 64.8
 high = 75.4
 provisional = false
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+checked = 2026-12-28
 
 [[build]]
 name = "GSQ-RCO IQ2_S"
@@ -272,11 +274,12 @@ file_gb = 11.81
 gpu_gb = 14.2
 unified_gb = 16.9
 row = "muse15gsq-iq2s"
-score = 69.3
-low = 63.7
-high = 75.0
+score = 69.5
+low = 64.1
+high = 74.9
 provisional = false
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+checked = 2026-12-28
 
 [[build]]
 name = "Magnitude QAD IQ2_XXS"

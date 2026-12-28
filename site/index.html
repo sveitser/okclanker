@@ -13,18 +13,20 @@
 
 <div class="band" id="compare"><div class="in">
 <h2>Compare models</h2>
-<div class="ctl" id="fam"></div>
+<div class="ctl wide">
+<label class="f"><span>Judge by</span><select id="by"></select></label>
+<div id="fam"></div></div>
 <div class="ctl">
 <label class="f"><span>Across</span><select id="across"><option value="date">Release date</option><option value="price">API price, $/M output</option><option value="memory">Graphics memory, GB</option></select></label>
-<label class="f"><span>Up</span><select id="up"><option value="score">Score (ECI)</option><option value="behind">Months behind</option></select></label>
+<label class="f"><span>Up</span><select id="up"><option value="score">Score</option><option value="behind">Months behind</option></select></label>
 <label class="f" id="since-f"><span>Since</span><select id="since"></select></label>
 <label class="f"><span>Models shown</span><select id="show"><option value="open">Open weights</option><option value="closed">Closed</option><option value="all">All</option></select></label>
 <label class="f"><span>Find a model</span><input type="text" id="find-m" list="names" autocomplete="off" spellcheck="false"><datalist id="names"></datalist></label>
 </div>
 <div class="chart"><div><svg id="plot" role="img" aria-label="Models by score and time against the chosen families. The tables below have the same data."></svg><p class="small" id="key"></p></div><div id="read" aria-live="polite"></div></div>
-<p class="small add"><a href="https://epoch.ai/eci">Epoch's ECI</a> sums up many benchmarks in one number. Models with a similar score can have different strengths, and 2 to 3 points are within the error.</p>
-<details><summary>What reaches each version</summary><p class="small add">Memory is for the largest build at 256k tokens. Smaller builds need less and lose some of the score. Price is for output, per million tokens.</p><table class="stack"><thead><tr><th>Version</th><th>Released</th><th>ECI</th><th>First open model there</th><th>Least graphics memory</th><th>Lowest API price, open model</th></tr></thead><tbody id="reach"></tbody></table></details>
-<details><summary>All models in the chart</summary><table class="stack"><thead><tr><th>Model</th><th>Maker</th><th>Released</th><th>ECI</th><th>Weights</th></tr></thead><tbody id="every"></tbody></table></details>
+<p class="small add" id="about"></p>
+<details><summary>What reaches each version</summary><p class="small add">Memory is for the largest build at 256k tokens. Smaller builds need less and lose some of the score. Price is for output, per million tokens.</p><table class="stack"><thead><tr><th>Version</th><th>Released</th><th class="by">ECI</th><th>First open model there</th><th>Least graphics memory</th><th>Lowest API price, open model</th></tr></thead><tbody id="reach"></tbody></table></details>
+<details><summary>All models in the chart</summary><table class="stack"><thead><tr><th>Model</th><th>Maker</th><th>Released</th><th class="by">ECI</th><th>Weights</th></tr></thead><tbody id="every"></tbody></table></details>
 </div></div>
 
 <div class="band panel" id="find"><div class="in">

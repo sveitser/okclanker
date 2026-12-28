@@ -45,6 +45,6 @@ out = 2.501
 [[api.offer]]
 host = "Venice"
 precision = "fp4"
-in = 1.043
-cached_in = 0.0525
-out = 3.126
+in = 0.834
+cached_in = 0.042
+out = 2.501

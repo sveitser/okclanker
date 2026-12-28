@@ -6,6 +6,8 @@ namespace slopindex.update
 
 priv const HOSTS: str = "https://confidentialinference.net/api/providers.json"
 priv const SCORES: str = "https://epoch.ai/data/eci_scores.csv"
+priv const RESULTS: str = "https://epoch.ai/data/eci_benchmarks.csv"
+priv const SCALES: str = "https://epoch.ai/data/benchmark_metadata.csv"
 
 /// One model file, with the OpenRouter page its prices come from.
 priv struct File { name: str, text: str, prices: Option<str>, org: str }
@@ -73,7 +75,7 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
         }
         files.sort_by({ a, b => a.name.cmp(b.name) })
 
-        let wanted: Vec<str> = [HOSTS.clone(), SCORES.clone(), "${slopindex.LEADERBOARD}/raw/main/index.json"]
+        let wanted: Vec<str> = [HOSTS.clone(), SCORES.clone(), "${slopindex.LEADERBOARD}/raw/main/index.json", RESULTS.clone(), SCALES.clone()]
         for f in files { if f.prices is .Some(id) { wanted.push("https://openrouter.ai/api/v1/models/$id/endpoints") } }
         let answers = fetch(wanted)?
 
@@ -98,6 +100,17 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
             }
         }
 
+        let results = std.sys.Fs.read_text("data/benchmarks.csv")?
+        let listed = toml.parse(std.sys.Fs.read_text("data/benchmarks.toml")?)?
+        let benchmarks = [slopindex.Wanted { id: b.get_str("id") ?? "", name: b.get_str("source_name") ?? "" } for b in listed.get_array("benchmark") ?? []]
+        let next_results = try { slopindex.apply_results(results, slopindex.parse_results(body(answers[3])?, body(answers[4])?, benchmarks)?)? } catch {
+            slopindex.Refused { why } => { failed.push("data/benchmarks.csv: $why"); results.clone() },
+        }
+        if next_results != results {
+            std.sys.write_text("data/benchmarks.csv", next_results)?
+            changed.push("data/benchmarks.csv")
+        }
+
         let hosts = std.sys.Fs.read_text("data/hosts.toml")?
         let next_hosts = try { slopindex.apply_hosts(hosts, providers, today)? } catch {
             slopindex.Refused { why } => { failed.push("data/hosts.toml: $why"); hosts.clone() },
@@ -111,7 +124,7 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
         }
         let host_ids = slopindex.ids(slopindex.Doc { path: "hosts.toml", value: toml.parse(next_hosts)? }, "host")
 
-        let at: u64 = 3
+        let at: u64 = 5
         for f in files {
             let path = "data/models/${f.name}"
             let text = f.text.clone()

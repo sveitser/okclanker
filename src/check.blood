@@ -145,7 +145,7 @@ pub fn check_run(d: Doc, models: Vec<str>, devices: Vec<str>) -> Vec<Problem> {
     out
 }
 
-/// `devices.toml` and `hosts.toml`: a list of named things, each with its own page.
+/// `devices.toml`, `hosts.toml` and `benchmarks.toml`: a list of named things, each with its own page.
 pub fn check_list(d: Doc, key: str) -> Vec<Problem> {
     let out: Vec<Problem> = []
     links(d, d.value, mut out)
@@ -159,6 +159,7 @@ pub fn check_list(d: Doc, key: str) -> Vec<Problem> {
             }
             if item.get("generation") is .Some(_) { need_numbers(d, item, "device.", ["gpu_cores"], mut out) }
         }
+        if key == "benchmark" { need_text(d, item, "benchmark.", ["topic", "about", "source_name"], mut out) }
         if key == "host" {
             need_text(d, item, "host.", ["attestation", "attestation_url", "source"], mut out)
             need_date(d, item, "host.", mut out)

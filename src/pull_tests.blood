@@ -54,6 +54,24 @@ test "a list that suddenly shrinks is refused" {
     assert why == "1 models, was 2"
 }
 
+priv fn results(rows: str, move name: str) -> Vec<Result> fails { Refused } {
+    let scales = "benchmark,in_eci,source_file,score_column,scale,random_baseline,score_ceiling,release_date\nQuiz,True,q.csv,Score,1.0,0.25,0.95,2026-01-01\n"
+    parse_results("model_id,benchmark_id,performance,benchmark,benchmark_release_date,model,model_version,Model\n$rows", scales, [Wanted { id: "quiz", name }])?
+}
+
+test "benchmark results are scaled back to what the benchmark publishes" {
+    let list = results("m1,b1,0.5,Quiz,2026-01-01,x,x_high,M 1\nm1,b2,0.9,Other,2026-01-01,x,x,M 1\n", "Quiz")?
+    let text = write_results(list)
+    assert text == "benchmark,model,percent\nquiz,M 1,60.0\n"
+    assert write_results(read_results(text)?) == text
+    assert results_json(["quiz"], list) == "{\"quiz\":{\"m-1\":60.0}}"
+}
+
+test "a benchmark Epoch no longer lists is reported" {
+    let why = try { let _ = results("m1,b1,0.5,Quiz,2026-01-01,x,x,M 1\n", "Gone")?; "" } catch { Refused { why } => why }
+    assert why == "Gone is gone"
+}
+
 test "a build follows its leaderboard row" {
     let rows = parse_rows("{\"rows\":[{\"key\":\"m1-q4\",\"base_model\":\"M\",\"index\":61.5,\"index_ci_low\":58,\"index_ci_high\":64,\"provisional\":true}]}")?
     let text = apply_scores(model_text(), rows, "2027-01-02")?

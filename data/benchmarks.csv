@@ -1,0 +1,1286 @@
+benchmark,model,percent
+aime,Amazon Ergo,97.2
+aime,Claude 2,2.5
+aime,Claude 2.1,1.9
+aime,Claude 3 Haiku,1.8
+aime,Claude 3 Opus,4.7
+aime,Claude 3 Sonnet,2.5
+aime,Claude 3.5 Haiku,4.3
+aime,Claude 3.5 Sonnet,6.5
+aime,Claude 3.5 Sonnet (October 2024),8.5
+aime,Claude 3.7 Sonnet,57.8
+aime,Claude Fable 5,100.0
+aime,Claude Fable 5.1,100.0
+aime,Claude Fable 5.2,99.7
+aime,Claude Haiku 4.5,66.7
+aime,Claude Haiku 5.5,98.9
+aime,Claude Opus 4,64.4
+aime,Claude Opus 4.1,68.9
+aime,Claude Opus 4.5,86.1
+aime,Claude Opus 4.6,94.4
+aime,Claude Opus 4.7,97.8
+aime,Claude Opus 4.8,98.3
+aime,Claude Opus 5,98.9
+aime,Claude Opus 5.5,100.0
+aime,Claude Opus 5.6,100.0
+aime,Claude Sonnet 4,71.1
+aime,Claude Sonnet 4.5,77.8
+aime,Claude Sonnet 4.6,85.8
+aime,Claude Sonnet 5,94.7
+aime,Claude Sonnet 5.5,100.0
+aime,Claude Sonnet 5.6,100.0
+aime,DeepSeek V4 Flash 0731,94.4
+aime,DeepSeek V4 Pro 0813,98.6
+aime,DeepSeek V4.1 Flash,98.3
+aime,DeepSeek V4.1 Flash 1017,99.4
+aime,DeepSeek-R1,53.3
+aime,DeepSeek-R1 (May 2025),66.4
+aime,DeepSeek-V3,15.8
+aime,DeepSeek-V3 (Mar 2025),37.8
+aime,DeepSeek-V3.2,87.8
+aime,DeepSeek-V4-Pro,96.7
+aime,Doubao Seed 1.8,84.7
+aime,Doubao Seed 2.0 Lite (Apr 2026),91.1
+aime,Doubao-Seed-2.0 Pro,93.9
+aime,GLM-4.7,83.3
+aime,GLM-5,80.0
+aime,GLM-5.1,93.3
+aime,GLM-5.2,86.4
+aime,GLM-5.3,91.1
+aime,GLM-5.3-Flash,93.9
+aime,GLM-5.4,97.2
+aime,GPT-3.5 Turbo (Jan 2024),2.2
+aime,GPT-4 (Jun 2023),1.1
+aime,GPT-4 (Mar 2023),0.6
+aime,GPT-4 Turbo (Apr 2024),6.7
+aime,GPT-4.1,38.3
+aime,GPT-4.1 mini,44.7
+aime,GPT-4.1 nano,28.9
+aime,GPT-4.5,37.8
+aime,GPT-4o (Aug 2024),6.4
+aime,GPT-4o (May 2024),6.3
+aime,GPT-4o (Nov 2024),6.3
+aime,GPT-4o mini,6.9
+aime,GPT-5,91.4
+aime,GPT-5 mini,86.7
+aime,GPT-5 nano,81.1
+aime,GPT-5.1,88.6
+aime,GPT-5.2,96.1
+aime,GPT-5.4,97.8
+aime,GPT-5.4 Mini,88.9
+aime,GPT-5.4 Nano,87.8
+aime,GPT-5.5,100.0
+aime,GPT-5.5 Pro,100.0
+aime,GPT-5.6 Luna,98.3
+aime,GPT-5.6 Sol,100.0
+aime,GPT-5.6 Terra,99.7
+aime,GPT-6 Astra,100.0
+aime,GPT-6 Luna,98.9
+aime,GPT-6 Sol,100.0
+aime,GPT-6.1 Sol,100.0
+aime,GPT-6.1 Terra,100.0
+aime,GPT-6.2 Astra,100.0
+aime,GPT-6.2 Sol,100.0
+aime,GPT-6.3 Astra,100.0
+aime,GPT-Ada,100.0
+aime,Gemini 1.0 Pro,1.1
+aime,Gemini 1.5 Flash (May 2024),3.9
+aime,Gemini 1.5 Flash (Sep 2024),16.3
+aime,Gemini 1.5 Pro (May 2024),6.8
+aime,Gemini 1.5 Pro (Sept 2024),23.1
+aime,Gemini 2.0 Flash (Feb 2025),31.1
+aime,Gemini 2.0 Flash Thinking (Jan 2025),57.8
+aime,Gemini 2.5 Flash (Apr 2025),73.1
+aime,Gemini 2.5 Flash (May 2025),70.8
+aime,Gemini 2.5 Pro (Jun 2025),84.7
+aime,Gemini 3 Flash,95.6
+aime,Gemini 3 Pro,91.4
+aime,Gemini 3.1 Flash-Lite,80.0
+aime,Gemini 3.1 Pro,95.6
+aime,Gemini 3.5 Flash,95.6
+aime,Gemini 3.5 Flash-Lite,71.1
+aime,Gemini 3.6 Flash,94.2
+aime,Gemini 3.7 Flash,97.2
+aime,Gemini 3.8 Flash,98.9
+aime,Gemini 4 Argon,100.0
+aime,Gemini 4 Carbon,100.0
+aime,Gemini 4 Hydrogen,100.0
+aime,Gemini 4 Neon,100.0
+aime,Gemini Helium,100.0
+aime,Gemma 2 27B,1.4
+aime,Gemma 2 9B,0.6
+aime,Gemma 3 12B,16.7
+aime,Gemma 3 27B,22.5
+aime,Gemma 4 26B A4B,82.2
+aime,Gemma 4 31B IT,84.4
+aime,Gemma 4 31B IT QAT,81.7
+aime,Grok 3,55.6
+aime,Grok 4,84.0
+aime,Grok 4.20,92.2
+aime,Grok 4.3 Beta,93.3
+aime,Grok 4.5,97.8
+aime,Grok 4.6,99.2
+aime,Grok 4.7,98.1
+aime,Grok-2 (Dec 2024),11.5
+aime,Grok-3 mini,77.8
+aime,Inkling,88.9
+aime,Inkling 2 Mini,92.5
+aime,Inkling-Small,90.0
+aime,Kimi K2 Thinking,83.1
+aime,Kimi K2.5,92.2
+aime,Kimi K2.6,96.1
+aime,Kimi K2.7 Code,95.6
+aime,Kimi K3,97.2
+aime,Kimi K3.1 Pro,100.0
+aime,Llama 2-70B,0.1
+aime,Llama 3-70B,4.3
+aime,Llama 3-8B,1.9
+aime,Llama 3.1-405B,9.7
+aime,Llama 3.1-70B,3.6
+aime,Llama 3.1-8B,1.7
+aime,Llama 3.2 90B,2.6
+aime,Llama 3.3 70B,5.1
+aime,Llama 4 Maverick,20.6
+aime,Llama 4 Scout,7.8
+aime,MiniMax-M3,71.1
+aime,Mistral 5 Flash Preview,100.0
+aime,Mistral 5 Nano Preview,100.0
+aime,Mistral Large,1.9
+aime,Mistral Large 2 (Jul 2024),8.5
+aime,Mistral Large 2 (Nov 2024),7.8
+aime,Mistral Large 4,99.4
+aime,Mistral Large 4 Preview,98.3
+aime,Mistral Medium 3,32.2
+aime,Mistral Small 3.1,5.8
+aime,Muse Ember,98.9
+aime,Muse Ember 1.1,99.7
+aime,Muse Glimmer 1.5,99.4
+aime,Muse Glimmer 1.5 INT4,99.2
+aime,Muse Spark,88.9
+aime,Muse Spark 1.3,99.2
+aime,Muse Spark Open,98.1
+aime,Muse Wonder,99.4
+aime,Nemotron 3 Ultra,86.7
+aime,Phi-4,13.8
+aime,QwQ-32B,59.2
+aime,Qwen 3.5 Flash (hosted 35B-A3B),84.4
+aime,Qwen 3.5 Plus (hosted 397B-A17B),86.7
+aime,Qwen 3.6 35B-A3B,86.7
+aime,Qwen 3.6 Flash,84.4
+aime,Qwen 3.6 Max (Preview),91.1
+aime,Qwen 3.6 Plus,93.3
+aime,Qwen 3.8 27B,88.3
+aime,Qwen 3.8 Max,99.4
+aime,Qwen2.5-72B,8.1
+aime,Qwen2.5-7B,2.5
+aime,Qwen2.5-Max,16.1
+aime,Qwen3-14B,66.4
+aime,Qwen3-235B-A22B-Thinking (Jul 2025),86.7
+aime,Qwen3-30B-A3B,62.8
+aime,Qwen3-30B-A3B-Instruct (Jul 2025),62.2
+aime,Qwen3-30B-A3B-Thinking (Jul 2025),70.3
+aime,Qwen3-32B,66.9
+aime,Qwen3-8B,56.1
+aime,Qwen3-Max,73.3
+aime,Qwen3.5 397B-A17B,88.9
+aime,Qwen3.5-35B-A3B,70.0
+aime,Qwen3.5-9B,61.7
+aime,Qwen3.6 27B,91.1
+aime,Qwen3.7 Flash,86.7
+aime,Qwen3.7-Max,95.6
+aime,Qwen3.7-Plus,93.3
+aime,Qwen3.8 Max (0902),100.0
+aime,Qwen4-35B-A3B,96.7
+aime,Qwen4-Max,100.0
+aime,Tencent Hy4,100.0
+aime,gpt-oss-120b,88.9
+aime,gpt-oss-20b,65.3
+aime,o1,73.3
+aime,o1-mini,46.9
+aime,o1-preview,31.1
+aime,o3,84.4
+aime,o3-mini,76.9
+aime,o4-mini,81.7
+apex-agents,Amazon Ergo,57.2
+apex-agents,Beam 1.0,48.8
+apex-agents,Claude Fable 5,63.6
+apex-agents,Claude Fable 5.1,68.6
+apex-agents,Claude Fable 5.2,80.1
+apex-agents,Claude Haiku 5.5,56.1
+apex-agents,Claude Opus 4.6,46.3
+apex-agents,Claude Opus 4.7,49.2
+apex-agents,Claude Opus 4.8,48.9
+apex-agents,Claude Opus 5,65.8
+apex-agents,Claude Opus 5.5,73.5
+apex-agents,Claude Sonnet 4.6,43.0
+apex-agents,Claude Sonnet 5,54.5
+apex-agents,Claude Sonnet 5.5,75.5
+apex-agents,DeepSeek V4 Pro 0813,47.3
+apex-agents,DeepSeek V4.1 Flash,39.5
+apex-agents,DeepSeek V4.1 Flash 1017,69.8
+apex-agents,DeepSeek-V3.2,21.3
+apex-agents,GLM-5.1,40.9
+apex-agents,GLM-5.2,45.2
+apex-agents,GLM-5.3,56.6
+apex-agents,GLM-5.3-Flash,52.8
+apex-agents,GLM-5.4,62.0
+apex-agents,GPT-5.4,52.4
+apex-agents,GPT-5.5,55.1
+apex-agents,GPT-5.6 Luna,43.0
+apex-agents,GPT-5.6 Sol,51.4
+apex-agents,GPT-5.6 Terra,58.2
+apex-agents,GPT-6 Astra,64.7
+apex-agents,GPT-6 Luna,44.3
+apex-agents,GPT-6 Sol,54.3
+apex-agents,GPT-6.1 Sol,60.0
+apex-agents,GPT-6.1 Terra,68.3
+apex-agents,GPT-6.2 Astra,72.2
+apex-agents,GPT-6.2 Sol,66.6
+apex-agents,GPT-6.3 Astra,79.9
+apex-agents,Gemini 3.1 Pro,35.1
+apex-agents,Gemini 3.5 Flash,27.5
+apex-agents,Gemini 3.5 Flash-Lite,29.3
+apex-agents,Gemini 3.6 Flash,46.9
+apex-agents,Gemini 3.7 Flash,67.8
+apex-agents,Gemini 3.8 Flash,64.3
+apex-agents,Gemini 4 Argon,82.4
+apex-agents,Gemini 4 Carbon,84.2
+apex-agents,Gemini 4 Hydrogen,78.0
+apex-agents,Gemini 4 Neon,82.9
+apex-agents,Grok 4.5,56.2
+apex-agents,Grok 4.6,65.3
+apex-agents,Grok 4.7,70.0
+apex-agents,Inkling,33.8
+apex-agents,Inkling 2 Mini,50.9
+apex-agents,Inkling 2 Small,46.8
+apex-agents,Kimi K2.7 Code,37.6
+apex-agents,Kimi K3,47.8
+apex-agents,Kimi K3.1 Pro,65.5
+apex-agents,MiniMax-M3,37.7
+apex-agents,Mistral Large 4 Preview,51.6
+apex-agents,Muse Ember,64.3
+apex-agents,Muse Spark 1.1,31.8
+apex-agents,Muse Spark 1.2,45.4
+apex-agents,Muse Spark 1.3,58.6
+apex-agents,Muse Spark Open,33.4
+apex-agents,Muse Wonder,66.1
+apex-agents,Nemotron 3 Ultra,22.7
+apex-agents,Qwen 3.8 27B,47.5
+apex-agents,Qwen 3.8 Max,63.3
+apex-agents,Qwen3.5 397B-A17B,24.9
+apex-agents,Qwen4-Max,67.4
+apex-agents,gpt-oss-120b,4.4
+arc-agi-2,Amazon Ergo,55.4
+arc-agi-2,Beam 1.0,23.5
+arc-agi-2,Claude 3.7 Sonnet,0.9
+arc-agi-2,Claude Fable 5,89.2
+arc-agi-2,Claude Fable 5.1,90.0
+arc-agi-2,Claude Fable 5.2,93.8
+arc-agi-2,Claude Haiku 4.5,4.0
+arc-agi-2,Claude Haiku 5.5,61.3
+arc-agi-2,Claude Opus 4,8.6
+arc-agi-2,Claude Opus 4.5,37.6
+arc-agi-2,Claude Opus 4.6,69.2
+arc-agi-2,Claude Opus 4.7,75.8
+arc-agi-2,Claude Opus 4.8,72.1
+arc-agi-2,Claude Opus 5,90.4
+arc-agi-2,Claude Opus 5.5,93.3
+arc-agi-2,Claude Opus 5.6,95.4
+arc-agi-2,Claude Sonnet 4,5.9
+arc-agi-2,Claude Sonnet 4.5,13.6
+arc-agi-2,Claude Sonnet 4.6,60.4
+arc-agi-2,Claude Sonnet 5.5,83.9
+arc-agi-2,Claude Sonnet 5.6,92.1
+arc-agi-2,DeepSeek V4 Flash 0731,61.4
+arc-agi-2,DeepSeek V4 Pro 0813,61.3
+arc-agi-2,DeepSeek V4.1 Flash,72.9
+arc-agi-2,DeepSeek V4.1 Flash 1017,78.1
+arc-agi-2,DeepSeek-R1,1.3
+arc-agi-2,DeepSeek-R1 (May 2025),1.1
+arc-agi-2,DeepSeek-V3.2,4.0
+arc-agi-2,GLM-5,4.9
+arc-agi-2,GLM-5.2,22.8
+arc-agi-2,GLM-5.3-Flash,65.8
+arc-agi-2,GPT-4.1,0.4
+arc-agi-2,GPT-4.1 mini,0.0
+arc-agi-2,GPT-4.1 nano,0.0
+arc-agi-2,GPT-4.5,0.8
+arc-agi-2,GPT-4o (Nov 2024),0.0
+arc-agi-2,GPT-4o mini,0.0
+arc-agi-2,GPT-5,9.9
+arc-agi-2,GPT-5 Pro,18.3
+arc-agi-2,GPT-5 mini,4.4
+arc-agi-2,GPT-5 nano,2.6
+arc-agi-2,GPT-5.1,17.6
+arc-agi-2,GPT-5.2,52.9
+arc-agi-2,GPT-5.2 Pro,54.2
+arc-agi-2,GPT-5.4,74.0
+arc-agi-2,GPT-5.4 Mini,18.9
+arc-agi-2,GPT-5.4 Nano,5.7
+arc-agi-2,GPT-5.4 Pro,83.3
+arc-agi-2,GPT-5.5,85.0
+arc-agi-2,GPT-5.5 Pro,84.6
+arc-agi-2,GPT-5.6 Luna,59.5
+arc-agi-2,GPT-5.6 Sol,92.5
+arc-agi-2,GPT-5.6 Terra,82.5
+arc-agi-2,GPT-6 Astra,95.0
+arc-agi-2,GPT-6 Luna,59.3
+arc-agi-2,GPT-6 Sol,89.6
+arc-agi-2,GPT-6.1 Sol,94.2
+arc-agi-2,GPT-6.2 Astra,95.8
+arc-agi-2,GPT-6.2 Sol,85.8
+arc-agi-2,GPT-6.3 Astra,95.8
+arc-agi-2,Gemini 1.5 Pro (Sept 2024),0.8
+arc-agi-2,Gemini 2.0 Flash (Feb 2025),1.3
+arc-agi-2,Gemini 2.5 Flash (May 2025),2.5
+arc-agi-2,Gemini 2.5 Pro (Jun 2025),4.9
+arc-agi-2,Gemini 3 Flash,33.6
+arc-agi-2,Gemini 3 Pro,31.1
+arc-agi-2,Gemini 3.1 Pro,77.1
+arc-agi-2,Gemini 3.5 Flash,72.1
+arc-agi-2,Gemini 3.5 Flash-Lite,10.3
+arc-agi-2,Gemini 3.6 Flash,60.4
+arc-agi-2,Gemini 3.7 Flash,84.6
+arc-agi-2,Gemini 3.8 Flash,89.2
+arc-agi-2,Gemini 4 Argon,91.3
+arc-agi-2,Gemini 4 Carbon,94.2
+arc-agi-2,Gemini 4 Hydrogen,92.5
+arc-agi-2,Gemini 4 Neon,93.8
+arc-agi-2,Grok 3,0.0
+arc-agi-2,Grok 4,16.0
+arc-agi-2,Grok 4 Fast,5.3
+arc-agi-2,Grok 4.20,65.1
+arc-agi-2,Grok 4.5,52.6
+arc-agi-2,Grok 4.6,67.1
+arc-agi-2,Grok 4.7,61.4
+arc-agi-2,Grok-3 mini,0.4
+arc-agi-2,Inkling,36.5
+arc-agi-2,Inkling 2 Mini,49.3
+arc-agi-2,Inkling 2 Small,81.7
+arc-agi-2,Inkling-Small,40.1
+arc-agi-2,Kimi K2.5,11.8
+arc-agi-2,Kimi K3,60.4
+arc-agi-2,Llama 4 Maverick,0.0
+arc-agi-2,Llama 4 Scout,0.0
+arc-agi-2,MiniMax-M2.5,4.9
+arc-agi-2,Muse Spark Open,57.5
+arc-agi-2,Qwen 3.8 27B,42.4
+arc-agi-2,Qwen3-235B-A22B-Instruct (Jul 2025),1.3
+arc-agi-2,o1-mini,0.8
+arc-agi-2,o3,6.5
+arc-agi-2,o3-mini,3.0
+arc-agi-2,o3-pro,4.9
+arc-agi-2,o4-mini,6.1
+critpt,Amazon Ergo,61.7
+critpt,Beam 1.0,40.0
+critpt,Claude Fable 5.1,77.7
+critpt,Claude Fable 5.2,86.3
+critpt,Claude Haiku 4.5,2.6
+critpt,Claude Haiku 5.5,66.3
+critpt,Claude Opus 5,71.4
+critpt,Claude Opus 5.5,81.7
+critpt,Claude Opus 5.6,84.9
+critpt,Claude Sonnet 5.5,75.7
+critpt,Claude Sonnet 5.6,80.6
+critpt,DeepSeek V4 Pro 0813,51.1
+critpt,DeepSeek V4.1 Flash 1017,52.3
+critpt,GLM-5.3,57.4
+critpt,GLM-5.3-Flash,46.3
+critpt,GLM-5.4,70.0
+critpt,GPT-5,28.9
+critpt,GPT-5.6 Luna,56.3
+critpt,GPT-5.6 Sol,77.1
+critpt,GPT-5.6 Terra,69.7
+critpt,GPT-6 Astra,84.0
+critpt,GPT-6 Luna,65.1
+critpt,GPT-6 Sol,80.9
+critpt,GPT-6.1 Sol,82.6
+critpt,GPT-6.1 Terra,81.4
+critpt,GPT-6.2 Astra,83.7
+critpt,GPT-6.2 Sol,78.6
+critpt,GPT-6.3 Astra,84.0
+critpt,Gemini 3.1 Flash-Lite,12.0
+critpt,Gemini 3.5 Flash-Lite,16.0
+critpt,Gemini 3.8 Flash,65.1
+critpt,Gemini 4 Argon,72.9
+critpt,Gemini 4 Carbon,82.3
+critpt,Gemini 4 Hydrogen,80.6
+critpt,Gemini 4 Neon,78.0
+critpt,Gemini Helium,79.1
+critpt,Gemma 4 26B A4B,14.3
+critpt,Gemma 4 31B IT,11.7
+critpt,Grok 4.6,62.3
+critpt,Grok 4.7,62.3
+critpt,Inkling,29.4
+critpt,Inkling 2 Mini,31.4
+critpt,Inkling 2 Small,55.7
+critpt,Inkling-Small,34.0
+critpt,Kimi K3,62.0
+critpt,Kimi K3.1 Pro,70.6
+critpt,MiniMax-M3,45.4
+critpt,Mistral 5 Flash Preview,72.0
+critpt,Mistral 5 Nano Preview,62.9
+critpt,Mistral Large 4,50.3
+critpt,Mistral Large 4 Preview,43.7
+critpt,Mistral Medium 3.5,4.3
+critpt,Muse Ember,62.3
+critpt,Muse Ember 1.1,68.0
+critpt,Muse Glimmer 1.5,62.0
+critpt,Muse Spark 1.3,68.0
+critpt,Muse Spark Open,52.6
+critpt,Muse Wonder,71.1
+critpt,Nemotron 3 Ultra,28.9
+critpt,Qwen 3.8 27B,24.0
+critpt,Qwen3.8 Max (0902),51.4
+critpt,Qwen4-35B-A3B,33.4
+critpt,Qwen4-Max,66.0
+critpt,gpt-oss-120b,7.7
+frontiercode,Claude Fable 5,53.5
+frontiercode,Claude Fable 5.1,50.9
+frontiercode,Claude Haiku 5.5,46.4
+frontiercode,Claude Opus 4.6,26.6
+frontiercode,Claude Opus 4.7,38.5
+frontiercode,Claude Opus 4.8,46.5
+frontiercode,Claude Opus 5,53.4
+frontiercode,Claude Opus 5.5,54.6
+frontiercode,Claude Sonnet 4.6,24.3
+frontiercode,Claude Sonnet 5,42.7
+frontiercode,Claude Sonnet 5.5,52.1
+frontiercode,DeepSeek V4 Flash 0731,18.8
+frontiercode,DeepSeek V4 Pro 0813,28.6
+frontiercode,DeepSeek V4.1 Flash,43.9
+frontiercode,DeepSeek-V4-Pro,17.6
+frontiercode,GLM-5.2,24.5
+frontiercode,GLM-5.3,40.1
+frontiercode,GLM-5.3-Flash,31.8
+frontiercode,GPT-5.4 Mini,27.0
+frontiercode,GPT-5.5,43.0
+frontiercode,GPT-5.6 Luna,39.8
+frontiercode,GPT-5.6 Sol,47.5
+frontiercode,GPT-5.6 Terra,41.3
+frontiercode,GPT-6 Astra,53.3
+frontiercode,GPT-6 Luna,42.4
+frontiercode,GPT-6 Sol,49.3
+frontiercode,GPT-6.1 Sol,50.2
+frontiercode,Gemini 3.6 Flash,34.4
+frontiercode,Gemini 3.7 Flash,43.6
+frontiercode,Gemini 3.8 Flash,41.2
+frontiercode,Gemini 4 Argon,47.6
+frontiercode,Grok 4.5,42.4
+frontiercode,Grok 4.6,48.0
+frontiercode,Grok 4.7,47.6
+frontiercode,Inkling,14.0
+frontiercode,Kimi K2.7 Code,30.1
+frontiercode,Kimi K3,44.2
+frontiercode,MiniMax-M3,14.7
+frontiercode,Mistral Large 4 Preview,39.4
+frontiercode,Mistral Medium 3.5,8.0
+frontiercode,Nemotron 3 Ultra,13.6
+frontiercode,Qwen3.7-Plus,10.2
+frontiermath,Amazon Ergo,69.8
+frontiermath,Claude Fable 5,87.0
+frontiermath,Claude Fable 5.1,90.2
+frontiermath,Claude Fable 5.2,95.0
+frontiermath,Claude Haiku 5.5,75.1
+frontiermath,Claude Opus 4.1,12.6
+frontiermath,Claude Opus 4.5,34.4
+frontiermath,Claude Opus 4.6,66.0
+frontiermath,Claude Opus 4.7,70.2
+frontiermath,Claude Opus 4.8,80.0
+frontiermath,Claude Opus 5,85.6
+frontiermath,Claude Opus 5.5,91.2
+frontiermath,Claude Sonnet 4.5,23.9
+frontiermath,Claude Sonnet 5,65.6
+frontiermath,Claude Sonnet 5.5,88.8
+frontiermath,DeepSeek V4 Flash 0731,57.5
+frontiermath,DeepSeek V4 Pro 0813,64.6
+frontiermath,DeepSeek V4.1 Flash,67.4
+frontiermath,DeepSeek V4.1 Flash 1017,71.2
+frontiermath,DeepSeek-V4-Pro,45.3
+frontiermath,GLM-5.1,36.8
+frontiermath,GLM-5.2,59.2
+frontiermath,GLM-5.3,68.8
+frontiermath,GLM-5.3-Flash,55.8
+frontiermath,GLM-5.4,67.4
+frontiermath,GPT-3.5 Turbo (Jan 2024),0.0
+frontiermath,GPT-4 Turbo (Apr 2024),0.7
+frontiermath,GPT-4.1,6.0
+frontiermath,GPT-4.1 mini,6.7
+frontiermath,GPT-4o (Aug 2024),0.4
+frontiermath,GPT-4o mini,0.7
+frontiermath,GPT-5,55.4
+frontiermath,GPT-5 Pro,55.8
+frontiermath,GPT-5 mini,46.7
+frontiermath,GPT-5 nano,20.0
+frontiermath,GPT-5.2,67.4
+frontiermath,GPT-5.2 Pro,74.0
+frontiermath,GPT-5.4,78.6
+frontiermath,GPT-5.4 Mini,51.2
+frontiermath,GPT-5.4 Nano,44.9
+frontiermath,GPT-5.4 Pro,82.5
+frontiermath,GPT-5.5,85.3
+frontiermath,GPT-5.5 Pro,87.7
+frontiermath,GPT-5.6 Luna,82.1
+frontiermath,GPT-5.6 Sol,89.1
+frontiermath,GPT-5.6 Terra,86.0
+frontiermath,GPT-6 Astra,93.7
+frontiermath,GPT-6 Luna,78.9
+frontiermath,GPT-6 Sol,89.8
+frontiermath,GPT-6.1 Sol,93.7
+frontiermath,GPT-6.1 Terra,90.9
+frontiermath,GPT-6.2 Astra,92.6
+frontiermath,GPT-6.2 Sol,92.6
+frontiermath,GPT-6.3 Astra,94.4
+frontiermath,GPT-Ada,94.4
+frontiermath,Gemini 2.5 Pro (Jun 2025),24.6
+frontiermath,Gemini 3 Flash,51.2
+frontiermath,Gemini 3.1 Flash-Lite,27.7
+frontiermath,Gemini 3.1 Pro,59.6
+frontiermath,Gemini 3.5 Flash,62.8
+frontiermath,Gemini 3.5 Flash-Lite,26.0
+frontiermath,Gemini 3.6 Flash,58.9
+frontiermath,Gemini 3.7 Flash,71.6
+frontiermath,Gemini 3.8 Flash,68.4
+frontiermath,Gemini 4 Argon,86.0
+frontiermath,Gemini 4 Carbon,90.5
+frontiermath,Gemini 4 Hydrogen,88.1
+frontiermath,Gemini 4 Neon,91.2
+frontiermath,Gemini Helium,88.8
+frontiermath,Gemma 4 31B IT,40.0
+frontiermath,Gemma 4 31B IT QAT,30.9
+frontiermath,Grok 4.20,44.9
+frontiermath,Grok 4.3 Beta,42.8
+frontiermath,Grok 4.5,57.2
+frontiermath,Grok 4.6,66.0
+frontiermath,Grok 4.7,53.0
+frontiermath,Inkling,33.3
+frontiermath,Inkling 2 Mini,41.1
+frontiermath,Inkling-Small,46.3
+frontiermath,Kimi K2.6,57.2
+frontiermath,Kimi K2.7 Code,54.0
+frontiermath,Kimi K3,72.2
+frontiermath,Kimi K3.1 Pro,78.2
+frontiermath,Mistral 5 Flash Preview,82.1
+frontiermath,Mistral 5 Nano Preview,77.5
+frontiermath,Mistral Large 4 Preview,58.6
+frontiermath,Muse Ember,72.6
+frontiermath,Muse Ember 1.1,80.0
+frontiermath,Muse Glimmer 1.5,74.7
+frontiermath,Muse Glimmer 1.5 INT4,68.8
+frontiermath,Muse Spark 1.3,74.4
+frontiermath,Muse Spark Open,69.8
+frontiermath,Muse Wonder,82.1
+frontiermath,Qwen 3.5 Flash (hosted 35B-A3B),18.2
+frontiermath,Qwen 3.6 35B-A3B,20.4
+frontiermath,Qwen 3.6 Flash,22.5
+frontiermath,Qwen 3.6 Plus,38.2
+frontiermath,Qwen 3.8 Max,74.7
+frontiermath,Qwen3-Max,18.9
+frontiermath,Qwen3.5 397B-A17B,31.2
+frontiermath,Qwen3.6 27B,35.1
+frontiermath,Qwen3.7 Flash,19.3
+frontiermath,Qwen3.7-Max,64.6
+frontiermath,Qwen3.7-Plus,34.4
+frontiermath,Qwen3.8 Max (0902),65.6
+frontiermath,Qwen4-35B-A3B,49.5
+frontiermath,Qwen4-Max,78.6
+frontiermath,Tencent Hy4,83.2
+frontiermath,o1,14.7
+frontiermath,o3,33.3
+frontiermath,o3-mini,18.6
+frontiermath,o4-mini,36.1
+frontiermath-4,Amazon Ergo,51.2
+frontiermath-4,Claude Fable 5,90.2
+frontiermath-4,Claude Fable 5.1,87.8
+frontiermath-4,Claude Fable 5.2,100.0
+frontiermath-4,Claude Haiku 5.5,46.3
+frontiermath-4,Claude Opus 4.1,2.4
+frontiermath-4,Claude Opus 4.5,4.9
+frontiermath-4,Claude Opus 4.6,26.8
+frontiermath-4,Claude Opus 4.7,31.7
+frontiermath-4,Claude Opus 4.8,56.1
+frontiermath-4,Claude Opus 5,73.2
+frontiermath-4,Claude Opus 5.5,95.0
+frontiermath-4,Claude Sonnet 4.5,2.4
+frontiermath-4,Claude Sonnet 5,29.3
+frontiermath-4,Claude Sonnet 5.5,80.5
+frontiermath-4,DeepSeek V4 Flash 0731,24.4
+frontiermath-4,DeepSeek V4 Pro 0813,26.8
+frontiermath-4,DeepSeek V4.1 Flash,26.8
+frontiermath-4,DeepSeek V4.1 Flash 1017,43.9
+frontiermath-4,DeepSeek-V4-Pro,2.4
+frontiermath-4,GLM-5.2,29.3
+frontiermath-4,GLM-5.3,29.3
+frontiermath-4,GLM-5.3-Flash,17.1
+frontiermath-4,GLM-5.4,41.5
+frontiermath-4,GPT-5,22.0
+frontiermath-4,GPT-5 Pro,19.5
+frontiermath-4,GPT-5 mini,12.2
+frontiermath-4,GPT-5 nano,2.4
+frontiermath-4,GPT-5.2,31.7
+frontiermath-4,GPT-5.2 Pro,46.0
+frontiermath-4,GPT-5.4,49.0
+frontiermath-4,GPT-5.4 Mini,9.8
+frontiermath-4,GPT-5.4 Nano,12.2
+frontiermath-4,GPT-5.4 Pro,58.5
+frontiermath-4,GPT-5.5,72.5
+frontiermath-4,GPT-5.5 Pro,78.0
+frontiermath-4,GPT-5.6 Luna,61.0
+frontiermath-4,GPT-5.6 Sol,82.9
+frontiermath-4,GPT-5.6 Terra,70.7
+frontiermath-4,GPT-6 Astra,97.6
+frontiermath-4,GPT-6 Luna,56.1
+frontiermath-4,GPT-6 Sol,90.0
+frontiermath-4,GPT-6.1 Sol,100.0
+frontiermath-4,GPT-6.1 Terra,92.7
+frontiermath-4,GPT-6.2 Astra,100.0
+frontiermath-4,GPT-6.2 Sol,95.1
+frontiermath-4,GPT-6.3 Astra,100.0
+frontiermath-4,GPT-Ada,100.0
+frontiermath-4,Gemini 2.5 Pro (Jun 2025),0.0
+frontiermath-4,Gemini 3 Flash,17.1
+frontiermath-4,Gemini 3.1 Pro,26.8
+frontiermath-4,Gemini 3.5 Flash,26.8
+frontiermath-4,Gemini 3.5 Flash-Lite,0.0
+frontiermath-4,Gemini 3.6 Flash,22.0
+frontiermath-4,Gemini 3.7 Flash,36.6
+frontiermath-4,Gemini 3.8 Flash,22.0
+frontiermath-4,Gemini 4 Argon,78.0
+frontiermath-4,Gemini 4 Carbon,95.1
+frontiermath-4,Gemini 4 Hydrogen,87.8
+frontiermath-4,Gemini 4 Neon,97.6
+frontiermath-4,Gemini Helium,87.8
+frontiermath-4,Gemma 4 31B IT,4.9
+frontiermath-4,Gemma 4 31B IT QAT,4.9
+frontiermath-4,Grok 4.20,17.1
+frontiermath-4,Grok 4.3 Beta,14.6
+frontiermath-4,Grok 4.5,24.4
+frontiermath-4,Grok 4.6,31.7
+frontiermath-4,Grok 4.7,17.1
+frontiermath-4,Inkling,4.9
+frontiermath-4,Inkling 2 Mini,9.8
+frontiermath-4,Inkling-Small,17.1
+frontiermath-4,Kimi K2.6,25.6
+frontiermath-4,Kimi K2.7 Code,12.2
+frontiermath-4,Kimi K3,39.0
+frontiermath-4,Kimi K3.1 Pro,65.9
+frontiermath-4,Mistral 5 Flash Preview,56.1
+frontiermath-4,Mistral 5 Nano Preview,46.3
+frontiermath-4,Mistral Large 4 Preview,26.8
+frontiermath-4,Muse Ember,43.9
+frontiermath-4,Muse Ember 1.1,65.9
+frontiermath-4,Muse Glimmer 1.5,48.8
+frontiermath-4,Muse Glimmer 1.5 INT4,43.9
+frontiermath-4,Muse Spark 1.3,46.3
+frontiermath-4,Muse Spark Open,31.7
+frontiermath-4,Muse Wonder,70.7
+frontiermath-4,Qwen 3.8 Max,46.3
+frontiermath-4,Qwen3.7-Max,34.1
+frontiermath-4,Qwen3.8 Max (0902),34.1
+frontiermath-4,Qwen4-35B-A3B,14.6
+frontiermath-4,Qwen4-Max,53.7
+frontiermath-4,Tencent Hy4,63.4
+frontiermath-4,o3-mini,0.0
+frontiermath-4,o4-mini,4.9
+frontierswe,Claude Fable 5,47.0
+frontierswe,Claude Fable 5.1,56.3
+frontierswe,Claude Fable 5.2,69.9
+frontierswe,Claude Haiku 5.5,43.8
+frontierswe,Claude Opus 5,52.0
+frontierswe,Claude Opus 5.5,62.3
+frontierswe,Claude Sonnet 5.5,61.9
+frontierswe,GLM-5.3,30.2
+frontierswe,GLM-5.3-Flash,18.1
+frontierswe,GPT-5.6 Sol,32.2
+frontierswe,GPT-6 Astra,65.5
+frontierswe,Gemini 3.7 Flash,20.3
+frontierswe,Gemini 3.8 Flash,19.6
+frontierswe,Gemini 4 Argon,55.0
+frontierswe,Gemini 4 Carbon,61.2
+frontierswe,Gemini 4 Hydrogen,53.1
+frontierswe,Gemini 4 Neon,62.4
+frontierswe,Grok 4.6,25.3
+frontierswe,Grok 4.7,29.5
+frontierswe,Inkling,4.1
+frontierswe,Inkling 2 Small,25.1
+frontierswe,Kimi K3,25.9
+frontierswe,Muse Spark 1.2,12.0
+frontierswe,Muse Spark 1.3,25.8
+frontierswe,Muse Wonder,40.2
+frontierswe,Qwen 3.8 Max,15.8
+frontierswe,Qwen3.8 Max (0902),17.8
+gpqa,Amazon Ergo,91.5
+gpqa,Claude 2,34.7
+gpqa,Claude 2.1,33.0
+gpqa,Claude 3 Haiku,36.3
+gpqa,Claude 3 Opus,47.2
+gpqa,Claude 3 Sonnet,40.6
+gpqa,Claude 3.5 Haiku,38.1
+gpqa,Claude 3.5 Sonnet,54.0
+gpqa,Claude 3.5 Sonnet (October 2024),55.3
+gpqa,Claude 3.7 Sonnet,79.7
+gpqa,Claude Fable 5,93.9
+gpqa,Claude Fable 5.2,96.0
+gpqa,Claude Haiku 4.5,71.2
+gpqa,Claude Haiku 5.5,89.6
+gpqa,Claude Opus 4,76.3
+gpqa,Claude Opus 4.1,77.3
+gpqa,Claude Opus 4.5,86.0
+gpqa,Claude Opus 4.6,90.5
+gpqa,Claude Opus 4.7,90.2
+gpqa,Claude Opus 4.8,91.0
+gpqa,Claude Opus 5,93.9
+gpqa,Claude Opus 5.5,94.1
+gpqa,Claude Sonnet 4,79.2
+gpqa,Claude Sonnet 4.5,82.3
+gpqa,Claude Sonnet 4.6,87.4
+gpqa,Claude Sonnet 5,90.5
+gpqa,Claude Sonnet 5.5,95.6
+gpqa,DeepSeek V4 Flash 0731,91.0
+gpqa,DeepSeek V4 Pro 0813,91.7
+gpqa,DeepSeek V4.1 Flash,89.8
+gpqa,DeepSeek V4.1 Flash 1017,93.2
+gpqa,DeepSeek-R1,71.7
+gpqa,DeepSeek-R1 (May 2025),76.3
+gpqa,DeepSeek-V3,56.5
+gpqa,DeepSeek-V3 (Mar 2025),67.6
+gpqa,DeepSeek-V3.2,83.4
+gpqa,DeepSeek-V4-Pro,90.9
+gpqa,Doubao Seed 1.8,81.1
+gpqa,Doubao Seed 2.0 Lite (Apr 2026),88.1
+gpqa,Doubao-Seed-2.0 Pro,88.2
+gpqa,GLM-4.7,83.3
+gpqa,GLM-5,87.8
+gpqa,GLM-5.1,89.9
+gpqa,GLM-5.2,91.9
+gpqa,GLM-5.3,90.9
+gpqa,GLM-5.3-Flash,90.2
+gpqa,GLM-5.4,90.5
+gpqa,GPT-3.5 Turbo (Jan 2024),27.2
+gpqa,GPT-3.5 Turbo (Nov 2023),28.0
+gpqa,GPT-4 (Jun 2023),30.7
+gpqa,GPT-4 (Mar 2023),35.7
+gpqa,GPT-4 Turbo (Apr 2024),46.6
+gpqa,GPT-4 Turbo (Nov 2023),42.4
+gpqa,GPT-4.1,66.9
+gpqa,GPT-4.1 mini,65.8
+gpqa,GPT-4.1 nano,48.9
+gpqa,GPT-4.5,68.7
+gpqa,GPT-4o (Aug 2024),49.2
+gpqa,GPT-4o (May 2024),48.9
+gpqa,GPT-4o (Nov 2024),47.9
+gpqa,GPT-4o mini,37.7
+gpqa,GPT-5,86.2
+gpqa,GPT-5 mini,75.0
+gpqa,GPT-5 nano,69.4
+gpqa,GPT-5.1,87.6
+gpqa,GPT-5.2,91.4
+gpqa,GPT-5.4,93.3
+gpqa,GPT-5.4 Mini,86.9
+gpqa,GPT-5.4 Nano,78.5
+gpqa,GPT-5.4 Pro,94.6
+gpqa,GPT-5.5,94.0
+gpqa,GPT-5.5 Pro,93.9
+gpqa,GPT-5.6 Luna,91.6
+gpqa,GPT-5.6 Sol,93.5
+gpqa,GPT-5.6 Terra,93.3
+gpqa,GPT-6 Astra,95.8
+gpqa,GPT-6 Luna,90.5
+gpqa,GPT-6 Sol,94.3
+gpqa,GPT-6.1 Sol,95.4
+gpqa,GPT-6.1 Terra,94.3
+gpqa,GPT-6.2 Astra,96.8
+gpqa,GPT-6.2 Sol,96.2
+gpqa,GPT-6.3 Astra,96.5
+gpqa,GPT-Ada,96.4
+gpqa,Gemini 1.0 Pro,34.0
+gpqa,Gemini 1.5 Flash (May 2024),40.4
+gpqa,Gemini 1.5 Flash (Sep 2024),47.3
+gpqa,Gemini 1.5 Pro (May 2024),45.9
+gpqa,Gemini 1.5 Pro (Sept 2024),57.2
+gpqa,Gemini 2.0 Flash (Feb 2025),64.1
+gpqa,Gemini 2.0 Flash Thinking (Jan 2025),57.1
+gpqa,Gemini 2.0 Pro,65.7
+gpqa,Gemini 2.5 Pro (Jun 2025),85.3
+gpqa,Gemini 2.5 Pro (Mar 2025),83.8
+gpqa,Gemini 2.5 Pro (May 2025),66.7
+gpqa,Gemini 3 Flash,89.4
+gpqa,Gemini 3 Pro,92.6
+gpqa,Gemini 3.1 Flash-Lite,81.8
+gpqa,Gemini 3.1 Pro,94.4
+gpqa,Gemini 3.5 Flash,92.8
+gpqa,Gemini 3.5 Flash-Lite,83.3
+gpqa,Gemini 3.6 Flash,94.1
+gpqa,Gemini 3.7 Flash,94.8
+gpqa,Gemini 3.8 Flash,95.4
+gpqa,Gemini 4 Argon,96.4
+gpqa,Gemini 4 Carbon,96.5
+gpqa,Gemini 4 Hydrogen,96.8
+gpqa,Gemini 4 Neon,96.3
+gpqa,Gemini Helium,93.6
+gpqa,Gemma 2 27B,36.5
+gpqa,Gemma 2 9B,27.5
+gpqa,Gemma 3 12B,39.5
+gpqa,Gemma 3 27B,47.7
+gpqa,Gemma 4 26B A4B,73.2
+gpqa,Gemma 4 31B IT,86.6
+gpqa,Gemma 4 31B IT QAT,85.2
+gpqa,Grok 3,75.8
+gpqa,Grok 4,87.0
+gpqa,Grok 4.20,89.3
+gpqa,Grok 4.3 Beta,88.8
+gpqa,Grok 4.5,93.4
+gpqa,Grok 4.6,94.0
+gpqa,Grok 4.7,92.7
+gpqa,Grok-2 (Dec 2024),53.8
+gpqa,Grok-3 mini,76.3
+gpqa,Inkling,88.3
+gpqa,Inkling 2 Mini,86.9
+gpqa,Inkling-Small,88.5
+gpqa,Kimi K2 Thinking,84.2
+gpqa,Kimi K2.5,87.6
+gpqa,Kimi K2.6,90.8
+gpqa,Kimi K2.7 Code,87.9
+gpqa,Kimi K3,93.1
+gpqa,Kimi K3.1 Pro,94.2
+gpqa,Llama 2-70B,26.3
+gpqa,Llama 3-70B,40.6
+gpqa,Llama 3-8B,26.1
+gpqa,Llama 3.1-405B,50.9
+gpqa,Llama 3.1-70B,44.2
+gpqa,Llama 3.1-8B,27.0
+gpqa,Llama 3.2 90B,41.0
+gpqa,Llama 3.3 70B,47.4
+gpqa,Llama 4 Maverick,67.0
+gpqa,Llama 4 Scout,51.8
+gpqa,MiniMax-M3,90.9
+gpqa,Mistral 5 Flash Preview,93.6
+gpqa,Mistral 5 Nano Preview,91.4
+gpqa,Mistral Large,38.8
+gpqa,Mistral Large 2 (Jul 2024),49.0
+gpqa,Mistral Large 2 (Nov 2024),51.3
+gpqa,Mistral Large 4,90.2
+gpqa,Mistral Large 4 Preview,88.1
+gpqa,Mistral Medium 3,59.5
+gpqa,Mistral NeMo,29.9
+gpqa,Mistral Small 3.1,47.5
+gpqa,Mixtral 8x22B,34.1
+gpqa,Mixtral 8x7B,30.6
+gpqa,Muse Ember 1.1,92.3
+gpqa,Muse Glimmer 1.5,90.3
+gpqa,Muse Glimmer 1.5 INT4,89.0
+gpqa,Muse Spark,89.8
+gpqa,Muse Spark Open,88.6
+gpqa,Nemotron 3 Ultra,85.4
+gpqa,Phi-4,56.1
+gpqa,QwQ-32B,65.3
+gpqa,Qwen 3.5 Flash (hosted 35B-A3B),82.3
+gpqa,Qwen 3.5 Plus (hosted 397B-A17B),84.8
+gpqa,Qwen 3.6 35B-A3B,84.8
+gpqa,Qwen 3.6 Flash,83.3
+gpqa,Qwen 3.6 Max (Preview),87.4
+gpqa,Qwen 3.6 Plus,88.4
+gpqa,Qwen 3.8 27B,89.2
+gpqa,Qwen 3.8 Max,92.7
+gpqa,Qwen2-72B,40.8
+gpqa,Qwen2.5-72B,49.1
+gpqa,Qwen2.5-7B,35.5
+gpqa,Qwen2.5-Max,56.1
+gpqa,Qwen3-14B,63.8
+gpqa,Qwen3-235B-A22B,70.7
+gpqa,Qwen3-235B-A22B-Thinking (Jul 2025),80.1
+gpqa,Qwen3-30B-A3B,61.7
+gpqa,Qwen3-30B-A3B-Instruct (Jul 2025),55.6
+gpqa,Qwen3-30B-A3B-Thinking (Jul 2025),70.1
+gpqa,Qwen3-32B,65.7
+gpqa,Qwen3-8B,56.8
+gpqa,Qwen3-Max,72.6
+gpqa,Qwen3.5 397B-A17B,86.4
+gpqa,Qwen3.5-35B-A3B,83.5
+gpqa,Qwen3.5-9B,79.0
+gpqa,Qwen3.6 27B,85.9
+gpqa,Qwen3.7 Flash,82.3
+gpqa,Qwen3.7-Max,90.9
+gpqa,Qwen3.7-Plus,87.9
+gpqa,Qwen3.8 Max (0902),92.3
+gpqa,Qwen4-35B-A3B,88.0
+gpqa,Qwen4-Max,94.0
+gpqa,Tencent Hy4,91.3
+gpqa,Yi-34B,25.0
+gpqa,gpt-oss-120b,75.8
+gpqa,gpt-oss-20b,60.8
+gpqa,o1,76.8
+gpqa,o1-mini,62.4
+gpqa,o1-preview,50.3
+gpqa,o3,81.8
+gpqa,o3-mini,77.0
+gpqa,o4-mini,79.6
+gpqa,phi-3-medium 14B,27.6
+mirrorcode,Claude Fable 5,70.0
+mirrorcode,Claude Fable 5.1,93.3
+mirrorcode,Claude Fable 5.2,98.9
+mirrorcode,Claude Haiku 5.5,78.9
+mirrorcode,Claude Opus 4.5,18.9
+mirrorcode,Claude Opus 4.6,33.3
+mirrorcode,Claude Opus 4.7,43.3
+mirrorcode,Claude Opus 4.8,65.6
+mirrorcode,Claude Opus 5,87.8
+mirrorcode,Claude Opus 5.5,95.6
+mirrorcode,Claude Sonnet 5,63.3
+mirrorcode,Claude Sonnet 5.5,97.8
+mirrorcode,DeepSeek V4 Pro 0813,33.3
+mirrorcode,DeepSeek V4.1 Flash,64.4
+mirrorcode,GLM-5.2,36.7
+mirrorcode,GPT-5,4.4
+mirrorcode,GPT-5.2,32.2
+mirrorcode,GPT-5.4,23.3
+mirrorcode,GPT-5.5,23.3
+mirrorcode,GPT-5.6 Luna,21.1
+mirrorcode,GPT-5.6 Sol,55.6
+mirrorcode,GPT-5.6 Terra,41.1
+mirrorcode,GPT-6 Astra,60.0
+mirrorcode,GPT-6 Luna,26.7
+mirrorcode,GPT-6 Sol,48.9
+mirrorcode,GPT-6.1 Sol,61.1
+mirrorcode,GPT-6.1 Terra,76.7
+mirrorcode,GPT-6.2 Astra,67.8
+mirrorcode,GPT-6.2 Sol,70.0
+mirrorcode,GPT-Ada,91.1
+mirrorcode,Gemini 3.1 Pro,8.9
+mirrorcode,Gemini 3.6 Flash,23.3
+mirrorcode,Gemini 3.7 Flash,41.1
+mirrorcode,Gemini 3.8 Flash,38.9
+mirrorcode,Gemini 4 Argon,58.9
+mirrorcode,Gemini 4 Hydrogen,58.9
+mirrorcode,Gemini 4 Neon,61.1
+mirrorcode,Grok 4.5,32.2
+mirrorcode,Grok 4.6,41.1
+mirrorcode,Grok 4.7,54.4
+mirrorcode,Kimi K3,50.0
+mirrorcode,Kimi K3.1 Pro,43.3
+mirrorcode,Mistral Large 4 Preview,40.0
+mirrorcode,Muse Ember,40.0
+mirrorcode,Muse Spark 1.3,54.4
+mirrorcode,Muse Wonder,45.6
+mirrorcode,Qwen 3.8 Max,52.2
+mirrorcode,Qwen3.7-Max,11.1
+mirrorcode,Qwen3.8 Max (0902),47.8
+mirrorcode,Qwen4-Max,47.8
+mirrorcode,Tencent Hy4,46.7
+proofbench,Beam 1.0,18.0
+proofbench,Claude Fable 5,95.0
+proofbench,Claude Fable 5.1,100.0
+proofbench,Claude Fable 5.2,100.0
+proofbench,Claude Haiku 5.5,89.0
+proofbench,Claude Opus 4.5,36.0
+proofbench,Claude Opus 4.6,50.0
+proofbench,Claude Opus 4.7,54.0
+proofbench,Claude Opus 4.8,69.0
+proofbench,Claude Opus 5,99.0
+proofbench,Claude Opus 5.5,100.0
+proofbench,Claude Sonnet 4.5,19.0
+proofbench,Claude Sonnet 4.6,45.0
+proofbench,Claude Sonnet 5,77.0
+proofbench,Claude Sonnet 5.5,100.0
+proofbench,DeepSeek V4 Flash 0731,56.0
+proofbench,DeepSeek V4 Pro 0813,50.0
+proofbench,DeepSeek V4.1 Flash,54.0
+proofbench,DeepSeek-V3.2,8.0
+proofbench,DeepSeek-V4-Pro,16.0
+proofbench,GLM-4.7,6.0
+proofbench,GLM-5.1,22.2
+proofbench,GLM-5.2,35.0
+proofbench,GLM-5.3,49.0
+proofbench,GLM-5.3-Flash,21.0
+proofbench,GPT-5,18.0
+proofbench,GPT-5 mini,9.0
+proofbench,GPT-5 nano,12.0
+proofbench,GPT-5.2,15.0
+proofbench,GPT-5.4,56.0
+proofbench,GPT-5.4 Mini,21.0
+proofbench,GPT-5.4 Nano,5.0
+proofbench,GPT-5.5,50.0
+proofbench,GPT-5.6 Luna,60.0
+proofbench,GPT-5.6 Sol,83.0
+proofbench,GPT-5.6 Terra,74.0
+proofbench,GPT-6 Astra,99.0
+proofbench,GPT-6 Luna,64.0
+proofbench,GPT-6 Sol,83.0
+proofbench,GPT-6.1 Sol,99.0
+proofbench,Gemini 3 Flash,15.0
+proofbench,Gemini 3 Pro,20.0
+proofbench,Gemini 3.1 Pro,26.0
+proofbench,Gemini 3.5 Flash,31.0
+proofbench,Gemini 3.5 Flash-Lite,13.0
+proofbench,Gemini 3.6 Flash,36.0
+proofbench,Gemini 3.7 Flash,58.0
+proofbench,Gemini 3.8 Flash,48.0
+proofbench,Gemini 4 Argon,99.0
+proofbench,Grok 4.20,14.0
+proofbench,Grok 4.3 Beta,11.0
+proofbench,Grok 4.5,31.0
+proofbench,Grok 4.6,51.0
+proofbench,Grok 4.7,26.0
+proofbench,Inkling,0.0
+proofbench,Inkling 2 Mini,18.0
+proofbench,Inkling-Small,6.0
+proofbench,Kimi K2.6,16.0
+proofbench,Kimi K3,87.0
+proofbench,Kimi K3.1 Pro,91.0
+proofbench,MiniMax-M2.5,4.0
+proofbench,MiniMax-M3,18.0
+proofbench,Mistral Large 4 Preview,10.0
+proofbench,Mistral Medium 3.5,9.0
+proofbench,Muse Spark,17.0
+proofbench,Muse Spark 1.1,39.0
+proofbench,Muse Spark 1.2,43.0
+proofbench,Muse Spark 1.3,58.0
+proofbench,Muse Wonder,84.0
+proofbench,Nemotron 3 Ultra,2.0
+proofbench,Qwen 3.8 27B,16.0
+proofbench,Qwen 3.8 Max,58.0
+proofbench,Qwen3.7-Max,26.0
+simplebench,Claude 3 Opus,23.5
+simplebench,Claude 3.5 Sonnet,27.5
+simplebench,Claude 3.5 Sonnet (October 2024),41.4
+simplebench,Claude 3.7 Sonnet,46.4
+simplebench,Claude Fable 5,81.9
+simplebench,Claude Fable 5.1,86.6
+simplebench,Claude Fable 5.2,94.9
+simplebench,Claude Haiku 5.5,59.2
+simplebench,Claude Opus 4,58.8
+simplebench,Claude Opus 4.1,60.0
+simplebench,Claude Opus 4.5,62.0
+simplebench,Claude Opus 4.6,67.6
+simplebench,Claude Opus 4.7,61.7
+simplebench,Claude Opus 4.8,64.8
+simplebench,Claude Opus 5,80.6
+simplebench,Claude Opus 5.5,88.4
+simplebench,Claude Opus 5.6,93.1
+simplebench,Claude Sonnet 4,45.5
+simplebench,Claude Sonnet 4.5,54.3
+simplebench,Claude Sonnet 5,60.6
+simplebench,Claude Sonnet 5.5,75.9
+simplebench,Claude Sonnet 5.6,88.9
+simplebench,DeepSeek V4 Flash 0731,61.1
+simplebench,DeepSeek V4.1 Flash,66.7
+simplebench,DeepSeek-R1,30.9
+simplebench,DeepSeek-R1 (May 2025),40.8
+simplebench,DeepSeek-V3,18.9
+simplebench,DeepSeek-V3 (Mar 2025),27.2
+simplebench,DeepSeek-V3.1,40.0
+simplebench,DeepSeek-V4-Flash,46.3
+simplebench,GLM-4.7,47.7
+simplebench,GLM-5,53.2
+simplebench,GLM-5.1,55.1
+simplebench,GLM-5.2,58.8
+simplebench,GLM-5.3,66.2
+simplebench,GPT-4 Turbo (Apr 2024),25.1
+simplebench,GPT-4.1,27.0
+simplebench,GPT-4.5,34.5
+simplebench,GPT-4o (Aug 2024),17.8
+simplebench,GPT-4o mini,16.7
+simplebench,GPT-5,56.7
+simplebench,GPT-5 Pro,61.6
+simplebench,GPT-5.1,53.2
+simplebench,GPT-5.2,45.8
+simplebench,GPT-5.2 Pro,57.4
+simplebench,GPT-5.4 Pro,74.1
+simplebench,GPT-5.5,69.0
+simplebench,GPT-5.5 Pro,76.9
+simplebench,GPT-5.6 Luna,46.8
+simplebench,GPT-5.6 Sol,71.7
+simplebench,GPT-5.6 Terra,48.9
+simplebench,GPT-6 Astra,86.5
+simplebench,GPT-6 Sol,73.1
+simplebench,GPT-6.1 Sol,82.9
+simplebench,GPT-6.1 Terra,72.2
+simplebench,GPT-6.2 Astra,79.2
+simplebench,GPT-6.2 Sol,69.9
+simplebench,GPT-6.3 Astra,86.6
+simplebench,Gemini 1.5 Pro (Sept 2024),27.1
+simplebench,Gemini 2.0 Flash Thinking (Jan 2025),30.7
+simplebench,Gemini 2.5 Flash (Jun 2025),41.2
+simplebench,Gemini 2.5 Pro (Jun 2025),62.4
+simplebench,Gemini 2.5 Pro (Mar 2025),51.6
+simplebench,Gemini 3 Flash,61.1
+simplebench,Gemini 3 Pro,76.4
+simplebench,Gemini 3.1 Pro,79.6
+simplebench,Gemini 3.5 Flash,76.7
+simplebench,Gemini 3.8 Flash,82.4
+simplebench,Gemini 4 Argon,91.7
+simplebench,Gemini 4 Carbon,92.6
+simplebench,Gemini 4 Hydrogen,91.7
+simplebench,Gemini 4 Neon,94.4
+simplebench,Grok 3,36.1
+simplebench,Grok 4,60.5
+simplebench,Grok 4.5,70.0
+simplebench,Grok 4.6,75.9
+simplebench,Grok-2 (Dec 2024),22.7
+simplebench,Inkling,50.0
+simplebench,Kimi K2 (Jul 2025),26.3
+simplebench,Kimi K2 Thinking,39.6
+simplebench,Kimi K2.5,46.8
+simplebench,Kimi K2.7 Code,57.9
+simplebench,Kimi K3,60.7
+simplebench,Llama 3.1-405B,23.0
+simplebench,Llama 3.3 70B,19.9
+simplebench,Llama 4 Maverick,27.7
+simplebench,MiniMax-M3,45.8
+simplebench,Mistral Large 2 (Jul 2024),22.5
+simplebench,Muse Ember,72.7
+simplebench,Muse Spark 1.2,74.5
+simplebench,Muse Spark 1.3,81.8
+simplebench,Nemotron 3 Ultra,41.7
+simplebench,Qwen 3.6 Flash,35.2
+simplebench,Qwen 3.6 Max (Preview),63.0
+simplebench,Qwen 3.8 27B,60.2
+simplebench,Qwen3-235B-A22B,31.0
+simplebench,Qwen3.7-Max,70.4
+simplebench,gpt-oss-120b,22.1
+simplebench,o1,40.1
+simplebench,o1-mini,18.1
+simplebench,o1-preview,41.7
+simplebench,o3,53.1
+simplebench,o3-mini,22.8
+simplebench,o4-mini,38.7
+simpleqa,Amazon Ergo,39.3
+simpleqa,Claude 3 Opus,12.6
+simpleqa,Claude Fable 5,70.7
+simpleqa,Claude Fable 5.1,70.8
+simpleqa,Claude Fable 5.2,94.0
+simpleqa,Claude Haiku 4.5,12.6
+simpleqa,Claude Haiku 5.5,23.8
+simpleqa,Claude Opus 4.5,45.7
+simpleqa,Claude Opus 4.6,47.0
+simpleqa,Claude Opus 4.7,51.7
+simpleqa,Claude Opus 4.8,53.0
+simpleqa,Claude Opus 5,59.9
+simpleqa,Claude Opus 5.5,72.2
+simpleqa,Claude Opus 5.6,89.1
+simpleqa,Claude Sonnet 4.5,30.7
+simpleqa,Claude Sonnet 4.6,35.5
+simpleqa,Claude Sonnet 5,33.7
+simpleqa,Claude Sonnet 5.5,46.5
+simpleqa,Claude Sonnet 5.6,72.4
+simpleqa,DeepSeek V4 Flash 0731,33.6
+simpleqa,DeepSeek V4 Pro 0813,52.9
+simpleqa,DeepSeek V4.1 Flash,42.9
+simpleqa,DeepSeek V4.1 Flash 1017,42.5
+simpleqa,DeepSeek-V4-Pro,47.0
+simpleqa,Doubao Seed 1.8,20.8
+simpleqa,Doubao Seed 2.0 Lite (Apr 2026),31.5
+simpleqa,Doubao-Seed-2.0 Pro,39.4
+simpleqa,GLM-4.7,32.2
+simpleqa,GLM-5.1,34.0
+simpleqa,GLM-5.2,34.2
+simpleqa,GLM-5.3,41.0
+simpleqa,GLM-5.4,37.0
+simpleqa,GPT-4.1,31.1
+simpleqa,GPT-4.1 mini,12.7
+simpleqa,GPT-4.1 nano,6.0
+simpleqa,GPT-4o (Aug 2024),26.0
+simpleqa,GPT-4o mini,8.3
+simpleqa,GPT-5,50.1
+simpleqa,GPT-5 mini,21.6
+simpleqa,GPT-5 nano,11.7
+simpleqa,GPT-5.1,48.0
+simpleqa,GPT-5.2,37.1
+simpleqa,GPT-5.4,45.1
+simpleqa,GPT-5.4 Mini,29.4
+simpleqa,GPT-5.4 Nano,11.7
+simpleqa,GPT-5.4 Pro,46.3
+simpleqa,GPT-5.5,63.0
+simpleqa,GPT-5.6 Luna,41.0
+simpleqa,GPT-5.6 Sol,69.7
+simpleqa,GPT-5.6 Terra,43.2
+simpleqa,GPT-6 Astra,75.6
+simpleqa,GPT-6 Luna,41.4
+simpleqa,GPT-6 Sol,60.7
+simpleqa,GPT-6.1 Sol,73.9
+simpleqa,GPT-6.1 Terra,57.3
+simpleqa,GPT-6.2 Astra,78.5
+simpleqa,GPT-6.2 Sol,70.8
+simpleqa,GPT-6.3 Astra,76.4
+simpleqa,GPT-Ada,78.9
+simpleqa,Gemini 3 Flash,66.8
+simpleqa,Gemini 3.1 Pro,73.5
+simpleqa,Gemini 3.5 Flash,66.2
+simpleqa,Gemini 3.6 Flash,66.2
+simpleqa,Gemini 3.7 Flash,69.2
+simpleqa,Gemini 3.8 Flash,69.7
+simpleqa,Gemini 4 Argon,76.0
+simpleqa,Gemini 4 Carbon,77.7
+simpleqa,Gemini 4 Hydrogen,70.9
+simpleqa,Gemini 4 Neon,75.2
+simpleqa,Gemini Helium,72.7
+simpleqa,Gemma 4 31B IT,10.9
+simpleqa,Gemma 4 31B IT QAT,10.2
+simpleqa,Grok 4.20,30.2
+simpleqa,Grok 4.3 Beta,33.2
+simpleqa,Grok 4.5,48.3
+simpleqa,Grok 4.6,49.3
+simpleqa,Grok 4.7,56.0
+simpleqa,Inkling,40.3
+simpleqa,Inkling 2 Mini,8.6
+simpleqa,Inkling-Small,19.1
+simpleqa,Kimi K2.5,34.3
+simpleqa,Kimi K2.6,34.9
+simpleqa,Kimi K2.7 Code,36.5
+simpleqa,Kimi K3,50.6
+simpleqa,Kimi K3.1 Pro,62.2
+simpleqa,Mistral 5 Flash Preview,29.6
+simpleqa,Mistral 5 Nano Preview,14.7
+simpleqa,Mistral Large 4,22.4
+simpleqa,Mistral Large 4 Preview,20.0
+simpleqa,Muse Ember 1.1,29.6
+simpleqa,Muse Glimmer 1.5,12.5
+simpleqa,Muse Glimmer 1.5 INT4,11.8
+simpleqa,Muse Spark 1.1,57.8
+simpleqa,Muse Spark 1.2,60.3
+simpleqa,Muse Spark Open,56.6
+simpleqa,Qwen 3.5 Flash (hosted 35B-A3B),20.3
+simpleqa,Qwen 3.5 Plus (hosted 397B-A17B),25.4
+simpleqa,Qwen 3.6 Flash,15.9
+simpleqa,Qwen 3.6 Max (Preview),52.0
+simpleqa,Qwen 3.6 Plus,44.1
+simpleqa,Qwen 3.8 27B,9.7
+simpleqa,Qwen 3.8 Max,45.8
+simpleqa,Qwen3-235B-A22B-Thinking (Jul 2025),40.4
+simpleqa,Qwen3-Max,48.7
+simpleqa,Qwen3.7-Max,55.8
+simpleqa,Qwen3.8 Max (0902),47.3
+simpleqa,Qwen4-35B-A3B,12.9
+simpleqa,Qwen4-Max,54.1
+simpleqa,Tencent Hy4,61.3
+simpleqa,o1,41.1
+simpleqa,o3,49.4
+simpleqa,o3-mini,15.3
+simpleqa,o4-mini,19.6
+weirdml,Claude Fable 5,27.9
+weirdml,Claude Fable 5.1,43.5
+weirdml,Claude Fable 5.2,65.3
+weirdml,Claude Haiku 5.5,24.1
+weirdml,Claude Opus 4.5,7.1
+weirdml,Claude Opus 5,32.5
+weirdml,Claude Opus 5.5,49.8
+weirdml,Claude Sonnet 5.5,37.0
+weirdml,DeepSeek V4.1 Flash,11.6
+weirdml,DeepSeek V4.1 Flash 1017,19.7
+weirdml,GPT-5.2,9.7
+weirdml,GPT-5.6 Luna,9.3
+weirdml,GPT-5.6 Sol,21.4
+weirdml,GPT-6 Astra,54.0
+weirdml,GPT-6 Luna,12.0
+weirdml,GPT-6 Sol,27.6
+weirdml,GPT-6.1 Sol,50.6
+weirdml,GPT-6.1 Terra,40.4
+weirdml,Gemini 3.8 Flash,14.6
+weirdml,Gemini 4 Argon,41.4
+weirdml,Grok 4.7,18.7
+weirdml,Inkling,4.4
+weirdml,Kimi K3,15.4
+weirdml,Kimi K3.1 Pro,18.9
+weirdml,Mistral Large 4 Preview,11.8
+weirdml,Muse Spark 1.3,12.1
+weirdml,Muse Wonder,24.9

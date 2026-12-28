@@ -26,7 +26,7 @@ name = "Ollama"
 url = "https://ollama.com/library/inkling-2-small"
 
 [api]
-hosts = 9
+hosts = 10
 source = "https://openrouter.ai/thinkingmachines/inkling-2-small#providers"
 checked = 2026-12-28
 
@@ -44,6 +44,13 @@ cached_in = 0.0001
 out = 1.0
 
 [[api.offer]]
+host = "CoreWeave"
+precision = "nvfp4"
+in = 0.3
+cached_in = 0.029
+out = 1.0
+
+[[api.offer]]
 host = "DeepInfra"
 precision = "fp4"
 in = 0.3
@@ -58,13 +65,6 @@ out = 1.0
 
 [[api.offer]]
 host = "Fireworks"
-in = 0.3
-cached_in = 0.03
-out = 1.0
-
-[[api.offer]]
-host = "Modal"
-precision = "nvfp4"
 in = 0.3
 cached_in = 0.03
 out = 1.0

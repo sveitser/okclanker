@@ -33,6 +33,16 @@ priv fn list(d: Doc, key: str) -> str {
     toml.encode_json(toml.Value.Array { items: d.value.get_array(key) ?? [] }, false)
 }
 
+/// Results by benchmark, then by the model's slug: `{"proofbench":{"kimi-k3":87.0}}`.
+pub fn results_json(benchmarks: [str], results: [Result]) -> str {
+    let parts: Vec<str> = []
+    for id in benchmarks {
+        let scores = ["${std.json.encode(slug(r.model))}:${std.json.encode(r.percent)}" for r in results if r.benchmark == id]
+        parts.push("${std.json.encode(id)}:{${std.text.join(scores, ",")}}")
+    }
+    "{${std.text.join(parts, ",")}}"
+}
+
 /// JSON inside a `<script>` element must not be able to close it.
 pub fn script_safe(json: str) -> str { std.text.replace(json, "</", "<\\/") }
 
@@ -46,6 +56,11 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
         let scores = try { read_scores(eci)? } catch {
             Refused { why } => { std.sys.Stdio.eprintln("data/eci.csv: $why"); return 1 },
         }
+        let benchmarks = load("data", "benchmarks.toml")?
+        let measured = std.sys.Fs.read_text("data/benchmarks.csv")?
+        let results = try { read_results(measured)? } catch {
+            Refused { why } => { std.sys.Stdio.eprintln("data/benchmarks.csv: $why"); return 1 },
+        }
         let models = load_dir("data", "models")?
         let runs = load_dir("data", "runs")?
 
@@ -55,6 +70,7 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
         let problems = check_list(devices, "device")
         problems.append_move(check_list(hosts, "host"))
         problems.append_move(check_speed(speed))
+        problems.append_move(check_list(benchmarks, "benchmark"))
         problems.append_move(check_families(families, [e.org.clone() for e in scores]))
         for m in models { problems.append_move(check_model(m, host_ids)) }
         for r in runs { problems.append_move(check_run(r, model_ids, device_ids)) }
@@ -63,15 +79,15 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
             return 1
         }
 
-        let json = "{\"models\":${array(models)},\"runs\":${array(runs)},\"devices\":${list(devices, "device")},\"hosts\":${list(hosts, "host")},\"speed\":${toml.encode_json(speed.value, false)},\"makers\":${list(families, "maker")},\"eci\":${std.json.encode(scores)}}"
+        let json = "{\"models\":${array(models)},\"runs\":${array(runs)},\"devices\":${list(devices, "device")},\"hosts\":${list(hosts, "host")},\"speed\":${toml.encode_json(speed.value, false)},\"makers\":${list(families, "maker")},\"eci\":${std.json.encode(scores)},\"benchmarks\":${list(benchmarks, "benchmark")},\"results\":${results_json(ids(benchmarks, "benchmark"), results)}}"
         let page = std.text.replace(std.sys.Fs.read_text("site/index.html")?, "/*DATA*/", script_safe(json))
         std.sys.Fs.make_dir_all("out")?
         std.sys.write_text("out/index.html", page)?
         std.sys.write_text("out/index.json", json)?
-        for file in ["layout.css", "theme.css", "fuzzy.js", "app.js", "chart.js"] {
+        for file in ["layout.css", "theme.css", "fuzzy.js", "score.js", "app.js", "chart.js"] {
             std.sys.Fs.write("out/$file", std.sys.Fs.read("site/$file")?)?
         }
-        std.sys.Stdio.write_out("${models.len()} models, ${runs.len()} runs, ${device_ids.len()} devices, ${host_ids.len()} hosts, ${scores.len()} scores\n")?
+        std.sys.Stdio.write_out("${models.len()} models, ${runs.len()} runs, ${device_ids.len()} devices, ${host_ids.len()} hosts, ${scores.len()} scores, ${results.len()} benchmark results\n")?
         0
     }
 }

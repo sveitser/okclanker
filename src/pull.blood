@@ -214,6 +214,62 @@ pub fn apply_list(text: str, list: [Eci]) -> str fails { Refused } {
     write_scores(list)
 }
 
+/// One model's result on one benchmark.
+pub struct Result { pub benchmark: str, pub model: str, pub percent: f64 }
+
+/// A benchmark on the site: its id here, and its name in Epoch's data.
+pub struct Wanted { pub id: str, pub name: str }
+
+/// Reads the results behind ECI. Epoch rescales them from chance to the best possible score;
+/// `scales` says how, and this undoes it, so the numbers match the benchmark's own page.
+pub fn parse_results(results: str, scales: str, wanted: [Wanted]) -> Vec<Result> fails { Refused } {
+    let rows = table(results, ["model_id", "benchmark_id", "performance", "benchmark", "benchmark_release_date", "model", "model_version", "Model"])?
+    let ranges = table(scales, ["benchmark", "in_eci", "source_file", "score_column", "scale", "random_baseline", "score_ceiling"])?
+    let out: Vec<Result> = []
+    for w in wanted {
+        let before = out.len()
+        for s in ranges {
+            if s[0] != w.name { continue }
+            let low = json<f64>(s[5])?
+            let high = json<f64>(s[6])?
+            for r in rows {
+                if r[3] == w.name {
+                    out.push(Result { benchmark: w.id.clone(), model: r[7].clone(), percent: round_to((low + json<f64>(r[2])? * (high - low)) * 100.0, 1) })
+                }
+            }
+            break
+        }
+        if out.len() == before { fail Refused { why: "${w.name} is gone" } }
+    }
+    out
+}
+
+priv const RESULTS: [str; 3] = ["benchmark", "model", "percent"]
+
+/// `data/benchmarks.csv`, by benchmark and model.
+pub fn write_results(list: [Result]) -> str {
+    let rows = [("${r.benchmark} ${r.model}", [r.benchmark.clone(), r.model.clone(), "${r.percent}"]) for r in list]
+    rows.sort_by({ a, b => a.0.cmp(b.0) })
+    let out = std.bytes.Bytes.new()
+    line(mut out, RESULTS)
+    for r in rows { line(mut out, r.1) }
+    std.text.from_utf8_lossy(out.view_of())
+}
+
+/// Reads `data/benchmarks.csv`.
+pub fn read_results(text: str) -> Vec<Result> fails { Refused } {
+    let out: Vec<Result> = []
+    for c in table(text, RESULTS)? { out.push(Result { benchmark: c[0].clone(), model: c[1].clone(), percent: json<f64>(c[2])? }) }
+    out
+}
+
+/// The new `data/benchmarks.csv`, unless a tenth of the results is suddenly missing.
+pub fn apply_results(text: str, list: [Result]) -> str fails { Refused } {
+    let had = read_results(text)?.len()
+    if list.len() * 10 < had * 9 { fail Refused { why: "${list.len()} results, was $had" } }
+    write_results(list)
+}
+
 /// Sets `[eci]` and `[eci_4bit]` to Epoch's values. The model is the last part of `source`.
 pub fn apply_eci(text: str, list: [Eci], today: str) -> str fails { Refused } {
     let out = text.clone()

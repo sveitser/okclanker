@@ -58,12 +58,13 @@ file_gb = 58.02
 gpu_gb = 60.6
 unified_gb = 62.2
 experts_gb = 47.92
-row = "nemo-q8-gt"
-score = 75.4
-low = 70.5
-high = 80.3
-provisional = true
+row = "nemo-q8-gt-max"
+score = 77.8
+low = 72.1
+high = 83.1
+provisional = false
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+checked = 2026-12-28
 
 [[build]]
 name = "GSQ-RCO IQ3_S"

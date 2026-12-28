@@ -1,0 +1,115 @@
+# The benchmarks a reader can judge by, besides ECI. Results are in benchmarks.csv, written by the daily update.
+# source_name: the benchmark's name in Epoch's data
+# id: used in links to the page, so keep it once it is there
+
+[[benchmark]]
+id = "proofbench"
+name = "ProofBench"
+topic = "Maths"
+about = "Graduate-level maths. The model writes a Lean 4 proof, and the Lean checker has to accept it. Its maker, Vals AI, no longer adds new models."
+url = "https://epoch.ai/benchmarks/proofbench"
+source_name = "ProofBench"
+
+[[benchmark]]
+id = "frontiermath"
+name = "FrontierMath, tiers 1 to 3"
+topic = "Maths"
+about = "Expert-written problems, from advanced undergraduate to early research level."
+url = "https://epoch.ai/benchmarks/frontiermath-tiers-1-3-v2"
+source_name = "FrontierMath-Tiers-1-3-v2-Private"
+
+[[benchmark]]
+id = "frontiermath-4"
+name = "FrontierMath, tier 4"
+topic = "Maths"
+about = "Exceptionally difficult research-level problems."
+url = "https://epoch.ai/benchmarks/frontiermath-tier-4-v2"
+source_name = "FrontierMath-Tier-4-v2-Private"
+
+[[benchmark]]
+id = "aime"
+name = "OTIS Mock AIME"
+topic = "Maths"
+about = "45 competition-style problems, easier than FrontierMath. The best models solve nearly all of them."
+url = "https://epoch.ai/benchmarks/otis-mock-aime-2024-2025"
+source_name = "OTIS Mock AIME 2024-2025"
+
+[[benchmark]]
+id = "gpqa"
+name = "GPQA Diamond"
+topic = "Science"
+about = "Multiple-choice questions in biology, chemistry and physics, written by PhD-level experts. Guessing gets 25%."
+url = "https://epoch.ai/benchmarks/gpqa-diamond"
+source_name = "GPQA diamond"
+
+[[benchmark]]
+id = "critpt"
+name = "CritPt v2"
+topic = "Science"
+about = "Open-ended, research-level physics problems."
+url = "https://epoch.ai/benchmarks/critpt-v2"
+source_name = "CritPt v2"
+
+[[benchmark]]
+id = "frontiercode"
+name = "FrontierCode"
+topic = "Coding"
+about = "Fixes for real, hard open-source issues that could be merged."
+url = "https://epoch.ai/benchmarks/frontiercode"
+source_name = "FrontierCode"
+
+[[benchmark]]
+id = "mirrorcode"
+name = "MirrorCode"
+topic = "Coding"
+about = "Rebuilding whole programs without seeing the original source code."
+url = "https://epoch.ai/benchmarks/mirrorcode"
+source_name = "MirrorCode"
+
+[[benchmark]]
+id = "frontierswe"
+name = "FrontierSWE"
+topic = "Coding"
+about = "Very long software tasks, up to 20 hours each."
+url = "https://epoch.ai/benchmarks/frontierswe"
+source_name = "FrontierSWE"
+
+[[benchmark]]
+id = "weirdml"
+name = "WeirdML v3"
+topic = "Coding"
+about = "11 unusual machine learning and data analysis tasks."
+url = "https://epoch.ai/benchmarks/weirdml-v3"
+source_name = "WeirdML v3"
+
+[[benchmark]]
+id = "apex-agents"
+name = "APEX-Agents"
+topic = "Everyday work"
+about = "Long tasks from investment banking, management consulting and corporate law."
+url = "https://epoch.ai/benchmarks/apex-agents"
+source_name = "APEX-Agents"
+
+[[benchmark]]
+id = "simpleqa"
+name = "SimpleQA Verified"
+topic = "Everyday work"
+about = "1,000 factual questions, from politics to sports."
+url = "https://epoch.ai/benchmarks/simpleqa-verified"
+source_name = "SimpleQA Verified"
+
+[[benchmark]]
+id = "arc-agi-2"
+name = "ARC-AGI-2"
+topic = "Reasoning"
+about = "Finding the rule behind grid puzzles from a few examples."
+url = "https://epoch.ai/benchmarks/arc-agi-2"
+source_name = "ARC-AGI-2"
+
+[[benchmark]]
+id = "simplebench"
+name = "SimpleBench"
+topic = "Reasoning"
+about = "Common sense, including trick questions about space, time and people. Guessing gets 17%."
+url = "https://epoch.ai/benchmarks/simplebench"
+source_name = "SimpleBench"
