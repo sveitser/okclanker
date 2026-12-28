@@ -92,3 +92,5 @@ footer p{max-width:90ch;margin-top:8px}
 @media(max-width:600px){.ctl .f{flex:1 1 140px}.wide .f{flex-basis:100%}}
 .cmd{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;margin-top:12px}.cmd pre{margin:0;flex:0 1 auto;min-width:0;max-width:100%}
 header .go{display:inline-flex;align-items:center;padding:0 16px}header .go:hover{text-decoration:none}
+/* until looks.js says that the page is ready */
+html{background:var(--bg)}.wait body{visibility:hidden;animation:show 0s 3s forwards}@keyframes show{to{visibility:visible}}

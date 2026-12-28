@@ -7,7 +7,7 @@ Which model to use, and what it runs on. Every value links to its source.
 - `data/`: one TOML file per model and per measured speed
 - `src/`: Blood program that checks `data/` and writes `out/`
 - `bench/`: measures speeds on your computer
-- `site/`: the page. `theme.css` holds colours, type and shapes, `looks.css` the same for each theme, `look.js` the theme picker, `scenes.js` the pictures, `layout.css` placement, `app.js` the filters, `chart.js` the chart, `score.js` what both judge models by, `pick.js` the lists, `fuzzy.js` their text search
+- `site/`: the page. `theme.css` holds colours, type and shapes, `looks.css` the same for each theme, `looks.js` the list of themes and their fonts, `look.js` the theme picker, `scenes.js` the pictures, `layout.css` placement, `app.js` the filters, `chart.js` the chart, `score.js` what both judge models by, `pick.js` the lists, `fuzzy.js` their text search
 - [`docs/representation.md`](docs/representation.md): how the data is laid out
 
 ## Add a measured speed
@@ -57,7 +57,7 @@ Hosts on OpenRouter and confidentialinference.net are [pulled daily](docs/repres
 ## Add a theme
 
 1. Add a `[data-look=name]` block to `site/looks.css`. Each colour is `light-dark(bright, dark)`.
-2. List it in `site/look.js` with its name, three button colours and Google Fonts.
+2. List it in `site/looks.js` with its name, three button colours and Google Fonts.
 3. Optional: draw its picture in `site/scenes.js`.
 
 `?look=name` opens the page with a theme.
