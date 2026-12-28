@@ -73,7 +73,7 @@ footer p{max-width:90ch;margin-top:8px}
 .chart{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:24px;margin-top:18px;align-items:start}
 #plot{display:block;width:100%;height:clamp(420px,62vh,600px);touch-action:pan-y;cursor:crosshair}#plot text{font:13px var(--font);fill:var(--mute)}
 #plot .name{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}#plot .fam{fill:var(--ink)}#plot .now{font-weight:var(--bold)}
-.grid{stroke:var(--line);stroke-width:.8}.tick{stroke:var(--mute)}.lead{stroke:var(--ink)}.level{stroke:var(--ink);stroke-dasharray:3 4}.range{stroke:var(--dot);stroke-width:1.5}
+.shade{fill:var(--shade)}#plot .year{fill:var(--ink)}.grid{stroke:var(--line);stroke-width:.8}.tick{stroke:var(--mute)}.lead{stroke:var(--ink)}.level{stroke:var(--ink);stroke-dasharray:3 4}.range{stroke:var(--dot);stroke-width:1.5}
 .fam-line{fill:none;stroke:var(--k);stroke-width:2;stroke-linejoin:round}.fam-mark{fill:var(--k);stroke:var(--bg);stroke-width:2}.fam-rule{stroke:var(--k);opacity:.55}.fam-rule.now{stroke-width:2;opacity:1}
 #plot .open{fill:var(--dot);stroke:var(--bg);stroke-width:2}#plot .shut{fill:var(--bg);stroke:var(--mute);stroke-width:1.5}.ring{fill:none;stroke:var(--dot);stroke-width:1.5}
 #key{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:8px}#compare details{margin-top:10px}#compare td,#compare th{overflow-wrap:anywhere;padding-right:10px}

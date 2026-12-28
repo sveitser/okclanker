@@ -32,7 +32,7 @@ function keep(){S.vs=slots.join(',').replace(/,+$/,'');S.model=pin.slug;
  const s=q.toString().replaceAll('%2C',',');try{history.replaceState(null,'',(s?'?'+s:location.pathname)+location.hash);localStorage.slopindex_chart=JSON.stringify(S)}catch{}}
 
 const short=n=>n.replace(/ \(.*\)$/,'').replace(/^Claude (?=.*[a-z])/,'');
-const fmt=o=>t=>new Date(t).toLocaleDateString('en-GB',{...o,year:'numeric',timeZone:'UTC'}),day=fmt({day:'numeric',month:'short'}),month=fmt({month:'short'});
+const fmt=o=>t=>new Date(t).toLocaleDateString('en-GB',{...o,year:'numeric',timeZone:'UTC'}),day=fmt({day:'numeric',month:'short'}),mon=t=>new Date(t).toLocaleDateString('en-GB',{month:'short',timeZone:'UTC'}).slice(0,3);
 const months=n=>{n=Math.round(Math.abs(n));return n+(n==1?' month':' months')};
 const act=()=>slots.map((k,i)=>k&&{...FAM.get(k),n:i+1}).filter(Boolean);
 const near=(f,m)=>f.v.filter(q=>q!=m).reduce((a,b)=>!a||Math.abs(b.value-m.value)<Math.abs(a.value-m.value)?b:a,null);
@@ -45,7 +45,7 @@ function picks(){$('fam').innerHTML=slots.map((k,i)=>`<label class="f"><span><i 
 let P=[]; // what can be pointed at: {m,x,y}
 function draw(){
  const s=$('plot'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
- const F=act(),time=S.across=='date',score=S.up=='score',narrow=W<560,R=time?14:narrow?84:124,L=44,T=16,B=34;
+ const F=act(),time=S.across=='date',score=S.up=='score',narrow=W<560,R=time?14:narrow?108:124,L=44,T=16,B=time?46:34;
  $('since-f').hidden=!time;
  const t0=Date.parse(S.since+'-01-01'),t1=M.at(-1).t+25*DAY,val=m=>score?m.value:behind(m),at=m=>time?m.t:S.across=='price'?m.price?.out:m.gb?.[1].gpu_gb;
  const ok=m=>at(m)!=null&&val(m)!=null&&(!time||m.t>=t0),inF=m=>F.some(f=>f.v.includes(m));
@@ -59,14 +59,21 @@ function draw(){
  let grid='';const step=[1,2,5,10,20].find(k=>(y1-y0)/k<9)||50;
  for(let v=Math.ceil(y0/step)*step;v<=y1;v+=step)grid+=line(L,Y(v),W-R,Y(v),'grid')+`<text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
  const tick=(x,t,a)=>`<text x="${x}" y="${H-10}" text-anchor="${a}">${t}</text>`+line(x,H-B,x,H-B+5,'tick');
- if(time){const span=(t1-t0)/DAY,k=span>1100?12:span>560?6:narrow?4:2;
-  for(let d=new Date(t0);+d<t1;d=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+k,1)))if(X(+d)<W-R-26)grid+=tick(X(+d),k==12?d.getUTCFullYear():narrow?month(d).replace(' 20',' ’'):month(d),'start')}
+ if(time){
+  // every other half year is shaded, every other quarter when only a year or so is shown
+  const k=t1-t0>560*DAY?6:3,part=(a,n)=>[a,Math.min(+new Date(Date.UTC(a.getUTCFullYear(),a.getUTCMonth()+n,1)),t1)];
+  let shade='',words='';
+  const each=(n,f)=>{for(let d=new Date(t0),i=0;+d<t1;d=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+n,1)),i++){const[a,b]=part(d,n);f(a,X(+a),X(b),i)}};
+  each(k,(d,a,b,i)=>{if(i%2)shade+=`<rect x="${a}" y="${T}" width="${b-a}" height="${H-B-T}" class="shade"/>`;
+   if(b-a>54)words+=`<text x="${(a+b)/2}" y="${H-B+18}" text-anchor="middle">${mon(d)}–${mon(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+k-1,1))}</text>`});
+  each(12,(d,a,b)=>{words+=line(a,H-B,a,H-4,'tick');if(b-a>36)words+=`<text x="${(a+b)/2}" y="${H-6}" text-anchor="middle" class="year">${d.getUTCFullYear()}</text>`});
+  grid=shade+grid+words}
  else for(const v of S.across=='price'?[.05,.1,.2,.5,1,2,5,10,20,50,100]:[4,8,16,24,32,48,64,96,128,192,256])if(v>x0&&v<x1)grid+=tick(X(v),S.across=='price'?'$'+v:v,'middle');
  const cur=hover||pin,show=cur&&ok(cur),tie=show?F.map(f=>near(f,cur)):[],boxes=[];
  const hits=b=>boxes.some(q=>q.l<b.r&&q.r>b.l&&q.t<b.b&&q.b>b.t),taken=(x,y,r)=>boxes.push({l:x-r,r:x+r,t:y-r,b:y+r});
  // a label finds its own free spot or stays out; those that must show may move away, with a line back
  const NEXT=[['start',9,4],['end',-9,4],['middle',0,-10],['middle',0,20],['start',7,-8],['start',7,17],['end',-7,-8],['end',-7,17]],STEP=[['end',-9,-3],['middle',-4,-11]],FAR=[24,40,56,72].flatMap(d=>[['middle',0,-d],['middle',0,d+8],['end',-6,-d],['start',6,-d],['end',-6,d+8],['start',6,d+8]]);
- const put=(x,y,t,k,must,step)=>{const w=t.length*(k.includes('now')?7.2:6.7)+4;
+ const put=(x,y,t,k,must,step)=>{const w=t.length*(k.includes('now')?7.5:7.2)+4;
   for(const[a,dx,dy]of[...(step?STEP:[]),...NEXT,...(must?FAR:[])]){
    const l=x+dx-(a=='end'?w:a=='middle'?w/2:0),b={l,r:l+w,t:y+dy-12,b:y+dy+3};
    if(b.l<L||b.r>W-2||b.t<2||b.b>H-B||hits(b))continue;
