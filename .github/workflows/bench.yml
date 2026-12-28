@@ -1,13 +1,14 @@
 name: bench
 
-# Builds the benchmark program for each system, tries it for real with a small model, and publishes it.
+# Each change of the benchmark program is checked on Linux. A tag builds it for every system, tries it for real
+# with a small model, and publishes it: git tag bench-v1.2.3 && git push origin bench-v1.2.3
 on:
   push:
-    branches: [main, "claude/**"]
-    paths: ["bench/**", ".github/workflows/bench.yml", ".github/actions/blood/**"]
+    branches: ["**"]
+    paths: ["bench/**", "flake.*", ".github/workflows/bench.yml"]
+    tags: ["bench-v*"]
   pull_request:
-    paths: ["bench/**", ".github/workflows/bench.yml", ".github/actions/blood/**"]
-  workflow_dispatch:
+    paths: ["bench/**", "flake.*", ".github/workflows/bench.yml"]
 
 permissions:
   contents: read
@@ -17,7 +18,23 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  check:
+    if: github.ref_type != 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: bench
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/blood
+      - run: blood pkg fetch
+      - run: blood check
+      - run: blood lint
+      - run: blood test
+
   build:
+    if: github.ref_type == 'tag'
     strategy:
       fail-fast: false
       matrix:
@@ -38,11 +55,10 @@ jobs:
           cache: "false"
       - run: blood pkg fetch
       - run: blood check
-      - run: blood lint
       - run: blood test
       # Static, so that it runs on any Linux.
       - if: runner.os == 'Linux'
-        run: sudo apt-get update -q && sudo apt-get install -qy musl-dev
+        run: sudo apt-get update -q && sudo apt-get install -qy musl-dev expect
       - run: blood build --release ${{ matrix.target }} -o "$RUNNER_TEMP/bench-${{ matrix.name }}"
       - run: ls -l "$RUNNER_TEMP/bench-${{ matrix.name }}" && file "$RUNNER_TEMP/bench-${{ matrix.name }}"
       # Fetches llama.cpp and a 1 GB model, measures, cleans up. The runners have no card, so the device is made up.
@@ -56,13 +72,28 @@ jobs:
           done
           left=$(find "$XDG_CACHE_HOME/slopindex-bench" -mindepth 1 | wc -l)
           [ "$left" -eq 0 ] || { echo "$left files left behind"; exit 1; }
+      - name: Open the screen
+        run: |
+          expect -c '
+            set timeout 60
+            set stty_init "rows 30 columns 110"
+            spawn -noecho '"$RUNNER_TEMP/bench-${{ matrix.name }}"' --device rtx-4090
+            expect "unmeasured first" {} timeout { exit 1 } eof { exit 1 }
+            send "q"
+            expect eof {} timeout { exit 1 }
+          '
+      # Most people with Nix and no NixOS have a Mac.
+      - if: runner.os == 'macOS'
+        uses: cachix/install-nix-action@v31
+      - if: runner.os == 'macOS'
+        name: Build it with Nix
+        run: nix run .. -- --list --device macbook-pro-m3-max-48gb | head -5
       - uses: actions/upload-artifact@v5
         with:
           name: bench-${{ matrix.name }}
           path: ${{ runner.temp }}/bench-${{ matrix.name }}
 
   publish:
-    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -72,10 +103,7 @@ jobs:
       - uses: actions/download-artifact@v6
         with:
           merge-multiple: true
-      - name: Replace the files of the release
-        env:
+      - env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: |
-          gh release view bench >/dev/null 2>&1 || gh release create bench --target "$GITHUB_SHA" --title "bench" --notes "Measures how fast models run on your computer. Built from \`bench/\` by the workflow \`bench\`. How to start it: https://github.com/$GH_REPO#add-a-measured-speed"
-          gh release upload bench --clobber bench-*
+        run: gh release create "$GITHUB_REF_NAME" bench-* --latest --title "$GITHUB_REF_NAME" --notes "Measures how fast models run on your computer. How to start it, or build it yourself, is in https://github.com/$GH_REPO#add-a-measured-speed"

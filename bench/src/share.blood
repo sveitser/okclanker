@@ -96,5 +96,5 @@ pub fn pull(r: Result, day: str, system: str) -> str needs { std.sys.Process, st
     let head = gh(["api", "repos/$REPO/git/ref/heads/main", "--jq", ".object.sha"])?
     gh(["api", "repos/$home/git/refs", "-f", "ref=refs/heads/$branch", "-f", "sha=$head"])?
     gh(["api", "-X", "PUT", "repos/$home/contents/$path", "-f", "message=${title(r)}", "-f", "branch=$branch", "-f", "content=${std.enc.base64_str(std.bytes.of_str(text), .Standard)}"])?
-    gh(["pr", "create", "--repo", REPO, "--base", "main", "--head", if home == REPO { branch.clone() } else { "$me:$branch" }, "--title", title(r), "--body", "Measured with slopindex's `bench`."])?
+    gh(["pr", "create", "--repo", REPO, "--base", "main", "--head", if home == REPO { branch.clone() } else { "$me:$branch" }, "--title", title(r), "--body", "Measured with slopindex's benchmark program."])?
 }

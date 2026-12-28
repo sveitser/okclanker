@@ -121,7 +121,7 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
         for file in ["layout.css", "theme.css", "fuzzy.js", "pick.js", "look.js", "scenes.js", "looks.css", "score.js", "app.js", "chart.js"] {
             std.sys.Fs.write("out/$file", std.sys.Fs.read("site/$file")?)?
         }
-        std.sys.Fs.write("out/bench.py", std.sys.Fs.read("bench/bench.py")?)?
+        std.sys.Fs.write("out/bench.sh", std.sys.Fs.read("bench/start.sh")?)?
         std.sys.Stdio.write_out("${models.len()} models, ${runs.len()} runs, ${speeds_found.len()} speeds from LocalMaxxing, ${device_ids.len()} devices, ${host_ids.len()} hosts, ${scores.len()} scores, ${results.len()} benchmark results\n")?
         0
     }

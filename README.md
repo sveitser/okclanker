@@ -13,10 +13,32 @@ Which model to use, and what it runs on. Every value links to its source.
 ## Add a measured speed
 
 ```sh
-curl -fsSLO https://sveitser.github.io/slopindex/bench.py && python3 bench.py
+sh -c "$(curl -fsSL https://sveitser.github.io/slopindex/bench.sh)"
 ```
 
-It finds your graphics card or Mac, lists the models that fit and that nobody has measured on it, checks the disk, downloads, measures, deletes the download, and offers to open a pull request with the result. It uses the llama.cpp or MLX you have (`--help` for the options). On NixOS, or a Mac with Nix, `nix run github:sveitser/slopindex` brings llama.cpp along.
+For Linux and Macs with Apple chips. It recognises the computer, lists the models that fit, downloads the ones you pick, measures, deletes the downloads, and offers to open a pull request or an issue with the result. Nothing is sent before that. If llama.cpp isn't installed, it is fetched for the run. Installed [Strata](https://github.com/Niko1221/Strata), [Kapitsa](https://github.com/nace-ai/kapitsa) and [mlx-serve](https://github.com/ddalcu/mlx-serve) can be picked instead.
+
+Options go after a name: `sh -c "$(curl -fsSL https://sveitser.github.io/slopindex/bench.sh)" bench --help`. For example, `--run` measures without a screen.
+
+### Build it yourself
+
+The command above downloads a program that [GitHub builds from this repository](.github/workflows/bench.yml). To build it on your own computer, with Nix:
+
+```sh
+nix run github:sveitser/slopindex
+```
+
+Or with [Blood 0.0.25](https://github.com/anomalyco/blood) and Clang (on Linux `lld` too):
+
+```sh
+git clone https://github.com/sveitser/slopindex
+cd slopindex/bench
+blood pkg fetch
+blood build --release -o slopindex-bench
+./slopindex-bench
+```
+
+### Without the program
 
 By hand: copy a file in `data/runs/<device>/`, change the values, open a pull request. More than one device: one `[[device]]` block per kind, with a `count`.
 

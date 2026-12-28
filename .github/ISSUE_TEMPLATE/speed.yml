@@ -1,10 +1,10 @@
 name: Add a measured speed
-description: The result of bench/bench.py, or of your own measurement.
+description: The result of the benchmark program, or of your own measurement.
 title: "Speed: "
 body:
   - type: markdown
     attributes:
-      value: "`curl -fsSLO https://sveitser.github.io/slopindex/bench.py && python3 bench.py` measures and fills this in."
+      value: The [benchmark program](https://github.com/sveitser/slopindex#add-a-measured-speed) measures and fills this in.
   - type: textarea
     id: file
     attributes:
