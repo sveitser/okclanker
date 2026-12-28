@@ -20,6 +20,10 @@ For Linux and Macs with Apple chips. It recognises the computer, lists the model
 
 Options go after a name: `sh -c "$(curl -fsSL https://sveitser.github.io/slopindex/bench.sh)" bench --help`. For example, `--run` measures without a screen.
 
+### All models overnight
+
+Press `a` to pick everything that fits and that nobody has measured, then Enter. The computer stays awake, one model at a time is on the disk, and each result is kept as soon as it is there. In the morning, `r` and `p` open one pull request with all of them. Without a screen: `--run --all --pr`.
+
 ### Build it yourself
 
 The command above downloads a program that [GitHub builds from this repository](.github/workflows/bench.yml). To build it on your own computer, with Nix:

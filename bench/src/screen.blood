@@ -29,7 +29,8 @@ pub struct State {
     pub done: f64,
     pub all: f64,
     pub finished: bool,
-    pub results: Vec<Result>,
+    /// Measured and not sent yet, also from earlier times.
+    pub results: Vec<Entry>,
     pub sending: u64,
     pub note: str,
     /// Printed when the program ends.
@@ -40,7 +41,7 @@ pub struct State {
 
 /// What the program does because of a key.
 @derive(Copy)
-pub enum Do { Nothing, Redraw, Start, Quit, Issue { at: u64 }, Pull { at: u64 }, Save }
+pub enum Do { Nothing, Redraw, Start, Quit, Issue { at: u64 }, Pull, Save, Forget { at: u64 } }
 
 pub fn key_of(c: Choice) -> str { "${c.model}/${c.build}" }
 
@@ -70,6 +71,13 @@ pub fn chosen(s: State) -> Vec<Choice> {
     [c.clone() for c in choices(s.catalog, d, s.count) if s.picked.contains(key_of(c))]
 }
 
+/// What nobody has measured on this device, and this person hasn't either.
+pub fn open_ones(s: State) -> Vec<Choice> {
+    let id = if s.device is .Some(d) { d.id.clone() } else { "" }
+    let mine = ["${field(e.text, "model")}/${field(e.text, "build")}" for e in s.results if field(e.text, "id") == id]
+    [c.clone() for c in s.list if c.known.is_none() && !mine.contains(key_of(c))]
+}
+
 /// Bytes the chosen models have together.
 pub fn weight(list: [Choice]) -> f64 {
     let n: f64 = 0.0
@@ -84,11 +92,11 @@ pub fn hear(mut s: State, msg: Msg) {
         .Loaded { done, all } => { s.done = done; s.all = all }
         .Begin => { if s.lines[s.now].over && s.now + 1 < s.lines.len() { s.now += 1 }; s.lines[s.now].state = "" }
         .Measured { sample, .. } => s.lines[s.now].samples.push(sample),
-        .Finished { result } => { s.results.push(result.clone()); s.lines[s.now].over = true; s.lines[s.now].ok = true }
+        .Finished { entry } => { s.results.push(entry.clone()); s.lines[s.now].over = true; s.lines[s.now].ok = true }
         .Failed { why } => { s.lines[s.now].over = true; s.lines[s.now].state = why.clone() }
         .Broken { why } => { s.finished = true; s.note = why.clone(); s.step = "" }
         .Idle => { s.finished = true; s.step = "" }
-        .Sent { url } => { s.note = "Open: $url"; s.links.push(url.clone()) }
+        .Sent { url } => { s.note = "Open: $url"; s.links.push(url.clone()); s.results = []; s.page = if s.lines.len() > 0 { .Run } else { .Pick } }
         .Unsent { why } => s.note = why.clone(),
     }
 }
@@ -136,6 +144,15 @@ pub fn press(mut s: State, ev: terminal.Event) -> Do {
                 if s.at + 1 < s.list.len() { s.at += 1 }
                 return .Redraw
             }
+            if is(ev, 'a') {
+                let all = [key_of(c) for c in open_ones(s)]
+                if all.len() == 0 { s.note = "These are all measured."; return .Redraw }
+                let on = true
+                for k in all { if !s.picked.contains(k) { on = false } }
+                if on { s.picked = [] } else { for k in all { if !s.picked.contains(k) { s.picked.push(k.clone()) } } }
+                return .Redraw
+            }
+            if is(ev, 'r') && s.results.len() > 0 { s.sending = 0; s.page = .Send; return .Redraw }
             if is(ev, terminal.KEY_ENTER) {
                 if s.picked.len() == 0 && s.at < s.list.len() { s.picked.push(key_of(s.list[s.at])) }
                 let list = chosen(s)
@@ -175,7 +192,16 @@ pub fn press(mut s: State, ev: terminal.Event) -> Do {
             if is(ev, terminal.KEY_ENTER) || is(ev, terminal.KEY_ESCAPE) { s.page = .Pick; s.at = 0; return .Redraw }
         }
         .Run => {
-            if is(ev, 'q') || is(ev, terminal.KEY_ESCAPE) { return .Quit }
+            if is(ev, 'q') { return .Quit }
+            if is(ev, terminal.KEY_ESCAPE) {
+                if !s.finished { return .Quit }
+                s.finished = false
+                s.lines = []
+                s.picked = []
+                s.page = .Pick
+                refresh(mut s)
+                return .Redraw
+            }
             if s.finished && s.results.len() > 0 && !s.quick {
                 if is(ev, 's') { return .Save }
                 if is(ev, terminal.KEY_ENTER) { s.sending = 0; s.page = .Send; return .Redraw }
@@ -183,9 +209,10 @@ pub fn press(mut s: State, ev: terminal.Event) -> Do {
         }
         .Send => {
             if moved(s.sending, s.results.len(), ev) is .Some(n) { s.sending = n; return .Redraw }
-            if is(ev, terminal.KEY_ESCAPE) || is(ev, 'q') { s.page = .Run; return .Redraw }
+            if is(ev, terminal.KEY_ESCAPE) || is(ev, 'q') { s.page = if s.lines.len() > 0 { .Run } else { .Pick }; return .Redraw }
             if is(ev, 'i') { return .Issue { at: s.sending } }
-            if is(ev, 'p') { return .Pull { at: s.sending } }
+            if is(ev, 'p') { return .Pull }
+            if is(ev, 'x') { return .Forget { at: s.sending } }
         }
     }
     .Nothing
@@ -246,9 +273,11 @@ pub fn draw(s: State, mut v: tui.View<Msg>) {
                     let list = chosen(s)
                     hint(mut v, "enter", if list.len() < 2 { "measure" } else { "measure ${list.len()} models, ${gb(weight(list))}" })
                     hint(mut v, "space", "pick")
+                    hint(mut v, "a", "all unmeasured")
                     hint(mut v, "/", "search")
                     hint(mut v, "d", "device")
                     if s.engines.len() > 1 { hint(mut v, "e", "engine") }
+                    if s.results.len() > 0 { hint(mut v, "r", "send ${s.results.len()}") }
                     hint(mut v, "q", "quit")
                 }
                 .Search => { hint(mut v, "enter", "done"); hint(mut v, "esc", "clear") }
@@ -256,9 +285,10 @@ pub fn draw(s: State, mut v: tui.View<Msg>) {
                 .Engines => { hint(mut v, "enter", "choose"); hint(mut v, "esc", "back") }
                 .Run => {
                     if s.finished && s.results.len() > 0 && !s.quick { hint(mut v, "enter", "send to the site"); hint(mut v, "s", "save files") }
+                    if s.finished { hint(mut v, "esc", "measure more") }
                     hint(mut v, "q", if s.finished { "quit" } else { "stop and clean up" })
                 }
-                .Send => { hint(mut v, "p", "pull request with gh"); hint(mut v, "i", "issue in the browser"); if s.results.len() > 1 { hint(mut v, "↑↓", "next") }; hint(mut v, "esc", "back") }
+                .Send => { hint(mut v, "p", if s.results.len() > 1 { "one pull request with all ${s.results.len()}" } else { "pull request with gh" }); hint(mut v, "i", "issue in the browser"); if s.results.len() > 1 { hint(mut v, "↑↓", "next") }; hint(mut v, "x", "discard"); hint(mut v, "esc", "back") }
             }
         }
     }
@@ -335,7 +365,8 @@ priv fn draw_run(s: State, mut v: tui.View<Msg>) {
             cell(mut v, "Prompt tok/s", 13, true, t.quiet)
             cell(mut v, "Runs", 6, true, t.quiet)
         }
-        for i in 0..s.lines.len() {
+        let (from, to) = window(s.now, s.lines.len(), if v.height() > 17 { v.height().to_u64() - 14 } else { 3 })
+        for i in from..to {
             let l = s.lines[i]
             let here = i == s.now && !s.finished
             v.row(tui.Box { width: .Fill, gap: 1 }) { mut v =>
@@ -347,8 +378,13 @@ priv fn draw_run(s: State, mut v: tui.View<Msg>) {
                 cell(mut v, if n == 0 { "" } else { "${median([x.prompt for x in l.samples]).to_u64()}" }, 13, true, t.text)
                 cell(mut v, if n == 0 { "" } else { "$n/${if s.quick { 2 } else { RUNS }}" }, 6, true, t.quiet)
             }
-            if l.state != "" { v.text_untrusted("  ${l.state}", .{ width: .Fill, wrap: true, foreground: t.danger.foreground }) }
+            if l.state != "" { v.text_untrusted("  ${if s.lines.len() == 1 { l.state.clone() } else { std.text.lines(l.state)[0].clone() }}", .{ width: .Fill, wrap: s.lines.len() == 1, foreground: t.danger.foreground }) }
         }
+    }
+    if s.lines.len() > 1 {
+        let (over, bad) = (0u64, 0u64)
+        for l in s.lines { if l.over { over += 1; if !l.ok { bad += 1 } } }
+        v.text("$over of ${s.lines.len()} done${if bad > 0 { ", $bad failed" } else { "" }}. Each result is kept as soon as it is there, also if the computer stops.", .{ foreground: t.quiet.foreground })
     }
     if s.step != "" {
         v.row(tui.Box { width: .Fill, gap: 2 }) { mut v =>
@@ -369,9 +405,9 @@ priv fn draw_send(s: State, mut v: tui.View<Msg>) {
     let t = v.theme()
     let r = s.results[s.sending]
     v.text_untrusted("${title(r)}${if s.results.len() > 1 { "  (${s.sending + 1} of ${s.results.len()})" } else { "" }}", .{ bold: true })
-    v.text("Exactly this file becomes public, from your GitHub account:", .{ foreground: t.quiet.foreground })
+    v.text(if s.results.len() > 1 { "Exactly these files become public, from your GitHub account:" } else { "Exactly this file becomes public, from your GitHub account:" }, .{ foreground: t.quiet.foreground })
     v.col(tui.Box { width: .Fill, border: .Rounded, border_color: t.border, padding: .x(1), clip: true, max_height: if v.height() > 14 { v.height() - 11 } else { 4 } }) { mut v =>
-        v.text_untrusted(path_of(r, s.day), .{ foreground: t.accent.foreground })
-        for line in std.text.lines(as_toml(r, s.day, system_of(s.machine))) { v.text_untrusted(line, .{ width: .Fill }) }
+        v.text_untrusted(r.path, .{ foreground: t.accent.foreground })
+        for line in std.text.lines(r.text) { v.text_untrusted(line, .{ width: .Fill }) }
     }
 }

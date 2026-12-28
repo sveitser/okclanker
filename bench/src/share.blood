@@ -58,7 +58,45 @@ pub fn as_toml(r: Result, day: str, system: str) -> str {
     """
 }
 
-pub fn title(r: Result) -> str { "Speed: ${r.choice.name} ${r.choice.build} on ${r.count} x ${r.device.name}" }
+/// A result as it goes to the site: a file, and where in the repository it goes.
+@derive(std.Eq)
+pub struct Entry { pub path: str, pub text: str }
+
+pub fn entry(r: Result, day: str, system: str) -> Entry { Entry { path: path_of(r, day), text: as_toml(r, day, system) } }
+
+/// The first value with this name in a file.
+pub fn field(text: str, name: str) -> str {
+    for line in std.text.lines(text) {
+        if std.text.starts_with(line, "$name = ") { return std.text.replace(line[(name.len() + 3)..line.len()].clone(), "\"", "").clone() }
+    }
+    ""
+}
+
+pub fn title(e: Entry) -> str { "Speed: ${field(e.text, "model")} ${field(e.text, "build")} on ${field(e.text, "count")} x ${field(e.text, "id")}" }
+
+// --- results wait here until they are sent ---
+
+priv fn drawer(cache: str) -> str { "$cache/slopindex-bench/results" }
+
+priv fn file_of(e: Entry) -> str { std.text.replace(std.text.replace(e.path, "data/runs/", ""), "/", "__") }
+
+pub fn keep(cache: str, e: Entry) needs { std.sys.Fs } {
+    std.sys.Fs.make_dir_all(drawer(cache)) ?? ()
+    std.sys.write_text("${drawer(cache)}/${file_of(e)}", e.text) ?? ()
+}
+
+pub fn drop_kept(cache: str, e: Entry) needs { std.sys.Fs } { std.sys.Fs.remove("${drawer(cache)}/${file_of(e)}") ?? () }
+
+pub fn kept(cache: str) -> Vec<Entry> needs { std.sys.Fs } {
+    let out: Vec<Entry> = []
+    for f in std.sys.Fs.list(drawer(cache)) ?? [] {
+        let text = std.sys.Fs.read_text("${drawer(cache)}/${f.name}") ?? ""
+        if text != "" && std.text.contains(f.name, "__") { out.push(Entry { path: "data/runs/${std.text.replace(f.name, "__", "/")}", text }) }
+    }
+    out
+}
+
+// --- sending ---
 
 /// For addresses.
 pub fn encoded(s: str) -> str {
@@ -68,9 +106,7 @@ pub fn encoded(s: str) -> str {
 }
 
 /// A GitHub form with everything filled in.
-pub fn issue(r: Result, toml: str) -> str {
-    "https://github.com/$REPO/issues/new?template=speed.yml&title=${encoded(title(r))}&file=${encoded(toml)}"
-}
+pub fn issue(e: Entry) -> str { "https://github.com/$REPO/issues/new?template=speed.yml&title=${encoded(title(e))}&file=${encoded(e.text)}" }
 
 priv fn gh(args: [str]) -> str needs { std.sys.Process } fails { Trouble } {
     let cmd = std.sys.command("gh")
@@ -82,19 +118,30 @@ priv fn gh(args: [str]) -> str needs { std.sys.Process } fails { Trouble } {
     }
 }
 
-/// Opens a pull request with the file, from the person's own account. Gives its address.
-pub fn pull(r: Result, day: str, system: str) -> str needs { std.sys.Process, std.sys.Clock } fails { Trouble } {
-    let text = as_toml(r, day, system)
-    let path = path_of(r, day)
+@derive(std.Json)
+priv struct Node { path: str, mode: str, r#type: str, content: str }
+
+@derive(std.Json)
+priv struct Tree { base_tree: str, tree: Vec<Node> }
+
+/// Opens one pull request with all files, in one commit, from the person's own account. Gives its address.
+pub fn pull(list: [Entry], cache: str) -> str needs { std.sys.Process, std.sys.Fs, std.sys.Clock } fails { Trouble } {
+    let what = if list.len() == 1 { title(list[0]) } else { "Speeds: ${list.len()} on ${field(list[0].text, "id")}" }
     let me = gh(["api", "user", "--jq", ".login"])?
     let home = REPO.clone()
     if gh(["api", "repos/$REPO", "--jq", ".permissions.push"])? != "true" {
         gh(["repo", "fork", REPO, "--clone=false"])?
         home = "$me/slopindex"
     }
-    let branch = "bench-${r.device.id}-${r.choice.model}-${std.sys.Clock.wall().ns / 1000000000}"
-    let head = gh(["api", "repos/$REPO/git/ref/heads/main", "--jq", ".object.sha"])?
-    gh(["api", "repos/$home/git/refs", "-f", "ref=refs/heads/$branch", "-f", "sha=$head"])?
-    gh(["api", "-X", "PUT", "repos/$home/contents/$path", "-f", "message=${title(r)}", "-f", "branch=$branch", "-f", "content=${std.enc.base64_str(std.bytes.of_str(text), .Standard)}"])?
-    gh(["pr", "create", "--repo", REPO, "--base", "main", "--head", if home == REPO { branch.clone() } else { "$me:$branch" }, "--title", title(r), "--body", "Measured with slopindex's benchmark program."])?
+    let branch = "bench-${field(list[0].text, "id")}-${std.sys.Clock.wall().ns / 1000000000}"
+    let head = gh(["api", "repos/$REPO/commits/main", "--jq", ".sha"])?
+    let base = gh(["api", "repos/$REPO/commits/main", "--jq", ".commit.tree.sha"])?
+    let body = "$cache/slopindex-bench/tree.json"
+    let t = Tree { base_tree: base, tree: [Node { path: e.path.clone(), mode: "100644", r#type: "blob", content: e.text.clone() } for e in list] }
+    try { std.sys.write_text(body, std.json.encode(t))? } catch { std.sys.IoError { .. } => fail Trouble { why: "Can't write $body" } }
+    defer { std.sys.Fs.remove(body) ?? () }
+    let tree = gh(["api", "repos/$home/git/trees", "--input", body.clone(), "--jq", ".sha"])?
+    let commit = gh(["api", "repos/$home/git/commits", "-f", "message=$what", "-f", "tree=$tree", "-f", "parents[]=$head", "--jq", ".sha"])?
+    gh(["api", "repos/$home/git/refs", "-f", "ref=refs/heads/$branch", "-f", "sha=$commit"])?
+    gh(["pr", "create", "--repo", REPO, "--base", "main", "--head", if home == REPO { branch.clone() } else { "$me:$branch" }, "--title", what, "--body", "Measured with slopindex's benchmark program."])?
 }

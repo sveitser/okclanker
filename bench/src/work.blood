@@ -10,7 +10,7 @@ pub enum Msg {
     /// Bytes so far, of all.
     Loaded { done: f64, all: f64 },
     Measured { run: u64, sample: Sample },
-    Finished { result: Result },
+    Finished { entry: Entry },
     Failed { why: str },
     /// The next model begins.
     Begin,
@@ -32,6 +32,7 @@ pub struct Order {
     pub count: i64,
     /// Short prompts and answers, to try the program out. Not for the site.
     pub quick: bool,
+    pub day: str,
 }
 
 /// A finished measurement.
@@ -64,7 +65,7 @@ priv fn say(inbox: std.sync.Channel<Msg>, waker: terminal.Waker, move m: Msg) ne
 priv struct Lfs { oid: str }
 
 @derive(std.Json)
-priv struct Entry { path: str, size: i64, lfs: Option<Lfs> }
+priv struct Item { path: str, size: i64, lfs: Option<Lfs> }
 
 /// One file to download.
 @derive(std.Eq, std.Show)
@@ -73,7 +74,7 @@ pub struct Part { pub url: str, pub name: str, pub size: i64, pub sha256: str }
 /// The files of a build, from Hugging Face's list of the folder. Large models come in several parts.
 pub fn parts(s: Source, listing: str) -> Vec<Part> {
     let out: Vec<Part> = []
-    let all = try { std.json.decode<Vec<Entry>>(listing)? } catch { std.json.Bad { .. } => return out }
+    let all = try { std.json.decode<Vec<Item>>(listing)? } catch { std.json.Bad { .. } => return out }
     for e in all {
         if (if s.file == "" { !std.text.ends_with(e.path, ".gguf") || std.text.contains(e.path, "mmproj") } else { e.path != s.file }) { continue }
         let sha = if e.lfs is .Some(l) { l.oid.clone() } else { "" }
@@ -457,8 +458,23 @@ pub fn series(url: str, quick: bool, dir: str, stop: std.sync.Atomic<bool>, tell
     samples
 }
 
+/// Keeps the computer from falling asleep. Ends by itself if this program disappears.
+priv fn awake(m: Machine) -> Option<std.sys.IoChild> needs { std.sys.Process, std.sys.Fs } {
+    let me = "${std.sys.Process.pid()}"
+    try {
+        if m.system == .Mac { .Some(start("", "caffeinate", ["-i", "-w", me], .Null, .Null)?) }
+        else { .Some(start("", "systemd-inhibit", ["--what=sleep:idle", "--who=slopindex bench", "--why=Measuring", "tail", "--pid=$me", "-f", "/dev/null"], .Null, .Null)?) }
+    } catch { Trouble { .. } => .None }
+}
+
 /// Works through the chosen models. One that fails doesn't stop the others.
 pub fn work(o: Order, m: Machine, stop: std.sync.Atomic<bool>, tell: (Msg) -> ()) needs { std.sys.Process, std.sys.Fs, std.sys.Clock } {
+    let guard = awake(m)
+    queue(o, m, stop, tell)
+    match move guard { .Some(c) => c.abort(), .None => {} }
+}
+
+priv fn queue(o: Order, m: Machine, stop: std.sync.Atomic<bool>, tell: (Msg) -> ()) needs { std.sys.Process, std.sys.Fs, std.sys.Clock } {
     try {
         let dir = workdir(m.cache)?
         defer clear(dir)
@@ -472,7 +488,11 @@ pub fn work(o: Order, m: Machine, stop: std.sync.Atomic<bool>, tell: (Msg) -> ()
         }
         for c in o.choices {
             tell(.Begin)
-            try { tell(.Finished { result: job(o, m, c, program, kind, dir, stop, tell)? }) } catch {
+            try {
+                let e = entry(job(o, m, c, program, kind, dir, stop, tell)?, o.day, system_of(m))
+                if !o.quick { keep(m.cache, e) }
+                tell(.Finished { entry: e })
+            } catch {
                 Trouble { why } => tell(.Failed { why })
                 Stopped { .. } => return
             }

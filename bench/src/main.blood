@@ -9,6 +9,8 @@ priv const HELP: str = """
       bench --run           measure without a screen; needs --model, takes --build
 
     --model ID --build NAME   as on the site
+    --all                     with --run: everything that fits and nobody has measured
+    --pr                      with --run: send all results in one pull request at the end, with gh
     --device ID --count N     if this computer is not recognised
     --engine NAME             llama.cpp (fetched if missing), Strata, Kapitsa, mlx-serve
     --fetch                   use a fresh llama.cpp, not the installed one
@@ -28,7 +30,7 @@ priv fn option(args: [str], name: str) -> Option<str> {
 }
 
 /// What the screen asks the background for.
-pub enum Task { Measure { order: Order }, Pull { result: Result, day: str, system: str } }
+pub enum Task { Measure { order: Order }, Pull { list: Vec<Entry> } }
 
 /// Reads the catalogue and looks at the computer.
 priv fn prepare(args: [str]) -> State needs { std.sys.Process, std.sys.Fs, std.sys.Env, std.sys.Clock } fails { Trouble } {
@@ -59,10 +61,10 @@ priv fn prepare(args: [str]) -> State needs { std.sys.Process, std.sys.Fs, std.s
     }
     let room_on_disk = free(if std.sys.Fs.exists(m.cache) ?? false { m.cache.clone() } else { m.home.clone() })
     let s = State {
-        page: if found.len() == 1 { .Pick } else { .Devices }, machine: m, catalog: c,
+        page: if found.len() == 1 { .Pick } else { .Devices }, machine: m.clone(), catalog: c,
         devices: found.clone(), device: if found.len() == 1 { .Some(found[0].clone()) } else { .None }, count,
         engines: list, engine, free: room_on_disk, query: "", list: [], at: 0, picked: [],
-        lines: [], now: 0, step: "", done: 0.0, all: 0.0, finished: false, results: [], sending: 0, note: "", links: [], day: day(), quick: given(args, "--quick"),
+        lines: [], now: 0, step: "", done: 0.0, all: 0.0, finished: false, results: kept(m.cache), sending: 0, note: "", links: [], day: day(), quick: given(args, "--quick"),
     }
     refresh(mut s)
     s
@@ -70,7 +72,7 @@ priv fn prepare(args: [str]) -> State needs { std.sys.Process, std.sys.Fs, std.s
 
 priv fn order(s: State, move list: Vec<Choice>, move device: Device) -> Order {
     let (engine, program) = s.engines[s.engine].clone()
-    Order { choices: list, engine, program, device, count: s.count, quick: s.quick }
+    Order { choices: list, engine, program, device, count: s.count, quick: s.quick, day: s.day.clone() }
 }
 
 /// Without a screen.
@@ -84,26 +86,43 @@ priv fn plain_run(s: State, args: [str]) -> u8 needs { std.sys.Stdio, std.sys.Pr
         for c in list { print("${c.model}  ${c.build}  ${tenth(c.file_gb)} GB  ${if c.known is .Some(k) { "measured ${tenth(k)} tok/s" } else { "not measured" }}") }
         return 0
     }
-    if option(args, "--model").is_none() { print("Name a model with --model. --list shows them."); return 1 }
-    if list.len() == 0 { print("That doesn't fit, or isn't there. --list shows what does."); return 1 }
+    let all = given(args, "--all")
+    if option(args, "--model").is_none() && !all { print("Name a model with --model, or take all unmeasured ones with --all. --list shows them."); return 1 }
+    if all {
+        let left = [key_of(c) for c in open_ones(s)]
+        list = [c.clone() for c in list if left.contains(key_of(c))]
+        if list.len() == 0 { print("Nothing left to measure.") } else { print("${list.len()} models, ${gb(weight(list))} to download, one at a time") }
+    }
+    if list.len() == 0 && !all { print("That doesn't fit, or isn't there. --list shows what does."); return 1 }
     let stop = std.sync.Atomic<bool>.new(false)
     let bad = std.sync.Atomic<bool>.new(false)
     let tenths = std.sync.Atomic<u64>.new(0)
-    work(order(s, [list[0].clone()], device.clone()), s.machine, stop, { msg => match msg {
+    let count = std.sync.Atomic<u64>.new(0)
+    let chosen: Vec<Choice> = if all { list.clone() } else { [list[0].clone()] }
+    if chosen.len() > 0 { work(order(s, chosen.clone(), device.clone()), s.machine, stop, { msg => match msg {
         .Step { text } => print(text),
         .Loaded { done, all } => {
             let n = (done / all * 10.0).to_u64()
             if n != tenths.load(.Acquire) { tenths.store(n, .Release); print("${gb(done)} of ${gb(all)}") }
         }
         .Measured { run, sample } => print("$run: ${tenth(sample.out)} tok/s output, ${tenth(sample.prompt)} tok/s prompt"),
-        .Finished { result } => {
-            let t = as_toml(result, s.day, system_of(s.machine))
-            print("\n${path_of(result, s.day)}\n\n$t")
-            if !s.quick { print("To send it, open this link; the form is filled in:\n${issue(result, t)}") }
+        .Begin => {
+            let i = count.fetch_add(1, .AcqRel)
+            print("\n${i + 1} of ${chosen.len()}: ${chosen[i].name} ${chosen[i].build}")
+        }
+        .Finished { entry } => {
+            print("\n${entry.path}\n\n${entry.text}")
+            if !s.quick && !all && !given(args, "--pr") { print("To send it, open this link; the form is filled in:\n${issue(entry)}") }
         }
         .Failed { why } | .Broken { why } => { print(why); bad.store(true, .Release) }
         _ => {}
-    } })
+    } }) }
+    if s.quick { return if bad.load(.Acquire) { 1 } else { 0 } }
+    let list = kept(s.machine.cache)
+    if given(args, "--pr") && list.len() > 0 {
+        try { print(pull(list, s.machine.cache)?) } catch { Trouble { why } => { print("$why\nThe ${list.len()} results are kept."); return 1 } }
+        for e in list { drop_kept(s.machine.cache, e) }
+    } else if list.len() > 0 { print("${list.len()} results are kept until they are sent: start the program without --run, or with --pr.") }
     if bad.load(.Acquire) { 1 } else { 0 }
 }
 
@@ -113,8 +132,9 @@ priv fn helper(tasks: std.sync.Channel<Task>, inbox: std.sync.Channel<Msg>, wake
         let t = try { tasks.recv()? } catch { std.sync.ChannelClosed { .. } => return }
         match t {
             .Measure { order } => work(order, m, stop, { msg => say(inbox, waker, msg.clone()) }),
-            .Pull { result, day, system } => {
-                let url = try { pull(result, day, system)? } catch { Trouble { why } => { say(inbox, waker, .Unsent { why }); continue } }
+            .Pull { list } => {
+                let url = try { pull(list, m.cache)? } catch { Trouble { why } => { say(inbox, waker, .Unsent { why }); continue } }
+                for e in list { drop_kept(m.cache, e) }
                 say(inbox, waker, .Sent { url })
             }
         }
@@ -134,14 +154,14 @@ priv fn act(mut s: State, d: Do, tasks: std.sync.Channel<Task>) -> tui.Action ne
         .Save => {
             let names: Vec<str> = []
             for r in s.results {
-                let name = std.path.file_name(path_of(r, s.day)) ?? "speed.toml"
-                if try { std.sys.write_text(name, as_toml(r, s.day, system_of(s.machine)))?; true } catch { std.sys.IoError { .. } => false } { names.push(name) }
+                let name = std.path.file_name(r.path) ?? "speed.toml"
+                if try { std.sys.write_text(name, r.text)?; true } catch { std.sys.IoError { .. } => false } { names.push(name) }
             }
             s.note = if names.len() == 0 { "Can't write here" } else { "Saved here: ${std.text.join(names, ", ")}" }
             .Redraw
         }
         .Issue { at } => {
-            let url = issue(s.results[at], as_toml(s.results[at], s.day, system_of(s.machine)))
+            let url = issue(s.results[at])
             let program = if s.machine.system == .Mac { "open" } else { "xdg-open" }
             // Over SSH there is no browser; the link is printed at the end too.
             if which(program) is .Some(p) { let _ = ask(p, [url.clone()]) }
@@ -149,9 +169,16 @@ priv fn act(mut s: State, d: Do, tasks: std.sync.Channel<Task>) -> tui.Action ne
             s.note = "The form opens in the browser, filled in. If not: the link is printed when you quit."
             .Redraw
         }
-        .Pull { at } => {
+        .Forget { at } => {
+            drop_kept(s.machine.cache, s.results[at])
+            s.results = [s.results[i].clone() for i in 0..s.results.len() if i != at]
+            s.sending = 0
+            if s.results.len() == 0 { s.page = if s.lines.len() > 0 { .Run } else { .Pick } }
+            .Redraw
+        }
+        .Pull => {
             s.note = "Opening the pull request"
-            let _ = tasks.try_send(.Pull { result: s.results[at].clone(), day: s.day.clone(), system: system_of(s.machine) })
+            let _ = tasks.try_send(.Pull { list: s.results.clone() })
             .Redraw
         }
     }
@@ -193,7 +220,8 @@ pub fn main() -> u8 {
             std.tasks.Task.join_ok(move t)
         }
         if status != 0 { print("There is no terminal to draw on. bench --help shows how to run without a screen."); return 1 }
-        for r in state.results { print("${title(r)}: ${tenth(median([x.out for x in r.samples]))} tok/s output, ${median([x.prompt for x in r.samples]).to_u64()} tok/s prompt") }
+        for l in state.lines { if l.ok { print("${l.choice.name} ${l.choice.build}: ${tenth(median([x.out for x in l.samples]))} tok/s output, ${median([x.prompt for x in l.samples]).to_u64()} tok/s prompt") } }
+        if state.results.len() > 0 && !state.quick { print("${state.results.len()} not sent yet. They are kept for the next start.") }
         for l in state.links { print("\n$l") }
         0
     }

@@ -152,7 +152,7 @@ test "search, pick, measure, results" {
     assert std.text.contains(seen(s), "3.5 GB of 7.0 GB")
     for x in [50.0f64, 60.0, 55.0] { hear(mut s, .Measured { run: 1, sample: sample(x) }) }
     assert std.text.contains(seen(s), "55.0") && std.text.contains(seen(s), "3/5")
-    hear(mut s, .Finished { result: Result { choice: s.lines[0].choice.clone(), engine: "llama.cpp", version: "b1", device: devices()[0].clone(), count: 1, samples: [sample(50.0), sample(60.0), sample(55.0)] } })
+    hear(mut s, .Finished { entry: entry(Result { choice: s.lines[0].choice.clone(), engine: "llama.cpp", version: "b1", device: devices()[0].clone(), count: 1, samples: [sample(50.0), sample(60.0), sample(55.0)] }, "2026-12-28", "Linux x86_64") })
     hear(mut s, .Idle)
     let _ = press(mut s, key(terminal.KEY_ENTER))
     let text = seen(s)
@@ -188,10 +188,48 @@ test "one model that fails doesn't end the others" {
     assert s.now == 1 && std.text.contains(seen(s), "The download broke off")
 }
 
-test "the file is TOML and the form's address holds all of it" {
+priv fn result(c: Choice) -> Entry {
+    entry(Result { choice: c.clone(), engine: "llama.cpp", version: "b1 \"x\"", device: devices()[0].clone(), count: 1, samples: [sample(50.0)] }, "2026-12-28", "Linux x86_64")
+}
+
+test "a whole night: all unmeasured ones, one pull request" {
     let s = state(true)
-    let r = Result { choice: s.list[0].clone(), engine: "llama.cpp", version: "b1 \"x\"", device: devices()[0].clone(), count: 1, samples: [sample(50.0)] }
-    let t = as_toml(r, "2026-12-28", "Linux x86_64")
+    let first = s.list[0].clone()
+    s.results.push(result(first))
+    let _ = press(mut s, key('a'))
+    assert s.picked.len() == 1 && s.picked[0] == key_of(s.list[1])
+    let _ = press(mut s, key('a'))
+    assert s.picked.len() == 0
+    let _ = press(mut s, key('a'))
+    assert press(mut s, key(terminal.KEY_ENTER)) is .Start
+    hear(mut s, .Begin)
+    let second = s.lines[0].choice.clone()
+    hear(mut s, .Finished { entry: result(second) })
+    hear(mut s, .Idle)
+    let _ = press(mut s, key(terminal.KEY_ENTER))
+    assert std.text.contains(seen(s), "one pull request with all 2") && press(mut s, key('p')) is .Pull
+    hear(mut s, .Sent { url: "https://github.com/x" })
+    assert s.results.len() == 0 && s.page == .Run
+}
+
+test "forty models on a small screen: the current one is visible" {
+    let s = state(true)
+    for i in 0..40 {
+        let c = s.list[0].clone()
+        c.name = "Model $i!"
+        s.lines.push(Line { choice: c, samples: [], state: "", ok: false, over: i < 30 })
+    }
+    s.page = .Run
+    s.now = 30
+    let app = tui.TestApp.new<Msg>(80, 24)
+    app.draw { mut v => draw(s, mut v) }
+    assert std.text.contains(app.text(), "Model 30!") && std.text.contains(app.text(), "30 of 40 done, 30 failed") && std.text.contains(app.text(), "stop and clean up")
+}
+
+test "what a file says, and the form's address holds all of it" {
+    let e = result(state(true).list[0])
+    assert field(e.text, "model") == "gemma-4-12b" || field(e.text, "model") == "lfm3"
+    assert field(e.text, "id") == "rtx-4090" && std.text.contains(title(e), " on 1 x rtx-4090")
     assert encoded("a b&c=\"é\"\n") == "a%20b%26c%3D%22%C3%A9%22%0A"
-    assert std.text.starts_with(issue(r, t), "https://github.com/sveitser/slopindex/issues/new?template=speed.yml&title=Speed%3A%20")
+    assert std.text.starts_with(issue(e), "https://github.com/sveitser/slopindex/issues/new?template=speed.yml&title=Speed%3A%20")
 }
