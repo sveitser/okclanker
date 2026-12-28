@@ -1,14 +1,17 @@
 # How speeds are estimated where nobody has measured. docs/speed.md explains the formula and the tests.
 source = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks"
 
+# low and high are the ends of the error bar, as multiples of the estimate: 80% of the errors on models
+# the formula had not seen fall between them.
+
 [[output]]
 backend = "cuda"
 moe = true
 efficiency = 0.87
 layer_ms = 0.04
 token_ms = 1
-low = 0.59
-high = 1.22
+low = 0.39
+high = 1.3
 
 [[output]]
 backend = "metal"
@@ -16,8 +19,8 @@ moe = true
 efficiency = 0.87
 layer_ms = 0.2
 token_ms = 1
-low = 0.72
-high = 1.24
+low = 0.67
+high = 1.34
 
 [[output]]
 backend = "rocm"
@@ -25,195 +28,96 @@ moe = false
 efficiency = 0.75
 layer_ms = 0
 token_ms = 1
-low = 0.65
-high = 1.2
+low = 0.74
+high = 1.5
 
 [[prompt]]
 generation = "M1"
-low = 89.2
-high = 112
+k = 99.4
+low = 0.8
+high = 1.16
 
 [[prompt]]
 generation = "M2"
-low = 90
-high = 124
+k = 110.7
+low = 0.8
+high = 1.16
 
 [[prompt]]
 generation = "M3"
-low = 104
-high = 128
+k = 120.5
+low = 0.8
+high = 1.16
 
 [[prompt]]
 generation = "M4"
-low = 127
-high = 153
+k = 139.9
+low = 0.8
+high = 1.16
 
 [[prompt]]
 generation = "RTX 30"
-low = 2.73
-high = 4.12
+k = 3.32
+low = 0.71
+high = 1.61
 
 [[prompt]]
 generation = "RTX 40"
-low = 3.46
-high = 5.89
+k = 4.46
+low = 0.71
+high = 1.61
 
 [[prompt]]
 generation = "RTX 50"
-low = 2.67
-high = 5.72
+k = 4.45
+low = 0.71
+high = 1.61
 
-[[prompt]]
-generation = "RX 6000"
-low = 1.89
-high = 3.39
-
-[[prompt]]
-generation = "RX 7000"
-low = 2.77
-high = 3.87
-
-[[prompt]]
-generation = "RX 9000"
-low = 5.38
-high = 8.31
-
-# Leave-one-out tests. Constants and range are fitted again without the measurement, device or model,
-# which is then predicted. inside_pct: share of measurements inside the range.
-# median_error_pct: how far the middle of the range is off, for the median measurement.
+# Leave-one-out tests: what was left out is predicted by a formula fitted on the rest.
+# error_*_pct: how far the estimate is off for the median measurement.
+# inside_pct: measurements inside the error bar when neither formula nor bar had seen the model.
 
 [[test]]
 speed = "output"
 backend = "cuda"
-left_out = "measurement"
 measurements = 103
+error_measurement_pct = 19
+error_device_pct = 19
+error_model_pct = 27
+inside_pct = 70
+
+[[test]]
+speed = "output"
+backend = "metal"
+measurements = 130
+error_measurement_pct = 15
+error_device_pct = 15
+error_model_pct = 24
+inside_pct = 67
+
+[[test]]
+speed = "output"
+backend = "rocm"
+measurements = 19
+error_measurement_pct = 13
+error_device_pct = 13
+error_model_pct = 25
 inside_pct = 79
-median_error_pct = 19
-
-[[test]]
-speed = "output"
-backend = "cuda"
-left_out = "device"
-measurements = 103
-inside_pct = 80
-median_error_pct = 19
-
-[[test]]
-speed = "output"
-backend = "cuda"
-left_out = "model"
-measurements = 103
-inside_pct = 62
-median_error_pct = 22
-
-[[test]]
-speed = "output"
-backend = "metal"
-left_out = "measurement"
-measurements = 130
-inside_pct = 78
-median_error_pct = 16
-
-[[test]]
-speed = "output"
-backend = "metal"
-left_out = "device"
-measurements = 130
-inside_pct = 76
-median_error_pct = 17
-
-[[test]]
-speed = "output"
-backend = "metal"
-left_out = "model"
-measurements = 130
-inside_pct = 56
-median_error_pct = 22
-
-[[test]]
-speed = "output"
-backend = "rocm"
-left_out = "measurement"
-measurements = 19
-inside_pct = 79
-median_error_pct = 17
-
-[[test]]
-speed = "output"
-backend = "rocm"
-left_out = "device"
-measurements = 19
-inside_pct = 63
-median_error_pct = 17
-
-[[test]]
-speed = "output"
-backend = "rocm"
-left_out = "model"
-measurements = 19
-inside_pct = 21
-median_error_pct = 33
 
 [[test]]
 speed = "prompt"
 backend = "cuda"
-left_out = "measurement"
 measurements = 99
-inside_pct = 78
-median_error_pct = 17
-
-[[test]]
-speed = "prompt"
-backend = "cuda"
-left_out = "device"
-measurements = 99
-inside_pct = 76
-median_error_pct = 20
-
-[[test]]
-speed = "prompt"
-backend = "cuda"
-left_out = "model"
-measurements = 99
-inside_pct = 39
-median_error_pct = 24
+error_measurement_pct = 18
+error_device_pct = 18
+error_model_pct = 27
+inside_pct = 36
 
 [[test]]
 speed = "prompt"
 backend = "metal"
-left_out = "measurement"
 measurements = 89
-inside_pct = 75
-median_error_pct = 8
-
-[[test]]
-speed = "prompt"
-backend = "metal"
-left_out = "device"
-measurements = 89
-inside_pct = 76
-median_error_pct = 8
-
-[[test]]
-speed = "prompt"
-backend = "metal"
-left_out = "model"
-measurements = 89
-inside_pct = 51
-median_error_pct = 11
-
-[[test]]
-speed = "prompt"
-backend = "rocm"
-left_out = "measurement"
-measurements = 28
-inside_pct = 71
-median_error_pct = 13
-
-[[test]]
-speed = "prompt"
-backend = "rocm"
-left_out = "device"
-measurements = 24
-inside_pct = 71
-median_error_pct = 12
+error_measurement_pct = 7
+error_device_pct = 8
+error_model_pct = 10
+inside_pct = 81

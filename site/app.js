@@ -33,6 +33,7 @@ const fits=(m,b,t)=>{
  if(n<=t.gb)return{t,n};
  return!t.uni&&b.engine=='llama.cpp'&&b.experts_gb&&b.experts_gb<=+S.ram&&n-b.experts_gb<=t.gb?{t,n:n-b.experts_gb,ram:b.experts_gb}:null};
 // Nobody measured it: a range from memory bandwidth, or from GPU cores for the prompt. docs/speed.md has the formula and its error.
+const T=D.speed.test;
 // newest date any value was read
 const ASOF=JSON.stringify(D).match(/"checked":"\d{4}-\d\d-\d\d/g).sort().at(-1).slice(-10);
 // offers added by hand come after the daily ones in the file
@@ -43,10 +44,12 @@ const guess=(m,b,f)=>{
  const o=D.speed.output.find(o=>o.backend==d.backend&&(o.moe||z.active_b>=z.params_b)),p=z.prompt_estimate&&D.speed.prompt.find(p=>p.generation==d.generation);
  if(!o)return null;
  const t=1000/(b.file_gb*z.active_b/z.params_b/(d.bandwidth_gb_s*o.efficiency)*1000+z.layers*o.layer_ms+o.token_ms);
- return{out:[t*o.low,t*o.high],prompt:p&&[d.gpu_cores*p.low/z.active_b,(d.gpu_cores_max||d.gpu_cores)*p.high/z.active_b]}};
+ // [low end of the error bar, high end, estimate]; some Macs come with more than one GPU size
+ const c=d.gpu_cores,C=d.gpu_cores_max||c,s=p&&p.k/z.active_b;
+ return{out:[t*o.low,t*o.high,t],prompt:p&&[c*s*p.low,C*s*p.high,Math.sqrt(c*C)*s]}};
 const licOk=m=>S.lic=='any'||(S.lic=='open'?m.tier!='closed':m.tier=='free');
 const money=n=>'$'+(n>=.1?n.toFixed(2):n.toFixed(3)),eci=m=>m.eci?m.eci.value:0;
-// measured, or the low end of the estimate if those are switched on
+// measured, or the low end of the error bar if those are switched on
 const top=(x,k='decode_tok_s')=>Math.max(0,...x.runs.map(r=>r.speed[k]||0))||(S.est&&x.est?.[k=='decode_tok_s'?'out':'prompt']?.[0])||0;
 function rows(){
  const r=[];
@@ -99,11 +102,14 @@ const build=x=>{const r=x.runs[0];return x.b?`${link(x.b.url,esc(x.b.name))}<sma
 const mem=x=>x.fit.length?x.fit.map(f=>`<span class="num">${link(x.b.source||x.b.url,f.n.toFixed(1))} of ${f.t.gb} GB</span>${f.file?'<small>file only, context extra</small>':''}${f.ram?`<small>and ${link(x.b.source,f.ram.toFixed(1))} GB RAM</small>`:''}${S.rig.length>1||pooled()?`<small>${esc(f.t.name)}</small>`:''}${bar(f.n,0,f.t.gb)}`).join(''):'–';
 const on=r=>r.device.map(d=>`${d.count}× ${DEV[d.id].name}`).join(' + ');
 const sig=n=>{const k=10**Math.max(0,Math.floor(Math.log10(n))-1);return (Math.round(n/k)*k).toLocaleString('en')};
-const rough=r=>r?`<span class="num est">${sig(r[0])}–${sig(r[1])}</span><small>${link(HOW,'estimate')}</small>`:'–';
-const tps=x=>x.runs.length?x.runs.map(r=>{const t=r.speed.decode_tok_s;return `<span class="num">${link(r.source.url,t>=100?t.toFixed(0):+t.toFixed(1))}</span>${units()>1?`<small>${esc(on(r))}</small>`:''}`}).join('<br>'):rough(x.est?.out);
+// error bars share one log scale per column, so rows compare
+const SPAN={out:[2,1000],prompt:[15,25000]},spot=(n,k)=>{const[a,b]=SPAN[k];return(100*Math.min(1,Math.max(0,Math.log(n/a)/Math.log(b/a)))).toFixed(1)+'%'};
+const rough=(r,k)=>r?`<span class="num est">${link(HOW,'≈ '+sig(r[2]))}</span><small>${sig(r[0])} to ${sig(r[1])}</small><span class="eb" aria-hidden="true" style="--a:${spot(r[0],k)};--z:${spot(r[1],k)};--p:${spot(r[2],k)}"></span>`:'–';
+const dot=(n,k)=>`<span class="eb m" aria-hidden="true" style="--p:${spot(n,k)}"></span>`;
+const tps=x=>x.runs.length?x.runs.map(r=>{const t=r.speed.decode_tok_s;return `<span class="num">${link(r.source.url,t>=100?t.toFixed(0):+t.toFixed(1))}</span>${units()>1?`<small>${esc(on(r))}</small>`:''}${dot(t,'out')}`}).join(''):rough(x.est?.out,'out');
 // time to read a prompt that fills the chosen context, at the measured speed; most runs used a 4k prompt and longer ones are slower
 const wait=n=>n<9.5?n.toFixed(1)+' s':n<90?n.toFixed(0)+' s':(n/60).toFixed(0)+' min';
-const pre=x=>{const R=x.runs.filter(r=>r.speed.prefill_tok_s);return R.length?R.map(r=>{const p=r.speed.prefill_tok_s;return `<span class="num">${link(r.source.url,p.toLocaleString('en'))}</span><small>${CTX[S.ctx].split(' ')[0]}: ${wait(S.ctx/p)} or more</small>`}).join(''):rough(x.est?.prompt)};
+const pre=x=>{const R=x.runs.filter(r=>r.speed.prefill_tok_s);return R.length?R.map(r=>{const p=r.speed.prefill_tok_s;return `<span class="num">${link(r.source.url,p.toLocaleString('en'))}</span><small>${CTX[S.ctx].split(' ')[0]}: ${wait(S.ctx/p)} or more</small>${dot(p,'prompt')}`}).join(''):rough(x.est?.prompt,'prompt')};
 function draw(){
  const R=rows(),keep=find.trim()&&new Set(search(find,[...new Set(R.map(x=>x.m))],m=>[m.name,[m.org,m.id,m.licence,...(m.framework||[]).map(f=>f.name)].join(' ')])),V=keep?R.filter(x=>keep.has(x.m)):R;let h,b;
  if(S.route=='own'){
@@ -118,17 +124,18 @@ function draw(){
  // own hardware: one row per model, its other builds on request
  const group=L=>{const G=[];for(const x of L){const g=S.route=='own'&&G.find(g=>g[0].m==x.m);g?g.push(x):G.push([x])}return G},G=group(V);
  const N=all?G.length:12,tr=(x,c)=>`<tr${c?' class="sub2"':''}>${b(x).map((v,i)=>`<td>${c&&!i?`<b>${esc(x.m.name)}</b>`:v}</td>`).join('')}</tr>`;
- $('out').innerHTML=V.length?`<table class="stack"><thead><tr>${h.map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>${G.slice(0,N).map(g=>{const id=g[0].m.id,on=open.has(id),n=g.length-1,h=tr(g[0]);return (n?h.replace('<!--more-->',`<button type="button" class="ln" data-o="${id}" aria-expanded="${on}">${on?'Hide':n+' more'} build${n>1||on?'s':''}</button>`):h)+(on?g.slice(1).map(x=>tr(x,1)).join(''):'')}).join('')}</tbody></table>${G.length>N?`<button type="button" class="cp more" id="more">Show all ${G.length}</button>`:''}`:`<p class="none">0 results</p>`;
+ $('out').innerHTML=V.length?`<table class="stack"><thead><tr>${h.map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>${G.slice(0,N).map(g=>{const id=g[0].m.id,on=open.has(id),n=g.length-1,h=tr(g[0]);return (n?h.replace('<!--more-->',`<button type="button" class="ln" data-o="${id}" aria-expanded="${on}">${on?'Hide':n+' more'} build${n>1||on?'s':''}</button>`):h)+(on?g.slice(1).map(x=>tr(x,1)).join(''):'')}).join('')}</tbody></table>${S.route=='own'&&V.some(x=>x.est)?`<p class="small add">● measured &nbsp; ○ <a href="#tests">estimate</a>, error bar meant to hold 80% of measurements; on unseen models it held ${Math.min(...T.map(t=>t.inside_pct))} to ${Math.max(...T.map(t=>t.inside_pct))}%. Log scale.</p>`:''}${G.length>N?`<button type="button" class="cp more" id="more">Show all ${G.length}</button>`:''}`:`<p class="none">0 results</p>`;
  if(V.length)label('#out');
  const one=S.rig.length==1&&S.rig[0][1]==1,u=S.route=='own'?`/for/${one?S.rig[0][0]:S.rig.map(r=>r[1]+'x-'+r[0]).join('+')}.md`:S.route=='tee'?'/for/confidential.md':S.lic=='any'?'/for/any-api.md':`/for/any-api-${S.lic}.md`;
  $('mdurl').textContent=u;
- $('md').textContent=`# ${S.route=='own'?rigName():S.route=='tee'?'Confidential hosts':'Any API'}\n\nfilters: licence=${S.lic}${S.route=='own'?` context=${S.ctx} system_ram_gb=${S.ram} min_tok_s=${S.tps} engine=${S.fw}${units()>1?` memory=${S.pool?'pooled':'separate'}`:''}`:''}\nchecked: ${ASOF}\n\n`+group(R).map(g=>g[0]).slice(0,5).map((x,i)=>`${i+1}. ${x.m.id}\n   about: ${x.m.url}\n`+(S.route=='own'?`   build: ${x.b?x.b.url:x.runs[0].url}\n`+(x.fit[0]?`   ${x.fit[0].file?'file_gb':'memory_gb'}: ${x.fit[0].n.toFixed(1)}\n${x.fit[0].ram?`   system_ram_gb: ${x.fit[0].ram}\n`:''}`:'')+x.runs.map(r=>`   output_tok_s: ${r.speed.decode_tok_s}${r.speed.prefill_tok_s?`, prompt_tok_s: ${r.speed.prefill_tok_s}`:''} on ${r.device.map(d=>d.count+'x '+d.id).join(' + ')}, ${r.engine} (${r.source.url})\n`).join('')+(x.est?`   output_tok_s_estimate: ${x.est.out.map(sig).join('-')} (${HOW})\n`:'')+(x.b?.score?`   agent_score: ${x.b.score} [${x.b.low}, ${x.b.high}] (${x.b.source})\n`:''):(x.m.eci?`   eci: ${x.m.eci.value} [${x.m.eci.low}, ${x.m.eci.high}] (${x.m.eci.source})\n`:'')+(o=>`   usd_per_mtok: ${o.in} in, ${o.cached_in?o.cached_in+' cached in, ':''}${o.out} out\n   host: ${o.host} (${o.source||x.m.api.source})\n`)((x.o||x.h)[0]))+`   licence: ${x.m.licence} (${x.m.licence_url})`).join('\n');
+ $('md').textContent=`# ${S.route=='own'?rigName():S.route=='tee'?'Confidential hosts':'Any API'}\n\nfilters: licence=${S.lic}${S.route=='own'?` context=${S.ctx} system_ram_gb=${S.ram} min_tok_s=${S.tps} engine=${S.fw}${units()>1?` memory=${S.pool?'pooled':'separate'}`:''}`:''}\nchecked: ${ASOF}\n\n`+group(R).map(g=>g[0]).slice(0,5).map((x,i)=>`${i+1}. ${x.m.id}\n   about: ${x.m.url}\n`+(S.route=='own'?`   build: ${x.b?x.b.url:x.runs[0].url}\n`+(x.fit[0]?`   ${x.fit[0].file?'file_gb':'memory_gb'}: ${x.fit[0].n.toFixed(1)}\n${x.fit[0].ram?`   system_ram_gb: ${x.fit[0].ram}\n`:''}`:'')+x.runs.map(r=>`   output_tok_s: ${r.speed.decode_tok_s}${r.speed.prefill_tok_s?`, prompt_tok_s: ${r.speed.prefill_tok_s}`:''} on ${r.device.map(d=>d.count+'x '+d.id).join(' + ')}, ${r.engine} (${r.source.url})\n`).join('')+(x.est?`   output_tok_s_estimate: ${sig(x.est.out[2])} [${sig(x.est.out[0])}, ${sig(x.est.out[1])}] (${HOW})\n`:'')+(x.b?.score?`   agent_score: ${x.b.score} [${x.b.low}, ${x.b.high}] (${x.b.source})\n`:''):(x.m.eci?`   eci: ${x.m.eci.value} [${x.m.eci.low}, ${x.m.eci.high}] (${x.m.eci.source})\n`:'')+(o=>`   usd_per_mtok: ${o.in} in, ${o.cached_in?o.cached_in+' cached in, ':''}${o.out} out\n   host: ${o.host} (${o.source||x.m.api.source})\n`)((x.o||x.h)[0]))+`   licence: ${x.m.licence} (${x.m.licence_url})`).join('\n');
  scale();try{localStorage.slopindex2=JSON.stringify(S)}catch{}}
 const HW={amd_sev_snp:'AMD SEV-SNP',intel_tdx:'Intel TDX',nvidia_cc:'NVIDIA CC',aws_nitro_enclave:'AWS Nitro'},O=['verified','incomplete','unreachable','failed'];
 $('prov').innerHTML=[...D.hosts].sort((a,b)=>O.indexOf(a.attestation)-O.indexOf(b.attestation)||b.models-a.models).map(p=>`<tr><td><b>${link(p.url,esc(p.name))}</b>${p.place?`<small>${esc(p.place)}</small>`:''}</td><td>${st(p)}</td><td>${esc(p.trust_tier)}</td><td>${p.hardware.map(t=>HW[t]||esc(t)).join(', ')}</td><td class="num">${link(p.source,p.models)}</td></tr>`).join('');label('#enclaves');
 $('asof').textContent=ASOF;
-const T=D.speed.test,cell=t=>t?`<span class="num">${t.inside_pct}%</span> <small class="same">in range</small><small>middle off by ${t.median_error_pct}%, ${t.measurements} measurements</small>`:'–';
-$('loo').innerHTML=[['output','Output'],['prompt','Prompt']].flatMap(([s,n])=>[['cuda','NVIDIA'],['metal','Apple'],['rocm','AMD']].map(([k,v])=>`<tr><td><b>${n}, ${v}</b></td>${['measurement','device','model'].map(l=>`<td>${cell(T.find(t=>t.speed==s&&t.backend==k&&t.left_out==l))}</td>`).join('')}</tr>`)).join('');label('#tests');
+const V={cuda:'NVIDIA',metal:'Apple',rocm:'AMD'};
+$('loo').innerHTML=T.map(t=>{const o=D.speed[t.speed].find(o=>t.speed=='output'?o.backend==t.backend:o.generation.startsWith('M')==(t.backend=='metal')),n=v=>`<span class="num">${v}</span>`;
+ return`<tr><td><b>${t.speed=='output'?'Output':'Prompt'}, ${V[t.backend]}</b></td>${[t.measurements,...['measurement','device','model'].map(k=>'±'+t[`error_${k}_pct`]+'%'),`×${o.low} to ×${o.high}`,t.inside_pct+'%'].map(v=>`<td>${n(v)}</td>`).join('')}</tr>`}).join('');label('#tests');
 // device picker: a text box with a list under it
 const box=i=>document.querySelector(`[data-d="${i}"]`);
 function list(input,q){

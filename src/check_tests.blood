@@ -50,6 +50,11 @@ test "an estimate needs its error range" {
     assert messages(check_speed(doc("speed.toml", text)?)) == ["output.high must be a number"]
 }
 
+test "a prompt estimate needs its constant" {
+    let text = "source = \"https://d.example\"\n[[prompt]]\ngeneration = \"M1\"\nlow = 0.8\nhigh = 1.2\n"
+    assert messages(check_speed(doc("speed.toml", text)?)) == ["prompt.k must be a number"]
+}
+
 test "data cannot close its script element" {
     assert script_safe("\"</script>\"") == "\"<\\/script>\""
 }

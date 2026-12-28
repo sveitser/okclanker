@@ -61,3 +61,8 @@ footer p{max-width:90ch;margin-top:8px}
 .opts>label.f{flex-basis:45%;max-width:none}header{column-gap:18px}header h1{flex-basis:100%}.seg .unit{grid-template-columns:68px minmax(0,1fr) auto}.unit .cp{grid-column:2;justify-self:start}
 .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:var(--rule) solid var(--line)}.stack td{display:flow-root;border:0;padding:4px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-size:var(--text-s)}.stack td:first-child{padding-inline-start:0;font-size:17px}.stack td:first-child::before{content:none}}
 .add{margin:14px 0}
+/* error bar: a line from --a to --z with end caps, and the estimate at --p; .m is a measured value */
+.eb{display:block;position:relative;height:9px;margin-top:7px;max-width:150px;color:var(--guess);background:linear-gradient(var(--track),var(--track)) center/100% 1px no-repeat}
+.eb::before{content:"";position:absolute;left:var(--a);right:calc(100% - var(--z));top:0;bottom:0;border:solid currentColor;border-width:0 1.5px;background:linear-gradient(currentColor,currentColor) center/100% 1.5px no-repeat}
+.eb::after{content:"";position:absolute;left:var(--p);top:50%;width:7px;height:7px;box-sizing:border-box;border-radius:50%;translate:-50% -50%;border:1.5px solid currentColor;background:var(--eb-hole,var(--panel))}
+.eb.m{color:var(--dot)}.eb.m::before{display:none}.eb.m::after{background:currentColor}

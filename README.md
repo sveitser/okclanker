@@ -1,5 +1,7 @@
 # slopindex
 
+**https://sveitser.github.io/slopindex/**
+
 Which model to use, and what it runs on. Every value links to its source.
 
 - `data/`: one TOML file per model and per measured speed
