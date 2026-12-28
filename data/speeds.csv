@@ -31,6 +31,7 @@ inkling-2-mini,NVFP4,thinkingmachines/Inkling-2-Mini,vLLM,rtx-3090,4,true,15,446
 inkling-2-mini,NVFP4,thinkingmachines/Inkling-2-Mini,vLLM,rtx-3090,6,true,2,342.0,342.0,362.7,,cmxjfhbwh009oqs016ac4j3ru,,2026-12-11
 inkling-2-mini,UD-Q4_K_XL,unsloth/Inkling-2-Mini-GGUF,llama.cpp,rtx-4090,1,true,8,240.0,200.8,268.6,,cmx7uyvk4001imf01keprzme1,,2026-12-03
 inkling-2-mini,NVFP4,thinkingmachines/Inkling-2-Mini,vLLM,rtx-5060-ti-16gb,2,true,4,217.2,204.7,257.7,,cmxp3c064003umw011nmchsep,,2026-12-15
+inkling-2-mini,SQv2-20,thinkingmachines/Inkling-2-Mini,Strata,rtx-5060-ti-16gb,2,true,2,80.1,80.1,90.3,,cmx0o4cro00dkmz01t3p3fie6,,2026-11-28
 inkling-2-mini,GSQ-RCO Q2_K_XL,ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF,llama.cpp,rtx-5070,1,false,1,107.8,107.8,107.8,,cmxcbo0zu00nbqm01wxj0k75s,,2026-12-06
 inkling-2-mini,NVFP4,thinkingmachines/Inkling-2-Mini,vLLM,rtx-5090,1,true,10,498.0,441.0,578.9,,cmxu3rpkq000ho901287qho1r,,2026-12-19
 inkling-2-mini,NVFP4,thinkingmachines/Inkling-2-Mini,SGLang,rtx-5090,2,true,2,414.2,414.2,440.5,,cmwquztez08bkmi01tkocdvkm,,2026-11-21
@@ -111,6 +112,7 @@ qwen3.5-9b,Q8_0,unsloth/Qwen3.5-9B-GGUF,llama.cpp,rtx-a6000,1,false,2,70.2,70.2,
 qwen3.8-flash-next,INT4_W4A16,Intel/Qwen3.8-Flash-Next-W4A16-AutoRound,vLLM,arc-pro-b65,4,true,1,188.1,188.1,188.1,,cmvl5tqkr0051ng013v7yz7e0,,2026-10-23
 qwen3.8-flash-next,INT4_W4A16,devan-carlin/Qwen3.8-Flash-Next-W4A16,vLLM,arc-pro-b65,4,false,3,44.5,7.0,44.6,,cmvdrszqa005srf01xy6l4fty,,2026-10-18
 qwen3.8-flash-next,INT4_W4A16,devan-carlin/Qwen3.8-Flash-Next-W4A16,vLLM,arc-pro-b65,4,true,8,118.2,20.9,128.0,,cmvj14w5q03myrf01o84zwx81,,2026-10-22
+qwen3.8-flash-next,IQ3_S,ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF,Strata,rtx-pro-6000,1,true,2,413.4,413.4,414.6,,cmwh3ubp5025cmi01ftfoeso4,,2026-11-15
 qwen3.8-flash-next,NVFP4,nvidia/Qwen3.8-Flash-Next-NVFP4,SGLang,rtx-pro-6000,1,true,1,205.9,205.9,205.9,,cmx2jjzkw0004pb01eavj338z,,2026-11-30
 qwen3.8-flash-next,NVFP4,nvidia/Qwen3.8-Flash-Next-NVFP4,vLLM,rtx-pro-6000,2,false,1,127.8,127.8,127.8,,cmvxyr36707j9oa01kpbak3gb,,2026-11-01
 qwen3.8-flash-next,NVFP4,nvidia/Qwen3.8-Flash-Next-NVFP4,vLLM,rtx-pro-6000,2,true,5,258.4,132.7,325.4,,cmvxyr62w07jloa010uvbscnu,,2026-11-01
