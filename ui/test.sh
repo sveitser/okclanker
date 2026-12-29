@@ -14,7 +14,7 @@ rm -rf failed && mkdir failed
 (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null && { echo "Port $port is taken, set PORT to another."; exit 1; }
 python3 -m http.server "$port" --bind 127.0.0.1 --directory ../out >/dev/null 2>&1 &
 server=$!
-trap 'kill $server' EXIT
+trap 'kill $server; rm -rf "${wide:-}"' EXIT
 for _ in {1..50}; do (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null && break; sleep 0.1; done
 
 options=(--headless --no-screenshots --width 1280 --height 900)
@@ -39,7 +39,15 @@ light() { local kb=$(($(gzip -c "$1" | wc -c) / 1000)); [ "$kb" -le "$2" ] || { 
 light ../out/index.html 130; light ../out/compare/index.html 130; light ../out/devices/rtx-3090/index.html 80; light ../out/style.css 20
 for look in ../out/looks/*.css; do light "$look" 70; done
 
+# Text is in the font of the device, and some are wide: once more with one of those, where fontconfig has it.
+wide=$(mktemp -d)
+cat >"$wide/fonts.conf" <<'END'
+<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><include ignore_missing="yes">/etc/fonts/fonts.conf</include>
+<match target="pattern"><edit name="family" mode="prepend" binding="strong"><string>DejaVu Sans</string></edit></match></fontconfig>
+END
+FONTCONFIG_FILE=$wide/fonts.conf run wide 20 / found.ts & wide_run=$!
 run found 20 / found.ts || { grep -A12 'was violated' failed/found.log | head -40; tail -3 failed/found.log; exit 1; }
+wait $wide_run || { grep -A12 'was violated' failed/wide.log | head -40; exit 1; }
 
 declare -A from=([home]=/ [device]=/devices/rtx-3090/ [devices]=/devices/ [compare]=/compare/)
 pids=()

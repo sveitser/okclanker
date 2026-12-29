@@ -92,7 +92,7 @@ export const oneChart = never(d => {
 });
 /** Without a line, a dot or a message a chart says nothing. Whoever takes away all families may get that. */
 export const chartNotEmpty = never(d => !d.querySelector("#families input:checked") ? [] : all(d, ".plot").filter(c => !all(c, "a,.q,.pt,p").length).map(() => "empty chart"));
-export const noEmptyList = never(d => all(d, ".listbox,.rigbox").filter(l => l.querySelector("tr.r") && !all(l, "tr.r,.w").some(e => e.getBoundingClientRect().height > 4)).map(text));
+export const noEmptyList = never(d => all(d, ".listbox,.rigbox").filter(l => l.querySelector("tr.r") && !all(l, "tr.r,.w").some(e => e.getBoundingClientRect().height > 4)).filter(l => !/matches/.test(getComputedStyle(l.querySelector("table")!, "::after").content)).map(text));
 
 /** The theme that was picked is still there after loading the page again. */
 export const themeStays = never((d, w) => {

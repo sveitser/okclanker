@@ -103,10 +103,12 @@ td details p{margin-top:8px}
 .rig{--cols:1.45fr 1.35fr 1.05fr 1.3fr .95fr .95fr .55fr 1fr}.rig.mix{--cols:1.5fr 1.5fr 1.1fr 1fr .6fr 1fr}
 .list{--cols:1.7fr .7fr 1.2fr 1fr 1fr .9fr}.rank{--cols:.45fr 2fr 1fr 1fr .8fr 1fr 1.1fr}
 .r{--b:var(--b0,-999);--s:min(var(--m,0),max(var(--e,-1),-.001 - var(--b)));order:var(--o1,0);animation:shown 1s linear both paused;animation-delay:calc(max(0,min(1,(min(var(--s),var(--v,0) - var(--min,0)) + .0005)*99999))*-1s)}
-/* Most rows are builds that do not fit; the browser need not work out what is in rows that are not on the screen. */
-.rig .r{content-visibility:auto;contain-intrinsic-size:auto 100px}@media(max-width:700px){.rig .r{contain-intrinsic-size:auto 400px}}
+/* This lies behind the first row, so it is seen when a choice leaves no row. */
+:is(.rig,.list)::after{content:"Nothing matches these settings.";content:"Nothing matches these settings." / "";height:60px;margin-bottom:-60px;padding-top:14px;box-sizing:border-box;border-top:var(--rule) solid var(--line);color:var(--mute)}
+:is(.rig,.list){min-height:100px}:is(.rig,.list) :is(.r,.divide){position:relative;background:var(--bg)}
 .w{display:block;animation:shown 1s linear both paused;animation-delay:calc(max(0,min(1,(var(--w) + .0005)*99999))*-1s)}
-@keyframes shown{0%,99.9%{visibility:hidden;max-height:0;padding-block:0;border-width:0;overflow:hidden}100%{max-height:5000px}}
+/* most rows are builds that do not fit, and the browser need not work out what is in those */
+@keyframes shown{0%,99.9%{content-visibility:hidden;visibility:hidden;max-height:0;padding-block:0;border-width:0;overflow:hidden}100%{max-height:5000px}}
 .divide{display:none!important}
 .rigbox{--n:1;--x:.875;--r:0;--u:0;--e:-1;--min:0;--gb:var(--lim,0);--g:calc(var(--n)*var(--gb))}
 .rigbox:has(#y1:checked){--gb:var(--all)}
@@ -200,7 +202,7 @@ main .legend{max-width:none}.ctl+h2{margin-top:34px}.legend{min-height:3.1em;ali
  .lv::before{width:71%}.lv i{left:72%;font-size:11px}.ownplot hr{right:29%}.q i{font-size:11px}.q.fast i{display:none}
  nav[aria-label]{position:relative;column-gap:clamp(10px,3.6vw,18px);font-size:var(--text-s)}.tools{margin-left:0;width:100%}.tools search{flex:1}search input{width:100%}.found{right:auto;left:0}
  /* six columns: a wide and a small one, or two alike, in a line */
- .ctl{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-flow:dense;gap:10px 8px;margin-top:12px}.ctl>*{grid-column:span 3}.ctl .seg{grid-column:1/-1}.ctl:has(#n1)>.wide-pick{grid-column:span 4}.ctl>.pick:has(#n1){grid-column:span 2}.pick .cp{width:100%}.ctl .seg div{flex-wrap:nowrap}.ctl .seg label{flex:1 1 auto}.ctl .seg span{padding:0 5px;white-space:nowrap;font-size:var(--text-s)}.pick>span,.seg legend{margin-bottom:3px}
+ .ctl{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-flow:dense;gap:10px 8px;margin-top:12px}.ctl>*{grid-column:span 3}.ctl .seg{grid-column:1/-1}.ctl:has(#n1)>.wide-pick{grid-column:span 4}.ctl>.pick:has(#n1){grid-column:span 2}.pick .cp{width:100%}.ctl .seg div{flex-wrap:nowrap}.ctl .seg label{display:flex;flex:1 1 auto}.ctl .seg span{flex:1;padding:0 5px;text-align:center;line-height:1.15;font-size:var(--text-s)}.pick>span,.seg legend{margin-bottom:3px}
  .scene{height:72px}.home .lead{display:none}
  .scene>*{font-size:24px}
  .legend{min-height:5.6em}.plot{grid-template-columns:32px minmax(0,1fr)}.facts div{flex-basis:140px}
