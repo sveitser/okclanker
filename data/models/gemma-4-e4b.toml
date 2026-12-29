@@ -9,7 +9,7 @@ checked = 2026-12-28
 
 [size]
 params_b = 8.0
-active_b = 8.0
+active_b = 5.18
 layers = 42
 source = "https://huggingface.co/google/gemma-4-E4B-it/blob/main/config.json"
 

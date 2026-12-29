@@ -95,9 +95,9 @@ function draw(){
 const HW={amd_sev_snp:'AMD SEV-SNP',intel_tdx:'Intel TDX',nvidia_cc:'NVIDIA CC',aws_nitro_enclave:'AWS Nitro'},O=['verified','incomplete','unreachable','failed'];
 $('prov').innerHTML=[...D.hosts].sort((a,b)=>O.indexOf(a.attestation)-O.indexOf(b.attestation)||b.models-a.models).map(p=>`<tr><td><b>${link(p.url,esc(p.name))}</b>${p.place?`<small>${esc(p.place)}</small>`:''}</td><td>${st(p)}</td><td>${esc(p.trust_tier)}</td><td>${p.hardware.map(t=>HW[t]||esc(t)).join(', ')}</td><td class="num">${link(p.source,p.models)}</td></tr>`).join('');label('#enclaves');
 $('asof').textContent=ASOF;
-const V={cuda:'NVIDIA',metal:'Apple',rocm:'AMD'};
-$('loo').innerHTML=T.map(t=>{const o=D.speed[t.speed].find(o=>t.speed=='output'?o.backend==t.backend:o.generation.startsWith('M')==(t.backend=='metal')),n=v=>`<span class="num">${v}</span>`;
- return`<tr><td><b>${t.speed=='output'?'Output':'Prompt'}, ${V[t.backend]}</b></td>${[t.measurements,...['measurement','device','model'].map(k=>'±'+t[`error_${k}_pct`]+'%'),`×${o.low} to ×${o.high}`,t.inside_pct+'%'].map(v=>`<td>${n(v)}</td>`).join('')}</tr>`}).join('');label('#tests');
+const V={cuda:'NVIDIA',metal:'Apple',rocm:'AMD',intel:'Intel'};
+$('loo').innerHTML=T.map(t=>{const o=D.speed[t.speed].find(o=>t.speed=='output'?o.backend==t.backend&&o.moe==t.moe:({M:'metal',RT:'cuda',Ry:'rocm'})[o.generation.match(/^(M|RT|Ry)/)?.[0]]==t.backend),n=v=>`<span class="num">${v}</span>`;
+ return`<tr><td><b>${t.speed=='output'?'Output':'Prompt'}, ${V[t.backend]}${t.moe?', mixture of experts':''}</b></td>${[t.measurements,...['measurement','device','model'].map(k=>t[`error_${k}_pct`]?`±${t[`error_${k}_pct`]}%`:'–'),`×${o.low} to ×${o.high}`,t.inside_pct+'%'].map(v=>`<td>${n(v)}</td>`).join('')}</tr>`}).join('');label('#tests');
 $('q').addEventListener('input',e=>{find=e.target.value;all=false;draw()});
 $('f').addEventListener('change',e=>{const t=e.target;all=false;if(t.name=='by'){judge(t.value);$('s-by').box.focus();return}
  S[t.name]=t.type=='checkbox'?t.checked:t.value;

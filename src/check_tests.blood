@@ -46,7 +46,7 @@ test "a bandwidth needs its source" {
 }
 
 test "an estimate needs its error range" {
-    let text = "source = \"https://d.example\"\n[[output]]\nbackend = \"cuda\"\nefficiency = 0.8\nlayer_ms = 0\ntoken_ms = 1\nlow = 0.7\n"
+    let text = "source = \"https://d.example\"\n[[output]]\nbackend = \"cuda\"\nefficiency = 0.8\nlayer_ms = 0\ntoken_ms = 1\nlow = 0.7\ncards = 1\n"
     assert messages(check_speed(doc("speed.toml", text)?)) == ["output.high must be a number"]
 }
 

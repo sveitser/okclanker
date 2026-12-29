@@ -10,10 +10,11 @@ checked = 2026-12-28
 
 [size]
 params_b = 56.82
-active_b = 3
+active_b = 3.82
 # params_b counts the lookup tables too, as the files do
 layers = 40
-source = "https://magnitude.dev/benchmarks"
+moe = true
+source = "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/config.json"
 
 [eci]
 value = 150.88

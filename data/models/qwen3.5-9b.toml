@@ -9,7 +9,7 @@ checked = 2026-12-28
 
 [size]
 params_b = 9.65
-active_b = 9.65
+active_b = 8.64
 layers = 32
 source = "https://huggingface.co/Qwen/Qwen3.5-9B/blob/main/config.json"
 prompt_estimate = true

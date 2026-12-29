@@ -207,6 +207,8 @@ url = "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd
 backend = "rocm"
 bandwidth_gb_s = 256
 bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "Ryzen AI Max+ 395"
+gpu_cores = 2560
 
 [[device]]
 id = "rtx-3050-6gb"
@@ -1386,6 +1388,8 @@ url = "https://www.amd.com/en/products/graphics/workstations/radeon-ai-pro/ai-90
 backend = "rocm"
 bandwidth_gb_s = 640
 bandwidth_url = "https://www.amd.com/en/products/graphics/workstations/radeon-ai-pro/ai-9000-series/amd-radeon-ai-pro-r9700.html"
+generation = "R9700"
+gpu_cores = 4096
 
 [[device]]
 id = "rtx-a6000"
@@ -1406,6 +1410,9 @@ memory_gb = 32
 kind = "gpu"
 url = "https://www.intel.com/content/www/us/en/newsroom/news/client-computing/arc-pro-b65-super-workstation-graphics.html"
 reported_as = ["Intel Arc Pro B65"]
+backend = "intel"
+bandwidth_gb_s = 608
+bandwidth_url = "https://www.intel.com/content/dam/www/central-libraries/us/en/documents/2026-03/datasheet-b65-gpu.pdf"
 
 [[device]]
 id = "arc-pro-b70"
@@ -1414,6 +1421,9 @@ memory_gb = 32
 kind = "gpu"
 url = "https://www.intel.com/content/www/us/en/products/sku/245797/intel-arc-pro-b70-graphics/specifications.html"
 reported_as = ["Intel Arc Pro B70"]
+backend = "intel"
+bandwidth_gb_s = 608
+bandwidth_url = "https://www.intel.com/content/www/us/en/products/sku/245797/intel-arc-pro-b70-graphics/specifications.html"
 
 [[device]]
 id = "mac-studio-m1-max-32gb"
@@ -2955,6 +2965,9 @@ reported_as = ["Intel Arc Pro B60"]
 memory_gb = 24
 kind = "gpu"
 url = "https://www.intel.com/content/www/us/en/products/sku/243916/intel-arc-pro-b60-graphics/specifications.html"
+backend = "intel"
+bandwidth_gb_s = 456
+bandwidth_url = "https://www.intel.com/content/www/us/en/products/sku/243916/intel-arc-pro-b60-graphics/specifications.html"
 
 [[device]]
 id = "arc-pro-b50"
@@ -2963,6 +2976,9 @@ reported_as = ["Intel Arc Pro B50"]
 memory_gb = 16
 kind = "gpu"
 url = "https://www.intel.com/content/www/us/en/products/sku/242615/intel-arc-pro-b50-graphics/specifications.html"
+backend = "intel"
+bandwidth_gb_s = 224
+bandwidth_url = "https://www.intel.com/content/www/us/en/products/sku/242615/intel-arc-pro-b50-graphics/specifications.html"
 
 [[device]]
 id = "arc-b580"
@@ -2971,6 +2987,9 @@ reported_as = ["Intel Arc B580"]
 memory_gb = 12
 kind = "gpu"
 url = "https://www.intel.com/content/www/us/en/products/sku/241598/intel-arc-b580-graphics/specifications.html"
+backend = "intel"
+bandwidth_gb_s = 456
+bandwidth_url = "https://www.intel.com/content/www/us/en/products/sku/241598/intel-arc-b580-graphics/specifications.html"
 
 [[device]]
 id = "arc-b570"
@@ -2979,6 +2998,9 @@ reported_as = ["Intel Arc B570"]
 memory_gb = 10
 kind = "gpu"
 url = "https://www.intel.com/content/www/us/en/products/sku/241676/intel-arc-b570-graphics/specifications.html"
+backend = "intel"
+bandwidth_gb_s = 380
+bandwidth_url = "https://www.intel.com/content/www/us/en/products/sku/241676/intel-arc-b570-graphics/specifications.html"
 
 [[device]]
 id = "arc-a770"
@@ -3013,6 +3035,8 @@ url = "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd
 backend = "rocm"
 bandwidth_gb_s = 256
 bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "Ryzen AI Max+ 395"
+gpu_cores = 2560
 
 [[device]]
 id = "ryzen-ai-max-385-32gb"

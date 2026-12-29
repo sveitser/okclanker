@@ -37,9 +37,9 @@ const fits=(m,b,t)=>{
 // Nobody measured it: a range from memory bandwidth, or from GPU cores for the prompt. docs/speed.md has the formula and its error.
 export const HOW='https://github.com/sveitser/okclanker/blob/main/docs/speed.md';
 const guess=(m,b,f)=>{
- const z=m.size,d=DEV[f.t.id];if(!z||!d?.bandwidth_gb_s||f.ram||b.engine!='llama.cpp'||units()>1)return null;
- const o=D.speed.output.find(o=>o.backend==d.backend&&(o.moe||z.active_b>=z.params_b)),p=z.prompt_estimate&&D.speed.prompt.find(p=>p.generation==d.generation);
- if(!o)return null;
+ const z=m.size,d=DEV[S.rig[0][0]],n=pooled()?units():1;if(!z||!d?.bandwidth_gb_s||f.ram||b.engine!='llama.cpp'||S.rig.length>1)return null;
+ const o=D.speed.output.find(o=>o.backend==d.backend&&o.moe==!!z.moe),p=n==1&&z.prompt_estimate&&D.speed.prompt.find(p=>p.generation==d.generation);
+ if(!o||n>o.cards)return null; // equal cards take turns, so together they are as fast as one
  const t=1000/(b.file_gb*z.active_b/z.params_b/(d.bandwidth_gb_s*o.efficiency)*1000+z.layers*o.layer_ms+o.token_ms);
  // [low end of the error bar, high end, estimate]; some Macs come with more than one GPU size
  const c=d.gpu_cores,C=d.gpu_cores_max||c,s=p&&p.k/z.active_b;

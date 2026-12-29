@@ -20,7 +20,7 @@ pub struct Device {
 pub struct Build { pub name: str, pub by: Option<str>, pub engine: str, pub url: str, pub file_gb: f64, pub score: Option<f64> }
 
 @derive(std.Json, std.Eq, Copy)
-pub struct Size { pub params_b: f64, pub active_b: f64, pub layers: Option<f64> }
+pub struct Size { pub params_b: f64, pub active_b: f64, pub layers: Option<f64>, pub moe: Option<bool> }
 
 @derive(std.Json, std.Eq)
 pub struct Model { pub id: str, pub name: str, pub org: str, pub size: Option<Size>, pub build: Option<Vec<Build>> }
@@ -52,7 +52,7 @@ pub fn guess(size: Option<Size>, file_gb: f64, device: Device, fits: Fits) -> Op
     let .Some(z) = size else { return .None }
     let .Some(bandwidth) = device.bandwidth_gb_s else { return .None }
     for f in fits.output {
-        if f.backend != (device.backend ?? "") || (!f.moe && z.active_b < z.params_b) { continue }
+        if f.backend != (device.backend ?? "") || f.moe != (z.moe ?? false) { continue }
         let ms = file_gb * z.active_b / z.params_b / (bandwidth * f.efficiency) * 1000.0 + (z.layers ?? 0.0) * f.layer_ms + f.token_ms
         let t = 1000.0 / ms
         return .Some(Guess { low: t * f.low, mid: t, high: t * f.high })

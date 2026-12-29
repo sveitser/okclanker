@@ -1,17 +1,40 @@
 # How speeds are estimated where nobody has measured. docs/speed.md explains the formula and the tests.
-source = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks"
+source = "https://www.localmaxxing.com"
 
+# moe: for mixture-of-experts models, or for all others.
+# cards: up to this many equal cards, their memory pooled, were measured to run like one.
 # low and high are the ends of the error bar, as multiples of the estimate: 80% of the errors on models
 # the formula had not seen fall between them.
 
 [[output]]
 backend = "cuda"
-moe = true
+moe = false
 efficiency = 0.87
 layer_ms = 0.04
 token_ms = 1
-low = 0.39
+low = 0.7
 high = 1.3
+cards = 4
+
+[[output]]
+backend = "cuda"
+moe = true
+efficiency = 0.59
+layer_ms = 0.071
+token_ms = 0
+low = 0.52
+high = 1.5
+cards = 4
+
+[[output]]
+backend = "metal"
+moe = false
+efficiency = 0.87
+layer_ms = 0.2
+token_ms = 1
+low = 0.65
+high = 1.46
+cards = 1
 
 [[output]]
 backend = "metal"
@@ -19,8 +42,9 @@ moe = true
 efficiency = 0.87
 layer_ms = 0.2
 token_ms = 1
-low = 0.67
-high = 1.34
+low = 0.63
+high = 1.56
+cards = 1
 
 [[output]]
 backend = "rocm"
@@ -28,8 +52,39 @@ moe = false
 efficiency = 0.75
 layer_ms = 0
 token_ms = 1
-low = 0.74
-high = 1.5
+low = 0.68
+high = 1.3
+cards = 3
+
+[[output]]
+backend = "rocm"
+moe = true
+efficiency = 0.99
+layer_ms = 0.183
+token_ms = 0
+low = 0.44
+high = 1.42
+cards = 3
+
+[[output]]
+backend = "intel"
+moe = false
+efficiency = 0.75
+layer_ms = 0
+token_ms = 1
+low = 0.6
+high = 1.12
+cards = 1
+
+[[output]]
+backend = "intel"
+moe = true
+efficiency = 0.44
+layer_ms = 0.147
+token_ms = 0
+low = 0.63
+high = 1.54
+cards = 1
 
 [[prompt]]
 generation = "M1"
@@ -73,45 +128,110 @@ k = 4.45
 low = 0.71
 high = 1.61
 
-# Leave-one-out tests: what was left out is predicted by a formula fitted on the rest.
+[[prompt]]
+generation = "Ryzen AI Max+ 395"
+k = 2.78
+low = 0.84
+high = 1.25
+
+[[prompt]]
+generation = "R9700"
+k = 6.21
+low = 0.84
+high = 1.25
+
+# Leave-one-out tests: what was left out is predicted by a formula that has not seen it.
 # error_*_pct: how far the estimate is off for the median measurement.
 # inside_pct: measurements inside the error bar when neither formula nor bar had seen the model.
 
 [[test]]
 speed = "output"
 backend = "cuda"
-measurements = 103
-error_measurement_pct = 19
-error_device_pct = 19
-error_model_pct = 27
-inside_pct = 70
+moe = false
+measurements = 363
+error_measurement_pct = 11
+error_device_pct = 11
+error_model_pct = 11
+inside_pct = 77
+
+[[test]]
+speed = "output"
+backend = "cuda"
+moe = true
+measurements = 117
+error_measurement_pct = 27
+error_device_pct = 29
+error_model_pct = 29
+inside_pct = 79
 
 [[test]]
 speed = "output"
 backend = "metal"
-measurements = 130
-error_measurement_pct = 15
-error_device_pct = 15
-error_model_pct = 24
+moe = false
+measurements = 24
+error_measurement_pct = 20
+error_device_pct = 20
+error_model_pct = 20
 inside_pct = 67
 
 [[test]]
 speed = "output"
+backend = "metal"
+moe = true
+measurements = 29
+error_measurement_pct = 24
+error_device_pct = 24
+error_model_pct = 24
+inside_pct = 77
+
+[[test]]
+speed = "output"
 backend = "rocm"
-measurements = 19
-error_measurement_pct = 13
-error_device_pct = 13
-error_model_pct = 25
+moe = false
+measurements = 100
+error_measurement_pct = 12
+error_device_pct = 12
+error_model_pct = 12
+inside_pct = 78
+
+[[test]]
+speed = "output"
+backend = "rocm"
+moe = true
+measurements = 107
+error_measurement_pct = 17
+error_device_pct = 21
+error_model_pct = 18
+inside_pct = 80
+
+[[test]]
+speed = "output"
+backend = "intel"
+moe = false
+measurements = 28
+error_measurement_pct = 22
+error_device_pct = 22
+error_model_pct = 22
 inside_pct = 79
+
+[[test]]
+speed = "output"
+backend = "intel"
+moe = true
+measurements = 32
+error_measurement_pct = 21
+error_device_pct = 25
+error_model_pct = 20
+inside_pct = 71
 
 [[test]]
 speed = "prompt"
 backend = "cuda"
-measurements = 99
-error_measurement_pct = 18
-error_device_pct = 18
-error_model_pct = 27
-inside_pct = 36
+measurements = 73
+error_measurement_pct = 21
+error_device_pct = 21
+error_model_pct = 21
+inside_pct = 88
 
 [[test]]
 speed = "prompt"
@@ -121,3 +241,12 @@ error_measurement_pct = 7
 error_device_pct = 8
 error_model_pct = 10
 inside_pct = 81
+
+# Two chips, each with its own constant: there is no other device to leave out.
+[[test]]
+speed = "prompt"
+backend = "rocm"
+measurements = 34
+error_measurement_pct = 15
+error_model_pct = 15
+inside_pct = 84
