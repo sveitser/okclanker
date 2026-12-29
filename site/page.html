@@ -10,8 +10,17 @@
 <link rel="alternate" type="text/markdown" href="index.md" title="This page as Markdown">
 <link rel="describedby" type="text/plain" href="/llms.txt" title="Which page answers what, for AI agents">
 <link rel="icon" href="/scenes/icon.svg" type="image/svg+xml">
-<link rel="preload" href="/fonts/press-start-2p-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css?{{version}}">
+<!-- Nothing is painted before the whole page is there; what a browser kept from before a reload is then in place too. -->
+<link rel="expect" href="#shown" blocking="render">
+<!-- The theme, its fonts and its picture, before anything is painted. Without a script it is Arcade until another is picked. -->
+<script data-look="wash solar alley rain edge steam arcade acid hack gelato vapor dream plain" data-mode="auto light dark">{const d=document.documentElement,q=new URLSearchParams(location.search);d.classList.add('js');for(const n of['look','mode']){let v=q.get(n);try{v??=localStorage['okclanker_'+n]}catch{}if(v&&document.currentScript.dataset[n].split(' ').includes(v))d.dataset[n]=v}d.dataset.look??='arcade';document.write(`<link rel=stylesheet href="/looks/${d.dataset.look}.css?{{version}}">`)}</script>
+<!-- Text is shown once it is set in these fonts: a sample then is as wide whatever comes after them. -->
+<script>{const h=document.documentElement,p=document.createElement('p'),f=['--font','--display','--mono'].map(v=>getComputedStyle(h).getPropertyValue(v).split(',')[0]);
+h.classList.add('wait');p.className='probe';for(const a of f)for(const b of['serif','monospace']){const s=document.createElement('span');s.style.fontFamily=a+','+b;s.textContent='okclanker MWil 0123';p.append(s)}h.append(p);
+const s=[...p.children],t=performance.now();let until=t+2000;Promise.allSettled(f.map(a=>document.fonts.load('16px '+a))).then(()=>until=performance.now()+200);
+const look=()=>{if(f.every((_,i)=>s[2*i].offsetWidth==s[2*i+1].offsetWidth)||performance.now()>until){h.classList.remove('wait');p.remove()}else setTimeout(look,4)};look()}</script>
+<noscript><link rel="stylesheet" href="/fonts.css?{{version}}"><link rel="stylesheet" href="/looks/arcade.css?{{version}}"></noscript>
 <meta name="color-scheme" content="light dark">
 <meta property="og:site_name" content="okclanker">
 <meta property="og:type" content="website">
@@ -28,12 +37,13 @@
 <div class="scene">{{name}}</div>
 <nav aria-label="Main">
 <a href="/devices/">Devices</a><a href="/tasks/">Tasks</a><a href="/models/">Models</a><a href="/compare/">Compare</a><a href="/confidential/">Confidential</a>
-<span class="tools"><search hidden><input type="search" placeholder="Model or device" aria-label="Search models, devices and tasks"></search><button popovertarget="ask" class="hot">Ask your AI</button><button popovertarget="looks">Theme</button></span>
+<span class="tools"><search><input type="search" placeholder="Model or device" aria-label="Search models, devices and tasks"></search><button popovertarget="ask" class="hot">Ask your AI</button><button popovertarget="looks">Theme</button></span>
 </nav>
 </header>
 <main id="main">
 {{heading}}
 {{body}}
+<i id="shown"></i>
 </main>
 <div id="looks" class="sheet looks" popover>
 <div class="modes"><label><input type=radio name=mode id=mode-auto value=auto checked><span>Auto</span></label><label><input type=radio name=mode id=mode-light value=light><span>Bright</span></label><label><input type=radio name=mode id=mode-dark value=dark><span>Dark</span></label></div>
@@ -51,8 +61,9 @@
 <label><input type=radio name=look id=look-dream value=dream><span><i style='background:linear-gradient(90deg,#c3aae4 33%,#f5b8d8 33% 67%,#a9d8f5 67%)'></i>Dream</span></label>
 <label><input type=radio name=look id=look-plain value=plain><span><i style='background:linear-gradient(90deg,#e9eaec 33%,#121314 33% 67%,#ff4f00 67%)'></i>Plain</span></label>
 </div>
-<!-- Themes switch without this. It only remembers the choice, and opens ?look=hack in that theme. -->
-<script>for(const i of document.querySelectorAll('#looks input')){const n=i.name,k='okclanker_'+n,put=()=>document.documentElement.dataset[n]=i.value;try{if((new URLSearchParams(location.search).get(n)||localStorage[k])==i.value)i.checked=true}catch{}if(i.checked)put();i.onchange=()=>{put();try{localStorage[k]=i.value}catch{}}}</script>
+<!-- Themes switch without this. It only remembers the choice. -->
+<script>for(const i of document.querySelectorAll('#looks input')){const n=i.name,k='okclanker_'+n,d=document.documentElement.dataset;if(d[n])i.checked=d[n]==i.value;i.onchange=()=>{d[n]=i.value;if(n=='look')document.head.append(Object.assign(document.createElement('link'),{rel:'stylesheet',href:`/looks/${i.value}.css?{{version}}`}));try{localStorage[k]=i.value}catch{}}}
+onpageshow=e=>{if(e.persisted)for(const i of document.querySelectorAll('#looks input'))try{if(localStorage['okclanker_'+i.name]==i.value&&!i.checked){i.checked=true;i.onchange()}}catch{}}</script>
 <div id="ask" class="sheet ask" popover>
 <h2>Ask your AI</h2>
 <p>Opens a chat with this question, which you can change before you send it. The assistant needs web access.</p>

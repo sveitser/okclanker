@@ -173,13 +173,18 @@ priv fn nudges(js: [Judge], dots: [Dot], at: [f64], kind: str) -> Vec<str> {
     out
 }
 
-/// The switches above the chart: what to judge by, and which axis.
-pub fn own_switches(js: [Judge], checked: str, speed: bool) -> str {
-    let list = [Chip { id: "j${j.key}", label: if j.t.id == "eci" { "Everything, ECI" } else { j.t.task.clone() }, on: j.key == checked } for j in js]
+/// The switches above the chart, after those for the hardware: what to judge by, and which axis.
+pub fn own_switches(js: [Judge], checked: str, speed: bool, before: str) -> str {
+    let list = [Chip { id: "j${j.key}", label: task_name(j.t), on: j.key == checked } for j in js]
     list.push(Chip { id: "ja", label: "Coding agent, this very build", on: checked == "a" })
     let axis = if speed { chips("across", "Across", [Chip { id: "xs", label: "Speed", on: true }, Chip { id: "xm", label: "Memory", on: false }]) } else { "" }
-    "<div class='ctl judge'>${chips("judge", "Judge by", list)}</div><div class=ctl>$axis<button class=cp popovertarget=families>Choose models to compare with</button></div>"
+    "<div class=ctl>$before${menu("Judge by", list)}$axis$COMPARE_WITH</div>"
 }
+
+pub fn task_name(t: Test) -> str { if t.id == "eci" { "Everything, ECI" } else { t.task.clone() } }
+
+/// Opens the picker of families.
+pub const COMPARE_WITH: str = "<div class='pick dated'><span>Compare with</span><button class=cp popovertarget=families>Choose models</button></div>"
 
 pub fn own_chart(js: [Judge], dots: [Dot], title: str, speed: bool) -> str {
     let quick = across([d.speed for d in dots], 1.3)
@@ -212,8 +217,8 @@ pub fn judge_css(count: u64) -> str {
     let keys = ["$k" for k in 0..count]
     keys.push("a")
     for k in keys {
-        out.push(".rigbox:has(#j$k:checked) .j$k{display:block}.rigbox:has(#j$k:checked) .q{--y:var(--y$k,-99);--ny:var(--nn$k,0);--nm:var(--mm$k,0)}")
+        out.push(":is(.rigbox,.chartbox):has(#j$k:checked) .j$k{display:block}.chartbox:has(#j$k:checked) .jt$k{visibility:visible}.rigbox:has(#j$k:checked) .q{--y:var(--y$k,-99);--ny:var(--nn$k,0);--nm:var(--mm$k,0)}")
         out.push(if k == "a" { "\n" } else { ".rigbox:has(#j$k:checked):has(#o1:checked) tr.r{order:calc(var(--y$k,999)*10000 + var(--o1))}\n" })
     }
-    "$out@supports not selector(:has(a)){.j0{display:block}.q{--y:var(--y0,-99)}}\n"
+    "$out@supports not selector(:has(a)){.j0{display:block}.jt0{visibility:visible}.q{--y:var(--y0,-99)}}\n"
 }

@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "license": "MIT",
+  "dependencies": { "@antithesishq/bombadil": "0.9.0" }
+}

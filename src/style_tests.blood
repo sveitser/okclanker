@@ -11,3 +11,10 @@ test "a theme applies when it is remembered and when it is picked" {
     assert pick_looks("[data-look=acid] a{b:c}") == ":root:is([data-look=acid],:has(#look-acid:checked)) a{b:c}"
     assert pick_looks("[data-mode=dark]{b:c}") == ":root:is([data-mode=dark],:has(#mode-dark:checked)){b:c}"
 }
+
+test "files inside a style sheet" {
+    assert base64(std.bytes.of_str("Man")) == "TWFu"
+    assert base64(std.bytes.of_str("Ma")) == "TWE="
+    assert base64(std.bytes.of_str("M")) == "TQ=="
+    assert svg_url("<a b=\"#1\">50%</a>") == "data:image/svg+xml,<a b=%22%231%22>50%25</a>"
+}

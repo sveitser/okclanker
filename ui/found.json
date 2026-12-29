@@ -1,0 +1,12 @@
+[
+  { "bug": "the price view moved the page below it", "at": "/", "do": ["#a2", "#a4", "#a1"] },
+  { "bug": "no chart where no tested model has a known size", "at": "/", "do": ["#a3", "#j7", "#j8", "#j14"] },
+  { "bug": "a chart kept by the browser came after the first paint", "at": "/", "do": ["#j7", "reload"] },
+  { "bug": "on phones the page moved with the length of a test's note", "at": "/compare/", "size": [360, 740], "do": ["#j1", "#j9", "#a4"] },
+  { "bug": "the legend and a scrollbar moved the list", "at": "/devices/rtx-3090/", "do": ["#xm", "#xs"] },
+  { "bug": "going back showed the theme from before", "at": "/", "do": ["#look-hack", "/models/", "#look-dream", "back", "#look-arcade"] },
+  { "bug": "fonts and pictures came after the first paint", "at": "/tasks/", "do": ["#look-edge", "reload", "/models/", "#look-wash", "reload", "#look-arcade"] },
+  { "bug": "Dots: None also emptied Months behind", "at": "/", "do": ["#d3", "#a4", "#a2", "#a1"] },
+  { "bug": "filters kept by the browser came after the first paint", "at": "/devices/rtx-3090/", "do": ["#x128", "#m30", "#j2", "reload"] },
+  { "bug": "opening a model logged an error", "at": "/", "do": ["/models/", "/tasks/", "/confidential/"] }
+]

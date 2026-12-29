@@ -106,6 +106,14 @@ pub fn chips(name: str, title: str, list: [Chip]) -> str {
     out
 }
 
+/// The same as a list that opens, which takes one line however many there are.
+pub fn menu(title: str, list: [Chip]) -> str {
+    let out = "<label class=pick><span>${esc(title)}</span><select>"
+    for c in list { out.push("<option id='${c.id}'${if c.on { " selected" } else { "" }}>${esc(c.label)}") }
+    out.push("</select></label>")
+    out
+}
+
 // --- numbers ---
 
 /// With at most `digits` decimals and no zeros at the end.

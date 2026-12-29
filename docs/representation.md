@@ -80,9 +80,19 @@ Artificial Analysis does not allow its data to be republished without a licence,
 ## Pages
 
 - Every page exists twice: `index.html` for people and `index.md` for language models, from the same function in `src/pages.blood` or `src/devices.blood`. `llms.txt` only says which page answers what. `sitemap.xml` lists the pages, `robots.txt` allows search, answers and training.
-- The switches are radio buttons read by CSS. A row of a device's table carries the memory it leaves free as a formula, `--s`, of the number of cards (`--n`), the context and the system RAM, and is visible while that is not negative.
+- The switches are lists and radio buttons read by CSS. A row of a device's table carries the memory it leaves free as a formula, `--s`, of the number of cards (`--n`), the context and the system RAM, and is visible while that is not negative.
 - `/compare/ID/` has the models of one maker and which open or cheaper ones score as high. The memory there is that of the smallest build with the model's best agent score, or of its largest build if none was scored. A model without `[eci]` gets the score Epoch lists under exactly its name.
 - `index.json` has all the data. The benchmark program reads it, so its fields only grow.
 - The chart on a device page (`src/own.blood`) has one dot per row of the table below it, hidden by the same rule, and a line for each model of the chosen families. Every dot carries its height for each test (`--y0`, `--y1`, …); "Judge by" picks one of them.
-- The search boxes are the only script besides the remembered theme. Without it they stay hidden and the lists work as links.
+- The scripts are the search boxes and the theme: which one is remembered, and that its fonts are there before anything shows. Without them it is Arcade, the search boxes stay hidden and the lists work as links.
+- Nothing is painted before the whole page is there (`rel=expect` in `site/page.html`). `out/looks/NAME.css` has a theme's fonts and pictures inside it, so nothing comes later.
+- Views of a chart lie on top of each other, and a switch that does nothing in a view keeps its place, so that choosing never moves the page.
+
+## Tests in a browser
+
+`ui/test.sh` runs [Bombadil](https://github.com/antithesishq/bombadil) (MIT), a property-based testing tool, on the built site, before every deploy.
+
+- `ui/rules.ts` has what must hold after every step, among others: nothing moves when something is chosen, nothing shifts or loads after the first paint, a chart or list is never empty, nothing is wider than the screen, no errors.
+- `ui/site.ts` clicks, chooses, resizes, reloads and goes back at random. A failure is cut down to the fewest steps that still show it.
+- `ui/found.json` has the steps of every bug found so far, by the names of the switches. They are played first, every time.
 - A device nobody has measured has only estimates on its page, so that page asks search engines not to list it and is not in the sitemap.

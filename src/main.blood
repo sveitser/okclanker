@@ -136,14 +136,31 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
         }
         ix = okclanker.site.with_scores(move ix)
         let css = ""
-        for file in ["fonts.css", "theme.css", "looks.css", "layout.css"] { css.push(std.sys.Fs.read_text("site/$file")?) }
+        for file in ["theme.css", "looks.css", "layout.css"] { css.push(std.sys.Fs.read_text("site/$file")?) }
         css.push(okclanker.site.mix_css())
         css.push(okclanker.site.chart_css(ix))
         css = plain_colors(pick_looks(css))
         std.sys.write_text("out/style.css", css)?
-        let version = fingerprint(css)
-        let checked = okclanker.site.newest(ix)
         let shell = std.sys.Fs.read_text("site/page.html")?
+        // plain is theme.css with nothing on top
+        let looks = "${std.sys.Fs.read_text("site/looks.css")?}[data-look=plain]${std.sys.Fs.read_text("site/theme.css")?}"
+        let faces: Vec<(str, str)> = []
+        for l in std.text.split(std.sys.Fs.read_text("site/fonts.css")?, "\n") {
+            if !std.text.starts_with(l, "@font-face") { continue }
+            let family = std.text.split(l, "\"")[1].clone()
+            let file = std.text.split(std.text.split(l, "url(/")[1], ")")[0].clone()
+            faces.push((family, std.text.replace(l, "url(/$file)", "url(data:font/woff2;base64,${base64(std.sys.Fs.read("site/$file")?)})")))
+        }
+        std.sys.Fs.make_dir_all("out/looks")?
+        let all_css = css.clone()
+        for name in std.text.split(std.text.split(std.text.split(shell, "data-look=\"")[1], "\"")[0], " ") {
+            let pictures = if name == "plain" { ("", "") } else { (std.sys.Fs.read_text("site/scenes/$name-light.svg")?, std.sys.Fs.read_text("site/scenes/$name-dark.svg")?) }
+            let own = look_css(name, looks, faces, pictures)
+            std.sys.write_text("out/looks/$name.css", own)?
+            all_css.push(own)
+        }
+        let version = fingerprint(all_css)
+        let checked = okclanker.site.newest(ix)
         let pages = okclanker.site.all_pages(ix)
         for p in pages {
             std.sys.Fs.make_dir_all("out${p.path}")?
@@ -160,6 +177,7 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
             std.sys.Fs.make_dir_all("out/$dir")?
             for e in std.sys.Fs.list("site/$dir")? { if e.kind != .Dir { std.sys.Fs.write("out/$dir/${e.name}", std.sys.Fs.read("site/$dir/${e.name}")?)? } }
         }
+        std.sys.Fs.write("out/fonts.css", std.sys.Fs.read("site/fonts.css")?)?
         std.sys.Fs.write("out/bench.sh", std.sys.Fs.read("bench/start.sh")?)?
         std.sys.Stdio.write_out("${pages.len()} pages, ${models.len()} models, ${runs.len()} runs, ${speeds_found.len()} speeds from LocalMaxxing, ${device_ids.len()} devices, ${host_ids.len()} hosts, ${scores.len()} scores, ${results.len()} benchmark results\n${fit_report(speed.value, fitted, slow)}")?
         0

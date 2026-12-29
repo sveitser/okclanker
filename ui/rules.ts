@@ -1,0 +1,83 @@
+// What must hold on every page after every step.
+import { always, type Formula } from "@antithesishq/bombadil";
+import { extract } from "@antithesishq/bombadil/browser";
+export { noConsoleErrors, noHttpErrorCodes, noUncaughtExceptions, noUnhandledPromiseRejections } from "@antithesishq/bombadil/browser/defaults/properties";
+
+/** `find` lists what is wrong on the page as it is now. */
+function never(find: (d: HTMLDocument, w: any) => string[]): Formula {
+  const wrong = extract(({ document: d, window: w }) => d.querySelector("main") ? find(d, w).slice(0, 8) : []);
+  return always(() => wrong.current.length === 0);
+}
+const seen = (e: Element) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+const text = (e: Element) => (e.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 24);
+const look = (d: Document) => [d.documentElement.dataset.look, ...[...d.querySelectorAll<HTMLInputElement>("#looks input:checked")].map(e => e.value)].join();
+const all = (d: ParentNode, q: string) => [...d.querySelectorAll<HTMLElement>(q)].filter(seen);
+
+/** Choosing something must not move the switches or the chart. A hidden switch keeps its place, so it counts too. */
+export const nothingJumps = never((d, w) => {
+  const now: Record<string, string> = {};
+  const add = (e: Element, name: string) => {
+    const r = e.getBoundingClientRect();
+    now[name] = [r.x + w.scrollX, r.y + w.scrollY, r.width].map(Math.round).join(" ");
+  };
+  [...d.querySelectorAll(".ctl>*")].filter(e => e.checkVisibility()).forEach((e, i) => add(e, `${i} ${text(e.querySelector("span,legend") ?? e)}`));
+  all(d, ".plot").slice(0, 1).forEach(e => add(e, "chart"));
+  // another size or theme does move things, and so do unfolding something and a longer legend
+  const kind = d.fonts.status === "loaded" ? `${w.innerWidth} ${w.innerHeight} ${look(d)} ${d.querySelectorAll("details[open]").length} ${[...d.querySelectorAll("#families input:checked")].map(e => e.id)}` : "";
+  const before = w.places;
+  w.places = { kind, now };
+  if (!kind || before?.kind !== kind) return [];
+  return [...new Set([...Object.keys(before.now), ...Object.keys(now)])].filter(k => before.now[k] !== now[k]).map(k => `${k}: ${before.now[k]} → ${now[k]}`);
+});
+
+/** A page is painted once: nothing shifts by itself afterwards. */
+export const noShiftOnLoad = never((d, w) => {
+  if (!w.shifts) {
+    w.shifts = [];
+    w.shiftLook = look(d);
+    new w.PerformanceObserver((l: any) => {
+      for (const e of l.getEntries()) if (!e.hadRecentInput && !(e.startTime - w.chosen < 600)) w.shifts.push(`${e.value.toFixed(4)} ${e.sources.map((s: any) => s.node ? `${s.node.nodeName}.${s.node.className ?? ""} ${text(s.node)} ${s.previousRect.y}→${s.currentRect.y}` : "?").join(", ")}`);
+    }).observe({ type: "layout-shift", buffered: true });
+  }
+  w.themed ||= look(d) !== w.shiftLook;
+  return w.themed ? [] : w.shifts;
+});
+
+/** It is painted complete: its styles, fonts and pictures came before that, and so did the page itself. */
+export const nothingLate = never((d, w) => {
+  const paint = w.performance.getEntriesByName("first-contentful-paint")[0]?.startTime;
+  w.firstLook ??= look(d);
+  w.changed ||= look(d) !== w.firstLook; // another theme brings its own
+  if (!paint || w.changed) return [];
+  return w.performance.getEntriesByType("resource").filter((e: any) => /\.(css|woff2|svg)/.test(e.name) && !e.name.endsWith("/icon.svg") && e.responseEnd > paint)
+    .map((e: any) => `${e.name} ${Math.round(e.responseEnd)} ms, painted at ${Math.round(paint)} ms`);
+});
+export const paintedWhole = never(d => {
+  const mark = d.querySelector("main > #shown");
+  return mark && !mark.nextElementSibling && d.querySelector("link[rel=expect][blocking=render][href='#shown']") ? [] : ["it can be painted before main is complete"];
+});
+
+export const fitsTheScreen = never((d, w) => {
+  const width = d.documentElement.clientWidth;
+  if (d.documentElement.scrollWidth <= width) return [];
+  return all(d, "body *").filter(e => e.getBoundingClientRect().right + w.scrollX > width + 1 && !e.closest(".scroll,[popover],search")).slice(0, 5).map(e => `${e.nodeName}.${e.className} ${text(e)} reaches ${Math.round(e.getBoundingClientRect().right)} of ${width}`);
+});
+export const noClippedLabels = never(d => all(d, "button,.seg span,nav a").filter(e => e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1).map(text));
+export const switchesApart = never(d => {
+  const list = all(d, ".ctl>*").map(e => ({ e, r: e.getBoundingClientRect() }));
+  return list.flatMap((a, i) => list.slice(i + 1).filter(b => a.r.x < b.r.right - 1 && b.r.x < a.r.right - 1 && a.r.y < b.r.bottom - 1 && b.r.y < a.r.bottom - 1).map(b => `${text(a.e)} over ${text(b.e)}`));
+});
+
+export const oneChart = never(d => {
+  const n = all(d, ".plot").length;
+  return d.querySelector(".chartbox,.rigbox") && n !== 1 ? [`${n} charts`] : [];
+});
+/** Without a line, a dot or a message a chart says nothing. Whoever takes away all families may get that. */
+export const chartNotEmpty = never(d => !d.querySelector("#families input:checked") ? [] : all(d, ".plot").filter(c => !all(c, "a,.q,.pt,p").length).map(() => "empty chart"));
+export const noEmptyList = never(d => all(d, ".listbox,.rigbox").filter(l => l.querySelector("tr.r") && !all(l, "tr.r,.w").some(e => e.getBoundingClientRect().height > 4)).map(text));
+
+/** The theme that was picked is still there after loading the page again. */
+export const themeStays = never((d, w) => {
+  const kept = w.localStorage.getItem("okclanker_look"), look = d.documentElement.dataset.look;
+  return kept && kept !== look && !w.location.search ? [`${kept} was picked, ${look} is shown`] : [];
+});

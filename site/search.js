@@ -10,7 +10,6 @@ let all;
 document.querySelectorAll('search').forEach((box,n)=>{
 const input=box.firstElementChild,list=document.createElement('div');
 let at=-1;
-box.hidden=false;
 Object.assign(list,{id:'found'+n,className:'found',role:'listbox',hidden:true});
 box.append(list);
 for(const[k,v]of Object.entries({role:'combobox','aria-expanded':false,'aria-controls':list.id,'aria-autocomplete':'list',autocomplete:'off',spellcheck:false}))input.setAttribute(k,v);
