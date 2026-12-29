@@ -22,6 +22,8 @@ let until=performance.now()+2000;document.fonts.load('16px '+f).catch(()=>{}).th
 const look=()=>{if(p.firstChild.offsetWidth==p.lastChild.offsetWidth||performance.now()>until){h.classList.remove('wait');p.remove()}else setTimeout(look,4)};look()}</script>
 <noscript><link rel="stylesheet" href="/looks/all.css?{{version}}"></noscript>
 <meta name="color-scheme" content="light dark">
+<!-- There is a dark mode here. The extension Dark Reader would take the lines out of the charts. -->
+<meta name="darkreader-lock">
 <meta property="og:site_name" content="okclanker">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{{title}}">

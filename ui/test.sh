@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Tests the site in out/ in a browser: first the bugs found before, then random clicks from several pages.
 #   ui/test.sh [seconds of random clicks, 30]
-# Needs Node, Python and Chrome or Chromium (or its path in CHROME). A failure is cut down to the fewest steps
+# Needs Node, Python and Chrome or Chromium (or its path in CHROME), and uses Firefox (FIREFOX) where there is one. A failure is cut down to the fewest steps
 # that still show it; put those in found.json, so that it stays fixed.
 set -uo pipefail
 cd "$(dirname "$0")"
@@ -48,6 +48,14 @@ END
 FONTCONFIG_FILE=$wide/fonts.conf run wide 20 / found.ts & wide_run=$!
 run found 20 / found.ts || { grep -A12 'was violated' failed/found.log | head -40; tail -3 failed/found.log; exit 1; }
 wait $wide_run || { grep -A12 'was violated' failed/wide.log | head -40; exit 1; }
+
+# Nobody touches anything: the picture has to stay the same, in every browser that is here.
+stills=()
+chrome=${CHROME:-$(command -v google-chrome || command -v chromium || command -v chrome)}
+firefox=${FIREFOX:-$(command -v firefox)}
+[ -n "$chrome" ] && { node still.mjs chrome "$chrome" "$url" 20 & stills+=($!); }
+[ -n "$firefox" ] && { node still.mjs firefox "$firefox" "$url" 20 & stills+=($!); }
+for p in "${stills[@]}"; do wait "$p" || exit 1; done
 
 declare -A from=([home]=/ [device]=/devices/rtx-3090/ [devices]=/devices/ [compare]=/compare/)
 pids=()

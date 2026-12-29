@@ -94,6 +94,7 @@ Artificial Analysis does not allow its data to be republished without a licence,
 `ui/test.sh` runs [Bombadil](https://github.com/antithesishq/bombadil) (MIT), a property-based testing tool, on the built site, before every deploy.
 
 - `ui/rules.ts` has what must hold after every step, among others: nothing moves when something is chosen, nothing shifts or loads after the first paint, a chart or list is never empty, nothing is wider than the screen, no errors. `ui/test.sh` also has a limit for how much a page may weigh.
+- `ui/still.mjs` opens random pages in random themes and sizes in Chrome and Firefox, touches nothing, and compares pictures of the screen for three seconds. Nothing may change by itself.
 - `ui/site.ts` clicks, chooses, resizes, reloads and goes back at random. A failure is cut down to the fewest steps that still show it.
 - `ui/found.json` has the steps of every bug found so far, by the names of the switches. They are played first, every time.
 - A device nobody has measured has only estimates on its page, so that page asks search engines not to list it and is not in the sitemap.
