@@ -98,6 +98,10 @@ To release the benchmark program, raise `version` in `bench/package.blood`. On `
 
 ## Credits
 
-- Questions for measuring with a draft model: [MT-Bench](https://github.com/lm-sys/FastChat/tree/main/fastchat/llm_judge) by LMSYS, Apache 2.0. The idea of one question per kind of text is from [Spec-Bench](https://github.com/hemingkx/Spec-Bench) and [SPEED-Bench](https://huggingface.co/datasets/nvidia/SPEED-Bench).
+- Questions for measuring with a draft model: [MT-Bench](https://github.com/lm-sys/FastChat/tree/main/fastchat/llm_judge) by LMSYS, [Apache 2.0](bench/LICENSE-MT-Bench). The idea of one question per kind of text is from [Spec-Bench](https://github.com/hemingkx/Spec-Bench) and [SPEED-Bench](https://huggingface.co/datasets/nvidia/SPEED-Bench).
 - Draft models and their settings: `[draft]` in `data/models/*.toml` links each author.
 - Data: [sources](docs/representation.md#sources). Speed estimates: [sources](docs/speed.md#sources).
+
+## Licence
+
+[MIT](LICENSE): use it for anything, keep the notice. What you contribute, measurements included, comes under it too. The MT-Bench questions and data from [other sources](docs/representation.md#sources) stay under their own terms.
