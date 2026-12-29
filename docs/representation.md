@@ -81,6 +81,6 @@ Artificial Analysis does not allow its data to be republished without a licence,
 
 - Every page exists twice: `index.html` for people and `index.md` for language models, from the same function in `src/pages.blood` or `src/devices.blood`. `llms.txt` only says which page answers what. `sitemap.xml` lists the pages, `robots.txt` allows search, answers and training.
 - The switches are radio buttons read by CSS. A row of a device's table carries the memory it leaves free as a formula, `--s`, of the number of cards (`--n`), the context and the system RAM, and is visible while that is not negative.
-- `/compare/ID/` has the models of one maker and which open or cheaper ones score as high. A model without `[eci]` gets the score Epoch lists under exactly its name.
+- `/compare/ID/` has the models of one maker and which open or cheaper ones score as high. The memory there is that of the smallest build with the model's best agent score, or of its largest build if none was scored. A model without `[eci]` gets the score Epoch lists under exactly its name.
 - `index.json` has all the data. The benchmark program reads it, so its fields only grow.
 - A device nobody has measured has only estimates on its page, so that page asks search engines not to list it and is not in the sitemap.

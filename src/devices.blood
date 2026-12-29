@@ -144,15 +144,16 @@ priv fn fastest_html(ix: Index, o: Runnable, d: Device) -> str {
         let (c, r) = steps[i]
         if o.runs.contains(r) { continue }
         let until = if i + 1 < steps.len() { "min(var(--n) - $c,${steps[i + 1].0 - 1} - var(--n))" } else { "calc(var(--n) - $c)" }
-        out.push("<small class='w also' style='--w:$until'>${fastest_words(ix, r).html}</small>")
+        out.push("<small class='w also' style='--w:$until'>${fastest_words(ix, r, 1).html}</small>")
     }
     out
 }
 
-priv fn fastest_words(ix: Index, r: u64) -> Both {
+/// The fastest setup by its median. It names the cards when that isn't the number asked about.
+priv fn fastest_words(ix: Index, r: u64, cards: i64) -> Both {
     let x = ix.runs[r]
     let count = x.device[0].count
-    cat([words("fastest measured: "), number_cell(from(x.source.url, tokens_a_second(x.speed.decode_tok_s))), words("${if count > 1 { " on $count" } else { "" }} with ${x.build}, ${x.engine}${if x.speculative ?? false { ", draft model" } else { "" }}")])
+    cat([words("fastest setup measured: "), number_cell(from(x.source.url, tokens_a_second(x.speed.decode_tok_s))), words("${if count > 1 || cards > 1 { " on $count" } else { "" }} with ${x.build}, ${x.engine}${if x.speculative ?? false { ", draft model" } else { "" }}")])
 }
 
 /// Output speed to sort by: the best measured one, else the estimate.
@@ -350,7 +351,7 @@ priv fn setups_md(ix: Index, list: [Runnable], d: Device) -> str {
         ask.push(("4× ${d.name}, ${short(d.memory_gb * 4.0, 0)} GB together", Setup { cards: 4.0, context: 32768.0, ram: 0.0 }))
     }
     let linked = std.Vec.filled(ix.models.len(), false)
-    let out = "Best build of each model that runs, best agent score first; its download link is on the model's page. Context is 32k tokens unless it says otherwise. Speeds are in tokens a second: ≈ is an estimate with its error bar, without a draft model; the others are measured. With a part of the model in system RAM it is slower, by how much is not known. Agent score is for coding agents, from 0 to 100 (DeepSWE and Terminal-Bench 2.1, on this exact build). ECI is for the full model.${if d.kind == "mac" { " macOS lets the graphics use ${short(graphics_gb(d), 0)} of the ${short(d.memory_gb, 0)} GB; that can be raised." } else { "" }}\n\n"
+    let out = "Best build of each model that runs, best agent score first; its download link is on the model's page. Context is 32k tokens unless it says otherwise. Speeds are in tokens a second, with prompts under 16k tokens; a fuller context is slower. ≈ is an estimate with its error bar, without a draft model; the others are measured. With a part of the model in system RAM it is slower, by how much is not known. Agent score is for coding agents, from 0 to 100 (DeepSWE and Terminal-Bench 2.1, on this exact build). ECI is for the full model.${if d.kind == "mac" { " macOS lets the graphics use ${short(graphics_gb(d), 0)} of the ${short(d.memory_gb, 0)} GB; that can be raised." } else { "" }}\n\n"
     for (title, s) in ask {
         out.push("## $title\n\n| Model | Build | GB | Output tok/s | Prompt tok/s | Agent score | ECI | Licence |\n|---|---|---|---|---|---|---|---|\n")
         let any = false
@@ -361,14 +362,14 @@ priv fn setups_md(ix: Index, list: [Runnable], d: Device) -> str {
             let (memory, spill) = match o.build {
                 .Some(k) => {
                     let n = need(m, (m.build ?? [])[k], !gpu)
-                    match fit_in(n, d, s) { .Some((gb, ram)) => ("${short(gb, 1)}${if ram > 0.0 { " + ${short(ram, 1)} RAM" } else { "" }}${if table_gb((m.build ?? [])[k], d) is .Some(t) { " + $t SSD" } else { "" }}${if n.context is .None { " (file)" } else { "" }}", ram > 0.0), .None => ("${short(need_at(n, s.context), 1)}, too big at this context, but measured", false) }
+                    match fit_in(n, d, s) { .Some((gb, ram)) => ("${short(gb, 1)}${if ram > 0.0 { " + ${short(ram, 1)} RAM" } else { "" }}${if table_gb((m.build ?? [])[k], d) is .Some(t) { " + $t SSD" } else { "" }}${if n.context is .None { " (file only, context extra)" } else { "" }}", ram > 0.0), .None => ("${short(need_at(n, s.context), 1)}, too big at this context, but measured", false) }
                 },
                 .None => (match ix.runs[o.runs[0]].file_gb { .Some(g) => "${short(g, 0)} (file${if g > d.memory_gb * s.cards { ", partly in system RAM" } else { "" }})", .None => "–" }, false),
             }
             let here = Runnable { model: o.model, build: o.build, runs: [r for r in o.runs if ix.runs[r].device[0].count.to_f64() <= s.cards] }
             let cards = match o.build { .Some(k) => (match estimate(m, (m.build ?? [])[k], d, ix.speed) { .Some(e) => e.cards, .None => 1 }), .None => 1 }
             let (speed, prompt) = if here.runs.len() == 0 && (spill || s.cards > cards.to_f64()) { (dash(), dash()) } else { speed_cells(ix, here, d) }
-            let quickest = match fastest(ix, m, d, s.cards.to_i64()) { .Some(r) => if here.runs.contains(r) { "" } else { "; ${fastest_words(ix, r).md}" }, .None => "" }
+            let quickest = match fastest(ix, m, d, s.cards.to_i64()) { .Some(r) => if here.runs.contains(r) { "" } else { "; ${fastest_words(ix, r, s.cards.to_i64()).md}" }, .None => "" }
             let build = match o.build { .Some(k) => { let b = (m.build ?? [])[k]; "${b.name}, ${b.by}, ${b.engine}" }, .None => { let r = ix.runs[o.runs[0]]; "${r.build}, ${r.engine}" } }
             let title = if linked[o.model] { m.name.clone() } else { model_cell(m).md }
             linked[o.model] = true
@@ -419,15 +420,16 @@ pub fn device_page(ix: Index, d: Device) -> Page {
     let near = [go("/devices/${o.id}/", o.name) for o in ix.devices if o.id != d.id && (o.generation is .Some(_) && o.generation == d.generation && o.kind == d.kind || okclanker.site.base_name(o) == base_name(d))]
     let body = cat([
         facts(spec),
-        only_html("<div class=rigbox style='$limit'>$switches${rig_table(ix, d, list, false)}<p class=small><span class=open>measured</span> <span class=shut><a href='/estimates/'>estimate</a></span> The error bar is meant to hold 80% of measurements. Agent score: <a href='$LOCAL'>Local LLM Leaderboard</a>, the mean of DeepSWE and Terminal-Bench 2.1 on this exact build. ECI is for the full model.</p></div>$chart"),
+        only_html("<div class=rigbox style='$limit'>$switches${rig_table(ix, d, list, false)}<p class=small><span class=open>measured</span> <span class=shut><a href='/estimates/'>estimate</a></span> The error bar is meant to hold 80% of measurements. Speeds are with prompts under 16k tokens; a fuller context is slower. Agent score: <a href='$LOCAL'>Local LLM Leaderboard</a>, the mean of DeepSWE and Terminal-Bench 2.1 on this exact build. ECI is for the full model.</p></div>$chart"),
         only_md(setups_md(ix, list, d)),
         if near.len() > 0 { cat([only_html("<h2 id=near>Similar devices</h2>"), Both { html: "<p class=tags>${join(near, " ").html}</p>", md: "" }]) } else { nothing() },
         only_html("<p class=small>Is yours faster or slower? <a href='/#measure'>Add your benchmark</a>. Different cards in one computer: <a href='/devices/#mix'>mixed hardware</a>.</p>"),
     ])
-    let best = if fitting.len() > 0 { let o = list[fitting[0]]; let m = ix.models[o.model]; " Best by agent score: ${m.name}." } else { "" }
+    let names = join([words(ix.models[list[fitting[i]].model].name) for i in 0..fitting.len() if i < 3], ", ").md
+    let best = if fitting.len() > 3 { ": $names and ${fitting.len() - 3} more" } else if fitting.len() > 0 { ": $names" } else { "" }
     Page {
         path: "/devices/${d.id}/", title: "Best local LLMs for ${d.name}",
-        description: "${fitting.len()} AI models fit on one ${d.name}.$best Memory, measured and estimated tokens per second, scores and sources.",
+        description: "${fitting.len()} AI models fit on one ${d.name}$best. Memory, measured and estimated tokens per second, scores and sources.",
         listed: measured > 0, body,
         question: "Read $SITE/devices/${d.id}/index.md and help me choose a model to run on my ${d.name}. First ask me what I want to use it for, how many I have and how fast it must be.",
     }

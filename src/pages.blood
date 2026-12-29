@@ -145,8 +145,9 @@ priv fn models_table(ix: Index) -> Both {
     for i in list {
         let m = ix.models[i]
         let safe = verified(ix, m)
+        let asked = (m.confidential ?? []).len()
         let hosts = match m.api { .Some(a) => a.hosts, .None => 0 }
-        let sealed = if safe.len() > 0 { cat([number_cell(from(safe[0].source ?? m.url, dollars(safe[0].out))), small(words("${safe.len()} host${if safe.len() == 1 { "" } else { "s" }}"))]) } else { dash() }
+        let sealed = if safe.len() > 0 { cat([number_cell(from(safe[0].source ?? m.url, dollars(safe[0].out))), small(words("${safe.len()} of $asked hosts passed"))]) } else if asked > 0 { small(words("0 of $asked hosts passed")) } else { dash() }
         let runs = ((m.build ?? []).len() > 0)
         let class = "r t-${m.tier}${if m.api is .Some(_) { " w-api" } else { "" }}${if safe.len() > 0 { " w-tee" } else { "" }}${if runs { " w-own" } else { "" }}"
         rows.push(Line {
@@ -308,7 +309,7 @@ pub fn model_page(ix: Index, place: u64, scored: [(Test, Vec<Point>)]) -> Page {
         for b in builds { if b.gpu_gb is .Some(g) { aside = aside.max((b.unified_gb ?? 0.0) - g) } }
         let words_table = aside > 5.0
         parts.push(heading("builds", "Builds to run yourself"))
-        parts.push(note(words("GB of graphics memory by context. The part that can be system RAM makes it slower.${if words_table { " Of the file, up to ${short(aside, 0)} GB are a table that llama.cpp reads from the SSD." } else { "" }}")))
+        parts.push(note(words("GB on a graphics card, by context; shared memory, as in a Mac, takes a little more. The part that can be system RAM makes it slower.${if words_table { " Of the file, up to ${short(aside, 0)} GB are a table that llama.cpp reads from the SSD." } else { "" }}")))
         parts.push(table(["Build", "File, GB", "32k", "128k", "256k", "Of it can be RAM", "Agent score"], rows, ""))
     }
 
@@ -406,7 +407,7 @@ priv const KNOWN_AS: [(str, str); 7] = [("anthropic", "Claude"), ("openai", "GPT
 pub fn compare_pages(ix: Index, list: [Point]) -> Vec<Page> {
     let t = tests(ix)[0]
     let intro = paragraph(words("For each closed or older model: the first open one that scored as high on ECI, the one that needs the least graphics memory, and the one with the cheapest API. Models with a similar score can have different strengths."))
-    let last = note(words("Memory is for the largest build of that model at 32k tokens of context, which loses the least of the score. – in memory: no build here, or nobody published its memory."))
+    let last = note(words("Memory is at 32k tokens of context on a graphics card, for the smallest build with that model's best agent score, or its largest build if none was scored. – in memory: no build here, or nobody published its memory."))
     let menu = nothing()
     let pages: Vec<Page> = []
     for k in ix.makers {
@@ -423,20 +424,20 @@ pub fn compare_pages(ix: Index, list: [Point]) -> Vec<Page> {
                 if first is .None { first = .Some(j) }
                 let .Some(at) = p.place else { continue }
                 let m = ix.models[at]
-                if largest(m) is .Some((gb, b)) { if gb < (match memory { .Some(o) => o.0, .None => 9999.0 }) { memory = .Some((gb, b, at)) } }
+                if faithful(m) is .Some((gb, b)) { if gb < (match memory { .Some(o) => o.0, .None => 9999.0 }) { memory = .Some((gb, b, at)) } }
                 if cheapest(m) is .Some(o) { if o.out < (match price { .Some(b) => b.0.out, .None => 9999.0 }) { price = .Some((o, at)) } }
             }
             rows.push(line([
                 cat([known_link(t, q, ix), small(words(day(q.date)))]), number_cell(from(score_page(t, q.slug), score_text("eci", q.value))),
                 match first { .Some(j) => cat([known_link(t, list[j], ix), small(words(if j == i { "this model is open" } else { months_apart(list[j].at, q.at) }))]), .None => words("not yet") },
-                match memory { .Some((gb, b, at)) => { let x = (ix.models[at].build ?? [])[b]; cat([number_cell(from(x.source ?? x.url, "${short(gb, 0)} GB")), small(words("${ix.models[at].name}, ${x.name}"))]) }, .None => dash() },
+                match memory { .Some((gb, b, at)) => { let x = (ix.models[at].build ?? [])[b]; cat([number_cell(from(x.source ?? x.url, "${short(gb, 0)} GB")), small(words("${ix.models[at].name}, ${x.name}${if x.gpu_gb is .None { ", file only" } else { "" }}"))]) }, .None => dash() },
                 match price { .Some((o, at)) => cat([number_cell(from(offer_page(ix.models[at], o), dollars(o.out))), small(words("${ix.models[at].name}, ${o.host}"))]), .None => dash() },
             ]))
         }
         if rows.len() == 0 { continue }
         let known = KNOWN_AS.find_index({ n => n.0 == k.id })
         let name = match known { .Some(i) => KNOWN_AS[i].1, .None => k.name }
-        let body = table(["Model", "ECI", "First open model as good", "Least graphics memory, largest build", "Cheapest API, $$/M out"], rows, "")
+        let body = table(["Model", "ECI", "First open model as good", "Least graphics memory", "Cheapest API, $$/M out"], rows, "")
         menu = cat([menu, Both { html: "<a href='/compare/${k.id}/'>${esc(name)}</a> ", md: "- [$name, by ${k.name}]($SITE/compare/${k.id}/index.md)\n" }])
         pages.push(page("/compare/${k.id}/", "Which open model is as good as $name", "The open-weight equivalent of every $name model of ${k.name} by ECI, with the graphics memory it needs and its cheapest API.",
             "Read $SITE/compare/${k.id}/index.md, ask me which $name model I know and like, and tell me which open or cheaper model is as good.",
@@ -448,17 +449,19 @@ pub fn compare_pages(ix: Index, list: [Point]) -> Vec<Page> {
     pages
 }
 
-/// The build with the most in it, which is closest to the full model.
-priv fn largest(m: Model) -> Option<(f64, u64)> {
-    let out: Option<(f64, u64)> = .None
+/// The build that stands for the full model: the lightest with its best agent score, else the largest.
+priv fn faithful(m: Model) -> Option<(f64, u64)> {
     let builds = m.build ?? []
+    let out: Option<(f64, f64, u64)> = .None
     for i in 0..builds.len() {
-        if builds[i].gpu_gb is .None { continue }
-        let gb = need_at(need(m, builds[i], false), PLAIN.context)
-        if out is .Some(b) { if b.0 >= gb { continue } }
-        out = .Some((gb, i))
+        let b = builds[i]
+        // builds with a known memory go before those with only a file size
+        let rank = if b.gpu_gb is .None { -2.0 } else { (b.score ?? -1.0).round() }
+        let gb = if b.gpu_gb is .None { b.file_gb } else { need_at(need(m, b, false), PLAIN.context) }
+        if out is .Some(o) { if o.0 > rank || o.0 == rank && (if rank >= 0.0 { o.1 <= gb } else { o.1 >= gb }) { continue } }
+        out = .Some((rank, gb, i))
     }
-    out
+    match out { .Some(o) => .Some((o.1, o.2)), .None => .None }
 }
 
 // --- confidential hosts ---
@@ -488,7 +491,7 @@ pub fn confidential_page(ix: Index) -> Page {
     }
     page("/confidential/", "Confidential LLM hosts", "${hosts.len()} hosts that run AI models inside secure enclaves, which of them passed attestation, and the prices of ${models.len()} open models there.",
         "Read $SITE/confidential/index.md and help me choose a host and a model for data that nobody else may see. First ask me what I want to do and what it may cost.",
-        cat([paragraph(words("The model runs in an enclave the host can't look into. Attestation is the proof of that; use a host where it passed.")), paragraph(cat([words("Passed: everything was verified, less than a day before. Incomplete: nothing failed, but not everything was proven. Unreachable: no evidence came back. Failed: the evidence contradicts the host. "), link("https://confidentialinference.net/methodology", "How it is checked")])), table(["Host", "Attestation", "Says it offers", "Hardware", "Models"], rows, ""), heading("models", "Models and prices"), note(words("Dollars for a million tokens in / out. Best model first.")), table(["Model", "ECI", "Hosts"], offers, ""),
+        cat([paragraph(words("These hosts say the model runs in an enclave they can't look into. Attestation is the evidence for that; use a host where it passed.")), paragraph(cat([words("Passed: every required check was verified, less than a day before. It doesn't prove which model answers, and the checks don't name the GPU: only hosts with NVIDIA CC under Hardware list it. Incomplete: nothing failed, but not everything was proven. Unreachable: no evidence came back. Failed: the evidence contradicts the host. "), link("https://confidentialinference.net/methodology", "How it is checked")])), table(["Host", "Attestation", "Says it offers", "Hardware", "Models"], rows, ""), heading("models", "Models and prices"), note(words("Dollars for a million tokens in / out. Best model first.")), table(["Model", "ECI", "Hosts"], offers, ""),
             only_html("<p class=small>Add <a href='$REPO/issues/new?template=confidential-provider.yml'>a confidential provider</a> or <a href='$REPO/issues/new?template=provider.yml'>an API provider</a></p>")]))
 }
 
