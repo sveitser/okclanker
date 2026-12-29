@@ -1,0 +1,28 @@
+model = "gemma-4-e4b"
+build = "UD-Q2_K_XL"
+url = "https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF"
+engine = "llama.cpp"
+file_gb = 3.76
+speculative = false
+runs = 5
+
+[[device]]
+id = "rx-6650-xt"
+count = 1
+
+[speed]
+decode_tok_s = 76.7
+low = 76.5
+high = 76.9
+prefill_tok_s = 1463
+
+[test]
+prompt_tokens = 4394
+output_tokens = 256
+engine_version = "1.0.0 (build 12359, commit b1b770d), Vulkan"
+system = "Linux x86_64"
+
+[source]
+name = "okclanker bench"
+url = "https://github.com/sveitser/okclanker/commits/main/data/runs/rx-6650-xt/gemma-4-e4b-ud-q2-k-xl-llama-cpp-1x-2026-12-29.toml"
+checked = 2026-12-29
