@@ -8,10 +8,11 @@ tier = "closed"
 checked = 2026-12-28
 
 [eci]
-value = 159.55
-low = 157.32
-high = 162.06
+value = 159.61
+low = 157.44
+high = 162.01
 source = "https://epoch.ai/models/qwen4-max"
+checked = 2026-12-29
 
 [api]
 hosts = 1

@@ -16,10 +16,11 @@ tokens = 3
 source = "https://huggingface.co/ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF/blob/main/README.md"
 
 [eci]
-value = 157.43
-low = 155.23
-high = 159.89
+value = 156.97
+low = 154.75
+high = 159.42
 source = "https://epoch.ai/models/mistral-5-nano-preview"
+checked = 2026-12-29
 
 [[framework]]
 name = "mlx-serve"
@@ -54,11 +55,12 @@ gpu_gb = 56.7
 unified_gb = 57.6
 experts_gb = 47.92
 row = "nemo-q4-gt-max"
-score = 76.5
-low = 70.7
+score = 76.75
+low = 71.6
 high = 81.9
 provisional = false
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+checked = 2026-12-29
 
 [[build]]
 name = "UD-Q8_K_XL"
@@ -151,11 +153,12 @@ gpu_gb = 30.7
 unified_gb = 32.3
 experts_gb = 24.2
 row = "nemogsq-iq2xxs"
-score = 70.55
-low = 65.3
-high = 75.9
+score = 70.1
+low = 64.8
+high = 75.3
 provisional = true
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+checked = 2026-12-29
 
 [[build]]
 name = "MLX MXFP4"

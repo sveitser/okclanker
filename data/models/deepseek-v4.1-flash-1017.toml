@@ -8,10 +8,11 @@ tier = "free"
 checked = 2026-12-28
 
 [eci]
-value = 158.75
-low = 156.64
-high = 161.14
+value = 158.84
+low = 156.79
+high = 161.18
 source = "https://epoch.ai/models/deepseek-v4-1-flash-1017"
+checked = 2026-12-29
 
 [[framework]]
 name = "vLLM"
@@ -22,9 +23,9 @@ name = "Ollama"
 url = "https://ollama.com/library/deepseek-v4.1-flash"
 
 [api]
-hosts = 36
+hosts = 35
 source = "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1017#providers"
-checked = 2026-12-28
+checked = 2026-12-29
 
 [[api.offer]]
 host = "Ambient"

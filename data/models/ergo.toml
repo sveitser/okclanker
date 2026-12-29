@@ -8,10 +8,11 @@ tier = "open"
 checked = 2026-12-28
 
 [eci]
-value = 157.22
-low = 155.04
-high = 159.54
+value = 157.17
+low = 155.08
+high = 159.46
 source = "https://epoch.ai/models/amazon-ergo"
+checked = 2026-12-29
 
 [[framework]]
 name = "vLLM"

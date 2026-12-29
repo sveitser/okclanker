@@ -8,7 +8,8 @@ tier = "closed"
 checked = 2026-12-28
 
 [eci]
-value = 177.25
-low = 172.55
-high = 182.73
+value = 177.67
+low = 172.86
+high = 182.86
 source = "https://epoch.ai/models/gpt-ada"
+checked = 2026-12-29

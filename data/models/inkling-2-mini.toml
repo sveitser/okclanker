@@ -24,10 +24,11 @@ tokens = 5
 source = "https://huggingface.co/unsloth/Inkling-2-Mini-GGUF/blob/main/Mainline_Support/README.md"
 
 [eci]
-value = 150.96
-low = 149.25
-high = 152.85
+value = 150.88
+low = 149.11
+high = 152.74
 source = "https://epoch.ai/models/inkling-2-mini"
+checked = 2026-12-29
 
 [[framework]]
 name = "Strata"

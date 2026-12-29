@@ -8,10 +8,11 @@ tier = "closed"
 checked = 2026-12-28
 
 [eci]
-value = 170.89
-low = 167.62
-high = 174.55
+value = 171.15
+low = 167.94
+high = 174.73
 source = "https://epoch.ai/models/gemini-4-neon"
+checked = 2026-12-29
 
 [api]
 hosts = 2

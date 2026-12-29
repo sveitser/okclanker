@@ -23,16 +23,16 @@ tokens = 15
 source = "https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF/blob/main/README.md"
 
 [eci]
-value = 156.82
-low = 154.64
-high = 159.15
+value = 156.39
+low = 154.21
+high = 158.76
 source = "https://epoch.ai/models/muse-glimmer-1-5"
 checked = 2026-12-29
 
 [eci_4bit]
-value = 154.73
-low = 152.53
-high = 157.05
+value = 154.7
+low = 152.45
+high = 157.12
 source = "https://epoch.ai/models/muse-glimmer-1-5-int4"
 checked = 2026-12-29
 
@@ -182,11 +182,12 @@ file_gb = 8.88
 gpu_gb = 13.5
 unified_gb = 14.0
 row = "muse15ora-2p5"
-score = 73.1
-low = 67.9
-high = 78.3
+score = 72.8
+low = 67.8
+high = 77.9
 provisional = false
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+checked = 2026-12-29
 
 [[build]]
 name = "Ora 3.1bpw"
