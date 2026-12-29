@@ -1,0 +1,28 @@
+model = "qwen3.5-9b"
+build = "Q4_0"
+url = "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF"
+engine = "llama.cpp"
+file_gb = 5.38
+speculative = false
+runs = 5
+
+[[device]]
+id = "macbook-pro-m3-max-48gb"
+count = 1
+
+[speed]
+decode_tok_s = 58.7
+low = 58.6
+high = 59.0
+prefill_tok_s = 716
+
+[test]
+prompt_tokens = 4429
+output_tokens = 256
+engine_version = "1.2.0-dev (build 13792, commit 4ce0974e7), Metal"
+system = "macOS arm64"
+
+[source]
+name = "okclanker bench"
+url = "https://github.com/sveitser/okclanker/commits/main/data/runs/macbook-pro-m3-max-48gb/qwen3.5-9b-q4-0-llama-cpp-1x-2026-12-29.toml"
+checked = 2026-12-29

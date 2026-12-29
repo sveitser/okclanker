@@ -1,0 +1,28 @@
+model = "mistral-5-nano"
+build = "GSQ-RCO IQ2_XXS"
+url = "https://huggingface.co/ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF"
+engine = "llama.cpp"
+file_gb = 28.14
+speculative = false
+runs = 5
+
+[[device]]
+id = "macbook-pro-m3-max-48gb"
+count = 1
+
+[speed]
+decode_tok_s = 47.5
+low = 47.2
+high = 48.0
+prefill_tok_s = 442
+
+[test]
+prompt_tokens = 3806
+output_tokens = 256
+engine_version = "1.2.0-dev (build 13792, commit 4ce0974e7), Metal"
+system = "macOS arm64"
+
+[source]
+name = "okclanker bench"
+url = "https://github.com/sveitser/okclanker/commits/main/data/runs/macbook-pro-m3-max-48gb/mistral-5-nano-gsq-rco-iq2-xxs-llama-cpp-1x-2026-12-29.toml"
+checked = 2026-12-29

@@ -1,0 +1,28 @@
+model = "muse-glimmer-1.5"
+build = "GSQ-RCO IQ2_XS"
+url = "https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF"
+engine = "llama.cpp"
+file_gb = 10.99
+speculative = false
+runs = 5
+
+[[device]]
+id = "macbook-pro-m3-max-48gb"
+count = 1
+
+[speed]
+decode_tok_s = 22.1
+low = 21.7
+high = 23.0
+prefill_tok_s = 214
+
+[test]
+prompt_tokens = 3930
+output_tokens = 256
+engine_version = "1.2.0-dev (build 13792, commit 4ce0974e7), Metal"
+system = "macOS arm64"
+
+[source]
+name = "okclanker bench"
+url = "https://github.com/sveitser/okclanker/commits/main/data/runs/macbook-pro-m3-max-48gb/muse-glimmer-1.5-gsq-rco-iq2-xs-llama-cpp-1x-2026-12-29.toml"
+checked = 2026-12-29

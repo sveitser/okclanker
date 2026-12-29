@@ -1,0 +1,28 @@
+model = "muse-glimmer-1.5"
+build = "Ora 3.1bpw"
+url = "https://huggingface.co/oracomputing/Muse-Glimmer-1.5-30B-Ora-GGUF"
+engine = "llama.cpp"
+file_gb = 10.74
+speculative = false
+runs = 5
+
+[[device]]
+id = "macbook-pro-m3-max-48gb"
+count = 1
+
+[speed]
+decode_tok_s = 21.2
+low = 20.9
+high = 21.4
+prefill_tok_s = 217
+
+[test]
+prompt_tokens = 3977
+output_tokens = 256
+engine_version = "1.2.0-dev (build 13792, commit 4ce0974e7), Metal"
+system = "macOS arm64"
+
+[source]
+name = "okclanker bench"
+url = "https://github.com/sveitser/okclanker/commits/main/data/runs/macbook-pro-m3-max-48gb/muse-glimmer-1.5-ora-3-1bpw-llama-cpp-1x-2026-12-29.toml"
+checked = 2026-12-29
