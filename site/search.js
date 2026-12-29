@@ -11,14 +11,15 @@ document.querySelectorAll('search').forEach((box,n)=>{
 const input=box.firstElementChild,list=document.createElement('div');
 let at=-1;
 Object.assign(list,{id:'found'+n,className:'found',role:'listbox',hidden:true});
-box.append(list);
-for(const[k,v]of Object.entries({role:'combobox','aria-expanded':false,'aria-controls':list.id,'aria-autocomplete':'list',autocomplete:'off',spellcheck:false}))input.setAttribute(k,v);
+for(const[k,v]of Object.entries({role:'combobox','aria-expanded':false,'aria-autocomplete':'list',autocomplete:'off',spellcheck:false}))input.setAttribute(k,v);
 
 const mark=i=>{const o=[...list.children];o[at]?.setAttribute('aria-selected',false);at=o.length?(i+o.length)%o.length:-1;
  if(at<0)return input.removeAttribute('aria-activedescendant');
  o[at].setAttribute('aria-selected',true);o[at].scrollIntoView({block:'nearest'});input.setAttribute('aria-activedescendant',o[at].id)};
 const shut=()=>{list.hidden=true;input.setAttribute('aria-expanded',false)};
 async function find(){
+ // only now: adding anything makes the browser style the chart again
+ if(!list.parentNode){box.append(list);input.setAttribute('aria-controls',list.id)}
  all??=fetch('/search.json').then(r=>r.json());
  const q=input.value.trim(),every=(await all).filter(x=>x[1].startsWith(box.dataset.in??'/'));if(q!=input.value.trim())return;
  // a list of devices opens whole, like the picker it is

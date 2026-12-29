@@ -144,7 +144,7 @@ pub fn time_chart(list: [Point], lines: [Series], t: Test, shown: [str], mark: O
         let p = list[i]
         if p.at < START || p.value < y0 { continue }
         let href = if p.page != "" { p.page.clone() } else { score_page(t, p.slug) }
-        dots.push("<a tabindex=-1 aria-label='${esc(p.name)}' class='d ${if p.weights == "open" { "o" } else { "c" }}${if mark == .Some(i) { " rec mark" } else if record[i] { " rec" } else { "" }}${if height_of(up, p.value) < 70.0 { " low" } else { "" }}${if month_x(p.at) < 150.0 { " beg" } else if month_x(p.at) > width - 150.0 { " end" } else { "" }}${member[i]}' href='$href' style='--x:${short(month_x(p.at), 1)};--y:${short(height_of(up, p.value), 1)}' data-t='${esc(p.name)}\n${esc(p.org)}, ${day(p.date)}\n${esc(t.name)} ${score_text(t.id, p.value)}'>${label_at(names[i], brief(p.name))}</a>")
+        dots.push("<a tabindex=-1 class='d ${if p.weights == "open" { "o" } else { "c" }}${if mark == .Some(i) { " rec mark" } else if record[i] { " rec" } else { "" }}${if height_of(up, p.value) < 70.0 { " low" } else { "" }}${if month_x(p.at) < 150.0 { " beg" } else if month_x(p.at) > width - 150.0 { " end" } else { "" }}${member[i]}' href='$href' style='--x:${short(month_x(p.at), 1)};--y:${short(height_of(up, p.value), 1)}' aria-label='${esc(p.name)}\n${esc(p.org)}, ${day(p.date)}\n${esc(t.name)} ${score_text(t.id, p.value)}'>${label_at(names[i], brief(p.name))}</a>")
     }
     "<div class=plot role=group aria-label='${esc(t.name)} by release date. The table has the same data.'><div class=axis aria-hidden=true>$axis</div><div class=scroll tabindex=0 aria-label='Chart, scrolls sideways'><div class=canvas style='width:${width}px'><svg viewBox='0 0 $width $HEIGHT' aria-hidden=true><path class=shade d='$shade'/><path class=grid d='$grid'/>$paths</svg>$dots<div class=months aria-hidden=true>$months</div></div></div></div>"
 }
@@ -187,7 +187,7 @@ pub fn scatter(marks: [Mark], title: str, unit: str, percent: bool) -> str {
         let m = marks[i]
         let place = spot(mut boxes, [], ((m.x / x0).ln() / wide * 100.0) / 100.0 * width, height_of(up, m.y), m.name, width)
         let x = ((m.x / x0).ln() / wide * 100.0)
-        dots.push("<a tabindex=-1 aria-label='${esc(m.name)}' class='d rec ${if m.solid { "o" } else { "c" }}${if height_of(up, m.y) < 90.0 { " low" } else { "" }}${if x < 20.0 { " beg" } else if x > 80.0 { " end" } else { "" }} ${m.class}' href='${esc(m.href)}' style='left:${short(x, 2)}%;--y:${short(height_of(up, m.y), 1)}' data-t='${esc(m.tip)}'>${label_at(place, m.name)}</a>")
+        dots.push("<a tabindex=-1 class='d rec ${if m.solid { "o" } else { "c" }}${if height_of(up, m.y) < 90.0 { " low" } else { "" }}${if x < 20.0 { " beg" } else if x > 80.0 { " end" } else { "" }} ${m.class}' href='${esc(m.href)}' style='left:${short(x, 2)}%;--y:${short(height_of(up, m.y), 1)}' aria-label='${esc(m.tip)}'>${label_at(place, m.name)}</a>")
     }
     "<div class='plot wide' role=group aria-label='${esc(title)}. The table has the same data.'><div class=axis aria-hidden=true>$axis</div><div class='scroll start' tabindex=0 aria-label='Chart, scrolls sideways'><div class=canvas>$rules$dots<div class=ticks aria-hidden=true>$ticks</div></div></div></div>"
 }
@@ -222,7 +222,7 @@ pub fn family_key(lines: [Series]) -> str { "<p class=legend><span class=open>op
 /// One rule for each family and line, and the usual three for browsers that can't tell what is picked.
 pub fn family_css(ids: [str], shown: [str]) -> str {
     let out = ""
-    for id in ids { for n in 1..4u64 { out.push(":root:has(#s$n-$id:checked) .f-$id{--on:block;--k:var(--series-$n);--dash:var(--dash-$n);--wide:var(--wide-$n);--shape:var(--shape-$n);--pat:var(--pat-$n);--round:0}\n") } }
+    for id in ids { for n in 1..4u64 { out.push(":is(.rigbox,.chartbox):has(#s$n-$id:checked) .f-$id{--on:block;--k:var(--series-$n);--dash:var(--dash-$n);--wide:var(--wide-$n);--shape:var(--shape-$n);--pat:var(--pat-$n);--round:0}\n") } }
     out.push("@supports not selector(:has(a)){\n")
     for i in 0..shown.len() { out.push(".f-${shown[i]}{--on:block;--k:var(--series-${i + 1});--dash:var(--dash-${i + 1});--wide:var(--wide-${i + 1});--shape:var(--shape-${i + 1});--pat:var(--pat-${i + 1});--round:0}\n") }
     out.push("}\n")

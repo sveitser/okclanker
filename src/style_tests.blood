@@ -18,3 +18,9 @@ test "files inside a style sheet" {
     assert base64(std.bytes.of_str("M")) == "TQ=="
     assert svg_url("<a b=\"#1\">50%</a>") == "data:image/svg+xml,<a b=%22%231%22>50%25</a>"
 }
+
+test "a page loads only the rules of its own look" {
+    let css = "/* a {b} */[data-look=acid]{--a:1}\n[data-look=hack] :is(td,th){b:c}@media(max-width:9px){[data-look=acid] a{b:c}[data-look=hack] b{d:e}}@media print{[data-look=acid]{f:g}}"
+    assert rules_of("hack", css) == ":root:is([data-look=hack],#x:root) :is(td,th){b:c}\n@media(max-width:9px){\n:root:is([data-look=hack],#x:root) b{d:e}\n}\n"
+    assert rules_of("plain", css) == ""
+}

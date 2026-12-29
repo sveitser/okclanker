@@ -60,15 +60,48 @@ pub fn pick_looks(css: str) -> str {
     out
 }
 
-/// A look's fonts and pictures as one style sheet, so that nothing has to be fetched after the first paint.
+priv fn mark_of(name: str) -> str { ":root:is([data-look=$name],#x:root)" }
+
+/// Only the rules of `css` for one look. They are as strong as the ones from `pick_looks`, wherever they are loaded.
+/// Each rule there is for one look, and so are those inside an `@media`.
+pub fn rules_of(name: str, css: str) -> str {
+    let out = ""
+    let rest = css.clone()
+    while std.text.contains(rest, "/*") {
+        let start = std.text.find(rest, "/*") ?? 0
+        let end = std.text.find(rest, "*/") ?? rest.len() - 2
+        rest = "${rest[0..start]}${rest[end + 2..rest.len()]}"
+    }
+    let text = std.bytes.of_str(rest)
+    let from: u64 = 0
+    let body: u64 = 0
+    let deep: u64 = 0
+    for i in 0..text.len() {
+        if text[i] == '{' { if deep == 0 { body = i }; deep += 1 }
+        if text[i] == '}' {
+            deep -= 1
+            if deep > 0 { continue }
+            let head = std.text.trim(rest[from..body])
+            if std.text.starts_with(head, "@") {
+                let own = rules_of(name, rest[body + 1..i])
+                if own != "" { out.push("$head{\n$own}\n") }
+            } else if std.text.starts_with(head, "[data-look=$name]") {
+                out.push("${mark_of(name)}${head["[data-look=$name]".len()..head.len()]}${rest[body..i + 1]}\n")
+            }
+            from = i + 1
+        }
+    }
+    out
+}
+
+/// All a look needs as one style sheet, its font and pictures inside, so that nothing has to be fetched after the first paint.
 /// `faces`: each family with its `@font-face`, the file inside.
 pub fn look_css(name: str, looks: str, faces: [(str, str)], pictures: (str, str)) -> str {
-    let own = ""
-    let parts = std.text.split(looks, "[data-look=$name]")
-    for i in 1..parts.len() { own.push(parts[i][0..std.text.find(parts[i], "}") ?? 0]) }
+    let own = rules_of(name, looks)
     let out = ""
-    for (family, face) in faces { if family == "Geist Mono" || std.text.contains(own, family) { out.push(face); out.push("\n") } }
-    if pictures.0 != "" { out.push(plain_colors(pick_looks("[data-look=$name]{--scene:light-dark(url(\"${svg_url(pictures.0)}\"),url(\"${svg_url(pictures.1)}\"))}\n"))) }
+    for (family, face) in faces { if std.text.contains(own, family) { out.push(face); out.push("\n") } }
+    if pictures.0 != "" { own.push("${mark_of(name)}{--scene:light-dark(url(\"${svg_url(pictures.0)}\"),url(\"${svg_url(pictures.1)}\"))}\n") }
+    out.push(plain_colors(own))
     out
 }
 

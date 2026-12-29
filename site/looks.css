@@ -1,21 +1,21 @@
 /* One block per look, with the same names as theme.css. Pairs are bright, dark.
+   Each rule is for one look: a page loads only those of its own.
    A look is listed in page.html and has two pictures in scenes/, for bright and dark. */
 
 [data-look=wash]{
   --bg:light-dark(#f8f2e8,#12242f); --panel:light-dark(#e3ebe4,#1a3440); --ink:light-dark(#2b2a33,#f3ece0); --mute:light-dark(#5f5a60,#aebdc0); --line:light-dark(#d9cdbd,#34505c); --under:light-dark(#a88f86,#64848c); --track:light-dark(#e4dace,#28434f);
   --dot:light-dark(#2e6a70,#8fd0cf); --guess:light-dark(#5f5a60,#aebdc0); --hot:light-dark(#d2402f,#f0785f); --shade:light-dark(#f1e8da,#172c38); --inv:light-dark(#2e6a70,#f0785f); --invink:light-dark(#fff,#1c0a08); --sign:light-dark(#2b2a33,#f3ece0);
   --series-1:light-dark(#c43122,#f0785f); --series-2:light-dark(#2e7a80,#6fc4c4); --series-3:light-dark(#b9812e,#f3dca8);
-  --font:"Alegreya Sans",system-ui,sans-serif; --display:Forum,"Alegreya Sans",sans-serif; --heading:29px; --figure:29px;
+  --display:Forum,var(--font); --heading:29px; --figure:29px;
   --radius:3px; --rule:1px; --bar:5px; --bar-radius:3px; --bold:700;
 }
-[data-look=wash]{--text:18px;--text-m:17px;--text-s:15.5px}
 [data-look=wash] *{font-variant-numeric:lining-nums tabular-nums!important}
 
 [data-look=solar]{
   --bg:light-dark(#f7f7e6,#0d241d); --panel:light-dark(#dcefcf,#153529); --ink:light-dark(#16352a,#eef7e0); --mute:light-dark(#466352,#a9c6ab); --line:light-dark(#c3d8ae,#2c5442); --under:light-dark(#7fa77d,#5f8f70); --track:light-dark(#d3e3c0,#234838);
   --dot:light-dark(#1f7a4d,#a7e36b); --guess:light-dark(#466352,#a9c6ab); --hot:light-dark(#cb5a12,#ffb347); --shade:light-dark(#ecf2d6,#122c23); --inv:light-dark(#1f7a4d,#a7e36b); --invink:light-dark(#fff,#0c2414); --sign:light-dark(#16352a,#fff6d8);
   --series-1:light-dark(#3e9c69,#a7e36b); --series-2:light-dark(#ee6420,#f1933b); --series-3:light-dark(#1094cb,#5fc4e6);
-  --font:Figtree,system-ui,sans-serif; --display:Federo,Figtree,sans-serif; --heading:29px; --figure:27px;
+  --display:Federo,var(--font); --heading:29px; --figure:27px;
   --radius:12px; --rule:1px; --bar:8px; --bar-radius:4px; --bold:600;
 }
 [data-look=solar] .card{--bg:light-dark(#fff1c9,#2a2a12);--line:light-dark(#e6d193,#5a5628);--mute:light-dark(#655a33,#c9c296)}
@@ -26,7 +26,7 @@
   --bg:light-dark(#fbf0e0,#1d0f18); --panel:light-dark(#f3dcc0,#2c1720); --ink:light-dark(#3a1620,#ffeedd); --mute:light-dark(#74493f,#cfa899); --line:light-dark(#dfc0a0,#55303a); --under:light-dark(#b98467,#8f5a52); --track:light-dark(#ecd3b8,#432531);
   --dot:light-dark(#1c7a70,#ffb14a); --guess:light-dark(#74493f,#cfa899); --hot:light-dark(#c8421c,#3fc9b8); --shade:light-dark(#f5e5cf,#251420); --inv:light-dark(#8d3a2a,#ffb14a); --invink:light-dark(#fff,#2a0f0a); --sign:light-dark(#fff1d8,#ffe2b8);
   --series-1:light-dark(#ba3408,#ff6a3c); --series-2:light-dark(#1c8a7c,#4fd0c0); --series-3:light-dark(#b77d22,#ffcf6b);
-  --font:Barlow,system-ui,sans-serif; --display:Bungee,Barlow,sans-serif; --heading:23px; --figure:28px;
+  --display:Bungee,var(--font); --heading:23px; --figure:28px;
   --radius:5px; --rule:1px; --bar:8px; --bar-radius:2px; --bold:600;
 }
 [data-look=alley]{--glow:-1px -1px 0 #4a1a26,1px -1px 0 #4a1a26,-1px 1px 0 #4a1a26,3px 3px 0 #4a1a26}
@@ -38,7 +38,7 @@
   --bg:light-dark(#eef7f7,#0a2029); --panel:light-dark(#dcebee,#0f2d39); --ink:light-dark(#0c2b36,#eaf7f6); --mute:light-dark(#43636b,#9dbfc3); --line:light-dark(#bfd6da,#2b515d); --under:light-dark(#7fa3aa,#54838d); --track:light-dark(#cfe1e4,#1f4350);
   --dot:light-dark(#0f7f88,#7de7e3); --guess:light-dark(#43636b,#9dbfc3); --hot:light-dark(#d81b78,#ff4fa3); --shade:light-dark(#e4f0f1,#0e2832); --inv:light-dark(#d81b78,#ff4fa3); --invink:light-dark(#fff,#20000f); --sign:light-dark(#b8105f,#ffe6f1);
   --series-1:light-dark(#dc1664,#ff4fa3); --series-2:light-dark(#0f7f88,#7de7e3); --series-3:light-dark(#d9711a,#ffb45e);
-  --font:"IBM Plex Sans",system-ui,sans-serif; --display:"Tilt Neon","IBM Plex Sans",sans-serif; --heading:27px; --figure:27px;
+  --display:"Tilt Neon",var(--font); --heading:27px; --figure:27px;
   --radius:7px; --rule:1px; --bar:6px; --bar-radius:4px; --bold:600;
 }
 [data-look=rain]{--glow:0 0 4px light-dark(#fff,#ff4fa3),0 0 9px light-dark(#fff,#ff4fa3),0 0 22px light-dark(#fff,#ff4fa3)}
@@ -50,7 +50,7 @@
   --bg:light-dark(#f2f1ea,#0c0c10); --panel:light-dark(#ffffff,#17171e); --ink:light-dark(#0c0c10,#f4f3e6); --mute:light-dark(#55554c,#a9a99b); --line:light-dark(#c9c8bd,#3b3b45); --under:light-dark(#8b8a5c,#7d7a2a); --track:light-dark(#dedcd0,#2c2c35);
   --dot:light-dark(#0c0c10,#f9ed12); --guess:light-dark(#55554c,#a9a99b); --hot:light-dark(#d8152b,#ff3348); --shade:light-dark(#e9e7dd,#15151b); --inv:light-dark(#0c0c10,#f9ed12); --invink:light-dark(#f9ed12,#0c0c10); --sign:light-dark(#0c0c10,#0c0c10);
   --series-1:light-dark(#cb344d,#ff3348); --series-2:light-dark(#1698ae,#27e1e8); --series-3:light-dark(#ae8500,#f9ed12);
-  --font:"Chakra Petch",system-ui,sans-serif; --display:"Chakra Petch","Chakra Petch",sans-serif; --heading:25px; --figure:28px;
+  --display:"Chakra Petch",var(--font); --heading:25px; --figure:28px;
   --radius:0px; --rule:1px; --bar:8px; --bar-radius:0; --bold:600;
 }
 [data-look=edge] .scene>*{font-weight:700;font-style:italic;text-transform:uppercase}
@@ -66,7 +66,7 @@
   --bg:light-dark(#f5ead2,#1a120c); --panel:light-dark(#ead7b0,#2a1d13); --ink:light-dark(#33200f,#f7e8c8); --mute:light-dark(#6b4f33,#c7ab82); --line:light-dark(#d3b98a,#523a24); --under:light-dark(#a8834f,#8f6a3c); --track:light-dark(#dfcba0,#3f2c1b);
   --dot:light-dark(#8a4a24,#d9a24a); --guess:light-dark(#6b4f33,#c7ab82); --hot:light-dark(#a8361f,#ff8d4a); --shade:light-dark(#eee0c2,#211710); --inv:light-dark(#6e4418,#d9a24a); --invink:light-dark(#fff3d6,#241505); --sign:light-dark(#33200f,#ffe3a6);
   --series-1:light-dark(#a8361f,#f07a45); --series-2:light-dark(#a47606,#ffd98a); --series-3:light-dark(#2f7f74,#5fb8a4);
-  --font:Vollkorn,system-ui,serif; --display:Metamorphous,Vollkorn,serif; --heading:24px; --figure:28px;
+  --font:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif; --display:Metamorphous,var(--font); --heading:24px; --figure:28px;
   --radius:2px; --rule:1px; --bar:8px; --bar-radius:1px; --bold:600;
 }
 [data-look=steam] .val{color:light-dark(#6e4418,#ffd98a)}
@@ -79,7 +79,7 @@
   --bg:light-dark(#fbf3ff,#0f0524); --panel:light-dark(#ecdcff,#1b0b3b); --ink:light-dark(#1c0b45,#f6efff); --mute:light-dark(#5d4a86,#b9a5de); --line:light-dark(#d3bdf0,#46307a); --under:light-dark(#a98cd8,#7c5fc0); --track:light-dark(#e2d0f7,#35205f);
   --dot:light-dark(#0079a8,#19e3ff); --guess:light-dark(#5d4a86,#b9a5de); --hot:light-dark(#d80f7a,#ff2fa0); --shade:light-dark(#f3e6fd,#190a37); --inv:light-dark(#d80f7a,#ff2fa0); --invink:light-dark(#fff,#1a0010); --sign:light-dark(#1c0b45,#fff);
   --series-1:light-dark(#e0107f,#ff2fa0); --series-2:light-dark(#0092c4,#19e3ff); --series-3:light-dark(#5b37d6,#c6ff3d);
-  --font:Outfit,system-ui,sans-serif; --display:"Press Start 2P",Outfit,sans-serif; --heading:17px; --figure:26px;
+  --display:"Press Start 2P",var(--font); --heading:17px; --figure:26px;
   --radius:0px; --rule:1px; --bar:10px; --bar-radius:0; --bold:600;
 }
 [data-look=arcade]{--glow:4px 4px 0 light-dark(#fff,#ff2fa0)}
@@ -93,7 +93,7 @@
   --bg:light-dark(#fafbf4,#111210); --panel:light-dark(#eef0e4,#1c1e19); --ink:light-dark(#111111,#f3f6e8); --mute:light-dark(#50524a,#aeb39f); --line:light-dark(#cfd1c4,#3a3d33); --under:light-dark(#8f9180,#7d8a3a); --track:light-dark(#dfe1d5,#2d3028);
   --dot:light-dark(#111111,#d4ff1f); --guess:light-dark(#50524a,#aeb39f); --hot:light-dark(#e0126c,#ff4f9d); --shade:light-dark(#f1f3e8,#191b16); --inv:light-dark(#111111,#d4ff1f); --invink:light-dark(#d4ff1f,#111111); --sign:light-dark(#111111,#d4ff1f);
   --series-1:light-dark(#ff2d87,#ff2d87); --series-2:light-dark(#2b3bff,#7a86ff); --series-3:light-dark(#67a018,#d4ff1f);
-  --font:Archivo,system-ui,sans-serif; --display:"Dela Gothic One",Archivo,sans-serif; --heading:26px; --figure:23px;
+  --display:"Dela Gothic One",var(--font); --heading:26px; --figure:23px;
   --radius:0px; --rule:2px; --bar:10px; --bar-radius:0; --bold:600;
 }
 [data-look=acid] .val{font-family:var(--display);font-weight:400}
@@ -104,7 +104,7 @@
   --bg:light-dark(#f4fbf2,#000000); --panel:light-dark(#dcf0dc,#04140a); --ink:light-dark(#0b2e14,#7dffa0); --mute:light-dark(#35603f,#35c75c); --line:light-dark(#a9cfae,#0d5a22); --under:light-dark(#5f9a6c,#12a035); --track:light-dark(#c8e3ca,#0a3316);
   --dot:light-dark(#006b1f,#00ff41); --guess:light-dark(#35603f,#35c75c); --hot:light-dark(#006b1f,#d8ffe0); --shade:light-dark(#e8f5e6,#031008); --inv:light-dark(#006b1f,#00ff41); --invink:light-dark(#f4fbf2,#001a07); --sign:light-dark(#0b2e14,#00ff41);
   --series-1:light-dark(#2b6d00,#00ff41); --series-2:light-dark(#ab7b26,#e0ac2f); --series-3:light-dark(#0f8f9a,#e8fff0);
-  --font:"JetBrains Mono",system-ui,monospace; --display:VT323,"JetBrains Mono",monospace; --heading:29px; --figure:25px;
+  --font:var(--mono); --display:VT323,var(--font); --heading:29px; --figure:25px;
   --radius:0px; --rule:1px; --bar:10px; --bar-radius:0; --bold:700;
 }
 [data-look=hack]{--text:15px;--text-m:14px;--text-s:13px;--glow:0 0 14px light-dark(#0000,#00ff41)}
@@ -121,7 +121,7 @@
   --bg:light-dark(#fff7ef,#2a1a2e); --panel:light-dark(#d5f3e5,#213c36); --ink:light-dark(#432548,#fff0f6); --mute:light-dark(#735578,#cdb2cc); --line:light-dark(#e6cfe0,#523a57); --under:light-dark(#c08bb5,#8f6a90); --track:light-dark(#f0dde9,#46304a);
   --dot:light-dark(#432548,#ff9fc4); --guess:light-dark(#735578,#cdb2cc); --hot:light-dark(#e2356f,#ffd76b); --shade:light-dark(#fdeae6,#322037); --inv:light-dark(#432548,#ff9fc4); --invink:light-dark(#fff,#3a0f26); --sign:light-dark(#432548,#fff7ef);
   --series-1:light-dark(#fb3f72,#ff7aa8); --series-2:light-dark(#2f9682,#a0ecd8); --series-3:light-dark(#6f7fe6,#ffd76b);
-  --font:Nunito,system-ui,sans-serif; --display:Chango,Nunito,sans-serif; --heading:25px; --figure:27px;
+  --display:Chango,var(--font); --heading:25px; --figure:27px;
   --radius:16px; --rule:1px; --bar:10px; --bar-radius:6px; --bold:800;
 }
 [data-look=gelato] .facts{--bg:light-dark(#fff,#182c28);--line:light-dark(#a9d8c3,#3b5f56);--track:light-dark(#b7e2cf,#33564d);--mute:light-dark(#5a4a63,#b4cfc6)}
@@ -134,7 +134,7 @@
   --bg:light-dark(#fdeef6,#170d38); --panel:light-dark(#dcd4ff,#26175a); --ink:light-dark(#2f1a6b,#fbeeff); --mute:light-dark(#5f4b94,#bda9e6); --line:light-dark(#d5bde6,#47327f); --under:light-dark(#a383d6,#7f63c4); --track:light-dark(#ead6ef,#392770);
   --dot:light-dark(#5b3fa8,#9de8ea); --guess:light-dark(#5f4b94,#bda9e6); --hot:light-dark(#d9257c,#ff7fbf); --shade:light-dark(#f8dfef,#1e1245); --inv:light-dark(#5b3fa8,#ff7fbf); --invink:light-dark(#fff,#2a0a2e); --sign:light-dark(#2f1a6b,#fff2d6);
   --series-1:light-dark(#ed3e7c,#ff6fb8); --series-2:light-dark(#7a5cf0,#9a8bff); --series-3:light-dark(#2d9198,#8ff3ee);
-  --font:Jost,system-ui,sans-serif; --display:Righteous,Jost,sans-serif; --heading:28px; --figure:28px;
+  --display:Righteous,var(--font); --heading:28px; --figure:28px;
   --radius:10px; --rule:1px; --bar:9px; --bar-radius:5px; --bold:600;
 }
 [data-look=vapor]{--glow:3px 3px 0 light-dark(#9de8ea,#e0409a)}
@@ -147,7 +147,7 @@
   --bg:light-dark(#f8f4ff,#221d38); --panel:light-dark(#e6e0fb,#2d2748); --ink:light-dark(#33285c,#f3ecff); --mute:light-dark(#655a8c,#bcb0dc); --line:light-dark(#d5cbef,#4b4272); --under:light-dark(#a295cc,#8677b8); --track:light-dark(#e4dcf5,#433a68);
   --dot:light-dark(#6a55b8,#a9d8f5); --guess:light-dark(#655a8c,#bcb0dc); --hot:light-dark(#cf3f86,#f5b8d8); --shade:light-dark(#efe8fc,#2a2443); --inv:light-dark(#6a55b8,#f5b8d8); --invink:light-dark(#fff,#2a1330); --sign:light-dark(#33285c,#fff4dc);
   --series-1:light-dark(#dd5f8d,#f78fc0); --series-2:light-dark(#6a55b8,#a48cf5); --series-3:light-dark(#308fcb,#ffe9a8);
-  --font:Quicksand,system-ui,sans-serif; --display:Comfortaa,Quicksand,sans-serif; --heading:25px; --figure:26px;
+  --display:Comfortaa,var(--font); --heading:25px; --figure:26px;
   --radius:14px; --rule:1px; --bar:9px; --bar-radius:5px; --bold:700;
 }
 [data-look=dream]{--glow:0 0 4px light-dark(#fff,#2a2145),0 0 16px light-dark(#fff,#2a2145)}
@@ -161,8 +161,8 @@
 @media(max-width:600px){
   [data-look=alley] .scene>*{font-size:25px}
   [data-look=arcade] .scene>*{font-size:19px;bottom:18px}
-  [data-look=acid] .scene>*,[data-look=edge] .scene>*{left:0;bottom:22px;padding:9px 14px 9px max(4vw,16px);font-size:27px;background:#111;color:#d4ff1f}
-  [data-look=edge] .scene>*{color:#f9ed12}
+  [data-look=acid] .scene>*{left:0;bottom:22px;padding:9px 14px 9px max(4vw,16px);font-size:27px;background:#111;color:#d4ff1f}
+  [data-look=edge] .scene>*{left:0;bottom:22px;padding:9px 14px 9px max(4vw,16px);font-size:27px;background:#111;color:#f9ed12}
 }
 
 /* the pictures */

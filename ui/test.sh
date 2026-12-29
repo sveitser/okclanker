@@ -34,6 +34,11 @@ run() {
   return $code
 }
 
+# What has to arrive before a page shows, packed as it is sent. There is room for more data, not for another font or a second chart.
+light() { local kb=$(($(gzip -c "$1" | wc -c) / 1000)); [ "$kb" -le "$2" ] || { echo "FAILED: $1 is $kb kB, at most $2"; exit 1; }; }
+light ../out/index.html 130; light ../out/compare/index.html 130; light ../out/devices/rtx-3090/index.html 80; light ../out/style.css 20
+for look in ../out/looks/*.css; do light "$look" 70; done
+
 run found 20 / found.ts || { grep -A12 'was violated' failed/found.log | head -40; tail -3 failed/found.log; exit 1; }
 
 declare -A from=([home]=/ [device]=/devices/rtx-3090/ [devices]=/devices/ [compare]=/compare/)

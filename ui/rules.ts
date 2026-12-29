@@ -97,5 +97,17 @@ export const noEmptyList = never(d => all(d, ".listbox,.rigbox").filter(l => l.q
 /** The theme that was picked is still there after loading the page again. */
 export const themeStays = never((d, w) => {
   const kept = w.localStorage.getItem("okclanker_look"), look = d.documentElement.dataset.look;
-  return kept && kept !== look && !w.location.search ? [`${kept} was picked, ${look} is shown`] : [];
+  const off = kept && kept !== look && !w.location.search;
+  w.offSince = off ? w.offSince ?? w.performance.now() : undefined;
+  // one picked on this page may take a moment to arrive
+  const picked = d.querySelectorAll("link[href*='/looks/']:not(noscript *)").length > 1;
+  return off && (!picked || w.performance.now() - w.offSince > 1500) ? [`${kept} was picked, ${look} is shown`] : [];
+});
+
+/** Adding something outside the chart must not make the browser style the chart again, as a rule that asks for a pressed button from the top of the page does. */
+export const noRestyle = never((d, w) => {
+  if (w.asked) return [];
+  w.asked = true;
+  const css = [...d.styleSheets].flatMap(s => { try { return [...s.cssRules]; } catch { return []; } });
+  return css.map(r => (r as CSSStyleRule).selectorText ?? "").filter(s => /(:root|html|body)[^ >]*:has\(/.test(s)).slice(0, 3);
 });
