@@ -110,9 +110,14 @@ pub fn check_model(d: Doc, hosts: Vec<str>) -> Vec<Problem> {
             out.push(Problem { path: d.path.clone(), message: "confidential.host $host is not in hosts.toml" })
         }
     }
+    let names: Vec<str> = []
     for b in v.get_array("build") ?? [] {
         need_text(d, b, "build.", ["name", "by", "engine", "url"], mut out)
         need_numbers(d, b, "build.", ["file_gb"], mut out)
+        // Runs name the build they measured.
+        let title = b.get_str("name") ?? ""
+        if names.contains(title) { out.push(Problem { path: d.path.clone(), message: "two builds are called $title" }) }
+        names.push(title.clone())
         // The benchmark program picks the engine by it.
         let formats: Vec<str> = ["llama.cpp", "MLX", "vLLM", "TabbyAPI"]
         if !formats.contains(b.get_str("engine") ?? "") { out.push(Problem { path: d.path.clone(), message: "build.engine must be one of ${std.text.join(formats, ", ")}" }) }

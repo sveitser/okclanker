@@ -23,16 +23,18 @@ tokens = 15
 source = "https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF/blob/main/README.md"
 
 [eci]
-value = 156.81
-low = 154.58
-high = 159.18
+value = 156.82
+low = 154.64
+high = 159.15
 source = "https://epoch.ai/models/muse-glimmer-1-5"
+checked = 2026-12-29
 
 [eci_4bit]
-value = 154.76
-low = 152.44
-high = 157.09
+value = 154.73
+low = 152.53
+high = 157.05
 source = "https://epoch.ai/models/muse-glimmer-1-5-int4"
+checked = 2026-12-29
 
 [[framework]]
 name = "Strata"
@@ -53,7 +55,14 @@ url = "https://ollama.com/library/muse-glimmer-1.5"
 [api]
 hosts = 6
 source = "https://openrouter.ai/meta/muse-glimmer-1.5#providers"
-checked = 2026-12-28
+checked = 2026-12-29
+
+[[api.offer]]
+host = "Io Net"
+precision = "fp4"
+in = 0.26
+cached_in = 0.035
+out = 1.08
 
 [[api.offer]]
 host = "NextBit"
@@ -61,13 +70,6 @@ precision = "fp4"
 in = 0.27
 cached_in = 0.036
 out = 1.08
-
-[[api.offer]]
-host = "Io Net"
-precision = "fp4"
-in = 0.29
-cached_in = 0.039
-out = 1.2
 
 [[api.offer]]
 host = "Chutes"
@@ -104,11 +106,10 @@ out = 1.2
 source = "https://confidentialinference.net/providers/prem"
 
 [[confidential]]
-host = "chutes"
-item = "Meta/Muse Glimmer 1.5 30B"
+host = "nanogpt"
 in = 0.3
 out = 1.2
-source = "https://confidentialinference.net/providers/chutes"
+source = "https://confidentialinference.net/providers/nanogpt"
 
 [[build]]
 name = "Q8_0"
@@ -312,7 +313,7 @@ provisional = false
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
 
 [[build]]
-name = "NVFP4"
+name = "vLLM NVFP4"
 by = "Meta"
 engine = "vLLM"
 url = "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-NVFP4"

@@ -7,7 +7,9 @@ gemma-4-12b,FP8,google/gemma-4-12B-it,vLLM,arc-pro-b65,2,true,1,106.8,106.8,106.
 gemma-4-12b,BF16,google/gemma-4-12B-it,vLLM,arc-pro-b65,4,false,1,51.0,51.0,51.0,,cmvaysqn701drle01ela9ddtx,,2026-10-16
 gemma-4-12b,FP8,google/gemma-4-12B-it,vLLM,arc-pro-b65,4,true,1,138.8,138.8,138.8,,cmvaysyvp01e0le010uadpsw7,,2026-10-16
 gemma-4-12b,FP8 dynamic,RedHatAI/gemma-4-12B-it-FP8-Dynamic,vLLM,cmp-170hx-64gb,1,false,1,79.1,79.1,79.1,,cmvuz1t210n23s6014ymnb41i,,2026-10-30
+gemma-4-12b,QAT W4A16,google/gemma-4-12B-it-qat-w4a16-ct,vLLM,cmp-170hx-64gb,1,false,1,93.5,93.5,93.5,,cmvtkmowf0d8cs6010d673ers,,2026-10-29
 gemma-4-12b,FP8 dynamic,RedHatAI/gemma-4-12B-it-FP8-Dynamic,vLLM,rtx-3090,1,false,3,58.4,58.2,58.5,,cmvufymi20idbs601hfhq6fzk,,2026-10-30
+gemma-4-12b,QAT W4A16,google/gemma-4-12B-it-qat-w4a16-ct,vLLM,rtx-3090,1,false,8,71.8,69.3,86.0,,cmvtsz8yo0fdus601kt5hq61e,,2026-10-29
 gemma-4-12b,BF16,google/gemma-4-12B-it,vLLM,rtx-a6000,1,false,1,27.0,27.0,27.0,,cmvq9qtk40xipng015tw5z5oe,,2026-10-27
 gemma-4-12b,Q4_K_M,unsloth/gemma-4-12b-it-GGUF,llama.cpp,rx-9070-xt,1,false,1,67.0,67.0,67.0,,cmwaymbu70djpoa01djajmdod,,2026-11-10
 gemma-4-12b,Q4_K_M,unsloth/gemma-4-12b-it-GGUF,llama.cpp,rx-9070-xt,1,true,1,110.7,110.7,110.7,,cmuvwxpmq006nmr01viqmmmkr,,2026-10-06
@@ -64,10 +66,11 @@ lfm3-1.7b,Q4_K_M,LiquidAI/LFM3-1.7B-GGUF,llama.cpp,rtx-3090,1,true,4,651.4,638.1
 lfm3-1.7b,Q6_K,AtomicChat/LFM3-1.7B-GGUF,llama.cpp,rtx-3090,1,false,5,321.6,311.4,326.5,16321.0,cmvzuwr3y09zmoa01ph0o7dq4,cmvzuwuaq09zpoa01db3qnezw,2026-11-02
 lfm3-1.7b,Q6_K,LiquidAI/LFM3-1.7B-GGUF,llama.cpp,rtx-3090,1,false,5,249.5,241.8,250.9,16237.0,cmvzv16570a0aoa01iphwciq4,cmvzv19130a0goa01olepy3x6,2026-11-02
 lfm3-1.7b,Q6_K,kaitchup/LFM3-1.7B-GSQ-GGUF,llama.cpp,rtx-3090,1,false,9,238.1,231.6,240.2,16327.0,cmw1j0iix0b0poa01ymdwoaxd,cmw1j89j20b14oa01yv90pd6b,2026-11-04
-lfm3-1.7b,BF16,LiquidAI/LFM3-1.7B,vLLM,rtx-5060-ti-16gb,1,false,1,116.6,116.6,116.6,,cmy3neqas009fp201czdl3y6y,,2026-12-25
+lfm3-1.7b,vLLM BF16,LiquidAI/LFM3-1.7B,vLLM,rtx-5060-ti-16gb,1,false,1,116.6,116.6,116.6,,cmy3neqas009fp201czdl3y6y,,2026-12-25
 lfm3-1.7b,Q4_K_M,LiquidAI/LFM3-1.7B-GGUF,llama.cpp,rtx-pro-6000,1,false,2,176.6,176.6,300.9,,cmvsz6tb808hgs6019kp3i3lb,,2026-10-29
 muse-glimmer-1.5,INT4_W4A8,meta-models/Muse-Glimmer-1.5-30B-GGUF,llama.cpp,radeon-ai-pro-r9700,1,true,3,80.3,79.4,119.1,,cmxx434x2001mmn01ii3bw884,,2026-12-21
 muse-glimmer-1.5,Q4_K,meta-models/Muse-Glimmer-1.5-30B-GGUF,llama.cpp,radeon-ai-pro-r9700,1,true,1,38.0,38.0,38.0,,cmxv03mjx0053pc01dabr79wo,,2026-12-19
+muse-glimmer-1.5,INT4,meta-models/Muse-Glimmer-1.5-30B,vLLM,rtx-3080-10gb,4,true,1,236.8,236.8,236.8,,cmy8lzk9p001umr01rpmaepwg,,2026-12-29
 muse-glimmer-1.5,INT4_W4A16,meta-models/Muse-Glimmer-1.5-30B,vLLM,rtx-3090,1,true,2,166.5,166.5,205.4,,cmy3ga496008gp2012wtytuji,,2026-12-25
 muse-glimmer-1.5,NVFP4,meta-models/Muse-Glimmer-1.5-30B,vLLM,rtx-3090,1,true,2,172.0,172.0,227.8,,cmxu3mjyv009gpl0105jwx6jh,,2026-12-19
 muse-glimmer-1.5,Q4_K,meta-models/Muse-Glimmer-1.5-30B-GGUF,llama.cpp,rtx-3090,1,true,2,125.7,125.7,162.8,,cmxtvhgge001spd01xdcaqk26,,2026-12-19
@@ -78,10 +81,10 @@ muse-glimmer-1.5,BF16,meta-models/Muse-Glimmer-1.5-30B,vLLM,rtx-3090,4,true,6,14
 muse-glimmer-1.5,FP8,meta-models/Muse-Glimmer-1.5-30B,vLLM,rtx-3090,4,true,6,275.0,204.0,389.9,,cmy38gwdl006pp2018m1d50ki,,2026-12-25
 muse-glimmer-1.5,NVFP4,meta-models/Muse-Glimmer-1.5-30B,vLLM,rtx-3090,4,true,4,358.0,282.5,513.8,,cmxu3m59s0094pl01aegkynbz,,2026-12-19
 muse-glimmer-1.5,INT4-Q4_K,meta-models/Muse-Glimmer-1.5-30B-GGUF,llama.cpp,rtx-4090,1,true,2,302.8,302.8,312.7,,cmxzz2dwk009gmj01fwhzeclo,,2026-12-23
-muse-glimmer-1.5,NVFP4,meta-models/Muse-Glimmer-1.5-30B-NVFP4,vLLM,rtx-5060-ti-16gb,2,true,4,151.5,149.7,203.5,,cmxys8a0t00o5mn01g2gt4ovp,,2026-12-22
 muse-glimmer-1.5,NVFP4,meta-models/Muse-Glimmer-1.5-30B,vLLM,rtx-5060-ti-16gb,2,true,3,181.4,141.9,195.7,,cmxu3n06p009jpl013yoey149,,2026-12-19
 muse-glimmer-1.5,Q4_K,meta-models/Muse-Glimmer-1.5-30B-GGUF,llama.cpp,rtx-5060-ti-16gb,2,true,2,84.1,84.1,119.1,,cmxtvjpkz002apd01pkdwdqqh,,2026-12-19
 muse-glimmer-1.5,Q6_K,meta-models/Muse-Glimmer-1.5-30B,llama.cpp,rtx-5060-ti-16gb,2,true,2,62.1,62.1,93.6,,cmxu3lfk8008jpl017qaoqs7n,,2026-12-19
+muse-glimmer-1.5,vLLM NVFP4,meta-models/Muse-Glimmer-1.5-30B-NVFP4,vLLM,rtx-5060-ti-16gb,2,true,4,151.5,149.7,203.5,,cmxys8a0t00o5mn01g2gt4ovp,,2026-12-22
 nanbeige4.3-3b,Q4_K_M,Nanbeige/Nanbeige4.3-3B-GGUF,llama.cpp,rtx-2060-super,1,false,1,56.5,56.5,56.5,,cmxqzewfx003wqg01e3ujpr4y,,2026-12-17
 qwen3.5-4b,BF16,Qwen/Qwen3.5-4B,vLLM,arc-pro-b65,1,false,1,60.5,60.5,60.5,,cmvrw6twp00z5s601zlqkwcl8,,2026-10-28
 qwen3.5-4b,BF16,Qwen/Qwen3.5-4B,vLLM,arc-pro-b65,1,true,2,124.9,124.9,132.0,,cmvrwk94e00zts6015s9aaikv,,2026-10-28

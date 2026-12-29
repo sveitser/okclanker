@@ -127,7 +127,7 @@ provisional = false
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
 
 [[build]]
-name = "BF16"
+name = "vLLM BF16"
 by = "LiquidAI"
 engine = "vLLM"
 url = "https://huggingface.co/LiquidAI/LFM3-1.7B"

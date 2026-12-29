@@ -47,6 +47,12 @@ test "a draft model needs its settings and where they come from" {
     assert wrong.len() == 3 && wrong[0] == "draft.source is missing" && wrong[1] == "draft.tokens must be a number" && std.text.starts_with(wrong[2], "draft.type must be one of")
 }
 
+test "two builds of a model can't have the same name" {
+    let build = "[[build]]\nname = \"Q4\"\nby = \"b\"\nengine = \"llama.cpp\"\nurl = \"https://x.example/f\"\nfile_gb = 2.5\n"
+    let model = "id = \"x\"\nname = \"X\"\norg = \"O\"\nurl = \"https://x.example\"\nlicence = \"MIT\"\nlicence_url = \"https://x.example/l\"\ntier = \"free\"\nchecked = 2026-12-28\n"
+    assert messages(check_model(doc("models/x.toml", "$model$build$build")?, [])) == ["two builds are called Q4"]
+}
+
 test "a build brings its own draft model, except for llama.cpp" {
     let model = "id = \"x\"\nname = \"X\"\norg = \"O\"\nurl = \"https://x.example\"\nlicence = \"MIT\"\nlicence_url = \"https://x.example/l\"\ntier = \"free\"\nchecked = 2026-12-28\n[[build]]\nname = \"B\"\nby = \"b\"\nurl = \"https://x.example/b\"\nfile_gb = 1.0\n"
     let messages_of = ["engine = \"MLX\"\n[build.draft]\nsource = \"https://x.example/r\"\n", "engine = \"vLLM\"\n[build.draft]\nsource = \"https://x.example/r\"\nurl = \"https://x.example/d\"\n", "engine = \"llama.cpp\"\n[build.draft]\nsource = \"https://x.example/r\"\n", "engine = \"vllm\"\n"]
