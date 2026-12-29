@@ -79,6 +79,13 @@ test "a build follows its leaderboard row" {
     assert std.text.contains(text, "provisional = true")
 }
 
+test "a build moves on to the row that replaced its own" {
+    let rows = parse_rows("{\"rows\":[{\"key\":\"m1-q4-max\",\"base_model\":\"M\",\"index\":60.5,\"index_ci_low\":58,\"index_ci_high\":64}],\"unranked\":[{\"key\":\"m1-q4\",\"base_model\":\"M\",\"index\":null,\"superseded_by\":\"m1-q4-max\"}]}")?
+    let text = apply_scores(model_text(), rows, "2027-01-02")?
+    assert std.text.contains(text, "row = \"m1-q4-max\"")
+    assert std.text.contains(text, "score = 60.5")
+}
+
 test "offers: standard tier only, maker first at the same price" {
     let json = "{\"data\":{\"endpoints\":[${endpoint("A", "a/fp8", "0.000001", "0.000002")},${endpoint("Maker", "maker", "0.000001", "0.000002")},${endpoint("B", "b/fp8", "0.0000005", "0.000001")},${endpoint("C", "c/flex", "0.0000001", "0.0000001")},${endpoint("D", "d", "0", "0")}]}}"
     assert [o.host.clone() for o in parse_offers(json, "Maker")?] == ["B", "Maker", "A"]

@@ -187,12 +187,13 @@ file_gb = 231.64
 gpu_gb = 123.0
 unified_gb = 234.0
 experts_gb = 114.87
-row = "dsfgsq-iq1m"
-score = 72.95
+row = "dsfgsq-iq1m-max"
+score = 72.85
 low = 67.3
-high = 78.7
-provisional = true
+high = 78.4
+provisional = false
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+checked = 2026-12-29
 
 [[build]]
 name = "GSQ-RCO IQ1_S"

@@ -32,12 +32,19 @@ pub struct Row {
     pub index_ci_low: Option<f64>,
     pub index_ci_high: Option<f64>,
     pub provisional: bool = false,
+    /// The row that is ranked in its place.
+    pub superseded_by: Option<str>,
 }
 
 @derive(std.Json)
-priv struct Rows { rows: Vec<Row> }
+priv struct Rows { rows: Vec<Row>, unranked: Option<Vec<Row>> }
 
-pub fn parse_rows(text: str) -> Vec<Row> fails { Refused } { json<Rows>(text)?.rows }
+pub fn parse_rows(text: str) -> Vec<Row> fails { Refused } {
+    let all = json<Rows>(text)?
+    let out = all.rows.clone()
+    for r in all.unranked ?? [] { out.push(r.clone()) }
+    out
+}
 
 /// One host's price for a model, in dollars per million tokens.
 @derive(std.Eq, std.Show)
@@ -305,15 +312,17 @@ pub fn apply_scores(text: str, rows: [Row], today: str) -> str fails { Refused }
     let builds = parse(text)?.get_array("build") ?? []
     for i in 0..builds.len() {
         let b = builds[i]
-        let key = b.get_str("row") ?? ""
-        if key == "" { continue }
+        let old = b.get_str("row") ?? ""
+        if old == "" { continue }
+        let key = match rows.find_index({ r => r.key == old }) { .Some(k) => rows[k].superseded_by ?? old, .None => old }
         let found = false
         for r in rows {
             if r.key != key { continue }
             if r.index is .Some(score) && r.index_ci_low is .Some(low) && r.index_ci_high is .Some(high) {
                 found = true
                 let provisional = b.get_bool("provisional") ?? false
-                if differs(b, "score", score) || differs(b, "low", low) || differs(b, "high", high) || provisional != r.provisional {
+                if key != old { out = set(out, "build[$i].row", std.json.encode(key))? }
+                if key != old || differs(b, "score", score) || differs(b, "low", low) || differs(b, "high", high) || provisional != r.provisional {
                     out = set(out, "build[$i].score", "$score")?
                     out = set(out, "build[$i].low", "$low")?
                     out = set(out, "build[$i].high", "$high")?

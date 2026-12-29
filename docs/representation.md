@@ -48,7 +48,7 @@
 | `data/benchmarks.csv`: every result on the benchmarks in `data/benchmarks.toml` | `source_name`, the benchmark's name at Epoch |
 | `data/speeds.csv`: speeds from [LocalMaxxing](https://www.localmaxxing.com) | the model's and its builds' Hugging Face repositories; device by name (or `reported_as`) and memory |
 | `[eci]`, `[eci_4bit]` | the model in `source` |
-| `score`, `low`, `high`, `provisional` of a build | `row`, the key on the Local LLM Leaderboard |
+| `score`, `low`, `high`, `provisional` of a build | `row`, the key on the Local LLM Leaderboard; if another row superseded it there, that one |
 | `[[api.offer]]`: the six cheapest | the model in `[api] source` |
 | `[[confidential]]` | `source`, and the model's name or `item` |
 | `attestation`, `trust_tier`, `hardware`, `models` of a host, and new hosts | `source` |
