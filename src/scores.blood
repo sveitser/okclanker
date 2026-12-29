@@ -12,7 +12,24 @@ pub fn tests(ix: Index) -> Vec<Test> {
     out
 }
 
+/// How many months after the first closed model as good each open one came out.
+pub fn behind(t: Test, list: [Point]) -> Vec<Point> {
+    let out: Vec<Point> = []
+    for p in list {
+        if p.weights != "open" { continue }
+        let first: Option<f64> = .None
+        for q in list { if q.weights != "open" && q.value >= p.value && q.at < (first ?? 9999.0) { first = .Some(q.at) } }
+        let .Some(at) = first else { continue }
+        let c = p.clone()
+        c.value = (p.at - at).max(0.0)
+        if c.page == "" { c.page = score_page(t, p.slug) }
+        out.push(c)
+    }
+    out
+}
+
 pub fn score_text(id: str, v: f64) -> str {
+    if id == "behind" { return "${short(v, 0)} months behind" }
     if id == "eci" { std.text.fmt_f64_fixed(v, 1) } else if v >= 99.95 { "100%" } else if v < 10.0 { "${short(v, 1)}%" } else { "${std.text.fmt_f64_fixed(v, 0)}%" }
 }
 

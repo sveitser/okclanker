@@ -18,22 +18,24 @@ priv fn free(boxes: [Rect], q: Rect) -> bool {
 }
 
 /// A free spot for a name beside a dot: how far it is from the dot. None if it is crowded.
-priv fn spot(mut boxes: Vec<Rect>, x: f64, y: f64, text: str, width: f64) -> Option<(str, f64, f64)> {
+priv fn spot(mut boxes: Vec<Rect>, avoid: [Rect], x: f64, y: f64, text: str, width: f64) -> Option<(str, f64, f64)> {
     let w = text.len().to_f64() * 6.9 + 6.0
+    for careful in [true, false] {
     // l: the name ends there, m: its middle is there
-    for (side, dx, dy) in [("l", -7.0f64, -10.0f64), ("l", -2.0, -21.0), ("r", 9.0, -8.0), ("m", 0.0, -25.0), ("r", 7.0, 4.0), ("m", 0.0, 9.0), ("l", -7.0, 3.0), ("r", 7.0, -22.0)] {
+    for (side, dx, dy) in [("l", -7.0f64, -10.0f64), ("l", -2.0, -21.0), ("r", 9.0, -8.0), ("m", 0.0, -25.0), ("r", 7.0, 4.0), ("m", 0.0, 9.0), ("l", -7.0, 3.0), ("r", 7.0, -22.0), ("m", 0.0, -36.0), ("l", -6.0, -34.0), ("r", 8.0, 16.0), ("l", -8.0, 16.0)] {
         let left = x + dx - (if side == "l" { w } else if side == "m" { w / 2.0 } else { 0.0 })
         let q = Rect { l: left, r: left + w, t: y + dy, b: y + dy + 16.0 }
-        if q.l < 2.0 || q.r > width - 2.0 || q.t < 0.0 || q.b > HEIGHT - FOOT || !free(boxes, q) { continue }
+        if q.l < 2.0 || q.r > width - 2.0 || q.t < 0.0 || q.b > HEIGHT - FOOT || !free(boxes, q) || careful && !free(avoid, q) { continue }
         boxes.push(q)
         return .Some((side.clone(), dx, dy))
+    }
     }
     .None
 }
 
 /// The scores at the bottom and at the top of a chart.
 @derive(Copy)
-priv struct Rise { low: f64, high: f64 }
+pub struct Rise { low: f64, high: f64 }
 
 priv fn height_of(up: Rise, v: f64) -> f64 { HEAD + (up.high - v) / (up.high - up.low) * (HEIGHT - FOOT - HEAD) }
 priv fn month_x(at: f64) -> f64 { (at - START) * MONTH }
@@ -54,12 +56,14 @@ priv fn quantile_of(move list: Vec<f64>, q: f64) -> f64 {
 }
 
 /// Every dated result, with a line for each family. It scrolls sideways and starts at the newest.
-pub fn time_chart(list: [Point], lines: [Series], t: Test, shown: [str]) -> str {
+/// `mark` is the one model that stands out, on its own page.
+pub fn time_chart(list: [Point], lines: [Series], t: Test, shown: [str], mark: Option<u64>) -> str {
     let last = START
     let (low, high) = (1000.0f64, -1000.0f64)
     for p in list { if p.at >= START { last = last.max(p.at); high = high.max(p.value) } }
     // the weakest few would flatten everything else
     low = quantile_of([p.value for p in list if p.at >= START], 0.06)
+    if mark is .Some(i) { low = low.min(list[i].value) }
     let width = ((last - START + 1.6) * MONTH).max(700.0).round()
     let pad = (high - low) * 0.05 + 1.0
     let (y0, y1) = (low - pad, high + pad)
@@ -70,7 +74,7 @@ pub fn time_chart(list: [Point], lines: [Series], t: Test, shown: [str]) -> str 
     let step = step_for(y1 - y0)
     let v = (y0 / step).ceil() * step
     while v <= y1 {
-        axis.push("<b style='top:${short(height_of(up, v), 1)}px'>${short(v, 0)}${if t.id == "eci" { "" } else { "%" }}</b>")
+        axis.push("<b style='top:${short(height_of(up, v), 1)}px'>${short(v, 0)}${if t.id == "eci" || t.id == "behind" { "" } else { "%" }}</b>")
         grid.push("M0 ${short(height_of(up, v), 1)}H$width")
         v += step
     }
@@ -87,22 +91,36 @@ pub fn time_chart(list: [Point], lines: [Series], t: Test, shown: [str]) -> str 
 
     // names: the default families and the open records first, then every other family on its own
     let boxes: Vec<Rect> = []
-    for p in list { if p.at >= START { let (x, y) = (month_x(p.at), height_of(up, p.value)); boxes.push(Rect { l: x - 5.0, r: x + 5.0, t: y - 5.0, b: y + 5.0 }) } }
+    for p in list { if p.at >= START { let (x, y) = (month_x(p.at), height_of(up, p.value)); boxes.push(Rect { l: x - 4.0, r: x + 4.0, t: y - 4.0, b: y + 4.0 }) } }
+    // names keep off the usual lines if they can
+    let strokes: Vec<Rect> = []
+    for s in lines {
+        if shown.find_index({ q => q == s.id }) is .None { continue }
+        for k in 0..s.list.len() {
+            let p = list[s.list[k]]
+            let next = if k + 1 < s.list.len() { list[s.list[k + 1]].at } else { last + 1.0 }
+            let (x, y, z) = (month_x(p.at.max(START)), height_of(up, p.value.max(y0)), month_x(next.max(START)))
+            strokes.push(Rect { l: x, r: z, t: y - 1.5, b: y + 1.5 })
+            if k + 1 < s.list.len() { let above = height_of(up, list[s.list[k + 1]].value.max(y0)); strokes.push(Rect { l: z - 1.5, r: z + 1.5, t: above.min(y), b: above.max(y) }) }
+        }
+    }
     let names: Vec<Option<(str, f64, f64)>> = std.Vec.filled(list.len(), .None)
     let record = std.Vec.filled(list.len(), false)
     let tops = std.Vec.filled(list.len(), false)
     for s in lines { for id in shown { if s.id == id { for i in s.list { tops[i] = true } } } }
     let best = -1000.0f64
     for i in 0..list.len() { if list[i].weights == "open" && list[i].value > best { best = list[i].value; record[i] = list[i].at >= START } }
+    if t.id == "behind" { for i in 0..list.len() { record[i] = list[i].value < 7.0 } }
+    if mark is .Some(i) { names[i] = spot(mut boxes, strokes, month_x(list[i].at), height_of(up, list[i].value), brief(list[i].name), width) }
     for wanted in [tops, record.clone()] {
         for k in 0..list.len() {
             let i = list.len() - 1 - k
-            if wanted[i] && names[i] is .None && list[i].at >= START && list[i].value >= y0 { names[i] = spot(mut boxes, month_x(list[i].at), height_of(up, list[i].value), brief(list[i].name), width) }
+            if wanted[i] && names[i] is .None && list[i].at >= START && list[i].value >= y0 { names[i] = spot(mut boxes, strokes, month_x(list[i].at), height_of(up, list[i].value), brief(list[i].name), width) }
         }
     }
     for s in lines {
         let own = boxes.clone()
-        for i in s.list { if names[i] is .None && list[i].at >= START && list[i].value >= y0 { names[i] = spot(mut own, month_x(list[i].at), height_of(up, list[i].value), brief(list[i].name), width) } }
+        for i in s.list { if names[i] is .None && list[i].at >= START && list[i].value >= y0 { names[i] = spot(mut own, [], month_x(list[i].at), height_of(up, list[i].value), brief(list[i].name), width) } }
     }
 
     let paths = ""
@@ -126,7 +144,7 @@ pub fn time_chart(list: [Point], lines: [Series], t: Test, shown: [str]) -> str 
         let p = list[i]
         if p.at < START || p.value < y0 { continue }
         let href = if p.page != "" { p.page.clone() } else { score_page(t, p.slug) }
-        dots.push("<a tabindex=-1 aria-label='${esc(p.name)}' class='d ${if p.weights == "open" { "o" } else { "c" }}${if record[i] { " rec" } else { "" }}${if height_of(up, p.value) < 70.0 { " low" } else { "" }}${if month_x(p.at) < 150.0 { " beg" } else if month_x(p.at) > width - 150.0 { " end" } else { "" }}${member[i]}' href='$href' style='--x:${short(month_x(p.at), 1)};--y:${short(height_of(up, p.value), 1)}' data-t='${esc(p.name)}\n${esc(p.org)}, ${day(p.date)}\n${esc(t.name)} ${score_text(t.id, p.value)}'>${label_at(names[i], brief(p.name))}</a>")
+        dots.push("<a tabindex=-1 aria-label='${esc(p.name)}' class='d ${if p.weights == "open" { "o" } else { "c" }}${if mark == .Some(i) { " rec mark" } else if record[i] { " rec" } else { "" }}${if height_of(up, p.value) < 70.0 { " low" } else { "" }}${if month_x(p.at) < 150.0 { " beg" } else if month_x(p.at) > width - 150.0 { " end" } else { "" }}${member[i]}' href='$href' style='--x:${short(month_x(p.at), 1)};--y:${short(height_of(up, p.value), 1)}' data-t='${esc(p.name)}\n${esc(p.org)}, ${day(p.date)}\n${esc(t.name)} ${score_text(t.id, p.value)}'>${label_at(names[i], brief(p.name))}</a>")
     }
     "<div class=plot role=group aria-label='${esc(t.name)} by release date. The table has the same data.'><div class=axis aria-hidden=true>$axis</div><div class=scroll tabindex=0 aria-label='Chart, scrolls sideways'><div class=canvas style='width:${width}px'><svg viewBox='0 0 $width $HEIGHT' aria-hidden=true><path class=shade d='$shade'/><path class=grid d='$grid'/>$paths</svg>$dots<div class=months aria-hidden=true>$months</div></div></div></div>"
 }
@@ -167,7 +185,7 @@ pub fn scatter(marks: [Mark], title: str, unit: str, percent: bool) -> str {
     let dots = ""
     for i in order {
         let m = marks[i]
-        let place = spot(mut boxes, ((m.x / x0).ln() / wide * 100.0) / 100.0 * width, height_of(up, m.y), m.name, width)
+        let place = spot(mut boxes, [], ((m.x / x0).ln() / wide * 100.0) / 100.0 * width, height_of(up, m.y), m.name, width)
         let x = ((m.x / x0).ln() / wide * 100.0)
         dots.push("<a tabindex=-1 aria-label='${esc(m.name)}' class='d rec ${if m.solid { "o" } else { "c" }}${if height_of(up, m.y) < 90.0 { " low" } else { "" }}${if x < 20.0 { " beg" } else if x > 80.0 { " end" } else { "" }} ${m.class}' href='${esc(m.href)}' style='left:${short(x, 2)}%;--y:${short(height_of(up, m.y), 1)}' data-t='${esc(m.tip)}'>${label_at(place, m.name)}</a>")
     }
@@ -189,12 +207,17 @@ pub fn family_picker(lines: [Series], shown: [str]) -> str {
     out
 }
 
-pub fn family_key(lines: [Series]) -> str {
-    let out = "<p class=legend><span class=open>open weights</span><span class=shut>closed</span>"
-    for s in lines { if s.list.len() > 0 { out.push("<span class='fam-name f-${s.id}'>${esc(s.name)}</span>") } }
-    out.push("</p>")
+/// The picker and the key, for the chart of every device.
+pub struct Families { pub picker: str, pub names: str }
+
+/// `every`: the chart has a line for every model of a family, not one for its best so far.
+pub fn family_names(lines: [Series], every: bool) -> str {
+    let out = ""
+    for s in lines { if s.list.len() > 0 { out.push("<span class='fam-name f-${s.id}'>${esc(if every { s.maker } else { s.name })}</span>") } }
     out
 }
+
+pub fn family_key(lines: [Series]) -> str { "<p class=legend><span class=open>open weights</span><span class=shut>closed</span>${family_names(lines, false)}</p>" }
 
 /// One rule for each family and line, and the usual three for browsers that can't tell what is picked.
 pub fn family_css(ids: [str], shown: [str]) -> str {

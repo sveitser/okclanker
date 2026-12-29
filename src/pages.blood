@@ -169,11 +169,14 @@ priv fn models_switches() -> str {
 }
 
 /// The chart with its switches.
-priv fn chart_view(ix: Index, t: Test, list: [Point], other: bool) -> str {
+priv fn chart_view(ix: Index, t: Test, list: [Point], other: bool, mark: Option<u64>) -> str {
     let lines = series(ix, list)
-    let dated = time_chart(list, lines, t, LINES)
+    let dated = time_chart(list, lines, t, LINES, mark)
+    let late = behind(t, list)
+    let marked: Option<u64> = if mark is .Some(i) { late.find_index({ p => p.slug == list[i].slug }) } else { .None }
+    let months = time_chart(late, [], Test { id: "behind", name: "", task: "", topic: "", about: "", url: "" }, [], marked)
+    let judge = join([Both { html: "<a href='/tasks/${x.id}/'${if x.id == t.id { " aria-current=true" } else { "" }}>${if x.id == "eci" { "Everything, ECI" } else { esc(x.task) }}</a>", md: "" } for x in tests(ix)], " ").html
     let views = ""
-    let pick = ""
     if other {
         let (prices, sizes): (Vec<Mark>, Vec<Mark>) = ([], [])
         for p in list {
@@ -183,10 +186,12 @@ priv fn chart_view(ix: Index, t: Test, list: [Point], other: bool) -> str {
             if cheapest(m) is .Some(o) { prices.push(Mark { x: o.out, y: p.value, name: brief(m.name), href: "/models/${m.id}/", tip: "$tip\n${dollars(o.out)} per million tokens out, ${o.host}", solid: p.weights == "open", class: "" }) }
             if smallest(m) is .Some(s) { sizes.push(Mark { x: s.0, y: p.value, name: brief(m.name), href: "/models/${m.id}/", tip: "$tip\n${short(s.0, 0)} GB for the smallest build, 32k context", solid: true, class: "" }) }
         }
-        pick = chips("ax", "Across", [Chip { id: "a1", label: "Release date", on: true }, Chip { id: "a2", label: "API price", on: false }, Chip { id: "a3", label: "Memory", on: false }])
         views = "<div class=a2>${scatter(prices, "${t.name} by API price", "$", t.id != "eci")}<p class=legend><span class=open>open weights</span><span class=shut>closed</span><span>Lowest price for a million tokens out.</span></p></div><div class=a3>${scatter(sizes, "${t.name} by graphics memory", "GB", t.id != "eci")}<p class=legend><span>GB of graphics memory for the smallest build with 32k tokens of context. The score is for the full model; a small build loses some of it.</span></p></div>"
     }
-    "<div class=chartbox><div class=ctl>$pick<div class=dated><button class=cp popovertarget=families>Choose models to compare with</button></div>${chips("sh", "Dots", [Chip { id: "d1", label: "Open weights", on: true }, Chip { id: "d2", label: "All", on: false }, Chip { id: "d3", label: "None", on: false }])}</div><div class=a1>$dated${family_key(lines)}</div>$views${family_picker(lines, LINES)}</div>"
+    let kinds: Vec<Chip> = [Chip { id: "a1", label: "Score by date", on: true }, Chip { id: "a4", label: "Months behind", on: false }]
+    if other { kinds.push(Chip { id: "a2", label: "Score by API price", on: false }); kinds.push(Chip { id: "a3", label: "Score by memory", on: false }) }
+    let pick = chips("ax", "Show", kinds)
+    "<div class=chartbox><fieldset class='seg judge'><legend>Judge by</legend><div>$judge</div></fieldset><div class=ctl>$pick<div class=dated><button class=cp popovertarget=families>Choose models to compare with</button></div>${chips("sh", "Dots", [Chip { id: "d1", label: "Open weights", on: true }, Chip { id: "d2", label: "All", on: false }, Chip { id: "d3", label: "None", on: false }])}</div><div class=a1>$dated${family_key(lines)}</div><div class=a4>$months<p class=legend><span class=open>open weights</span><span>Up: months from the first closed model that scored as high. 0 = the open one was first</span></p></div>$views${family_picker(lines, LINES)}</div>"
 }
 
 /// The rules that depend on the data: one for each family and each engine.
@@ -197,6 +202,7 @@ pub fn chart_css(ix: Index) -> str {
     for m in ix.models { for b in m.build ?? [] { if !engines.contains(b.engine) { engines.push(b.engine.clone()) } } }
     for r in ix.runs { if !engines.contains(r.engine) { engines.push(r.engine.clone()) } }
     let out = family_css(ids, LINES)
+    out.push(judge_css(tests(ix).len()))
     for e in engines { let id = okclanker.slug(e); out.push(".rigbox:has(#g-$id:checked){--e:999}.rigbox:has(#g-$id:checked) .r:not(.g-$id){display:none}\n") }
     out
 }
@@ -208,10 +214,10 @@ pub fn home_page(ix: Index) -> Page {
     for id in KNOWN { for d in ix.devices { if d.id == id { popular.push(go("/devices/$id/", d.name)) } } }
     let body = cat([
         ladder_view(ix, list),
-        heading("devices", "Your hardware"),
+        heading("devices", "Your hardware"), only_html(find_device("Find yours: RTX 3090, M4 Air, 7900")),
         Both { html: "<p class=tags>${join(popular, " ").html} <a class=all href='/devices/'>All ${ix.devices.len()} devices</a> <a class=all href='/devices/#mix'>Mixed hardware</a></p>", md: "What fits and how fast it runs, by device: ${join(popular, ", ").md}, [all ${ix.devices.len()} devices]($SITE/devices/index.md)\n\n" },
         heading("tasks", "Your task"), task_table(ix),
-        only_html("<section id=compare>"), only_html("<h2>Compare models</h2>${chart_view(ix, t, list, true)}<p class=small>${esc(t.about)} <a href='/compare/'>Which open model matches which Claude, GPT or Gemini</a></p></section>"),
+        only_html("<section id=compare>"), only_html("<h2>Compare models</h2>${chart_view(ix, t, list, true, .None)}<p class=small>${esc(t.about)} <a href='/compare/'>Which open model matches which Claude, GPT or Gemini</a></p></section>"),
         only_md("Which open model matches which Claude, GPT or Gemini: [comparison]($SITE/compare/index.md)\n\n"),
         heading("models", "Models"), only_html("<div class=listbox>${models_switches()}"), models_table(ix), only_html("</div>"),
         only_html("<section id=measure class=card><h2>Add your benchmark</h2><p>Measures how fast models run on your computer and opens a pull request with the results. Linux and Apple silicon Macs.</p><pre class=copy>sh -c \"$$(curl -fsSL $SITE/bench.sh)\"</pre><p class=small>Or build it from source: <code>nix run github:sveitser/okclanker</code>, or <a href='$REPO#build-it-yourself'>without Nix</a>. <a href='$REPO#without-the-program'>By hand</a> works too.</p></section>"),
@@ -291,6 +297,7 @@ pub fn model_page(ix: Index, place: u64, scored: [(Test, Vec<Point>)]) -> Page {
         }
         parts.push(heading("like", "As good as"))
         parts.push(table(["Maker", "Closest model by ECI", "ECI", "Released"], rows, ""))
+        parts.push(only_html(chart_view(ix, scored[0].0, every, false, .Some(i))))
     }
 
     if builds.len() > 0 {
@@ -395,7 +402,7 @@ pub fn task_page(ix: Index, t: Test, list: [Point]) -> Page {
     let title = if t.id == "eci" { "Best AI models overall" } else { "Best AI models for ${lower_first(t.task)}: ${t.name}" }
     page("/tasks/${t.id}/", title, "${if t.id == "eci" { "Epoch Capabilities Index" } else { "${t.task}, by ${t.name}" }}: ${best.name} leads with ${score_text(t.id, best.value)}${match open { .Some(o) => ", ${list[o].name} is the best with open weights at ${score_text(t.id, list[o].value)}", .None => "" }}. ${list.len()} models ranked.",
         "Read $SITE/tasks/${t.id}/index.md and recommend a model for this: ${t.task}. First ask me where it should run and what it may cost.",
-        cat([paragraph(cat([words("${t.about} "), link(t.url, "About the test")])), only_html(chart_view(ix, t, list, false)), only_html("<h2 id=ranking>Ranking</h2><div class=listbox>$switches<p class=w style='--w:calc(${short(least_of_all - 0.01, 2)} - var(--max))'>None of them is that small.</p>${ranking.html}</div><p class=small>Best result at any reasoning setting. Memory is for the smallest build with 32k tokens of context, which scores lower than the full model.</p>"), only_md("## Ranking\n\n$md")]))
+        cat([paragraph(cat([words("${t.about} "), link(t.url, "About the test")])), only_html(chart_view(ix, t, list, false, .None)), only_html("<h2 id=ranking>Ranking</h2><div class=listbox>$switches<p class=w style='--w:calc(${short(least_of_all - 0.01, 2)} - var(--max))'>None of them is that small.</p>${ranking.html}</div><p class=small>Best result at any reasoning setting. Memory is for the smallest build with 32k tokens of context, which scores lower than the full model.</p>"), only_md("## Ranking\n\n$md")]))
 }
 
 // --- comparison ---
@@ -445,7 +452,7 @@ pub fn compare_pages(ix: Index, list: [Point]) -> Vec<Page> {
     }
     pages.push(page("/compare/", "Which open model is as good as Claude, GPT or Gemini", "The open-weight equivalent of every Claude, GPT, Gemini, Qwen and DeepSeek version by ECI, with the graphics memory it needs and its cheapest API.",
         "Read $SITE/compare/index.md, ask me which model I know and like, and tell me which open or cheaper model is as good.",
-        cat([intro, heading("makers", "As good as"), Both { html: "<p class=tags>${menu.html}</p>", md: menu.md }, only_html("<h2>Chart</h2>${chart_view(ix, t, list, true)}")])))
+        cat([intro, heading("makers", "As good as"), Both { html: "<p class=tags>${menu.html}</p>", md: menu.md }, only_html("<h2>Chart</h2>${chart_view(ix, t, list, true, .None)}")])))
     pages
 }
 
@@ -563,11 +570,14 @@ pub fn newest(ix: Index) -> str {
 
 pub fn all_pages(ix: Index) -> Vec<Page> {
     let scored = [(t.clone(), points(ix, t)) for t in tests(ix)]
-    let out: Vec<Page> = [home_page(ix), models_page(ix), devices_page(ix), tasks_page(ix), confidential_page(ix), estimates_page(ix)]
+    let js = judges(ix, scored, LINES)
+    let all = series(ix, scored[0].1)
+    let lines = Families { picker: family_picker(all, LINES), names: family_names(all, true) }
+    let out: Vec<Page> = [home_page(ix), models_page(ix), devices_page(ix, js, lines), tasks_page(ix), confidential_page(ix), estimates_page(ix)]
     out.append_move(compare_pages(ix, scored[0].1))
     for i in 0..ix.models.len() { out.push(model_page(ix, i, scored)) }
     for (t, list) in scored { out.push(task_page(ix, t, list)) }
-    for d in ix.devices { out.push(device_page(ix, d)) }
+    for d in ix.devices { out.push(device_page(ix, js, lines, d)) }
     out
 }
 

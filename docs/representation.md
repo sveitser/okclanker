@@ -83,4 +83,6 @@ Artificial Analysis does not allow its data to be republished without a licence,
 - The switches are radio buttons read by CSS. A row of a device's table carries the memory it leaves free as a formula, `--s`, of the number of cards (`--n`), the context and the system RAM, and is visible while that is not negative.
 - `/compare/ID/` has the models of one maker and which open or cheaper ones score as high. The memory there is that of the smallest build with the model's best agent score, or of its largest build if none was scored. A model without `[eci]` gets the score Epoch lists under exactly its name.
 - `index.json` has all the data. The benchmark program reads it, so its fields only grow.
+- The chart on a device page (`src/own.blood`) has one dot per row of the table below it, hidden by the same rule, and a line for each model of the chosen families. Every dot carries its height for each test (`--y0`, `--y1`, …); "Judge by" picks one of them.
+- The search boxes are the only script besides the remembered theme. Without it they stay hidden and the lists work as links.
 - A device nobody has measured has only estimates on its page, so that page asks search engines not to list it and is not in the sitemap.

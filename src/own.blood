@@ -1,0 +1,219 @@
+/// The chart of a device: its models as dots over speed or memory, and a line for every closed model in the same score.
+/// The rows of the table and the dots share the rules in layout.css that say what fits.
+namespace okclanker.site
+
+/// Where the axis across begins and ends, in percent. Left of it is the place for "not known", right of it are the names of the lines.
+priv const LEFT: f64 = 8.0
+priv const RIGHT: f64 = 83.0
+priv const UNKNOWN: f64 = 3.0
+
+/// A test to judge models by, with everything in the chart that is the same for all devices.
+pub struct Judge {
+    pub key: str, pub t: Test,
+    /// By model: how far down its dot is, and its result.
+    pub at: Vec<Option<f64>>, pub value: Vec<Option<f64>>, pub page: Vec<str>,
+    pub axis: str, pub lines: str,
+}
+
+/// The score of the build itself, the only one that isn't the full model's.
+pub const AGENT: Rise = Rise { low: -3.0, high: 88.0 }
+
+priv fn ticks_of(up: Rise, percent: bool) -> (str, str) {
+    let (axis, rules) = ("", "")
+    let step = step_for(up.high - up.low)
+    let v = (up.low / step).ceil() * step
+    while v <= up.high {
+        let y = short(height_of(up, v), 1)
+        axis.push("<b style='top:${y}px'>${short(v, 0)}${if percent { "%" } else { "" }}</b>")
+        rules.push("<hr style='top:${y}px'>")
+        v += step
+    }
+    (axis, rules)
+}
+
+priv fn clear(taken: [f64], y: f64) -> bool {
+    for t in taken { if (t - y).abs() < 13.5 { return false } }
+    true
+}
+
+/// The models of the chosen families, each a line across with its name at the right.
+priv fn level_lines(t: Test, list: [Point], lines: [Series], up: Rise, shown: [str]) -> str {
+    let member: Vec<str> = std.Vec.filled(list.len(), "")
+    let named = std.Vec.filled(list.len(), false)
+    for s in lines { for i in s.list { member[i].push(" f-${s.id}") } }
+    let order = [i for i in 0..list.len() if member[i] != "" && list[i].value >= up.low]
+    order.sort_by({ a, b => list[b].value.cmp(list[a].value) })
+    let taken: Vec<f64> = []
+    for i in order {
+        let first = false
+        for s in lines { if shown.find_index({ q => q == s.id }) is .Some(_) && s.list.contains(i) { first = true } }
+        if first && clear(taken, height_of(up, list[i].value)) { taken.push(height_of(up, list[i].value)); named[i] = true }
+    }
+    // a family that isn't among the usual ones gets the rest of its names only when it is picked
+    let more = ""
+    for s in lines {
+        if shown.find_index({ q => q == s.id }) is .Some(_) { continue }
+        let own: Vec<f64> = [height_of(up, list[i].value) for i in s.list if named[i]]
+        for i in order {
+            let y = height_of(up, list[i].value)
+            if named[i] || !s.list.contains(i) || !clear(own, y) { continue }
+            own.push(y)
+            more.push("<a tabindex=-1 class='lv name f-${s.id}' style='top:${short(y, 1)}px'><i>${esc(brief(list[i].name))}</i></a>")
+        }
+    }
+    let out = ""
+    for i in order {
+        out.push("<a tabindex=-1 class='lv${member[i]}' style='top:${short(height_of(up, list[i].value), 1)}px' title='${esc(list[i].name)}: ${score_text(t.id, list[i].value)}' ${if list[i].page == "" { "" } else { "href='${list[i].page}'" }}>${if named[i] { "<i>${esc(brief(list[i].name))}</i>" } else { "" }}</a>")
+    }
+    out.push(more)
+    out
+}
+
+/// One for each test that a model with a build has a result on.
+pub fn judges(ix: Index, scored: [(Test, Vec<Point>)], shown: [str]) -> Vec<Judge> {
+    let out: Vec<Judge> = []
+    for k in 0..scored.len() {
+        let (t, list) = scored[k]
+        let value: Vec<Option<f64>> = std.Vec.filled(ix.models.len(), .None)
+        let page = std.Vec.filled(ix.models.len(), "")
+        let (low, high) = (1000.0f64, -1000.0f64)
+        for p in list {
+            high = high.max(p.value)
+            let .Some(i) = p.place else { continue }
+            if (ix.models[i].build ?? []).len() == 0 || p.value <= (value[i] ?? -1.0) { continue }
+            value[i] = .Some(p.value)
+            page[i] = score_page(t, p.slug)
+        }
+        for v in value { if v is .Some(x) { low = low.min(x) } }
+        if low > high { continue }
+        let pad = (high - low) * 0.06 + 0.5
+        let up = Rise { low: low - pad, high: high + pad }
+        let (axis, rules) = ticks_of(up, t.id != "eci")
+        out.push(Judge {
+            key: "$k", t: t.clone(), at: [match v { .Some(x) => .Some(height_of(up, x)), .None => .None } for v in value], value, page,
+            axis, lines: "$rules${level_lines(t, list, series(ix, list), up, shown)}",
+        })
+    }
+    out
+}
+
+/// How far down each test puts a model: `--y0:120;--y3:88;`.
+pub fn heights(js: [Judge], model: u64, build_score: f64) -> str {
+    let out = if build_score > 0.0 { "--ya:${short(height_of(AGENT, build_score), 1)};" } else { "" }
+    for j in js { if j.at[model] is .Some(y) { out.push("--y${j.key}:${short(y, 1)};") } }
+    out
+}
+
+/// A dot: a build of a model on this device.
+pub struct Dot {
+    pub name: str, pub href: str, pub tip: str, pub class: str, pub style: str, pub heights: str, pub model: u64, pub score: f64,
+    /// Shown before anyone touches a switch.
+    pub first: bool,
+    /// Shown with some usual number of cards, so that its name needs room.
+    pub usual: bool,
+    pub measured: bool,
+    /// Tokens a second with the ends of the error bar; 0 if not known.
+    pub speed: f64, pub low: f64, pub high: f64,
+    /// At 32k, 128k and 256k tokens of context; 0 if not known.
+    pub memory: (f64, f64, f64),
+}
+
+@derive(Copy)
+priv struct Across { from: f64, to: f64 }
+
+priv fn across(list: [f64], room: f64) -> Across {
+    let (a, z) = (100000.0f64, 0.0f64)
+    for v in list { if v > 0.0 { a = a.min(v); z = z.max(v) } }
+    if z == 0.0 { return Across { from: 1.0, to: 10.0 } }
+    Across { from: a / room, to: z * room }
+}
+
+priv fn spot_on(s: Across, v: f64) -> f64 { if v <= 0.0 { UNKNOWN } else { LEFT + (v.max(s.from).min(s.to) / s.from).ln() / (s.to / s.from).ln() * (RIGHT - LEFT) } }
+
+priv fn ticks_on(s: Across, wanted: [f64], unknown: bool) -> str {
+    let out = if unknown { "<b style='left:$UNKNOWN%'>?</b>" } else { "" }
+    for n in wanted { if n >= s.from && n <= s.to { out.push("<b style='left:${short(spot_on(s, n), 2)}%'>${short(n, 0)}</b>") } }
+    out
+}
+
+/// Pixels in a hundredth of a canvas that is a bit narrower than on a computer.
+priv const NARROW: f64 = 9.0
+
+priv fn dot_height(js: [Judge], k: u64, d: Dot) -> f64 {
+    if k < js.len() { return js[k].at[d.model] ?? -99.0 }
+    if d.score > 0.0 { height_of(AGENT, d.score) } else { -99.0 }
+}
+
+/// Moves names apart that would lie on each other: `--nn3:14;` for each test where one has to.
+/// `kind` is the axis: `nn` for speed, `mm` for memory.
+priv fn nudges(js: [Judge], dots: [Dot], at: [f64], kind: str) -> Vec<str> {
+    let out = std.Vec.filled(dots.len(), "")
+    let keys = [j.key.clone() for j in js]
+    keys.push("a")
+    for k in 0..keys.len() {
+        let taken: Vec<Rect> = []
+        for i in 0..dots.len() { if dots[i].usual { let (x, y) = (at[i] * NARROW, dot_height(js, k, dots[i])); taken.push(Rect { l: x - 5.0, r: x + 5.0, t: y - 5.0, b: y + 5.0 }) } }
+        // what shows first gets the best places
+        for early in [true, false] { for i in 0..dots.len() {
+            let d = dots[i]
+            if !d.usual || d.first != early { continue }
+            let y = if k < js.len() { match js[k].at[d.model] { .Some(y) => y, .None => continue } } else if d.score > 0.0 { height_of(AGENT, d.score) } else { continue }
+            let px = at[i] * NARROW
+            let wide = d.name.len().to_f64() * 6.9 + 14.0
+            let left = if at[i] > 51.0 { px - wide - 6.0 } else { px + 6.0 }
+            for dy in [0.0f64, -15.0, 15.0, -29.0, 29.0] {
+                let q = Rect { l: left, r: left + wide, t: y + dy - 7.0, b: y + dy + 7.0 }
+                if !free(taken, q) { continue }
+                taken.push(q)
+                if dy != 0.0 { out[i].push("--${kind}${keys[k]}:${short(dy, 0)};") }
+                break
+            }
+        } }
+    }
+    out
+}
+
+/// The switches above the chart: what to judge by, and which axis.
+pub fn own_switches(js: [Judge], checked: str, speed: bool) -> str {
+    let list = [Chip { id: "j${j.key}", label: if j.t.id == "eci" { "Everything, ECI" } else { j.t.task.clone() }, on: j.key == checked } for j in js]
+    list.push(Chip { id: "ja", label: "Coding agent, this very build", on: checked == "a" })
+    let axis = if speed { chips("across", "Across", [Chip { id: "xs", label: "Speed", on: true }, Chip { id: "xm", label: "Memory", on: false }]) } else { "" }
+    "<div class='ctl judge'>${chips("judge", "Judge by", list)}</div><div class=ctl>$axis<button class=cp popovertarget=families>Choose models to compare with</button></div>"
+}
+
+pub fn own_chart(js: [Judge], dots: [Dot], title: str, speed: bool) -> str {
+    let quick = across([d.speed for d in dots], 1.3)
+    let sizes: Vec<f64> = []
+    for d in dots { sizes.push(d.memory.0); sizes.push(d.memory.2) }
+    let room = across(sizes, 1.15)
+    let (agent_axis, agent_rules) = ticks_of(AGENT, false)
+    let (axis, lines) = ("<div class='j ja'>$agent_axis</div>", "<div class='j ja'>$agent_rules</div>")
+    for j in js { axis.push("<div class='j j${j.key}'>${j.axis}</div>"); lines.push("<div class='j j${j.key}'>${j.lines}</div>") }
+    let by_speed = nudges(js, dots, [spot_on(quick, d.speed) for d in dots], "nn")
+    let by_size = nudges(js, dots, [spot_on(room, d.memory.0) for d in dots], "mm")
+    let (any_slow, any_size) = (false, false)
+    for d in dots { if d.speed <= 0.0 { any_slow = true }; if d.memory.0 <= 0.0 { any_size = true } }
+    let marks = ""
+    for i in 0..dots.len() {
+        let d = dots[i]
+        let x = spot_on(quick, d.speed)
+        let m = spot_on(room, d.memory.0)
+        let bar = if speed && !d.measured && d.speed > 0.0 { "<u style='left:${short(spot_on(quick, d.low), 1)}%;width:${short(spot_on(quick, d.high) - spot_on(quick, d.low), 1)}%'></u>" } else { "" }
+        marks.push("<span class='q ${d.class}${if d.first { " first" } else { "" }}' style='${d.style}${d.heights}${by_speed[i]}${by_size[i]}--xs:${short(x, 1)};--z1:${short(m, 1)};--z2:${short(spot_on(room, d.memory.1), 1)};--z3:${short(spot_on(room, d.memory.2), 1)};--ls:${if x > 51.0 { "1" } else { "0" }};--lm:${if m > 51.0 { "1" } else { "0" }}'>$bar<a tabindex=-1 class='d ${if d.measured { "o" } else { "c" }}${if x < 20.0 { " beg" } else if x > 70.0 { " end" } else { "" }}' href='${d.href}' data-t='${esc(d.tip)}'><i>${esc(d.name)}</i></a></span>")
+    }
+    let foot = "<div class='ticks onmem' aria-hidden=true>${ticks_on(room, [1.0, 2.0, 4.0, 8.0, 12.0, 16.0, 24.0, 32.0, 48.0, 64.0, 96.0, 128.0, 256.0, 512.0], any_size)}</div>"
+    if speed { foot.push("<div class='ticks onspeed' aria-hidden=true>${ticks_on(quick, [1.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0], any_slow)}</div>") }
+    "<div class='plot wide ownplot${if speed { "" } else { " nospeed" }}' role=group aria-label='${esc(title)}. The table has the same data.'><div class=axis aria-hidden=true>$axis</div><div class='scroll' tabindex=0 aria-label='Chart, scrolls sideways'><div class=canvas>$lines<div class=field>$marks$foot</div></div></div></div>"
+}
+
+/// What the switch for each test does to the dots and to the table.
+pub fn judge_css(count: u64) -> str {
+    let out = ".j{display:none}\n"
+    let keys = ["$k" for k in 0..count]
+    keys.push("a")
+    for k in keys {
+        out.push(".rigbox:has(#j$k:checked) .j$k{display:block}.rigbox:has(#j$k:checked) .q{--y:var(--y$k,-99);--ny:var(--nn$k,0);--nm:var(--mm$k,0)}")
+        out.push(if k == "a" { "\n" } else { ".rigbox:has(#j$k:checked):has(#o1:checked) tr.r{order:calc(var(--y$k,999)*10000 + var(--o1))}\n" })
+    }
+    "$out@supports not selector(:has(a)){.j0{display:block}.q{--y:var(--y0,-99)}}\n"
+}
