@@ -13,13 +13,13 @@ priv fn slug(s: str) -> str {
     out
 }
 
-/// Where in the repository the file goes.
-pub fn path_of(r: Result, day: str) -> str { "data/runs/${r.device.id}/${r.choice.model}-${slug(r.choice.build)}-${slug(r.engine)}-${r.count}x-$day.toml" }
+/// Where in the repository the file goes, without the end of the name: what was measured, on what and when.
+pub fn stem_of(r: Result, day: str) -> str { "data/runs/${r.device.id}/${r.choice.model}-${slug(r.choice.build)}-${slug(r.engine)}-${r.count}x-$day" }
 
 priv fn q(s: str) -> str { std.json.encode(s) }
 
-/// The file for `data/runs/`. Speeds are medians.
-pub fn as_toml(r: Result, day: str, system: str) -> str {
+/// The file for `data/runs/`, which says where it is. Speeds are medians.
+pub fn as_toml(r: Result, day: str, system: str, path: str) -> str {
     let outs = [s.out for s in r.samples]
     let prompts = [s.prompt for s in r.samples]
     let (low, high) = (outs[0], outs[0])
@@ -52,7 +52,7 @@ pub fn as_toml(r: Result, day: str, system: str) -> str {
 
     [source]
     name = "okclanker bench"
-    url = "https://github.com/$REPO/commits/main/${path_of(r, day)}"
+    url = "https://github.com/$REPO/commits/main/$path"
     checked = $day
 
     """
@@ -62,7 +62,14 @@ pub fn as_toml(r: Result, day: str, system: str) -> str {
 @derive(std.Eq)
 pub struct Entry { pub path: str, pub text: str }
 
-pub fn entry(r: Result, day: str, system: str) -> Entry { Entry { path: path_of(r, day), text: as_toml(r, day, system) } }
+/// The name ends with a fingerprint of the measurement. Two people with the same computer on the same day
+/// would otherwise send the same file, and one would replace the other's or not merge.
+pub fn entry(r: Result, day: str, system: str) -> Entry {
+    let stem = stem_of(r, day)
+    let print = std.enc.hex_32(std.crypto.sha256(std.bytes.of_str(as_toml(r, day, system, stem))))[0..8]
+    let path = "$stem-$print.toml"
+    Entry { path: path.clone(), text: as_toml(r, day, system, path) }
+}
 
 /// The first value with this name in a file.
 pub fn field(text: str, name: str) -> str {

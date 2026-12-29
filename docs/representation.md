@@ -13,7 +13,7 @@
 | Device | `data/devices.toml` | manufacturer's spec |
 | Speed estimate | `data/speed.toml`, `[size]` in the model, bandwidth in the device | [the formula and its tests](speed.md) |
 | Confidential host | `data/hosts.toml` | host, attestation result |
-| Measured speed | `data/runs/<device>/<model>-<build>-<engine>.toml` | the measurement |
+| Measured speed | `data/runs/<device>/<model>-<build>-<engine>-<count>x-<day>-<fingerprint>.toml` | the measurement |
 | Measured speed, from the users of LocalMaxxing | `data/speeds.csv`, written by the daily update | the median run |
 
 ## Rules

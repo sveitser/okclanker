@@ -188,8 +188,8 @@ test "one model that fails doesn't end the others" {
     assert s.now == 1 && std.text.contains(seen(s), "The download broke off")
 }
 
-priv fn result(c: Choice) -> Entry {
-    entry(Result { choice: c.clone(), engine: "llama.cpp", version: "b1 \"x\"", device: devices()[0].clone(), count: 1, samples: [sample(50.0)] }, "2026-12-28", "Linux x86_64")
+priv fn result(c: Choice, speed: f64 = 50.0) -> Entry {
+    entry(Result { choice: c.clone(), engine: "llama.cpp", version: "b1 \"x\"", device: devices()[0].clone(), count: 1, samples: [sample(speed)] }, "2026-12-28", "Linux x86_64")
 }
 
 test "a whole night: all unmeasured ones, one pull request" {
@@ -256,4 +256,14 @@ test "what a file says, and the form's address holds all of it" {
     assert field(e.text, "id") == "rtx-4090" && std.text.contains(title(e), " on 1 x rtx-4090")
     assert encoded("a b&c=\"é\"\n") == "a%20b%26c%3D%22%C3%A9%22%0A"
     assert std.text.starts_with(issue(e), "https://github.com/sveitser/okclanker/issues/new?template=speed.yml&title=Speed%3A%20")
+}
+
+test "two people with the same computer on the same day send different files" {
+    let c = state(true).list[0].clone()
+    let (mine, yours) = (result(c), result(c, 51.0))
+    assert mine.path != yours.path
+    // The same measurement keeps its name, and the file says where it is.
+    assert mine == result(c)
+    assert std.text.starts_with(mine.path, "data/runs/${devices()[0].id}/${c.model}-") && std.text.ends_with(mine.path, ".toml")
+    assert std.text.contains(mine.text, "commits/main/${mine.path}\"")
 }

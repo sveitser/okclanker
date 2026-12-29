@@ -44,7 +44,7 @@ blood build --release -o okclanker-bench
 
 ### Without the program
 
-By hand: copy a file in `data/runs/<device>/`, change the values, open a pull request. More than one device: one `[[device]]` block per kind, with a `count`.
+By hand: copy a file in `data/runs/<device>/`, change the values, give it a name nobody has, open a pull request. More than one device: one `[[device]]` block per kind, with a `count`.
 
 Or submit it to [LocalMaxxing](https://www.localmaxxing.com): the daily update [picks it up](docs/representation.md#daily-update).
 
