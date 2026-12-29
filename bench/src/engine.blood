@@ -135,7 +135,8 @@ pub fn version_of(text: str) -> str {
         let l = std.text.trim(line)
         if std.text.starts_with(l, "version:") { return pathless(std.text.trim(l[8..l.len()])) }
     }
-    for line in std.text.lines(text) { if std.text.trim(line) != "" { return pathless(std.text.trim(line)) } }
+    // mlx-serve logs `[mem] …` first.
+    for line in std.text.lines(text) { if std.text.trim(line) != "" && !std.text.starts_with(line, "[") { return pathless(std.text.trim(line)) } }
     ""
 }
 

@@ -80,6 +80,7 @@ test "versions" {
     assert version_of("ggml: loaded\nversion: 1.2.0 (abc)\nbuilt with gcc\n") == "1.2.0 (abc)"
     assert version_of("strata 0.2.44\n") == "strata 0.2.44"
     assert version_of("strata 0.2.45 (build 0.1.97; python 3.12.15 at /home/me/.cache/python)\n") == "strata 0.2.45"
+    assert version_of("[mem] MLX buffer-pool cap 2048 MB (was 6809 MB)\nmlx-serve 26.12.1 (ReleaseFast)\nmlx 0.32.0\n") == "mlx-serve 26.12.1 (ReleaseFast)"
     assert version_of("engine 1.0 /home/me/engine\n") == "engine 1.0"
 }
 
