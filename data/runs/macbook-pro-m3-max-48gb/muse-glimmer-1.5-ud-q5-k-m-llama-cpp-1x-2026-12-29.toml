@@ -1,0 +1,28 @@
+model = "muse-glimmer-1.5"
+build = "UD-Q5_K_M"
+url = "https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF"
+engine = "llama.cpp"
+file_gb = 19.19
+speculative = false
+runs = 5
+
+[[device]]
+id = "macbook-pro-m3-max-48gb"
+count = 1
+
+[speed]
+decode_tok_s = 17.1
+low = 16.6
+high = 17.8
+prefill_tok_s = 199
+
+[test]
+prompt_tokens = 3963
+output_tokens = 256
+engine_version = "1.2.0-dev (build 13792, commit 4ce0974e7), Metal"
+system = "macOS arm64"
+
+[source]
+name = "okclanker bench"
+url = "https://github.com/sveitser/okclanker/commits/main/data/runs/macbook-pro-m3-max-48gb/muse-glimmer-1.5-ud-q5-k-m-llama-cpp-1x-2026-12-29.toml"
+checked = 2026-12-29

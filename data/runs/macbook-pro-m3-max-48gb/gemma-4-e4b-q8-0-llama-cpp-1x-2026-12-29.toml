@@ -1,0 +1,28 @@
+model = "gemma-4-e4b"
+build = "Q8_0"
+url = "https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF"
+engine = "llama.cpp"
+file_gb = 8.19
+speculative = false
+runs = 5
+
+[[device]]
+id = "macbook-pro-m3-max-48gb"
+count = 1
+
+[speed]
+decode_tok_s = 52.1
+low = 52.0
+high = 52.4
+prefill_tok_s = 1971
+
+[test]
+prompt_tokens = 4390
+output_tokens = 256
+engine_version = "1.2.0-dev (build 13792, commit 4ce0974e7), Metal"
+system = "macOS arm64"
+
+[source]
+name = "okclanker bench"
+url = "https://github.com/sveitser/okclanker/commits/main/data/runs/macbook-pro-m3-max-48gb/gemma-4-e4b-q8-0-llama-cpp-1x-2026-12-29.toml"
+checked = 2026-12-29

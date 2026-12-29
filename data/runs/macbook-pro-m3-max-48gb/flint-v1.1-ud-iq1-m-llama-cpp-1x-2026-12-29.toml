@@ -1,0 +1,28 @@
+model = "flint-v1.1"
+build = "UD-IQ1_M"
+url = "https://huggingface.co/unsloth/flint-v1.1-GGUF"
+engine = "llama.cpp"
+file_gb = 11.4
+speculative = false
+runs = 5
+
+[[device]]
+id = "macbook-pro-m3-max-48gb"
+count = 1
+
+[speed]
+decode_tok_s = 81.4
+low = 80.8
+high = 82.9
+prefill_tok_s = 1320
+
+[test]
+prompt_tokens = 3776
+output_tokens = 256
+engine_version = "1.2.0-dev (build 13792, commit 4ce0974e7), Metal"
+system = "macOS arm64"
+
+[source]
+name = "okclanker bench"
+url = "https://github.com/sveitser/okclanker/commits/main/data/runs/macbook-pro-m3-max-48gb/flint-v1.1-ud-iq1-m-llama-cpp-1x-2026-12-29.toml"
+checked = 2026-12-29
