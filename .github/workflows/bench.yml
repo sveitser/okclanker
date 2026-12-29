@@ -55,7 +55,7 @@ jobs:
           - { name: linux-arm64, on: ubuntu-24.04-arm, target: "--target aarch64-unknown-linux-musl" }
           - { name: mac-arm64, on: macos-latest, target: "" }
     runs-on: ${{ matrix.on }}
-    timeout-minutes: 25
+    timeout-minutes: 40
     defaults:
       run:
         shell: bash
@@ -87,8 +87,16 @@ jobs:
       # Every other engine for this system, vLLM included: fetched, asked for its version, deleted.
       - name: Fetch the engines
         run: |
-          "$RUNNER_TEMP/bench-${{ matrix.name }}" --try-engines
-          left=$(find "$HOME/.cache/okclanker-bench" -mindepth 1 | wc -l)
+          # vLLM needs more space than the machine has left.
+          if [ "$RUNNER_OS" = Linux ]; then sudo rm -rf /usr/local/lib/android /usr/share/dotnet; fi
+          df -h "$HOME"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/cache"
+          for try in 1 2 3; do
+            "$RUNNER_TEMP/bench-${{ matrix.name }}" --try-engines && break
+            [ $try = 3 ] && exit 1
+            sleep 60
+          done
+          left=$(find "$XDG_CACHE_HOME/okclanker-bench" -mindepth 1 | wc -l)
           [ "$left" -eq 0 ] || { echo "$left files left behind"; exit 1; }
       - name: Open the screen
         run: |

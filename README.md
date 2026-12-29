@@ -22,7 +22,7 @@ For Linux and Macs with Apple chips. It recognises the computer, lists the model
 |---|---|---|
 | [llama.cpp](https://github.com/ggml-org/llama.cpp) | everywhere | GGUF |
 | [Strata](https://github.com/Niko1221/Strata) | Linux with a graphics card, Mac | GGUF of a few models |
-| [vLLM](https://github.com/vllm-project/vllm) | Linux with an NVIDIA card, driver 580 or newer | its own builds; 4.2 GB to fetch |
+| [vLLM](https://github.com/vllm-project/vllm) | Linux with an NVIDIA card, driver 580 or newer | its own builds; 7.6 GB to fetch, 30 GB of space |
 | [Kapitsa](https://github.com/nace-ai/kapitsa), [mlx-serve](https://github.com/ddalcu/mlx-serve) | Mac | MLX |
 
 Every engine measures a model twice: plain, and with a draft model that guesses ahead. `e` switches engines and drafting off, without a screen `--engine` and `--plain` do. On NixOS only llama.cpp is fetched.

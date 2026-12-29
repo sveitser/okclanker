@@ -406,8 +406,8 @@ test "every engine gets the files made for it, and only models it runs" {
     let names = ["${j.choice.build} ${j.engine.name} ${j.draft}" for j in jobs_of(s, gemma)]
     names.sort()
     assert names == ["MLX 4-bit mlx-serve false", "MLX 4-bit mlx-serve true", "NVFP4 vLLM false", "NVFP4 vLLM true", "Q4_K_M Strata false", "Q4_K_M Strata true", "Q4_K_M llama.cpp false"]
-    // 7 for the GGUF, 9.5 and 6.5 with their draft models, 4.2 for vLLM.
-    assert (weight(s, gemma) / 1000000000.0 - 27.2).abs() < 0.001
+    // 7 for the GGUF, 9.5 and 6.5 with their draft models, 7.6 for vLLM.
+    assert (weight(s, gemma) / 1000000000.0 - 30.6).abs() < 0.001
     s.on = [e.0.name == "vLLM" for e in s.engines]
     refresh(mut s)
     assert [c.build.clone() for c in s.list] == ["NVFP4"]

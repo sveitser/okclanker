@@ -417,7 +417,7 @@ priv fn unpack(p: Part, program: str, dir: str, stop: std.sync.Atomic<bool>, tel
 }
 
 /// Bytes vLLM needs, unpacked and while it is installed.
-priv const VLLM: f64 = 20000000000.0
+priv const VLLM: f64 = 30000000000.0
 
 /// Gets an engine other than llama.cpp for this run only: the start of its command line.
 priv fn get_engine(e: Engine, m: Machine, dir: str, stop: std.sync.Atomic<bool>, tell: (Msg) -> ()) -> Vec<str> needs { std.sys.Process, std.sys.Fs, std.sys.Clock } fails { Trouble, Stopped } {
@@ -445,12 +445,13 @@ priv fn get_vllm(m: Machine, dir: str, stop: std.sync.Atomic<bool>, tell: (Msg) 
     let .Some(p) = asset(page(latest("astral-sh/uv"))?, "uv-${if m.arm { "aarch64" } else { "x86_64" }}-unknown-linux-musl.tar.gz") else { fail Trouble { why: "There is no uv to install vLLM with" } }
     let uv = unpack(p, "uv", dir, stop, tell)?
     let at = "$dir/vllm"
-    let lead: Vec<str> = ["env", "UV_CACHE_DIR=$dir/uv-cache", "UV_PYTHON_INSTALL_DIR=$dir/python", "UV_NO_CONFIG=1", uv]
-    let _ = finish(dir, "env", after(lead, ["venv", "--python", "3.12", at.clone()]), stop, tell, "Installing vLLM", dir)?
-    let _ = finish(dir, "env", after(lead, ["pip", "install", "--python", "$at/bin/python", "vllm"]), stop, tell, "Installing vLLM", dir)?
+    let lead: Vec<str> = ["env", "UV_CACHE_DIR=$dir/uv-cache", "UV_PYTHON_INSTALL_DIR=$dir/python", "UV_NO_CONFIG=1"]
+    let python = "$at/bin/python"
+    let _ = finish(dir, "env", after(lead, [uv.clone(), "venv", "--python", "3.12", at.clone()]), stop, tell, "Installing vLLM", dir)?
+    let _ = finish(dir, "env", after(lead, [uv.clone(), "pip", "install", "--python", python.clone(), "vllm"]), stop, tell, "Installing vLLM", dir)?
+    // It fetches them with the uv it finds in PATH. Without them vLLM starts slower or picks slower ways, but it starts.
+    try { let _ = finish(dir, "env", after(lead, ["PATH=${std.path.parent(uv) ?? dir}:/usr/local/bin:/usr/bin:/bin", python, "-m", "flashinfer", "download-kernels"]), stop, tell, "Getting vLLM's kernels", dir)? } catch { Trouble { .. } => tell(.Step { text: "No kernels for vLLM, it will compile them" }), Stopped { .. } => fail Stopped {} }
     clear("$dir/uv-cache")
-    // Without them it starts slower, but it starts.
-    try { let _ = finish(dir, "env", after(at_home_in(dir), ["$at/bin/vllm", "download-kernels"]), stop, tell, "Getting vLLM's kernels", dir)? } catch { Trouble { .. } => tell(.Step { text: "No kernels for vLLM, it will compile them" }), Stopped { .. } => fail Stopped {} }
     "$at/bin/vllm"
 }
 
@@ -556,9 +557,18 @@ priv fn halt(e: Engine, lead: [str], dir: str) needs { std.sys.Process, std.sys.
     if e.stop.len() > 0 { let _ = ask(lead[0], after(lead, e.stop)); std.sys.Fs.remove("$dir/stop") ?? () }
 }
 
-priv fn said(lead: [str], args: [str]) -> str needs { std.sys.Process } {
-    let v = std.sys.command(lead[0])
-    v.args = after(lead, args)
+priv fn said(lead: [str], args: [str]) -> str needs { std.sys.Process, std.sys.Fs } {
+    let line = lead.to_vec()
+    let asked = args.to_vec()
+    // `vllm --version` needs a graphics card and long to start, the Python beside it needs neither.
+    let last = line.len() - 1
+    let python = std.text.replace(line[last], "/bin/vllm", "/bin/python")
+    if python != line[last] && (std.sys.Fs.exists(python) ?? false) {
+        line[last] = python
+        asked = ["-c", "import importlib.metadata, torch, vllm; print('version:', importlib.metadata.version('vllm'))"]
+    }
+    let v = std.sys.command(line[0])
+    v.args = after(line, asked)
     v.stderr = .MergeStdout
     v.timeout_ns = 60_000_000_000
     version_of(output(v) ?? "")

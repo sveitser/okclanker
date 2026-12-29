@@ -37,7 +37,7 @@ pub fn engines() -> Vec<Engine> {
             serve: words("launch --model-path {model} --port {port} --access local --yes --no-tui"), plain: words("--drafting off"), drafting: words("--drafting auto"), drafter: "", stop: words("launch --stop"), version: ["--version"],
         },
         Engine {
-            name: "vLLM", program: "vllm", format: "vLLM", url: "https://github.com/vllm-project/vllm", gb: 4.2,
+            name: "vLLM", program: "vllm", format: "vLLM", url: "https://github.com/vllm-project/vllm", gb: 7.6,
             serve: words("serve {model} --host 127.0.0.1 --port {port} --max-model-len 8192 --max-num-seqs 1 --language-model-only --tensor-parallel-size {count}"), plain: [], drafting: [], drafter: "", stop: [], version: ["--version"],
         },
         Engine {
