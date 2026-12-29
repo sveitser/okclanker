@@ -8,6 +8,13 @@ tier = "open"
 context_gb = 2.67
 checked = 2026-12-28
 
+[draft]
+url = "https://huggingface.co/ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF/blob/main/mtp-NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf"
+file_gb = 3.53
+type = "draft-mtp"
+tokens = 3
+source = "https://huggingface.co/ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF/blob/main/README.md"
+
 [eci]
 value = 157.43
 low = 155.23

@@ -13,6 +13,13 @@ active_b = 4.66
 layers = 32
 source = "https://huggingface.co/Qwen/Qwen3.5-4B/blob/main/config.json"
 
+[draft]
+url = "https://huggingface.co/oneiron-dev/Qwen3.5-4B-DFlash2-GGUF/blob/main/qwen3.5-4b-dflash2-Q4_K_M-d2t98k-Q4_0.gguf"
+file_gb = 0.61
+type = "draft-dflash2"
+tokens = 7
+source = "https://huggingface.co/oneiron-dev/Qwen3.5-4B-DFlash2-GGUF/blob/main/README.md"
+
 [[framework]]
 name = "vLLM"
 url = "https://recipes.vllm.ai/Qwen/Qwen3.5-4B"

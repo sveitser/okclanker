@@ -16,6 +16,13 @@ layers = 40
 moe = true
 source = "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/config.json"
 
+[draft]
+url = "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/main/MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf"
+file_gb = 2.01
+type = "draft-mtp"
+tokens = 3
+source = "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/main/MTP/README.md"
+
 [eci]
 value = 150.88
 low = 148.81

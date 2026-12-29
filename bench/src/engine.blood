@@ -7,8 +7,11 @@ pub struct Engine {
     pub name: str,
     pub program: str,
     /// Serves one GGUF file, on this computer only: `{model}` and `{port}` are filled in.
-    /// Draft models are off, because what they gain depends on the text.
     pub serve: Vec<str>,
+    /// Added to it: how to have every token come from the model itself, and how to let the engine draft its own way.
+    /// llama.cpp is told which draft model to use instead.
+    pub plain: Vec<str>,
+    pub drafting: Vec<str>,
     /// For one that goes on in the background: how to stop it.
     pub stop: Vec<str>,
     pub version: Vec<str>,
@@ -21,19 +24,19 @@ pub fn engines() -> Vec<Engine> {
     [
         Engine {
             name: "llama.cpp", program: "llama-server", url: "https://github.com/ggml-org/llama.cpp",
-            serve: words("-m {model} --host 127.0.0.1 --port {port} -ngl 999 -c 8192 -np 1"), stop: [], version: ["--version"],
+            serve: words("-m {model} --host 127.0.0.1 --port {port} -ngl 999 -c 8192 -np 1"), plain: [], drafting: [], stop: [], version: ["--version"],
         },
         Engine {
             name: "Strata", program: "strata", url: "https://github.com/Niko1221/Strata",
-            serve: words("launch --model-path {model} --port {port} --access local --yes --no-tui --drafting off"), stop: words("launch --stop"), version: ["--version"],
+            serve: words("launch --model-path {model} --port {port} --access local --yes --no-tui"), plain: words("--drafting off"), drafting: words("--drafting auto"), stop: words("launch --stop"), version: ["--version"],
         },
         Engine {
             name: "Kapitsa", program: "kapitsa", url: "https://github.com/nace-ai/kapitsa",
-            serve: words("serve --model {model} --port {port} --private --dflash none --spec 0"), stop: [], version: ["--version"],
+            serve: words("serve --model {model} --port {port} --private"), plain: words("--dflash none --spec 0"), drafting: [], stop: [], version: ["--version"],
         },
         Engine {
             name: "mlx-serve", program: "mlx-serve", url: "https://github.com/ddalcu/mlx-serve",
-            serve: words("--model {model} --serve --host 127.0.0.1 --port {port} --no-pld --no-mtp --no-drafter --no-splash --llama-mtp-drafts 0"), stop: [], version: ["--version"],
+            serve: words("--model {model} --serve --host 127.0.0.1 --port {port} --no-splash"), plain: words("--no-pld --no-mtp --no-drafter --llama-mtp-drafts 0"), drafting: [], stop: [], version: ["--version"],
         },
     ]
 }
@@ -49,8 +52,30 @@ pub fn which(program: str) -> Option<str> needs { std.sys.Fs, std.sys.Env } {
     .None
 }
 
-pub fn filled(args: [str], model: str, port: u64) -> Vec<str> {
-    [std.text.replace(std.text.replace(a, "{model}", model), "{port}", "$port") for a in args]
+/// Whether an engine can draft for a model. llama.cpp needs a draft model, the others bring what they have.
+pub fn drafts(e: Engine, draft: Option<Draft>) -> bool { e.name != "llama.cpp" || draft.is_some() }
+
+/// Everything after the program's name, still with `{model}`, `{draft}` and `{port}`.
+pub fn args_of(e: Engine, draft: Option<Draft>, drafting: bool) -> Vec<str> {
+    let out = e.serve.clone()
+    if !drafting { for a in e.plain { out.push(a.clone()) }; return out }
+    for a in e.drafting { out.push(a.clone()) }
+    if e.name == "llama.cpp" && draft is .Some(d) {
+        out.append_move(words("-md {draft} -ngld 999 --spec-type ${d.r#type} --spec-draft-n-max ${d.tokens}"))
+        if !(d.flash_attention ?? true) { out.push("-fa"); out.push("off") }
+    }
+    out
+}
+
+pub fn filled(args: [str], model: str, draft: str, port: u64) -> Vec<str> {
+    [std.text.replace(std.text.replace(std.text.replace(a, "{model}", model), "{draft}", draft), "{port}", "$port") for a in args]
+}
+
+/// The command for people to copy, without what only a measurement needs.
+pub fn command(e: Engine, draft: Option<Draft>, drafting: bool) -> str {
+    let line = "${e.program} ${std.text.join(filled(args_of(e, draft, drafting), "MODEL.gguf", "DRAFT.gguf", 8080), " ")}"
+    for extra in [" --host 127.0.0.1", " --port 8080", " --access local", " --yes", " --no-tui", " --private", " --no-splash"] { line = std.text.replace(line, extra, "") }
+    line
 }
 
 /// What an engine says its version is.

@@ -15,6 +15,13 @@ active_b = 6.81
 layers = 44
 source = "https://huggingface.co/Nanbeige/Nanbeige4.3-3B/blob/main/config.json"
 
+[draft]
+url = "https://huggingface.co/Nanbeige/Nanbeige4.3-3B-Dflash2-GGUF/blob/main/Nanbeige4.3-3B-Dflash2-Q4_K_M.gguf"
+file_gb = 0.51
+type = "draft-dflash2"
+tokens = 7
+source = "https://huggingface.co/Nanbeige/Nanbeige4.3-3B-Dflash2-GGUF/blob/main/README.md"
+
 [[build]]
 name = "Q8_0"
 by = "Nanbeige"

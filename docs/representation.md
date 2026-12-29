@@ -23,6 +23,11 @@
 - A licence is `closed`, `open` (weights available, restricted) or `free` (MIT, Apache 2.0).
 - Standard prices only. Batch, flex, spot, priority and fast tiers are left out.
 - A run names one or more devices, each with a count.
+- `[draft]` is a small model that guesses ahead for the model, for llama.cpp: the file, how llama.cpp uses it, and the page the settings come from. One per model, whichever build it runs beside.
+- A run with a draft model has `speculative = true`. Runs of the benchmark program also have `settings`, the command, and with llama.cpp `draft_url`.
+- The page puts the fastest run of a build first, whichever engine it was, then the fastest without a draft model.
+- With a draft model the speed depends on the text. The benchmark program asks eight questions of MT-Bench, one of each category, after the same long prompt as without. The speed is all tokens by all time; `low` and `high` are the slowest and the fastest answer. Without a draft model it is the median of five equal runs.
+- An engine that turns out not to have drafted gives no such run: llama.cpp counts drafted tokens, for the others the speed has to differ by more than 5%.
 - The page works out memory: the build's figure at 262,144 tokens, minus `context_gb` scaled to the chosen context. `gpu_gb` is for graphics cards, `unified_gb` for shared memory.
 - `experts_gb` is the part of a mixture-of-experts build that llama.cpp can keep in system RAM. The figure comes from the same leaderboard; speed drops, and by how much is not measured here.
 - A build without a published memory figure lists only its file size, and the page says so.

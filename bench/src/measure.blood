@@ -1,6 +1,12 @@
 /// One measurement: a long prompt goes to an engine's OpenAI-style server, and the answer is timed as it streams in.
 ///
 /// Every engine is measured the same way, from the outside, so their speeds can be compared.
+///
+/// What a draft model gains depends on the text: code is easier to guess than a story. So with drafting the same long prompt
+/// ends with one of eight questions instead of always the same. The questions are the first or second of each category of MT-Bench
+/// (Zheng et al. 2023, https://arxiv.org/abs/2306.05685), by LMSYS, Apache 2.0,
+/// from https://github.com/lm-sys/FastChat/blob/main/fastchat/llm_judge/data/mt_bench/question.jsonl.
+/// Spec-Bench and NVIDIA's SPEED-Bench, which compare ways of drafting, use them too.
 namespace bench
 
 pub const PROMPT_WORDS: u64 = 3000
@@ -14,6 +20,8 @@ pub struct Sample {
     /// Tokens per second.
     pub prompt: f64,
     pub out: f64,
+    /// Tokens the draft model suggested, if the engine says so.
+    pub drafted: i64,
 }
 
 @derive(std.Json)
@@ -25,18 +33,22 @@ priv struct Pick { delta: Option<Delta> }
 @derive(std.Json, Copy)
 priv struct Usage { prompt_tokens: i64, completion_tokens: i64 }
 
+/// What llama.cpp adds to the counts.
+@derive(std.Json, Copy)
+priv struct Timings { draft_n: Option<i64> }
+
 @derive(std.Json)
 priv struct Fault { message: Option<str> }
 
 @derive(std.Json)
-priv struct Chunk { choices: Option<Vec<Pick>>, usage: Option<Usage>, error: Option<Fault> }
+priv struct Chunk { choices: Option<Vec<Pick>>, usage: Option<Usage>, timings: Option<Timings>, error: Option<Fault> }
 
 pub enum Piece {
     /// Part of the answer.
     Text,
-    Counts { prompt: i64, output: i64 },
+    Counts { prompt: i64, output: i64, drafted: i64 },
     /// Part of the answer and the counts so far in one.
-    Both { prompt: i64, output: i64 },
+    Both { prompt: i64, output: i64, drafted: i64 },
     Failed { why: str },
     Other,
 }
@@ -53,7 +65,8 @@ pub fn piece(line: str) -> Piece {
         if p.delta is .Some(d) { if (d.content ?? "") != "" || (d.reasoning_content ?? "") != "" || (d.reasoning ?? "") != "" { said = true } }
     }
     if c.usage is .Some(u) {
-        return if said { .Both { prompt: u.prompt_tokens, output: u.completion_tokens } } else { .Counts { prompt: u.prompt_tokens, output: u.completion_tokens } }
+        let drafted = if c.timings is .Some(t) { t.draft_n ?? 0 } else { 0 }
+        return if said { .Both { prompt: u.prompt_tokens, output: u.completion_tokens, drafted } } else { .Counts { prompt: u.prompt_tokens, output: u.completion_tokens, drafted } }
     }
     if said { .Text } else { .Other }
 }
@@ -61,10 +74,35 @@ pub fn piece(line: str) -> Piece {
 priv fn seconds(from: u64, to: u64) -> f64 { (to - from).to_f64() / 1000000000.0 }
 
 /// Speeds from the moments (nanoseconds) the request left, the first and the last part of the answer came.
-pub fn rate(start: u64, first: u64, last: u64, prompt: i64, output: i64) -> Option<Sample> {
+pub fn rate(start: u64, first: u64, last: u64, prompt: i64, output: i64, drafted: i64 = 0) -> Option<Sample> {
     if first <= start || last <= first || prompt < 1 || output < 16 { return .None }
-    .Some(Sample { prompt_tokens: prompt, output_tokens: output, prompt: prompt.to_f64() / seconds(start, first), out: (output - 1).to_f64() / seconds(first, last) })
+    .Some(Sample { prompt_tokens: prompt, output_tokens: output, prompt: prompt.to_f64() / seconds(start, first), out: (output - 1).to_f64() / seconds(first, last), drafted })
 }
+
+/// The speed over all answers together: their tokens by their time. Slow answers count as long as they take.
+pub fn overall(list: [Sample]) -> f64 {
+    let (tokens, time) = (0.0f64, 0.0f64)
+    for s in list { let n = (s.output_tokens - 1).to_f64(); tokens += n; time += n / s.out }
+    if time > 0.0 { tokens / time } else { 0.0 }
+}
+
+/// Output speed of a finished measurement: with drafting over all questions, without it the median of equal runs.
+pub fn speed_of(list: [Sample], drafting: bool) -> f64 { if drafting { overall(list) } else { median([s.out for s in list]) } }
+
+/// What the runs of a measurement ask: always the same task, or with drafting another question each.
+pub fn asked(drafting: bool) -> Vec<str> { if drafting { [q.clone() for q in QUESTIONS] } else { ["" for _ in 0..RUNS] } }
+
+/// MT-Bench questions 81, 92, 102, 112, 121, 132, 141 and 151.
+pub const QUESTIONS: [str; 8] = [
+    "Compose an engaging travel blog post about a recent trip to Hawaii, highlighting cultural experiences and must-see attractions.",
+    "Embrace the role of Sheldon from \"The Big Bang Theory\" as we delve into our conversation. Don’t start with phrases like \"As Sheldon\". Let's kick things off with the following question: \"What is your opinion on hand dryers?\"",
+    "You can see a beautiful red house to your left and a hypnotic greenhouse to your right, an attractive heated pink place in the front. So, where is the White House?",
+    "A tech startup invests $$8000 in software development in the first year, and then invests half of that amount in software development in the second year.\nWhat's the total amount the startup invested in software development over the two years?",
+    "Develop a Python program that reads all the text files under a directory and returns top-5 words with the most number of occurrences.",
+    "Given these categories - Literature, History, Science, and Art. Please analyze the following questions and assign them to one of these categories. In your response, refrain from uttering any extraneous words. List only one topic per sentence, strictly adhering to the line-by-line format.\n1. Discuss the main themes and stylistic techniques employed by Leo Tolstoy in 'War and Peace.' How do they align with the wider social context of 19th-century Russia?\n2. Analyze the geopolitical strategies and domestic policies adopted by the US President during World War II. How did these actions shape the post-war international order?\n3. Draw the Lewis structure for water and explain the nature of its polarity. How does this influence its unique properties such as high boiling point and capacity to dissolve many substances?\n4. Critically examine the artistic techniques and stylistic choices Leonardo da Vinci employed in 'Mona Lisa.' How does the painting reflect the cultural and philosophical milieu of the Italian Renaissance?",
+    "In the field of quantum physics, what is superposition, and how does it relate to the phenomenon of quantum entanglement?",
+    "Provide insights into the correlation between economic indicators such as GDP, inflation, and unemployment rates. Explain how fiscal and monetary policies affect those indicators.",
+]
 
 pub fn median(values: [f64]) -> f64 {
     let v: Vec<f64> = []
@@ -76,7 +114,8 @@ pub fn median(values: [f64]) -> f64 {
 }
 
 /// About 4,000 tokens of plain sentences. `seed` changes them from the first word on, so that no engine can reuse the last prompt.
-pub fn prompt(seed: u64, quick: bool) -> str {
+/// At the end is `question`, or a task that is always the same.
+pub fn prompt(seed: u64, quick: bool, question: str = "") -> str {
     let who = ["The engineer", "A young painter", "My neighbour", "The old captain", "Her sister", "The committee", "A travelling merchant", "The night guard"]
     let does = ["described", "repaired", "forgot", "measured", "sold", "borrowed", "rebuilt", "questioned"]
     let what = ["the wooden bridge", "a map of the harbour", "the broken clock", "an early engine", "the garden wall", "a letter from the city", "the northern road", "a small observatory"]
@@ -88,6 +127,7 @@ pub fn prompt(seed: u64, quick: bool) -> str {
         let r = x >> 33
         out.push("${i + 1}. ${who[r % 8]} ${does[(r >> 3) % 8]} ${what[(r >> 6) % 8]} ${when[(r >> 9) % 8]}.\n")
     }
+    if question != "" { out.push("\nThat was only background. Now answer this, and do not mention the notebook.\n\n$question"); return out }
     out.push("\nWrite a long, detailed essay about the history of bridges, from tree trunks to steel. Do not stop early and do not mention the notebook.")
     out
 }
@@ -101,10 +141,11 @@ priv struct StreamOptions { include_usage: bool }
 @derive(std.Json)
 priv struct Request { model: str, messages: Vec<Message>, max_tokens: i64, temperature: f64, stream: bool, stream_options: StreamOptions, ignore_eos: bool }
 
-pub fn request(model: str, seed: u64, quick: bool) -> str {
+/// An answer to a question may end early: what an engine is made to write after the end is easy to guess.
+pub fn request(model: str, seed: u64, quick: bool, question: str = "") -> str {
     std.json.encode(Request {
         model: model.clone(),
-        messages: [Message { role: "user", content: prompt(seed, quick) }],
-        max_tokens: if quick { 32 } else { OUTPUT }, temperature: 0.0, stream: true, stream_options: StreamOptions { include_usage: true }, ignore_eos: true,
+        messages: [Message { role: "user", content: prompt(seed, quick, question) }],
+        max_tokens: if quick { 32 } else { OUTPUT }, temperature: 0.0, stream: true, stream_options: StreamOptions { include_usage: true }, ignore_eos: question == "",
     })
 }

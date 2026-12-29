@@ -8,6 +8,13 @@ tier = "free"
 context_gb = 0.9
 checked = 2026-12-28
 
+[draft]
+url = "https://huggingface.co/unsloth/DeepSeek-V4.1-Flash-1214-GGUF/blob/main/dspark-DeepSeek-V4.1-Flash-1214-Q8_0.gguf"
+file_gb = 7.98
+type = "draft-dflash"
+tokens = 3
+source = "https://huggingface.co/unsloth/DeepSeek-V4.1-Flash-1214-GGUF/blob/main/dspark/README.md"
+
 [[framework]]
 name = "vLLM"
 url = "https://recipes.vllm.ai/deepseek-ai/DeepSeek-V4.1-Flash-1214"

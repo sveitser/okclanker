@@ -23,11 +23,19 @@ pub enum Msg {
     Unsent { why: str },
 }
 
-pub struct Order {
-    pub choices: Vec<Choice>,
+/// One model with one engine, with or without drafting.
+@derive(std.Eq)
+pub struct Job {
+    pub choice: Choice,
     pub engine: Engine,
-    /// Empty: get the engine first.
+    /// Where the engine is. Empty: get it first.
     pub program: str,
+    pub draft: bool,
+}
+
+pub struct Order {
+    /// Those with the same model follow each other, so that it is downloaded once.
+    pub jobs: Vec<Job>,
     pub device: Device,
     pub count: i64,
     /// Short prompts and answers, to try the program out. Not for the site.
@@ -37,8 +45,7 @@ pub struct Order {
 
 /// A finished measurement.
 pub struct Result {
-    pub choice: Choice,
-    pub engine: str,
+    pub job: Job,
     pub version: str,
     pub device: Device,
     pub count: i64,
@@ -279,14 +286,14 @@ pub fn first_model(text: str) -> str {
     if l.data.len() == 0 { "default" } else { l.data[0].id.clone() }
 }
 
-/// Sends one prompt and times the answer.
-priv fn once(url: str, model: str, quick: bool, seed: u64, dir: str, stop: std.sync.Atomic<bool>) -> Sample needs { std.sys.Process, std.sys.Fs, std.sys.Clock } fails { Trouble, Stopped } {
+/// Sends one prompt and times the answer. Nothing if the answer was too short to time.
+priv fn once(url: str, model: str, quick: bool, seed: u64, question: str, dir: str, stop: std.sync.Atomic<bool>) -> Option<Sample> needs { std.sys.Process, std.sys.Fs, std.sys.Clock } fails { Trouble, Stopped } {
     let body = "$dir/request.json"
-    try { std.sys.write_text(body, request(model, seed, quick))? } catch { std.sys.IoError { .. } => fail Trouble { why: "Can't write to $dir" } }
+    try { std.sys.write_text(body, request(model, seed, quick, question))? } catch { std.sys.IoError { .. } => fail Trouble { why: "Can't write to $dir" } }
     let start_ns = std.sys.Clock.now()
     let c = start("", "curl", ["-sSN", "--max-time", "1800", "-H", "Content-Type: application/json", "-d", "@$body", "$url/chat/completions"], .Capture, .MergeStdout)?
     let (first, last) = (0u64, 0u64)
-    let (sent, made) = (0i64, 0i64)
+    let (sent, made, guessed) = (0i64, 0i64, 0i64)
     let line = std.bytes.Bytes.new()
     let got = std.bytes.Bytes.new()
     let why = ""
@@ -306,8 +313,8 @@ priv fn once(url: str, model: str, quick: bool, seed: u64, dir: str, stop: std.s
             let said = false
             match piece(text) {
                 .Text => said = true,
-                .Counts { prompt, output } => { sent = prompt; made = output }
-                .Both { prompt, output } => { said = true; sent = prompt; made = output }
+                .Counts { prompt, output, drafted } => { sent = prompt; made = output; guessed = drafted }
+                .Both { prompt, output, drafted } => { said = true; sent = prompt; made = output; guessed = drafted }
                 .Failed { why: w } => why = w,
                 .Other => {}
             }
@@ -317,10 +324,9 @@ priv fn once(url: str, model: str, quick: bool, seed: u64, dir: str, stop: std.s
     end(move c, dir)
     if quit { fail Stopped {} }
     if why != "" { fail Trouble { why } }
-    match rate(start_ns, first, last, sent, made) {
-        .Some(s) => s,
-        .None => fail Trouble { why: if first == 0 { "The engine gave no answer. ${line.to_str() ?? ""}" } else { "The engine doesn't say how many tokens it made" } },
-    }
+    if first == 0 { fail Trouble { why: "The engine gave no answer. ${line.to_str() ?? ""}" } }
+    if made == 0 { fail Trouble { why: "The engine doesn't say how many tokens it made" } }
+    rate(start_ns, first, last, sent, made, guessed)
 }
 
 /// A port nobody uses.
@@ -379,41 +385,56 @@ priv fn fetch_engine(m: Machine, dir: str, quick: bool, stop: std.sync.Atomic<bo
     fail Trouble { why }
 }
 
-/// Measures one model from start to end. Whatever happens, the engine is stopped and what was downloaded is deleted.
-priv fn job(o: Order, m: Machine, c: Choice, program: str, kind: str, dir: str, stop: std.sync.Atomic<bool>, tell: (Msg) -> ()) -> Result needs { std.sys.Process, std.sys.Fs, std.sys.Clock } fails { Trouble, Stopped } {
+/// The path of a file on Hugging Face: on this computer already, or downloaded into `own`.
+priv fn get(url: str, own: str, m: Machine, stop: std.sync.Atomic<bool>, tell: (Msg) -> ()) -> str needs { std.sys.Process, std.sys.Fs, std.sys.Clock } fails { Trouble, Stopped } {
     tell(.Step { text: "Looking for the files" })
-    let .Some(from) = source(c.url) else { fail Trouble { why: "${c.url} is not a file" } }
+    let .Some(from) = source(url) else { fail Trouble { why: "$url is not a file" } }
     let list = parts(from, page(listing_url(from))?)
-    if list.len() == 0 { fail Trouble { why: "${c.url} is gone" } }
-    let own = "$dir/model"
-    defer clear(own)
+    if list.len() == 0 { fail Trouble { why: "$url is gone" } }
     let path = at_home(list, m.shelves) ?? ""
-    if path == "" {
-        tell(.Step { text: "Downloading" })
-        try { std.sys.Fs.make_dir_all(own)? } catch { std.sys.IoError { .. } => fail Trouble { why: "Can't create $own" } }
-        download(list, own, stop, { done, all => tell(.Loaded { done, all }) })?
-        path = std.path.join(own, list[0].name)
-    }
+    if path != "" { return path }
+    tell(.Step { text: "Downloading" })
+    try { std.sys.Fs.make_dir_all(own)? } catch { std.sys.IoError { .. } => fail Trouble { why: "Can't create $own" } }
+    download(list, own, stop, { done, all => tell(.Loaded { done, all }) })?
+    std.path.join(own, list[0].name)
+}
 
-    tell(.Step { text: "Starting ${o.engine.name}" })
+/// The files of one measurement. `draft` is empty without a draft model, `kind` tells which llama.cpp was fetched.
+priv struct Files { program: str, kind: str, model: str, draft: str }
+
+/// Measures one model with one engine. Whatever happens, the engine is stopped.
+priv fn measure(o: Order, j: Job, f: Files, dir: str, stop: std.sync.Atomic<bool>, tell: (Msg) -> ()) -> Result needs { std.sys.Process, std.sys.Fs, std.sys.Clock } fails { Trouble, Stopped } {
+    tell(.Step { text: "Starting ${j.engine.name}" })
     let at = port()
     let log = "$dir/engine.log"
     // The guard runs this if the program disappears.
-    if o.engine.stop.len() > 0 { std.sys.write_text("$dir/stop", "$program\n${std.text.join(o.engine.stop, "\n")}") ?? () }
-    let server = start(dir, program, filled(o.engine.serve, path, at), .File { path: log.clone() }, .MergeStdout)?
+    if j.engine.stop.len() > 0 { std.sys.write_text("$dir/stop", "${f.program}\n${std.text.join(j.engine.stop, "\n")}") ?? () }
+    let server = start(dir, f.program, filled(args_of(j.engine, j.choice.draft, j.draft), f.model, f.draft, at), .File { path: log.clone() }, .MergeStdout)?
     let samples: Vec<Sample> = []
     let why = ""
     let quit = false
-    try { samples = measured(o, at, dir, log, mut server, stop, tell)? } catch {
+    try { samples = measured(o, j, at, dir, log, mut server, stop, tell)? } catch {
         Trouble { why: w } => why = w,
         Stopped { .. } => quit = true,
     }
     end(move server, dir)
-    halt(o.engine, program, dir)
+    halt(j.engine, f.program, dir)
     if quit { fail Stopped {} }
     if why != "" { fail Trouble { why } }
-    let version = said(program, o.engine.version)
-    Result { choice: c.clone(), engine: o.engine.name.clone(), version: if kind == "" { version } else { "$version, $kind" }, device: o.device.clone(), count: o.count, samples }
+    let version = said(f.program, j.engine.version)
+    Result { job: j.clone(), version: if f.kind == "" { version } else { "$version, ${f.kind}" }, device: o.device.clone(), count: o.count, samples }
+}
+
+/// Why a measurement with drafting is none, or nothing. An engine without a draft model for this one goes on without saying so.
+/// llama.cpp counts what was drafted. For the others the speed has to differ from the one without drafting.
+pub fn undrafted(engine: str, samples: [Sample], plain: f64) -> str {
+    if engine == "llama.cpp" {
+        for s in samples { if s.drafted > 0 { return "" } }
+        return "llama.cpp did not use the draft model"
+    }
+    if plain == 0.0 { return "Without a speed to compare with, nobody can tell whether $engine drafted" }
+    let ratio = overall(samples) / plain
+    if ratio > 0.95 && ratio < 1.05 { "$engine is as fast as without drafting, so it probably has no draft model for this one" } else { "" }
 }
 
 priv fn halt(e: Engine, program: str, dir: str) needs { std.sys.Process, std.sys.Fs } {
@@ -429,32 +450,35 @@ priv fn said(program: str, args: [str]) -> str needs { std.sys.Process } {
 }
 
 /// Waits for the server, warms it up and measures.
-priv fn measured(o: Order, at: u64, dir: str, log: str, mut server: std.sys.IoChild, stop: std.sync.Atomic<bool>, tell: (Msg) -> ()) -> Vec<Sample> needs { std.sys.Process, std.sys.Fs, std.sys.Clock } fails { Trouble, Stopped } {
+priv fn measured(o: Order, j: Job, at: u64, dir: str, log: str, mut server: std.sys.IoChild, stop: std.sync.Atomic<bool>, tell: (Msg) -> ()) -> Vec<Sample> needs { std.sys.Process, std.sys.Fs, std.sys.Clock } fails { Trouble, Stopped } {
     let waited: u64 = 0
     while !up(at) {
         pause(500, stop)?
         let ended = try { server.try_wait()? } catch { std.sys.IoError { .. } => .None }
         // One that goes on in the background ends well at once.
-        if ended.is_some() && (o.engine.stop.len() == 0 || ended != .Some(.Code { code: 0 })) { fail Trouble { why: "${o.engine.name} stopped:\n${tail(log)}" } }
+        if ended.is_some() && (j.engine.stop.len() == 0 || ended != .Some(.Code { code: 0 })) { fail Trouble { why: "${j.engine.name} stopped:\n${tail(log)}" } }
         waited += 1
-        if waited > 1200 { fail Trouble { why: "${o.engine.name} did not start within 10 minutes" } }
+        if waited > 1200 { fail Trouble { why: "${j.engine.name} did not start within 10 minutes" } }
     }
-    series("http://127.0.0.1:$at/v1", o.quick, dir, stop, tell)?
+    series("http://127.0.0.1:$at/v1", o.quick, asked(j.draft), dir, stop, tell)?
 }
 
-/// Warms a running server up and measures it.
-pub fn series(url: str, quick: bool, dir: str, stop: std.sync.Atomic<bool>, tell: (Msg) -> ()) -> Vec<Sample> needs { std.sys.Process, std.sys.Fs, std.sys.Clock } fails { Trouble, Stopped } {
+/// Of a quick try only the first runs count.
+pub const QUICK_RUNS: u64 = 2
+
+/// Warms a running server up and measures it, one run per question.
+priv fn series(url: str, quick: bool, questions: [str], dir: str, stop: std.sync.Atomic<bool>, tell: (Msg) -> ()) -> Vec<Sample> needs { std.sys.Process, std.sys.Fs, std.sys.Clock } fails { Trouble, Stopped } {
     let name = first_model(page("$url/models")?)
     let seed = std.sys.Clock.wall().ns.to_u64()
     let samples: Vec<Sample> = []
     tell(.Step { text: "Warming up" })
-    let _ = once(url, name, quick, seed, dir, stop)?
+    let _ = once(url, name, quick, seed, "", dir, stop)?
     tell(.Step { text: "Measuring" })
-    for i in 1..((if quick { 2 } else { RUNS }) + 1) {
-        let s = once(url, name, quick, seed + i, dir, stop)?
-        samples.push(s)
-        tell(.Measured { run: i, sample: s })
+    for i in 1..((if quick { QUICK_RUNS } else { questions.len() }) + 1) {
+        let answer = once(url, name, quick, seed + i, questions[i - 1], dir, stop)?
+        if answer is .Some(s) { samples.push(s); tell(.Measured { run: i, sample: s }) }
     }
+    if samples.len() == 0 { fail Trouble { why: "All answers were too short to measure" } }
     samples
 }
 
@@ -478,18 +502,38 @@ priv fn queue(o: Order, m: Machine, stop: std.sync.Atomic<bool>, tell: (Msg) -> 
     try {
         let dir = workdir(m.cache)?
         defer clear(dir)
-        let (program, kind) = (o.program.clone(), "")
-        // An installed llama.cpp without support for the card is no use.
-        if program != "" && o.engine.name == "llama.cpp" && !o.quick && m.system == .Linux && !sees_card(ask(program, ["--list-devices"])) { program = "" }
-        if program == "" {
-            let got = fetch_engine(m, dir, o.quick, stop, tell)?
-            program = got.0
-            kind = got.1
+        // llama.cpp is fetched once, if it isn't installed. An installed one without support for the card is no use.
+        let (llama, kind, missing) = ("", "", "")
+        let needed = [j.program.clone() for j in o.jobs if j.engine.name == "llama.cpp"]
+        if needed.len() > 0 {
+            llama = needed[0].clone()
+            if llama != "" && !o.quick && m.system == .Linux && !sees_card(ask(llama, ["--list-devices"])) { llama = "" }
+            if llama == "" {
+                try { let got = fetch_engine(m, dir, o.quick, stop, tell)?; llama = got.0; kind = got.1 } catch {
+                    Trouble { why } => { if needed.len() == o.jobs.len() { fail Trouble { why } }; missing = why }
+                    Stopped { .. } => fail Stopped {}
+                }
+            }
         }
-        for c in o.choices {
+        // One model at a time is on the disk, for all its engines.
+        let (here, model, draft) = ("", "", "")
+        // The speed without drafting, of the engine and model before.
+        let (plain, plain_of) = (0.0f64, "")
+        for j in o.jobs {
             tell(.Begin)
+            if key_of(j.choice) != here { clear("$dir/model"); clear("$dir/draft"); here = key_of(j.choice); model = ""; draft = "" }
             try {
-                let e = entry(job(o, m, c, program, kind, dir, stop, tell)?, o.day, system_of(m))
+                let ours = j.engine.name == "llama.cpp"
+                if ours && missing != "" { fail Trouble { why: missing.clone() } }
+                if model == "" { model = get(j.choice.url, "$dir/model", m, stop, tell)? }
+                if ours && j.draft && draft == "" && j.choice.draft is .Some(d) { draft = get(d.url, "$dir/draft", m, stop, tell)? }
+                let r = measure(o, j, Files { program: if ours { llama.clone() } else { j.program.clone() }, kind: if ours { kind.clone() } else { "" }, model: model.clone(), draft: draft.clone() }, dir, stop, tell)?
+                let same = "${j.engine.name} $here"
+                if j.draft {
+                    let why = undrafted(j.engine.name, r.samples, if plain_of == same { plain } else { 0.0 })
+                    if why != "" { fail Trouble { why } }
+                } else { plain = speed_of(r.samples, false); plain_of = same }
+                let e = entry(r, o.day, system_of(m))
                 if !o.quick { keep(m.cache, e) }
                 tell(.Finished { entry: e })
             } catch {

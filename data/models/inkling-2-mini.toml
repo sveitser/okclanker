@@ -16,6 +16,13 @@ layers = 48
 moe = true
 source = "https://huggingface.co/thinkingmachines/Inkling-2-Mini/blob/main/config.json"
 
+[draft]
+url = "https://huggingface.co/unsloth/Inkling-2-Mini-GGUF/blob/main/dspark-Inkling-2-Mini-Q8_0.gguf"
+file_gb = 0.5
+type = "draft-dspark"
+tokens = 5
+source = "https://huggingface.co/unsloth/Inkling-2-Mini-GGUF/blob/main/Mainline_Support/README.md"
+
 [eci]
 value = 150.96
 low = 149.25

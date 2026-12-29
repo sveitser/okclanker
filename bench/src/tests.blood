@@ -110,8 +110,8 @@ priv fn catalog() -> Catalog {
     Catalog {
         devices: devices(), runs: [], speed: Fits { output: [], models: .None },
         models: [
-            Model { id: "gemma-4-12b", name: "Gemma 4 12B", org: "Google", size: .None, build: .Some([Build { name: "Q4_K_M", by: .None, engine: "llama.cpp", url: "https://huggingface.co/a/g-GGUF/blob/main/g.gguf", file_gb: 7.0, score: .None }]) },
-            Model { id: "lfm3", name: "LFM3 1.7B", org: "Liquid", size: .None, build: .Some([Build { name: "Q8_0", by: .None, engine: "llama.cpp", url: "https://huggingface.co/a/l-GGUF/blob/main/l.gguf", file_gb: 1.0, score: .None }]) },
+            Model { id: "gemma-4-12b", name: "Gemma 4 12B", org: "Google", size: .None, draft: .None, build: .Some([Build { name: "Q4_K_M", by: .None, engine: "llama.cpp", url: "https://huggingface.co/a/g-GGUF/blob/main/g.gguf", file_gb: 7.0, score: .None }]) },
+            Model { id: "lfm3", name: "LFM3 1.7B", org: "Liquid", size: .None, draft: .None, build: .Some([Build { name: "Q8_0", by: .None, engine: "llama.cpp", url: "https://huggingface.co/a/l-GGUF/blob/main/l.gguf", file_gb: 1.0, score: .None }]) },
         ],
     }
 }
@@ -120,7 +120,7 @@ priv fn state(known: bool) -> State {
     let d = devices()
     let s = State {
         page: if known { .Pick } else { .Devices }, machine: pc([]), catalog: catalog(), devices: [], device: if known { .Some(d[0].clone()) } else { .None }, count: 1,
-        engines: [(engines()[0].clone(), "")], engine: 0, free: 100000000000.0, query: "", list: [], at: 0, picked: [], lines: [], now: 0, step: "", done: 0.0, all: 0.0,
+        engines: [(engines()[0].clone(), "")], on: [true], drafting: true, free: 100000000000.0, query: "", list: [], at: 0, picked: [], lines: [], now: 0, step: "", done: 0.0, all: 0.0,
         finished: false, results: [], sending: 0, note: "", on_way: [], sent: "", unsent: "", links: [], day: "2026-12-28", quick: false,
     }
     refresh(mut s)
@@ -135,7 +135,7 @@ priv fn seen(s: State) -> str {
     app.text()
 }
 
-priv fn sample(out: f64) -> Sample { Sample { out, prompt: 2000.0, prompt_tokens: 3800, output_tokens: 256 } }
+priv fn sample(out: f64) -> Sample { Sample { out, prompt: 2000.0, prompt_tokens: 3800, output_tokens: 256, drafted: 0 } }
 
 test "search, pick, measure, results" {
     let s = state(true)
@@ -152,7 +152,7 @@ test "search, pick, measure, results" {
     assert std.text.contains(seen(s), "3.5 GB of 7.0 GB")
     for x in [50.0f64, 60.0, 55.0] { hear(mut s, .Measured { run: 1, sample: sample(x) }) }
     assert std.text.contains(seen(s), "55.0") && std.text.contains(seen(s), "3/5")
-    hear(mut s, .Finished { entry: entry(Result { choice: s.lines[0].choice.clone(), engine: "llama.cpp", version: "b1", device: devices()[0].clone(), count: 1, samples: [sample(50.0), sample(60.0), sample(55.0)] }, "2026-12-28", "Linux x86_64") })
+    hear(mut s, .Finished { entry: entry(Result { job: s.lines[0].job.clone(), version: "b1", device: devices()[0].clone(), count: 1, samples: [sample(50.0), sample(60.0), sample(55.0)] }, "2026-12-28", "Linux x86_64") })
     hear(mut s, .Idle)
     let _ = press(mut s, key(terminal.KEY_ENTER))
     let text = seen(s)
@@ -188,8 +188,10 @@ test "one model that fails doesn't end the others" {
     assert s.now == 1 && std.text.contains(seen(s), "The download broke off")
 }
 
+priv fn job(c: Choice, draft: bool) -> Job { Job { choice: c.clone(), engine: engines()[0].clone(), program: "", draft } }
+
 priv fn result(c: Choice, speed: f64 = 50.0) -> Entry {
-    entry(Result { choice: c.clone(), engine: "llama.cpp", version: "b1 \"x\"", device: devices()[0].clone(), count: 1, samples: [sample(speed)] }, "2026-12-28", "Linux x86_64")
+    entry(Result { job: job(c, false), version: "b1 \"x\"", device: devices()[0].clone(), count: 1, samples: [sample(speed)] }, "2026-12-28", "Linux x86_64")
 }
 
 test "a whole night: all unmeasured ones, one pull request" {
@@ -203,7 +205,7 @@ test "a whole night: all unmeasured ones, one pull request" {
     let _ = press(mut s, key('a'))
     assert press(mut s, key(terminal.KEY_ENTER)) is .Start
     hear(mut s, .Begin)
-    let second = s.lines[0].choice.clone()
+    let second = s.lines[0].job.choice.clone()
     hear(mut s, .Finished { entry: result(second) })
     hear(mut s, .Idle)
     let _ = press(mut s, key(terminal.KEY_ENTER))
@@ -241,7 +243,7 @@ test "forty models on a small screen: the current one is visible" {
     for i in 0..40 {
         let c = s.list[0].clone()
         c.name = "Model $i!"
-        s.lines.push(Line { choice: c, samples: [], state: "", ok: false, over: i < 30 })
+        s.lines.push(Line { job: job(c, false), samples: [], state: "", ok: false, over: i < 30 })
     }
     s.page = .Run
     s.now = 30
@@ -274,4 +276,101 @@ test "the expected speed counts what was measured on the chip and with the model
     let of: Vec<f64> = []
     for id in ["slow", "other"] { if guess(id, .Some(size), 10.0, devices()[0], fits) is .Some(g) { of.push(g.mid) } }
     assert (of[1] / of[0] - 2.0).abs() < 0.001 && (of[1] / ((devices()[0].bandwidth_gb_s ?? 0.0) / 10.0) - 1.5).abs() < 0.001
+}
+
+// --- drafting ---
+
+/// Gemma with a draft model of 0.5 GB, and a second engine.
+priv fn drafting() -> State {
+    let s = state(true)
+    s.catalog.models[0].draft = .Some(Draft { url: "https://huggingface.co/a/d/blob/main/mtp/d.gguf", file_gb: 0.5, r#type: "draft-mtp", tokens: 4, flash_attention: .Some(false) })
+    s.engines.push((engines()[1].clone(), "/bin/strata"))
+    s.on.push(true)
+    refresh(mut s)
+    s
+}
+
+priv fn plan(s: State) -> Vec<str> { ["${j.choice.model} ${j.engine.name} ${j.draft}" for j in jobs_of(s, chosen(s))] }
+
+test "every engine measures a model plain and with drafting, llama.cpp only where there is a draft model" {
+    let s = drafting()
+    s.picked = [key_of(c) for c in s.list]
+    let all = plan(s)
+    assert all.len() == 7 && !all.contains("lfm3 llama.cpp true") && all.contains("lfm3 Strata true")
+    for want in ["gemma-4-12b llama.cpp false", "gemma-4-12b llama.cpp true", "gemma-4-12b Strata false", "gemma-4-12b Strata true"] { assert all.contains(want) }
+    // The same model one after the other: it is downloaded once.
+    let changes = 0u64
+    for i in 1..all.len() { if all[i][0..4] != all[i - 1][0..4] { changes += 1 } }
+    assert changes == 1 && weight(s, chosen(s)) == 8500000000.0
+}
+
+test "engines and drafting are switched on their page, one engine stays" {
+    let s = drafting()
+    s.picked = ["gemma-4-12b/Q4_K_M"]
+    let _ = press(mut s, key('e'))
+    assert std.text.contains(seen(s), "Strata") && std.text.contains(seen(s), "Also with drafting")
+    let _ = press(mut s, key(' '))
+    let _ = press(mut s, key(terminal.KEY_DOWN))
+    let _ = press(mut s, key(' '))
+    assert s.on == [false, true] && std.text.contains(seen(s), "At least one engine")
+    let _ = press(mut s, key(terminal.KEY_DOWN))
+    let _ = press(mut s, key(' '))
+    let _ = press(mut s, key(terminal.KEY_ENTER))
+    assert s.page == .Pick && plan(s) == ["gemma-4-12b Strata false"] && weight(s, chosen(s)) == 7000000000.0
+}
+
+test "measured without a draft model only: still open while drafting is on" {
+    let s = drafting()
+    let run = Run { model: "gemma-4-12b", build: "Q4_K_M", engine: "llama.cpp", speculative: .None, device: [Used { id: "rtx-4090", count: 1 }], speed: Rate { decode_tok_s: 50.0, prefill_tok_s: .None } }
+    s.catalog.runs = [run.clone()]
+    refresh(mut s)
+    assert open_ones(s).len() == 2
+    s.drafting = false
+    assert open_ones(s).len() == 1
+    s.drafting = true
+    run.speculative = .Some(true)
+    run.speed = Rate { decode_tok_s: 90.0, prefill_tok_s: .None }
+    s.catalog.runs.push(run)
+    refresh(mut s)
+    let left = open_ones(s)
+    assert left.len() == 1 && left[0].model == "lfm3" && std.text.contains(seen(s), "90.0")
+}
+
+test "how engines are started" {
+    let c = drafting().catalog.models[0].draft.clone()
+    let e = engines()
+    let args = std.text.join(filled(args_of(e[0], c, true), "/m.gguf", "/d.gguf", 1234), " ")
+    assert args == "-m /m.gguf --host 127.0.0.1 --port 1234 -ngl 999 -c 8192 -np 1 -md /d.gguf -ngld 999 --spec-type draft-mtp --spec-draft-n-max 4 -fa off"
+    assert command(e[0], c, false) == "llama-server -m MODEL.gguf -ngl 999 -c 8192 -np 1"
+    assert command(e[1], c, true) == "strata launch --model-path MODEL.gguf --drafting auto"
+    assert command(e[2], c, true) == "kapitsa serve --model MODEL.gguf"
+    for x in e { assert command(x, c, true) != command(x, c, false) }
+}
+
+test "with drafting the speed is all tokens by all time, and slow answers count" {
+    let list = [sample(100.0), sample(50.0)]
+    assert (overall(list) - 66.666).abs() < 0.01 && speed_of(list, false) == 75.0
+}
+
+test "an engine that did not draft gives no result with drafting" {
+    let list = [sample(100.0)]
+    assert undrafted("llama.cpp", list, 50.0) != ""
+    list[0].drafted = 30
+    assert undrafted("llama.cpp", list, 100.0) == ""
+    assert undrafted("Strata", list, 98.0) != "" && undrafted("Strata", list, 0.0) != "" && undrafted("Strata", list, 60.0) == "" && undrafted("Strata", list, 160.0) == ""
+    assert piece("data: {\"choices\":[],\"usage\":{\"prompt_tokens\":10,\"completion_tokens\":3},\"timings\":{\"draft_n\":7,\"predicted_ms\":1.5}}") is .Counts { drafted: 7, .. }
+}
+
+test "a file with drafting says so, and how to do the same" {
+    let c = [x.clone() for x in drafting().list if x.draft.is_some()][0].clone()
+    let e = entry(Result { job: job(c, true), version: "b1", device: devices()[0].clone(), count: 1, samples: [sample(90.0)] }, "2026-12-28", "Linux x86_64")
+    for want in ["speculative = true\ndraft_url = \"https://huggingface.co/a/d/blob/main/mtp/d.gguf\"\nsettings = \"llama-server -m MODEL.gguf", "questions = \"MT-Bench\"\nengine_version"] { assert std.text.contains(e.text, want) }
+    assert std.text.contains(e.path, "-llama-cpp-draft-1x-") && std.text.contains(title(e), "with a draft model on 1 x")
+    let without = result(c)
+    assert std.text.contains(without.text, "speculative = false\nsettings = ") && !std.text.contains(without.text, "MT-Bench") && !std.text.contains(without.path, "draft")
+}
+
+test "questions: eight different ones, asked after the same long prompt" {
+    for q in QUESTIONS { assert std.text.ends_with(prompt(1, false, q), q) && prompt(1, false, q).len() > 15000 }
+    assert std.text.contains(request("m", 1, false, QUESTIONS[0]), "\"ignore_eos\":false") && std.text.contains(request("m", 1, false), "\"ignore_eos\":true")
 }

@@ -14,6 +14,13 @@ layers = 48
 source = "https://huggingface.co/google/gemma-4-12B-it/blob/main/config.json"
 prompt_estimate = true
 
+[draft]
+url = "https://huggingface.co/unsloth/gemma-4-12B-it-qat-GGUF/blob/main/mtp-gemma-4-12B-it.gguf"
+file_gb = 0.25
+type = "draft-mtp"
+tokens = 4
+source = "https://huggingface.co/unsloth/gemma-4-12B-it-qat-GGUF/blob/main/MTP/README.md"
+
 [[framework]]
 name = "vLLM"
 url = "https://recipes.vllm.ai/google/gemma-4-12B-it"

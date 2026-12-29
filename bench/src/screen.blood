@@ -4,8 +4,8 @@ namespace bench
 @derive(std.Eq, std.Show, Copy)
 pub enum Page { Pick, Search, Devices, Engines, Run, Send }
 
-/// One chosen model on its way.
-pub struct Line { pub choice: Choice, pub samples: Vec<Sample>, pub state: str, pub ok: bool, pub over: bool }
+/// One measurement on its way.
+pub struct Line { pub job: Job, pub samples: Vec<Sample>, pub state: str, pub ok: bool, pub over: bool }
 
 pub struct State {
     pub page: Page,
@@ -15,8 +15,12 @@ pub struct State {
     pub devices: Vec<Device>,
     pub device: Option<Device>,
     pub count: i64,
+    /// With where it is; empty: fetched for the run.
     pub engines: Vec<(Engine, str)>,
-    pub engine: u64,
+    /// Those to measure with.
+    pub on: Vec<bool>,
+    /// Measure with drafting too.
+    pub drafting: bool,
     pub free: f64,
     pub query: str,
     pub list: Vec<Choice>,
@@ -76,17 +80,44 @@ pub fn chosen(s: State) -> Vec<Choice> {
     [c.clone() for c in choices(s.catalog, d, s.count) if s.picked.contains(key_of(c))]
 }
 
-/// What nobody has measured on this device, and this person hasn't either.
+/// The measurements the chosen models need: every engine that is on, plain and then with drafting.
+pub fn jobs_of(s: State, list: [Choice]) -> Vec<Job> {
+    let out: Vec<Job> = []
+    for c in list {
+        for i in 0..s.engines.len() {
+            if !s.on[i] { continue }
+            let (engine, program) = s.engines[i].clone()
+            out.push(Job { choice: c.clone(), engine: engine.clone(), program: program.clone(), draft: false })
+            if s.drafting && drafts(engine, c.draft) { out.push(Job { choice: c.clone(), engine, program, draft: true }) }
+        }
+    }
+    out
+}
+
+/// Whether a draft model will be downloaded for this one.
+priv fn brings_draft(s: State, c: Choice) -> bool {
+    let on = false
+    for i in 0..s.engines.len() { if s.on[i] && s.engines[i].0.name == "llama.cpp" { on = true } }
+    on && s.drafting && c.draft.is_some()
+}
+
+/// Bytes to download for one model.
+pub fn load_of(s: State, c: Choice) -> f64 {
+    let extra = if brings_draft(s, c) && c.draft is .Some(d) { d.file_gb } else { 0.0 }
+    (c.file_gb + extra) * 1000000000.0
+}
+
+/// What nobody has measured on this device, or only without a draft model, and this person hasn't either.
 pub fn open_ones(s: State) -> Vec<Choice> {
     let id = if s.device is .Some(d) { d.id.clone() } else { "" }
     let mine = ["${field(e.text, "model")}/${field(e.text, "build")}" for e in s.results if field(e.text, "id") == id]
-    [c.clone() for c in s.list if c.known.is_none() && !mine.contains(key_of(c))]
+    [c.clone() for c in s.list if (c.known.is_none() || (!c.drafted && brings_draft(s, c))) && !mine.contains(key_of(c))]
 }
 
 /// Bytes the chosen models have together.
-pub fn weight(list: [Choice]) -> f64 {
+pub fn weight(s: State, list: [Choice]) -> f64 {
     let n: f64 = 0.0
-    for c in list { n += c.file_gb * 1000000000.0 }
+    for c in list { n += load_of(s, c) }
     n
 }
 
@@ -149,7 +180,7 @@ pub fn press(mut s: State, ev: terminal.Event) -> Do {
             if is(ev, terminal.KEY_ESCAPE) { if s.query == "" { return .Quit }; s.query = ""; refresh(mut s); return .Redraw }
             if is(ev, '/') { s.page = .Search; return .Redraw }
             if is(ev, 'd') { s.page = .Devices; s.query = ""; s.at = 0; return .Redraw }
-            if is(ev, 'e') && s.engines.len() > 1 { s.page = .Engines; s.at = s.engine; return .Redraw }
+            if is(ev, 'e') { s.page = .Engines; s.at = 0; return .Redraw }
             if is(ev, ' ') && s.at < s.list.len() {
                 let k = key_of(s.list[s.at])
                 if s.picked.contains(k) { s.picked = [p.clone() for p in s.picked if p != k] } else { s.picked.push(k) }
@@ -171,9 +202,9 @@ pub fn press(mut s: State, ev: terminal.Event) -> Do {
                 if list.len() == 0 { return .Nothing }
                 // One at a time is on the disk, so the largest has to fit.
                 let most: f64 = 0.0
-                for c in list { if c.file_gb * 1000000000.0 > most { most = c.file_gb * 1000000000.0 } }
+                for c in list { if load_of(s, c) > most { most = load_of(s, c) } }
                 if most + SPARE > s.free { s.note = "Not enough disk space: ${gb(most)} to download, ${gb(SPARE)} to keep free, ${gb(s.free)} there"; return .Redraw }
-                s.lines = [Line { choice: c.clone(), samples: [], state: "", ok: false, over: false } for c in list]
+                s.lines = [Line { job: j.clone(), samples: [], state: "", ok: false, over: false } for j in jobs_of(s, list)]
                 s.now = 0
                 s.page = .Run
                 return .Start
@@ -199,8 +230,14 @@ pub fn press(mut s: State, ev: terminal.Event) -> Do {
             if typed(mut s.query, ev) { s.at = 0; return .Redraw }
         }
         .Engines => {
-            if moved(s.at, s.engines.len(), ev) is .Some(n) { s.at = n; return .Redraw }
-            if is(ev, terminal.KEY_ENTER) { s.engine = s.at }
+            // The last row is for drafting.
+            if moved(s.at, s.engines.len() + 1, ev) is .Some(n) { s.at = n; return .Redraw }
+            if is(ev, ' ') {
+                if s.at == s.engines.len() { s.drafting = !s.drafting; return .Redraw }
+                s.on[s.at] = !s.on[s.at]
+                if !s.on.contains(true) { s.on[s.at] = true; s.note = "At least one engine is needed." }
+                return .Redraw
+            }
             if is(ev, terminal.KEY_ENTER) || is(ev, terminal.KEY_ESCAPE) { s.page = .Pick; s.at = 0; return .Redraw }
         }
         .Run => {
@@ -262,8 +299,9 @@ priv fn expected(s: State, c: Choice) -> str {
 }
 
 pub fn engine_line(s: State) -> str {
-    let (e, path) = s.engines[s.engine]
-    if path == "" { "${e.name}, fetched for this run" } else { "${e.name}, installed" }
+    let names: Vec<str> = []
+    for i in 0..s.engines.len() { if s.on[i] { names.push("${s.engines[i].0.name}${if s.engines[i].1 == "" { " (fetched)" } else { "" }}") } }
+    "${std.text.join(names, ", ")}${if s.drafting { ", plain and drafting" } else { ", plain" }}"
 }
 
 pub fn draw(s: State, mut v: tui.View<Msg>) {
@@ -288,18 +326,18 @@ pub fn draw(s: State, mut v: tui.View<Msg>) {
             match s.page {
                 .Pick => {
                     let list = chosen(s)
-                    hint(mut v, "enter", if list.len() < 2 { "measure" } else { "measure ${list.len()} models, ${gb(weight(list))}" })
+                    hint(mut v, "enter", if list.len() < 2 { "measure" } else { "measure ${list.len()} models, ${gb(weight(s, list))}" })
                     hint(mut v, "space", "pick")
                     hint(mut v, "a", "all unmeasured")
                     hint(mut v, "/", "search")
                     hint(mut v, "d", "device")
-                    if s.engines.len() > 1 { hint(mut v, "e", "engine") }
+                    hint(mut v, "e", "engines")
                     if s.results.len() > 0 { hint(mut v, "r", "send ${s.results.len()}") }
                     hint(mut v, "q", "quit")
                 }
                 .Search => { hint(mut v, "enter", "done"); hint(mut v, "esc", "clear") }
                 .Devices => { hint(mut v, "type", "to search all"); hint(mut v, "enter", "choose"); hint(mut v, "esc", "back") }
-                .Engines => { hint(mut v, "enter", "choose"); hint(mut v, "esc", "back") }
+                .Engines => { hint(mut v, "space", "on or off"); hint(mut v, "enter", "back") }
                 .Run => {
                     if s.finished && s.results.len() > 0 && !s.quick { hint(mut v, "enter", "send to the site"); hint(mut v, "s", "save files") }
                     if s.finished { hint(mut v, "esc", "measure more") }
@@ -356,7 +394,7 @@ priv fn draw_pick(s: State, mut v: tui.View<Msg>) {
             }
         }
         if s.list.len() == 0 { v.text(if s.query == "" { "No model fits." } else { "Nothing found." }, .{ foreground: t.quiet.foreground }) }
-        else { v.text("${s.at + 1} of ${s.list.len()}, tok/s output, unmeasured first", .{ foreground: t.faint.foreground }) }
+        else { v.text("${s.at + 1} of ${s.list.len()}, tok/s output, unmeasured first. Expected without, measured with a draft model if that was faster.", .{ foreground: t.faint.foreground }) }
     }
 }
 
@@ -380,7 +418,8 @@ priv fn option_row(mut v: tui.View<Msg>, text: str, on: bool) {
 priv fn draw_engines(s: State, mut v: tui.View<Msg>) {
     v.text("Measure with", .{ bold: true })
     v.col(tui.Box { width: .Fill }) { mut v =>
-        for i in 0..s.engines.len() { option_row(mut v, "${s.engines[i].0.name}${if s.engines[i].1 == "" { ", fetched for this run" } else { "  ${s.engines[i].1}" }}", i == s.at) }
+        for i in 0..s.engines.len() { option_row(mut v, "${if s.on[i] { "●" } else { "○" }} ${s.engines[i].0.name}${if s.engines[i].1 == "" { ", fetched for this run" } else { "  ${s.engines[i].1}" }}", i == s.at) }
+        option_row(mut v, "${if s.drafting { "●" } else { "○" }} Also with drafting: a small model guesses ahead, this one checks", s.at == s.engines.len())
     }
 }
 
@@ -390,6 +429,7 @@ priv fn draw_run(s: State, mut v: tui.View<Msg>) {
         v.row(tui.Box { width: .Fill, gap: 1 }) { mut v =>
             cell(mut v, "", 1, false, t.quiet)
             v.text("Model", .{ width: .Fill, foreground: t.quiet.foreground })
+            cell(mut v, "With", 16, false, t.quiet)
             cell(mut v, "Output tok/s", 13, true, t.quiet)
             cell(mut v, "Expected", 11, true, t.quiet)
             cell(mut v, "Prompt tok/s", 13, true, t.quiet)
@@ -401,12 +441,13 @@ priv fn draw_run(s: State, mut v: tui.View<Msg>) {
             let here = i == s.now && !s.finished
             v.row(tui.Box { width: .Fill, gap: 1 }) { mut v =>
                 cell(mut v, if l.over && l.ok { "✓" } else if l.over { "✗" } else if here { tui.kit.spinner_glyph(v.now() / 100_000_000) } else { " " }, 1, false, if l.over && !l.ok { t.danger } else if l.over { t.ok } else { t.accent })
-                v.text_untrusted("${l.choice.name} ${l.choice.build}", .{ width: .Fill, bold: here, foreground: if l.over || here { t.text.foreground } else { t.quiet.foreground } })
+                v.text_untrusted("${l.job.choice.name} ${l.job.choice.build}", .{ width: .Fill, bold: here, foreground: if l.over || here { t.text.foreground } else { t.quiet.foreground } })
+                cell(mut v, "${l.job.engine.name}${if l.job.draft { ", draft" } else { "" }}", 16, false, if here { t.text } else { t.quiet })
                 let n = l.samples.len()
-                cell(mut v, if n == 0 { "" } else { tenth(median([x.out for x in l.samples])) }, 13, true, t.title)
-                cell(mut v, expected(s, l.choice), 11, true, t.quiet)
+                cell(mut v, if n == 0 { "" } else { tenth(speed_of(l.samples, l.job.draft)) }, 13, true, t.title)
+                cell(mut v, if l.job.draft { "" } else { expected(s, l.job.choice) }, 11, true, t.quiet)
                 cell(mut v, if n == 0 { "" } else { "${median([x.prompt for x in l.samples]).to_u64()}" }, 13, true, t.text)
-                cell(mut v, if n == 0 { "" } else { "$n/${if s.quick { 2 } else { RUNS }}" }, 6, true, t.quiet)
+                cell(mut v, if n == 0 { "" } else { "$n/${if s.quick { QUICK_RUNS } else { asked(l.job.draft).len() }}" }, 6, true, t.quiet)
             }
             if l.state != "" { v.text_untrusted("  ${if s.lines.len() == 1 { l.state.clone() } else { std.text.lines(l.state)[0].clone() }}", .{ width: .Fill, wrap: s.lines.len() == 1, foreground: t.danger.foreground }) }
         }

@@ -14,6 +14,13 @@ active_b = 1.73
 layers = 24
 source = "https://huggingface.co/LiquidAI/LFM3-1.7B/blob/main/config.json"
 
+[draft]
+url = "https://huggingface.co/LiquidAI/LFM3-1.7B-DFlash2-GGUF/blob/main/LFM3-1.7B-DFlash2-Q4_0.gguf"
+file_gb = 0.23
+type = "draft-dflash2"
+tokens = 15
+source = "https://huggingface.co/LiquidAI/LFM3-1.7B-DFlash2-GGUF/blob/main/README.md"
+
 [[framework]]
 name = "vLLM"
 url = "https://docs.liquid.ai/deployment/gpu-inference/vllm"

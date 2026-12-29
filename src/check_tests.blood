@@ -40,6 +40,13 @@ test "a build may have only a file size, but a score needs its memory and source
     assert scored == ["build.source is missing", "build.gpu_gb must be a number", "build.unified_gb must be a number"]
 }
 
+test "a draft model needs its settings and where they come from" {
+    let model = "id = \"x\"\nname = \"X\"\norg = \"O\"\nurl = \"https://x.example\"\nlicence = \"MIT\"\nlicence_url = \"https://x.example/l\"\ntier = \"free\"\nchecked = 2026-12-28\n[draft]\nurl = \"https://x.example/d\"\nfile_gb = 0.5\n"
+    assert check_model(doc("models/x.toml", "${model}type = \"draft-mtp\"\ntokens = 3\nsource = \"https://x.example/r\"\n")?, []).len() == 0
+    let wrong = messages(check_model(doc("models/x.toml", "${model}type = \"mtp\"\n")?, []))
+    assert wrong.len() == 3 && wrong[0] == "draft.source is missing" && wrong[1] == "draft.tokens must be a number" && std.text.starts_with(wrong[2], "draft.type must be one of")
+}
+
 test "a bandwidth needs its source" {
     let list = "[[device]]\nid = \"d\"\nname = \"D\"\nurl = \"https://d.example\"\nmemory_gb = 8\nbandwidth_gb_s = 100\nbackend = \"cuda\"\n"
     assert messages(check_list(doc("devices.toml", list)?, "device")) == ["device.bandwidth_url is missing"]

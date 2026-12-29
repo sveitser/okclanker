@@ -14,24 +14,29 @@ priv fn slug(s: str) -> str {
 }
 
 /// Where in the repository the file goes, without the end of the name: what was measured, on what and when.
-pub fn stem_of(r: Result, day: str) -> str { "data/runs/${r.device.id}/${r.choice.model}-${slug(r.choice.build)}-${slug(r.engine)}-${r.count}x-$day" }
+pub fn stem_of(r: Result, day: str) -> str { "data/runs/${r.device.id}/${r.job.choice.model}-${slug(r.job.choice.build)}-${slug(r.job.engine.name)}${if r.job.draft { "-draft" } else { "" }}-${r.count}x-$day" }
 
 priv fn q(s: str) -> str { std.json.encode(s) }
 
-/// The file for `data/runs/`, which says where it is. Speeds are medians.
+/// The file for `data/runs/`, which says where it is.
 pub fn as_toml(r: Result, day: str, system: str, path: str) -> str {
     let outs = [s.out for s in r.samples]
     let prompts = [s.prompt for s in r.samples]
     let (low, high) = (outs[0], outs[0])
     for x in outs { if x < low { low = x }; if x > high { high = x } }
-    let page = if source(r.choice.url) is .Some(s) { "https://huggingface.co/${s.repo}" } else { r.choice.url.clone() }
+    let c = r.job.choice.clone()
+    let page = if source(c.url) is .Some(s) { "https://huggingface.co/${s.repo}" } else { c.url.clone() }
+    // Which one the other engines take is up to them.
+    let used = if r.job.draft && r.job.engine.name == "llama.cpp" && c.draft is .Some(d) { "draft_url = ${q(d.url)}\n" } else { "" }
+    let asked = if r.job.draft { "questions = \"MT-Bench\"\n" } else { "" }
     """
-    model = ${q(r.choice.model)}
-    build = ${q(r.choice.build)}
+    model = ${q(c.model)}
+    build = ${q(c.build)}
     url = ${q(page)}
-    engine = ${q(r.engine)}
-    file_gb = ${r.choice.file_gb}
-    speculative = false
+    engine = ${q(r.job.engine.name)}
+    file_gb = ${c.file_gb}
+    speculative = ${r.job.draft}
+    ${used}settings = ${q(command(r.job.engine, c.draft, r.job.draft))}
     runs = ${r.samples.len()}
 
     [[device]]
@@ -39,7 +44,7 @@ pub fn as_toml(r: Result, day: str, system: str, path: str) -> str {
     count = ${r.count}
 
     [speed]
-    decode_tok_s = ${tenth(median(outs))}
+    decode_tok_s = ${tenth(speed_of(r.samples, r.job.draft))}
     low = ${tenth(low)}
     high = ${tenth(high)}
     prefill_tok_s = ${median(prompts).to_u64()}
@@ -47,7 +52,7 @@ pub fn as_toml(r: Result, day: str, system: str, path: str) -> str {
     [test]
     prompt_tokens = ${r.samples[0].prompt_tokens}
     output_tokens = ${r.samples[0].output_tokens}
-    engine_version = ${q(r.version)}
+    ${asked}engine_version = ${q(r.version)}
     system = ${q(system)}
 
     [source]
@@ -79,7 +84,7 @@ pub fn field(text: str, name: str) -> str {
     ""
 }
 
-pub fn title(e: Entry) -> str { "Speed: ${field(e.text, "model")} ${field(e.text, "build")} on ${field(e.text, "count")} x ${field(e.text, "id")}" }
+pub fn title(e: Entry) -> str { "Speed: ${field(e.text, "model")} ${field(e.text, "build")}${if field(e.text, "speculative") == "true" { " with a draft model" } else { "" }} on ${field(e.text, "count")} x ${field(e.text, "id")}" }
 
 // --- results wait here until they are sent ---
 

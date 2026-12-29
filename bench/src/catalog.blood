@@ -22,8 +22,12 @@ pub struct Build { pub name: str, pub by: Option<str>, pub engine: str, pub url:
 @derive(std.Json, std.Eq, Copy)
 pub struct Size { pub params_b: f64, pub active_b: f64, pub layers: Option<f64>, pub moe: Option<bool> }
 
+/// The small model that guesses ahead for a model, and how llama.cpp uses it.
 @derive(std.Json, std.Eq)
-pub struct Model { pub id: str, pub name: str, pub org: str, pub size: Option<Size>, pub build: Option<Vec<Build>> }
+pub struct Draft { pub url: str, pub file_gb: f64, pub r#type: str, pub tokens: i64, pub flash_attention: Option<bool> }
+
+@derive(std.Json, std.Eq)
+pub struct Model { pub id: str, pub name: str, pub org: str, pub size: Option<Size>, pub draft: Option<Draft>, pub build: Option<Vec<Build>> }
 
 @derive(std.Json, std.Eq)
 pub struct Used { pub id: str, pub count: i64 }
@@ -73,8 +77,12 @@ pub struct Choice {
     pub file_gb: f64,
     pub score: Option<f64>,
     pub size: Option<Size>,
-    /// The fastest run on the site for this build on this device, any engine, without a draft model.
+    /// If it fits beside the model.
+    pub draft: Option<Draft>,
+    /// The fastest run on the site for this build on this device, any engine.
     pub known: Option<f64>,
+    /// Whether one of them was with a draft model.
+    pub drafted: bool,
 }
 
 /// Memory a model can use. Macs keep about a quarter for the system, a card some for the screen.
@@ -90,12 +98,16 @@ pub fn choices(c: Catalog, device: Device, count: i64) -> Vec<Choice> {
         for b in m.build ?? [] {
             if b.engine != "llama.cpp" || b.file_gb > most || source(b.url).is_none() { continue }
             let known: Option<f64> = .None
+            let drafted = false
             for r in c.runs {
-                if r.model != m.id || r.build != b.name || (r.speculative ?? false) || r.device.len() != 1 { continue }
+                if r.model != m.id || r.build != b.name || r.device.len() != 1 { continue }
                 if r.device[0].id != device.id || r.device[0].count != count { continue }
                 if r.speed.decode_tok_s > (known ?? 0.0) { known = .Some(r.speed.decode_tok_s) }
+                if r.speculative ?? false { drafted = true }
             }
-            out.push(Choice { model: m.id.clone(), name: m.name.clone(), build: b.name.clone(), url: b.url.clone(), file_gb: b.file_gb, score: b.score, size: m.size, known })
+            let draft: Option<Draft> = .None
+            if m.draft is .Some(d) { if b.file_gb + d.file_gb <= most && source(d.url).is_some() { draft = .Some(d.clone()) } }
+            out.push(Choice { model: m.id.clone(), name: m.name.clone(), build: b.name.clone(), url: b.url.clone(), file_gb: b.file_gb, score: b.score, size: m.size, draft, known, drafted })
         }
     }
     out.sort_by({ a, b =>

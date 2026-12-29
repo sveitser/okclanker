@@ -15,6 +15,13 @@ layers = 48
 moe = true
 source = "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/blob/main/config.json"
 
+[draft]
+url = "https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF/blob/main/MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf"
+file_gb = 2.79
+type = "draft-mtp"
+tokens = 2
+source = "https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF/blob/main/MTP/README.md"
+
 [[framework]]
 name = "vLLM"
 url = "https://recipes.vllm.ai/Qwen/Qwen3.8-Flash-Next"

@@ -47,12 +47,15 @@ const guess=(m,b,f)=>{
 export const over=f=>f?.over?`<a href="${MACOS}">over macOS's default limit</a> of ${f.t.lim.toFixed(0)} GB`:'';
 export const sig=n=>{const k=10**Math.max(0,Math.floor(Math.log10(n))-1);return (Math.round(n/k)*k).toLocaleString('en')};
 
-// Every build of a model that fits, or was measured on this hardware.
-export function fitting(m){
- const r=[],T=targets(),mine=D.runs.filter(x=>x.model==m.id&&x.device.every(d=>S.rig.some(u=>u[0]==d.id&&u[1]>=d.count))),used=new Set;
+// The fastest run, and the fastest without a draft model to compare it with. Fast ones come first.
+export const best=R=>{const p=R.find(r=>!r.speculative);return R.length?[...new Set([R[0],p||R[0]])]:[]};
+// Every build of a model that fits, or was measured on this hardware; with one engine only, if named.
+export function fitting(m,fw='any'){
+ const r=[],T=targets(),mine=D.runs.filter(x=>x.model==m.id&&(fw=='any'||x.engine==fw)&&x.device.every(d=>S.rig.some(u=>u[0]==d.id&&u[1]>=d.count))).sort((a,b)=>b.speed.decode_tok_s-a.speed.decode_tok_s),used=new Set;
  for(const b of m.build||[]){
   const fit=T.map(t=>fits(m,b,t)).filter(Boolean);
-  const runs=mine.filter(x=>x.build==b.name&&x.engine==b.engine&&b.url.startsWith(x.url));runs.forEach(x=>used.add(x));
+  const runs=mine.filter(x=>x.build==b.name&&b.url.startsWith(x.url));runs.forEach(x=>used.add(x)); // the same file, whichever engine ran it
+  if(fw!='any'&&b.engine!=fw&&!runs.length)continue;
   if(fit.length||runs.length)r.push({m,b,fit,runs,engine:b.engine,est:!runs.length&&fit.length?guess(m,b,fit[0]):null})}
  // measured on this device, but no agent score for that exact build
  const rest={};for(const x of mine)if(!used.has(x))(rest[x.build+x.url+x.engine]??=[]).push(x);

@@ -88,6 +88,13 @@ pub fn check_model(d: Doc, hosts: Vec<str>) -> Vec<Problem> {
         need_text(d, size, "size.", ["source"], mut out)
         need_numbers(d, size, "size.", ["params_b", "active_b", "layers"], mut out)
     }
+    if v.get_table("draft") is .Some(draft) {
+        need_text(d, draft, "draft.", ["url", "source"], mut out)
+        need_numbers(d, draft, "draft.", ["file_gb", "tokens"], mut out)
+        // The names llama.cpp has for them; the benchmark program passes this on.
+        let kinds: Vec<str> = ["draft-simple", "draft-eagle3", "draft-dflash", "draft-dflash2", "draft-dspark", "draft-lilicorr", "draft-mtp"]
+        if !kinds.contains(draft.get_str("type") ?? "") { out.push(Problem { path: d.path.clone(), message: "draft.type must be one of ${std.text.join(kinds, ", ")}" }) }
+    }
     if v.get_table("api") is .Some(api) {
         need_text(d, api, "api.", ["source"], mut out)
         for o in api.get_array("offer") ?? [] {

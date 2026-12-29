@@ -14,6 +14,13 @@ layers = 32
 source = "https://huggingface.co/Qwen/Qwen3.5-9B/blob/main/config.json"
 prompt_estimate = true
 
+[draft]
+url = "https://huggingface.co/oneiron-dev/Qwen3.5-9B-DFlash-GGUF/blob/main/qwen3.5-9b-zlab-dflash-Q4_0-raw-d2t98k-Q4_0.gguf"
+file_gb = 0.97
+type = "draft-dflash"
+tokens = 7
+source = "https://huggingface.co/oneiron-dev/Qwen3.5-9B-DFlash-GGUF/blob/main/README.md"
+
 [eci]
 value = 139.42
 low = 137.12

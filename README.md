@@ -16,7 +16,9 @@ Which model to use, and what it runs on. Every value links to its source.
 sh -c "$(curl -fsSL https://okclanker.app/bench.sh)"
 ```
 
-For Linux and Macs with Apple chips. It recognises the computer, lists the models that fit, downloads the ones you pick, measures, deletes the downloads, and offers to open a pull request or an issue with the result. Nothing is sent before that. If llama.cpp isn't installed, it is fetched for the run. Installed [Strata](https://github.com/Niko1221/Strata), [Kapitsa](https://github.com/nace-ai/kapitsa) and [mlx-serve](https://github.com/ddalcu/mlx-serve) can be picked instead.
+For Linux and Macs with Apple chips. It recognises the computer, lists the models that fit, downloads the ones you pick, measures, deletes the downloads, and offers to open a pull request or an issue with the result. Nothing is sent before that. If llama.cpp isn't installed, it is fetched for the run. [Strata](https://github.com/Niko1221/Strata), [Kapitsa](https://github.com/nace-ai/kapitsa) and [mlx-serve](https://github.com/ddalcu/mlx-serve) are measured too if they are installed.
+
+Every engine measures a model twice: plain, and with a draft model that guesses ahead. `e` switches engines and drafting off, without a screen `--engine` and `--plain` do.
 
 Options go after a name: `sh -c "$(curl -fsSL https://okclanker.app/bench.sh)" bench --help`. For example, `--run` measures without a screen.
 
@@ -47,6 +49,10 @@ blood build --release -o okclanker-bench
 By hand: copy a file in `data/runs/<device>/`, change the values, give it a name nobody has, open a pull request. More than one device: one `[[device]]` block per kind, with a `count`.
 
 Or submit it to [LocalMaxxing](https://www.localmaxxing.com): the daily update [picks it up](docs/representation.md#daily-update).
+
+## Add a draft model
+
+`[draft]` in the model's file: `url` of the GGUF, `file_gb`, `type` and `tokens` as in [llama.cpp's options](https://github.com/ggml-org/llama.cpp/blob/master/docs/speculative.md), and the page these settings come from as `source`.
 
 ## Add a provider
 
@@ -80,3 +86,9 @@ blood run okclanker.update.main    # today's prices, scores, speeds and attestat
 ```
 
 To release the benchmark program, raise `version` in `bench/package.blood`. On `main`, CI then builds it for every system, tries it, tags it and publishes it.
+
+## Credits
+
+- Questions for measuring with a draft model: [MT-Bench](https://github.com/lm-sys/FastChat/tree/main/fastchat/llm_judge) by LMSYS, Apache 2.0. The idea of one question per kind of text is from [Spec-Bench](https://github.com/hemingkx/Spec-Bench) and [SPEED-Bench](https://huggingface.co/datasets/nvidia/SPEED-Bench).
+- Draft models and their settings: `[draft]` in `data/models/*.toml` links each author.
+- Data: [sources](docs/representation.md#sources). Speed estimates: [sources](docs/speed.md#sources).

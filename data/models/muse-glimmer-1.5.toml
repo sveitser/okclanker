@@ -15,6 +15,13 @@ layers = 52
 source = "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B/blob/main/config.json"
 prompt_estimate = true
 
+[draft]
+url = "https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF/blob/main/dflash-Muse-Glimmer-1.5-30B-Q4_K.gguf"
+file_gb = 1.88
+type = "draft-dflash"
+tokens = 15
+source = "https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF/blob/main/README.md"
+
 [eci]
 value = 156.81
 low = 154.58

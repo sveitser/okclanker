@@ -15,6 +15,13 @@ layers = 49
 moe = true
 source = "https://huggingface.co/RecursiveSI/flint-v1.1/blob/main/config.json"
 
+[draft]
+url = "https://huggingface.co/incoai/Flint-DFlash2-GGUF/blob/main/Flint-DFlash2-Q4_K_M.gguf"
+file_gb = 0.24
+type = "draft-dflash2"
+tokens = 7
+source = "https://github.com/ggml-org/llama.cpp/blob/master/docs/speculative.md"
+
 [[framework]]
 name = "Ollama"
 url = "https://ollama.com/library/flint"

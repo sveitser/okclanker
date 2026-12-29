@@ -12,7 +12,8 @@ priv const HELP: str = """
     --all                     with --run: everything that fits and nobody has measured
     --pr                      with --run: send all results in one pull request at the end, with gh
     --device ID --count N     if this computer is not recognised
-    --engine NAME             llama.cpp (fetched if missing), Strata, Kapitsa, mlx-serve
+    --engine NAMES            only these, with commas: llama.cpp (fetched if missing), Strata, Kapitsa, mlx-serve
+    --plain                   without drafting
     --fetch                   use a fresh llama.cpp, not the installed one
     --quick                   a short try, not for the site
     --catalog FILE            the site's index.json, instead of the live one
@@ -53,17 +54,20 @@ priv fn prepare(args: [str]) -> State needs { std.sys.Process, std.sys.Fs, std.s
         if e.name == "llama.cpp" && given(args, "--fetch") { program = "" }
         if program != "" || e.name == "llama.cpp" { list.push((e.clone(), program)) }
     }
-    let engine: u64 = 0
-    if option(args, "--engine") is .Some(name) {
-        let known = false
-        for i in 0..list.len() { if list[i].0.name == name { engine = i; known = true } }
-        if !known { fail Trouble { why: "$name is not installed, or this program doesn't know it" } }
+    let on = [true for _ in list]
+    if option(args, "--engine") is .Some(names) {
+        for i in 0..on.len() { on[i] = false }
+        for name in std.text.split(names, ",") {
+            let known = false
+            for i in 0..list.len() { if list[i].0.name == std.text.trim(name) { on[i] = true; known = true } }
+            if !known { fail Trouble { why: "$name is not installed, or this program doesn't know it" } }
+        }
     }
     let room_on_disk = free(if std.sys.Fs.exists(m.cache) ?? false { m.cache.clone() } else { m.home.clone() })
     let s = State {
         page: if found.len() == 1 { .Pick } else { .Devices }, machine: m.clone(), catalog: c,
         devices: found.clone(), device: if found.len() == 1 { .Some(found[0].clone()) } else { .None }, count,
-        engines: list, engine, free: room_on_disk, query: "", list: [], at: 0, picked: [],
+        engines: list, on, drafting: !given(args, "--plain"), free: room_on_disk, query: "", list: [], at: 0, picked: [],
         lines: [], now: 0, step: "", done: 0.0, all: 0.0, finished: false, results: kept(m.cache), sending: 0, note: "", on_way: [], sent: "", unsent: "", links: [], day: day(), quick: given(args, "--quick"),
     }
     refresh(mut s)
@@ -71,8 +75,7 @@ priv fn prepare(args: [str]) -> State needs { std.sys.Process, std.sys.Fs, std.s
 }
 
 priv fn order(s: State, move list: Vec<Choice>, move device: Device) -> Order {
-    let (engine, program) = s.engines[s.engine].clone()
-    Order { choices: list, engine, program, device, count: s.count, quick: s.quick, day: s.day.clone() }
+    Order { jobs: jobs_of(s, list), device, count: s.count, quick: s.quick, day: s.day.clone() }
 }
 
 /// Without a screen.
@@ -91,7 +94,7 @@ priv fn plain_run(s: State, args: [str]) -> u8 needs { std.sys.Stdio, std.sys.Pr
     if all {
         let left = [key_of(c) for c in open_ones(s)]
         list = [c.clone() for c in list if left.contains(key_of(c))]
-        if list.len() == 0 { print("Nothing left to measure.") } else { print("${list.len()} models, ${gb(weight(list))} to download, one at a time") }
+        if list.len() == 0 { print("Nothing left to measure.") } else { print("${list.len()} models, ${gb(weight(s, list))} to download, one at a time") }
     }
     if list.len() == 0 && !all { print("That doesn't fit, or isn't there. --list shows what does."); return 1 }
     let stop = std.sync.Atomic<bool>.new(false)
@@ -99,7 +102,8 @@ priv fn plain_run(s: State, args: [str]) -> u8 needs { std.sys.Stdio, std.sys.Pr
     let tenths = std.sync.Atomic<u64>.new(0)
     let count = std.sync.Atomic<u64>.new(0)
     let chosen: Vec<Choice> = if all { list.clone() } else { [list[0].clone()] }
-    if chosen.len() > 0 { work(order(s, chosen.clone(), device.clone()), s.machine, stop, { msg => match msg {
+    let jobs = jobs_of(s, chosen)
+    if jobs.len() > 0 { work(order(s, chosen.clone(), device.clone()), s.machine, stop, { msg => match msg {
         .Step { text } => print(text),
         .Loaded { done, all } => {
             let n = (done / all * 10.0).to_u64()
@@ -108,7 +112,7 @@ priv fn plain_run(s: State, args: [str]) -> u8 needs { std.sys.Stdio, std.sys.Pr
         .Measured { run, sample } => print("$run: ${tenth(sample.out)} tok/s output, ${tenth(sample.prompt)} tok/s prompt"),
         .Begin => {
             let i = count.fetch_add(1, .AcqRel)
-            print("\n${i + 1} of ${chosen.len()}: ${chosen[i].name} ${chosen[i].build}")
+            print("\n${i + 1} of ${jobs.len()}: ${jobs[i].choice.name} ${jobs[i].choice.build}, ${jobs[i].engine.name}${if jobs[i].draft { " with drafting" } else { "" }}")
         }
         .Finished { entry } => {
             print("\n${entry.path}\n\n${entry.text}")
@@ -222,7 +226,7 @@ pub fn main() -> u8 {
             std.tasks.Task.join_ok(move t)
         }
         if status != 0 { print("There is no terminal to draw on. bench --help shows how to run without a screen."); return 1 }
-        for l in state.lines { if l.ok { print("${l.choice.name} ${l.choice.build}: ${tenth(median([x.out for x in l.samples]))} tok/s output, ${median([x.prompt for x in l.samples]).to_u64()} tok/s prompt") } }
+        for l in state.lines { if l.ok { print("${l.job.choice.name} ${l.job.choice.build}, ${l.job.engine.name}${if l.job.draft { " with drafting" } else { "" }}: ${tenth(speed_of(l.samples, l.job.draft))} tok/s output, ${median([x.prompt for x in l.samples]).to_u64()} tok/s prompt") } }
         loop {
             match inbox.try_recv() { .Ok(m) => hear(mut state, m), .Err(_) => break }
         }
