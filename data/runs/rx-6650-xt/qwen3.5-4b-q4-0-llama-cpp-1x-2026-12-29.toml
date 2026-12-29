@@ -1,0 +1,28 @@
+model = "qwen3.5-4b"
+build = "Q4_0"
+url = "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF"
+engine = "llama.cpp"
+file_gb = 2.58
+speculative = false
+runs = 5
+
+[[device]]
+id = "rx-6650-xt"
+count = 1
+
+[speed]
+decode_tok_s = 73.1
+low = 73.1
+high = 73.2
+prefill_tok_s = 1555
+
+[test]
+prompt_tokens = 4440
+output_tokens = 256
+engine_version = "1.0.0 (build 12359, commit b1b770d), Vulkan"
+system = "Linux x86_64"
+
+[source]
+name = "okclanker bench"
+url = "https://github.com/sveitser/okclanker/commits/main/data/runs/rx-6650-xt/qwen3.5-4b-q4-0-llama-cpp-1x-2026-12-29.toml"
+checked = 2026-12-29

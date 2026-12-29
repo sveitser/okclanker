@@ -1,0 +1,28 @@
+model = "lfm3-1.7b"
+build = "BF16"
+url = "https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF"
+engine = "llama.cpp"
+file_gb = 3.47
+speculative = false
+runs = 5
+
+[[device]]
+id = "rx-6650-xt"
+count = 1
+
+[speed]
+decode_tok_s = 62.6
+low = 62.3
+high = 62.8
+prefill_tok_s = 1376
+
+[test]
+prompt_tokens = 3768
+output_tokens = 256
+engine_version = "1.0.0 (build 12359, commit b1b770d), Vulkan"
+system = "Linux x86_64"
+
+[source]
+name = "okclanker bench"
+url = "https://github.com/sveitser/okclanker/commits/main/data/runs/rx-6650-xt/lfm3-1.7b-bf16-llama-cpp-1x-2026-12-29.toml"
+checked = 2026-12-29

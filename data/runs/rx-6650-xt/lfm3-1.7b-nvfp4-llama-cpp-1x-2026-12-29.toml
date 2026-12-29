@@ -1,0 +1,28 @@
+model = "lfm3-1.7b"
+build = "NVFP4"
+url = "https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF"
+engine = "llama.cpp"
+file_gb = 1.28
+speculative = false
+runs = 5
+
+[[device]]
+id = "rx-6650-xt"
+count = 1
+
+[speed]
+decode_tok_s = 133.0
+low = 132.5
+high = 134.4
+prefill_tok_s = 3060
+
+[test]
+prompt_tokens = 3825
+output_tokens = 256
+engine_version = "1.0.0 (build 12359, commit b1b770d), Vulkan"
+system = "Linux x86_64"
+
+[source]
+name = "okclanker bench"
+url = "https://github.com/sveitser/okclanker/commits/main/data/runs/rx-6650-xt/lfm3-1.7b-nvfp4-llama-cpp-1x-2026-12-29.toml"
+checked = 2026-12-29

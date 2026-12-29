@@ -1,0 +1,28 @@
+model = "nanbeige4.3-3b"
+build = "Q8_0"
+url = "https://huggingface.co/Nanbeige/Nanbeige4.3-3B-GGUF"
+engine = "llama.cpp"
+file_gb = 4.43
+speculative = false
+runs = 5
+
+[[device]]
+id = "rx-6650-xt"
+count = 1
+
+[speed]
+decode_tok_s = 31.1
+low = 31.1
+high = 31.2
+prefill_tok_s = 577
+
+[test]
+prompt_tokens = 4452
+output_tokens = 256
+engine_version = "1.0.0 (build 12359, commit b1b770d), Vulkan"
+system = "Linux x86_64"
+
+[source]
+name = "okclanker bench"
+url = "https://github.com/sveitser/okclanker/commits/main/data/runs/rx-6650-xt/nanbeige4.3-3b-q8-0-llama-cpp-1x-2026-12-29.toml"
+checked = 2026-12-29
