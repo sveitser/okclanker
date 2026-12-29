@@ -6,6 +6,7 @@ gemma-4-12b,BF16,google/gemma-4-12B-it,vLLM,arc-pro-b65,2,false,1,30.3,30.3,30.3
 gemma-4-12b,FP8,google/gemma-4-12B-it,vLLM,arc-pro-b65,2,true,1,106.8,106.8,106.8,,cmvaysw4q01dxle01kio2kl2e,,2026-10-16
 gemma-4-12b,BF16,google/gemma-4-12B-it,vLLM,arc-pro-b65,4,false,1,51.0,51.0,51.0,,cmvaysqn701drle01ela9ddtx,,2026-10-16
 gemma-4-12b,FP8,google/gemma-4-12B-it,vLLM,arc-pro-b65,4,true,1,138.8,138.8,138.8,,cmvaysyvp01e0le010uadpsw7,,2026-10-16
+gemma-4-12b,FP8 dynamic,RedHatAI/gemma-4-12B-it-FP8-Dynamic,vLLM,cmp-170hx-64gb,1,false,1,79.1,79.1,79.1,,cmvuz1t210n23s6014ymnb41i,,2026-10-30
 gemma-4-12b,FP8 dynamic,RedHatAI/gemma-4-12B-it-FP8-Dynamic,vLLM,rtx-3090,1,false,3,58.4,58.2,58.5,,cmvufymi20idbs601hfhq6fzk,,2026-10-30
 gemma-4-12b,BF16,google/gemma-4-12B-it,vLLM,rtx-a6000,1,false,1,27.0,27.0,27.0,,cmvq9qtk40xipng015tw5z5oe,,2026-10-27
 gemma-4-12b,Q4_K_M,unsloth/gemma-4-12b-it-GGUF,llama.cpp,rx-9070-xt,1,false,1,67.0,67.0,67.0,,cmwaymbu70djpoa01djajmdod,,2026-11-10
@@ -13,6 +14,9 @@ gemma-4-12b,Q4_K_M,unsloth/gemma-4-12b-it-GGUF,llama.cpp,rx-9070-xt,1,true,1,110
 gemma-4-e4b,BF16,google/gemma-4-E4B-it,vLLM,arc-pro-b65,1,false,1,50.4,50.4,50.4,,cmvcw57250825le016hllevt6,,2026-10-17
 gemma-4-e4b,BF16,google/gemma-4-E4B-it,vLLM,arc-pro-b65,2,false,1,66.4,66.4,66.4,,cmvcw59nu0828le01qpyroowb,,2026-10-17
 gemma-4-e4b,BF16,google/gemma-4-E4B-it,vLLM,arc-pro-b65,4,false,1,88.9,88.9,88.9,,cmvcw5c9t082ble01tfxnt66p,,2026-10-17
+gemma-4-e4b,Q4_K_M,google/gemma-4-E4B-it,llama.cpp,rtx-2080-ti,1,true,1,153.9,153.9,153.9,,cmu7pe90h08j7lq01t9d7rui2,,2026-09-19
+gemma-4-e4b,Q4_K_M,unsloth/gemma-4-E4B-it-GGUF,llama.cpp,rtx-2080-ti,1,false,1,109.0,109.0,109.0,,cmwulvc6j002wox01yks0myqz,,2026-11-24
+gemma-4-e4b,Q4_K_M,unsloth/gemma-4-E4B-it-GGUF,llama.cpp,rtx-2080-ti,1,true,1,175.4,175.4,175.4,,cmwuwlsjc0006pp01cxltc7qt,,2026-11-24
 gemma-4-e4b,Q4_K_M,unsloth/gemma-4-E4B-it-GGUF,llama.cpp,rx-9070-xt,1,false,1,137.6,137.6,137.6,,cmwybx4ky000kp601b3h7luen,,2026-11-27
 gemma-4-e4b,Q4_K_M,unsloth/gemma-4-E4B-it-GGUF,llama.cpp,rx-9070-xt,1,true,1,237.7,237.7,237.7,,cmwybx4rc000np601qbwrnhei,,2026-11-27
 inkling-2-mini,NVFP4,thinkingmachines/Inkling-2-Mini,vLLM,arc-pro-b65,2,false,1,51.3,51.3,51.3,,cmwtwej0m00jank01zl3ylx45,,2026-11-23
@@ -24,6 +28,7 @@ inkling-2-mini,IQ4_NL,ggml-org/Inkling-2-Mini-GGUF,llama.cpp,radeon-ai-pro-r9700
 inkling-2-mini,NVFP4+MXFP8,thinkingmachines/Inkling-2-Mini,vLLM,radeon-ai-pro-r9700,1,true,4,166.6,152.0,176.2,,cmwy1pa3g012tpd016feh30o1,,2026-11-26
 inkling-2-mini,NVFP4,thinkingmachines/Inkling-2-Mini,vLLM,radeon-ai-pro-r9700,1,true,14,120.4,88.0,144.6,,cmws2knwc0010qh01wzxuo0pf,,2026-11-22
 inkling-2-mini,UD-Q4_K_XL,unsloth/Inkling-2-Mini-GGUF,llama.cpp,radeon-ai-pro-r9700,1,true,3,37.5,36.7,48.1,,cmwrs3z6g002tn6017fgem0xl,,2026-11-22
+inkling-2-mini,UD-Q8_K_XL,unsloth/Inkling-2-Mini-GGUF,Strata,rtx-3090-ti,2,true,1,73.7,73.7,73.7,,cmx1o5ved00q0mi01c10dcu1f,,2026-11-29
 inkling-2-mini,NVFP4,thinkingmachines/Inkling-2-Mini,vLLM,rtx-3090,1,true,4,247.4,242.5,305.9,,cmxjda9bk0051qs015170fzdz,,2026-12-11
 inkling-2-mini,NVFP4,thinkingmachines/Inkling-2-Mini,vLLM,rtx-3090,2,false,2,119.2,119.2,120.5,,cmwrv9mbt000spd01m8vcbcbp,,2026-11-22
 inkling-2-mini,NVFP4,thinkingmachines/Inkling-2-Mini,vLLM,rtx-3090,2,true,17,314.5,214.5,432.2,,cmx2a4fdx0059pa01pdpmk5an,,2026-11-29
@@ -39,6 +44,14 @@ inkling-2-mini,NVFP4,thinkingmachines/Inkling-2-Mini,vLLM,rtx-a6000,2,true,6,203
 inkling-2-mini,NVFP4+MXFP8,thinkingmachines/Inkling-2-Mini,SGLang,rtx-pro-6000,1,true,2,208.4,208.4,211.8,,cmwy14ob20039pd01d9nfkzuk,,2026-11-26
 inkling-2-mini,Q3_K_XL,unsloth/Inkling-2-Mini-GGUF,llama.cpp,rx-7900-xtx,1,false,1,33.9,33.9,33.9,,cmwpt5s3b085rmi01nnw2wr0p,,2026-11-21
 inkling-2-mini,Q8_0,ggml-org/Inkling-2-Mini-GGUF,llama.cpp,ryzen-ai-max-395,1,false,1,28.2,28.2,28.2,,cmx75lva90005l801i1i73bgy,,2026-12-03
+inkling-2-mini,UD-IQ2_XXS,unsloth/Inkling-2-Mini-GGUF,llama.cpp,tesla-v100-32gb,1,true,1,64.2,64.2,64.2,,cmwvgw4b2001jqp01s0ygb1hq,,2026-11-25
+inkling-2-mini,UD-IQ4_XS,unsloth/Inkling-2-Mini-GGUF,llama.cpp,tesla-v100-32gb,1,true,1,52.4,52.4,52.4,,cmwvh4y3r001pqp0175k2ylx5,,2026-11-25
+inkling-2-mini,UD-Q4_K_XL,unsloth/Inkling-2-Mini-GGUF,llama.cpp,tesla-v100-32gb,1,true,3,60.0,57.0,61.2,,cmww69s5c01nmqp01owmmr6qe,,2026-11-25
+inkling-2-mini,UD-Q8_K_XL,unsloth/Inkling-2-Mini-GGUF,llama.cpp,tesla-v100-32gb,1,true,1,36.5,36.5,36.5,,cmww27ndm01n8qp01mwxwclyp,,2026-11-25
+lfm3-1.7b,IQ4_XS,kaitchup/LFM3-1.7B-GSQ-GGUF,llama.cpp,cmp-170hx-64gb,1,false,5,174.7,171.8,176.4,8184.0,cmw1k3wjv0b2doa011inb62uj,cmw1l2rl20b2yoa018wuai32o,2026-11-04
+lfm3-1.7b,Q6_K,AtomicChat/LFM3-1.7B-GGUF,llama.cpp,cmp-170hx-64gb,1,false,5,234.9,232.0,236.0,8109.0,cmvzwy39k0a1zoa01eitguv42,cmvzwy6dk0a5goa018h0mho86,2026-11-02
+lfm3-1.7b,Q6_K,LiquidAI/LFM3-1.7B-GGUF,llama.cpp,cmp-170hx-64gb,1,false,5,171.1,168.9,173.9,7981.0,cmvyqb6g4097doa01nplwb17r,cmvzxg5ph0a9ooa01gdd20u8n,2026-11-02
+lfm3-1.7b,Q6_K,kaitchup/LFM3-1.7B-GSQ-GGUF,llama.cpp,cmp-170hx-64gb,1,false,10,162.2,159.9,165.2,7905.0,cmw1ix6rm0b01oa018e1q7ik2,cmw1ix9w10b0aoa017bhm11ku,2026-11-04
 lfm3-1.7b,Q8_0,LiquidAI/LFM3-1.7B-GGUF,llama.cpp,radeon-ai-pro-r9700,1,false,1,184.8,184.8,184.8,,cmx99xarf01fqmf0186x2zlsi,,2026-12-04
 lfm3-1.7b,IQ4_XS,kaitchup/LFM3-1.7B-GSQ-GGUF,llama.cpp,rtx-3060-12gb,1,false,5,152.6,146.8,154.2,7287.0,cmw1l2okb0b2soa01uznasyok,cmw1l42af0b39oa01jhnf1mfv,2026-11-04
 lfm3-1.7b,Q6_K,AtomicChat/LFM3-1.7B-GGUF,llama.cpp,rtx-3060-12gb,1,false,5,159.2,153.3,161.7,6805.0,cmvzwy39y0a22oa01z2mtga08,cmvzwy6820a5doa01ocgw24et,2026-11-02
@@ -69,6 +82,7 @@ muse-glimmer-1.5,NVFP4,meta-models/Muse-Glimmer-1.5-30B-NVFP4,vLLM,rtx-5060-ti-1
 muse-glimmer-1.5,NVFP4,meta-models/Muse-Glimmer-1.5-30B,vLLM,rtx-5060-ti-16gb,2,true,3,181.4,141.9,195.7,,cmxu3n06p009jpl013yoey149,,2026-12-19
 muse-glimmer-1.5,Q4_K,meta-models/Muse-Glimmer-1.5-30B-GGUF,llama.cpp,rtx-5060-ti-16gb,2,true,2,84.1,84.1,119.1,,cmxtvjpkz002apd01pkdwdqqh,,2026-12-19
 muse-glimmer-1.5,Q6_K,meta-models/Muse-Glimmer-1.5-30B,llama.cpp,rtx-5060-ti-16gb,2,true,2,62.1,62.1,93.6,,cmxu3lfk8008jpl017qaoqs7n,,2026-12-19
+nanbeige4.3-3b,Q4_K_M,Nanbeige/Nanbeige4.3-3B-GGUF,llama.cpp,rtx-2060-super,1,false,1,56.5,56.5,56.5,,cmxqzewfx003wqg01e3ujpr4y,,2026-12-17
 qwen3.5-4b,BF16,Qwen/Qwen3.5-4B,vLLM,arc-pro-b65,1,false,1,60.5,60.5,60.5,,cmvrw6twp00z5s601zlqkwcl8,,2026-10-28
 qwen3.5-4b,BF16,Qwen/Qwen3.5-4B,vLLM,arc-pro-b65,1,true,2,124.9,124.9,132.0,,cmvrwk94e00zts6015s9aaikv,,2026-10-28
 qwen3.5-4b,INT4_W4A16,RedHatAI/Qwen3.5-4B-quantized.w4a16,vLLM,arc-pro-b65,1,true,1,172.2,172.2,172.2,,cmvcw4ttf081qle01ed8i2u0d,,2026-10-17
@@ -76,6 +90,10 @@ qwen3.5-4b,BF16,Qwen/Qwen3.5-4B,vLLM,arc-pro-b65,2,true,1,173.1,173.1,173.1,,cmv
 qwen3.5-4b,INT4_W4A16,RedHatAI/Qwen3.5-4B-quantized.w4a16,vLLM,arc-pro-b65,2,true,1,211.9,211.9,211.9,,cmvcw4wgo081tle01z6dsu32d,,2026-10-17
 qwen3.5-4b,BF16,Qwen/Qwen3.5-4B,vLLM,arc-pro-b65,4,true,1,256.1,256.1,256.1,,cmvcw4r66081nle01kcni6m7v,,2026-10-17
 qwen3.5-4b,INT4_W4A16,RedHatAI/Qwen3.5-4B-quantized.w4a16,vLLM,arc-pro-b65,4,true,1,272.7,272.7,272.7,,cmvcw4z26081wle01wtcfk9s3,,2026-10-17
+qwen3.5-4b,AWQ 4-bit,cyankiwi/Qwen3.5-4B-AWQ-4bit,vLLM,cmp-170hx-64gb,1,false,2,217.0,217.0,218.0,,cmvu0ssth0giqs601f7lzh3i6,,2026-10-29
+qwen3.5-4b,AWQ 4-bit,cyankiwi/Qwen3.5-4B-AWQ-4bit,vLLM,cmp-170hx-64gb,1,true,2,325.3,325.3,360.5,,cmvu0c0lu0ghqs601tl63lrl0,,2026-10-29
+qwen3.5-4b,FP8 dynamic,RedHatAI/Qwen3.5-4B-FP8-dynamic,vLLM,cmp-170hx-64gb,1,false,2,146.6,146.6,146.7,,cmvuzw3pn0n8ds601sw6kky74,,2026-10-30
+qwen3.5-4b,FP8 dynamic,RedHatAI/Qwen3.5-4B-FP8-dynamic,vLLM,cmp-170hx-64gb,1,true,2,264.8,264.8,275.3,,cmvv0vv5u0nh4s601q7bdth0q,,2026-10-30
 qwen3.5-4b,AWQ 4-bit,cyankiwi/Qwen3.5-4B-AWQ-4bit,vLLM,rtx-3060-12gb,1,false,5,84.7,82.7,85.0,,cmvvhlyte0qbfs6018qv0ri49,,2026-10-30
 qwen3.5-4b,AWQ 4-bit,cyankiwi/Qwen3.5-4B-AWQ-4bit,vLLM,rtx-3060-12gb,1,true,4,116.5,109.0,132.7,,cmvwpyxxd050toa01de95q2qp,,2026-10-31
 qwen3.5-4b,FP8 dynamic,RedHatAI/Qwen3.5-4B-FP8-dynamic,vLLM,rtx-3060-12gb,1,false,1,50.0,50.0,50.0,,cmvwiy9ep03kroa01ilc4kwew,,2026-10-31
@@ -101,6 +119,10 @@ qwen3.5-9b,BF16,Qwen/Qwen3.5-9B,vLLM,arc-pro-b65,4,false,1,83.4,83.4,83.4,,cmvhs
 qwen3.5-9b,BF16,Qwen/Qwen3.5-9B,vLLM,arc-pro-b65,4,true,1,180.6,180.6,180.6,,cmvawlds601bale01sbkx0rao,,2026-10-16
 qwen3.5-9b,FP8,Qwen/Qwen3.5-9B,vLLM,arc-pro-b65,4,false,1,127.5,127.5,127.5,,cmvhtizah03c7rf01wafeldem,,2026-10-21
 qwen3.5-9b,FP8,Qwen/Qwen3.5-9B,vLLM,arc-pro-b65,4,true,1,199.3,199.3,199.3,,cmvawllvi01bkle0160vopk2r,,2026-10-16
+qwen3.5-9b,FP8 dynamic,RedHatAI/Qwen3.5-9B-FP8-dynamic,vLLM,cmp-170hx-64gb,1,false,2,93.3,93.3,93.4,,cmvuxeo7z0mlus601yj3f55ck,,2026-10-30
+qwen3.5-9b,FP8 dynamic,RedHatAI/Qwen3.5-9B-FP8-dynamic,vLLM,cmp-170hx-64gb,1,true,2,172.7,172.7,177.7,,cmvuygbkp0mtms601mybuemjk,,2026-10-30
+qwen3.5-9b,W4A16 g32,cyankiwi/Qwen3.5-9B-AWQ-4bit,vLLM,cmp-170hx-64gb,1,false,2,147.5,147.5,147.7,,cmvy077z207r3oa01cv2ztbyk,,2026-11-01
+qwen3.5-9b,W4A16 g32,cyankiwi/Qwen3.5-9B-AWQ-4bit,vLLM,cmp-170hx-64gb,1,true,2,244.5,244.5,251.2,,cmvy177cx083zoa011nenz4b2,,2026-11-01
 qwen3.5-9b,W4A16 g32,cyankiwi/Qwen3.5-9B-AWQ-4bit,vLLM,rtx-3060-12gb,1,false,2,49.3,49.3,50.1,,cmvy0ievb07uaoa01uowm32d7,,2026-11-01
 qwen3.5-9b,FP8 dynamic,RedHatAI/Qwen3.5-9B-FP8-dynamic,vLLM,rtx-3090,1,false,2,73.2,73.2,73.6,,cmvwexglr02v8oa01yhdt7yau,,2026-10-31
 qwen3.5-9b,FP8 dynamic,RedHatAI/Qwen3.5-9B-FP8-dynamic,vLLM,rtx-3090,1,true,6,127.9,122.0,131.1,,cmvwgh85l034voa01mml5l6qt,,2026-10-31
@@ -112,6 +134,10 @@ qwen3.5-9b,Q8_0,unsloth/Qwen3.5-9B-GGUF,llama.cpp,rtx-a6000,1,false,2,70.2,70.2,
 qwen3.8-flash-next,INT4_W4A16,Intel/Qwen3.8-Flash-Next-W4A16-AutoRound,vLLM,arc-pro-b65,4,true,1,188.1,188.1,188.1,,cmvl5tqkr0051ng013v7yz7e0,,2026-10-23
 qwen3.8-flash-next,INT4_W4A16,devan-carlin/Qwen3.8-Flash-Next-W4A16,vLLM,arc-pro-b65,4,false,3,44.5,7.0,44.6,,cmvdrszqa005srf01xy6l4fty,,2026-10-18
 qwen3.8-flash-next,INT4_W4A16,devan-carlin/Qwen3.8-Flash-Next-W4A16,vLLM,arc-pro-b65,4,true,8,118.2,20.9,128.0,,cmvj14w5q03myrf01o84zwx81,,2026-10-22
+qwen3.8-flash-next,EXL3 5.05 bpw,turboderp/Qwen3.8-Flash-Next-exl3,vLLM,cmp-170hx-64gb,2,true,4,76.6,76.2,147.3,,cmvten1dq0cbhs601rzf5jxdl,,2026-10-29
+qwen3.8-flash-next,W4A16,Intel/Qwen3.8-Flash-Next-W4A16-AutoRound,vLLM,cmp-170hx-64gb,2,true,2,141.3,141.3,151.3,,cmvthnto10cqis601iod073tm,,2026-10-29
+qwen3.8-flash-next,EXL3 5.05 bpw,turboderp/Qwen3.8-Flash-Next-exl3,vLLM,cmp-170hx-64gb,4,true,2,161.4,161.4,161.5,,cmvooh9oh021dng013bfr434m,,2026-10-26
+qwen3.8-flash-next,FP8,Qwen/Qwen3.8-Flash-Next-FP8,vLLM,rtx-pro-6000-server,2,true,2,179.7,179.7,201.9,,cmv9n0ajk00z2le01vab4b5mk,,2026-10-15
 qwen3.8-flash-next,IQ3_S,ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF,Strata,rtx-pro-6000,1,true,2,413.4,413.4,414.6,,cmwh3ubp5025cmi01ftfoeso4,,2026-11-15
 qwen3.8-flash-next,NVFP4,nvidia/Qwen3.8-Flash-Next-NVFP4,SGLang,rtx-pro-6000,1,true,1,205.9,205.9,205.9,,cmx2jjzkw0004pb01eavj338z,,2026-11-30
 qwen3.8-flash-next,NVFP4,nvidia/Qwen3.8-Flash-Next-NVFP4,vLLM,rtx-pro-6000,2,false,1,127.8,127.8,127.8,,cmvxyr36707j9oa01kpbak3gb,,2026-11-01
@@ -129,8 +155,14 @@ qwen4-35b-a3b,IQ1_S,Qwen/Qwen4-35B-A3B,llama.cpp,rtx-4060,1,true,1,90.9,90.9,90.
 qwen4-35b-a3b,NVFP4,Qwen/Qwen4-35B-A3B,vLLM,rtx-5090,1,true,4,615.8,538.9,639.4,,cmxu3ik710064pl01gzjqrc9h,,2026-12-19
 qwen4-35b-a3b,Q4_K_XL,Qwen/Qwen4-35B-A3B,llama.cpp,rtx-5090,1,true,2,272.8,272.8,291.1,,cmxu3kqe3007upl012dbjcaxe,,2026-12-19
 qwen4-35b-a3b,FP8,Qwen/Qwen4-35B-A3B-FP8,vLLM,rtx-a6000,2,true,2,308.1,308.1,330.0,,cmxbgq7vp00nenx0111nv1c3k,,2026-12-06
+qwen4-35b-a3b,BF16,Qwen/Qwen4-35B-A3B,SGLang,rtx-pro-6000-max-q,2,false,2,197.2,197.2,197.8,,cmx9n6kgw0026r0019s7x1esy,,2026-12-04
+qwen4-35b-a3b,BF16,Qwen/Qwen4-35B-A3B,SGLang,rtx-pro-6000-max-q,2,true,2,282.9,282.9,476.9,,cmx9m8ajl001br001trah7dge,,2026-12-04
+qwen4-35b-a3b,NVFP4,RadixArk/Qwen4-35B-A3B-NVFP4,SGLang,rtx-pro-6000-max-q,2,false,2,212.2,212.2,212.4,,cmx9m811x000yr001uscjns3d,,2026-12-04
+qwen4-35b-a3b,NVFP4,RadixArk/Qwen4-35B-A3B-NVFP4,SGLang,rtx-pro-6000-max-q,2,true,2,331.8,331.8,561.3,,cmx9m7y85000sr001z9h0iirn,,2026-12-04
+qwen4-35b-a3b,BF16,Qwen/Qwen4-35B-A3B,vLLM,rtx-pro-6000-max-q,4,true,4,305.2,297.8,367.6,,cmx8lesdp011qmf01bqjt4l6z,,2026-12-04
 qwen4-35b-a3b,UD-Q8_K_XL,unsloth/Qwen4-35B-A3B-GGUF,llama.cpp,rtx-pro-6000,1,true,6,143.2,129.3,164.8,,cmxa0lv6v00zmr001bls3kvrn,,2026-12-05
 qwen4-35b-a3b,BF16,Qwen/Qwen4-35B-A3B,SGLang,rtx-pro-6000,2,false,2,163.2,163.2,203.4,,cmx9udoay00c7r001y4l4pswp,,2026-12-05
 qwen4-35b-a3b,BF16,Qwen/Qwen4-35B-A3B,SGLang,rtx-pro-6000,2,true,2,248.5,248.5,407.8,,cmx9udimk00c1r001yf4u6ige,,2026-12-05
 qwen4-35b-a3b,NVFP4,RadixArk/Qwen4-35B-A3B-NVFP4,SGLang,rtx-pro-6000,2,false,1,213.1,213.1,213.1,,cmx9uddg900bpr001wgnx2bvu,,2026-12-05
 qwen4-35b-a3b,NVFP4,RadixArk/Qwen4-35B-A3B-NVFP4,SGLang,rtx-pro-6000,2,true,2,321.3,321.3,543.1,,cmx9ud9hz00bjr001b90yb2lk,,2026-12-05
+qwen4-35b-a3b,NVFP4,RadixArk/Qwen4-35B-A3B-NVFP4,vLLM,tesla-v100-32gb,2,true,2,222.7,222.7,237.5,,cmxfsufin000itb01v3hy3d73,,2026-12-09

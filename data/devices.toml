@@ -173,6 +173,7 @@ gpu_cores = 40
 [[device]]
 id = "mac-studio-m5-ultra"
 name = "Mac Studio M5 Ultra 512 GB"
+reported_as = ["M5 Ultra"]
 memory_gb = 512
 kind = "mac"
 url = "https://www.apple.com/mac-studio/specs/"
@@ -1382,6 +1383,9 @@ name = "Radeon AI Pro R9700 32 GB"
 memory_gb = 32
 kind = "gpu"
 url = "https://www.amd.com/en/products/graphics/workstations/radeon-ai-pro/ai-9000-series/amd-radeon-ai-pro-r9700.html"
+backend = "rocm"
+bandwidth_gb_s = 640
+bandwidth_url = "https://www.amd.com/en/products/graphics/workstations/radeon-ai-pro/ai-9000-series/amd-radeon-ai-pro-r9700.html"
 
 [[device]]
 id = "rtx-a6000"
@@ -1389,6 +1393,11 @@ name = "RTX A6000 48 GB"
 memory_gb = 48
 kind = "gpu"
 url = "https://www.nvidia.com/en-us/products/workstations/rtx-a6000/"
+backend = "cuda"
+bandwidth_gb_s = 768
+bandwidth_url = "https://www.nvidia.com/content/dam/en-zz/Solutions/gtcs22/design-visualization/quadro-product-literature/rtx-6000-l40-linecard-nvidia-us-2653097-r7-web.pdf"
+generation = "RTX 30"
+gpu_cores = 10752
 
 [[device]]
 id = "arc-pro-b65"
@@ -1405,3 +1414,1609 @@ memory_gb = 32
 kind = "gpu"
 url = "https://www.intel.com/content/www/us/en/products/sku/245797/intel-arc-pro-b70-graphics/specifications.html"
 reported_as = ["Intel Arc Pro B70"]
+
+[[device]]
+id = "mac-studio-m1-max-32gb"
+name = "Mac Studio M1 Max 32 GB"
+memory_gb = 32
+kind = "mac"
+url = "https://support.apple.com/en-us/111900"
+backend = "metal"
+bandwidth_gb_s = 400
+bandwidth_url = "https://support.apple.com/en-us/111900"
+generation = "M1"
+gpu_cores = 24
+gpu_cores_max = 32
+
+[[device]]
+id = "mac-studio-m1-max-64gb"
+name = "Mac Studio M1 Max 64 GB"
+memory_gb = 64
+kind = "mac"
+url = "https://support.apple.com/en-us/111900"
+backend = "metal"
+bandwidth_gb_s = 400
+bandwidth_url = "https://support.apple.com/en-us/111900"
+generation = "M1"
+gpu_cores = 24
+gpu_cores_max = 32
+
+[[device]]
+id = "mac-studio-m1-ultra-64gb"
+name = "Mac Studio M1 Ultra 64 GB"
+reported_as = ["M1 Ultra"]
+memory_gb = 64
+kind = "mac"
+url = "https://support.apple.com/en-us/111900"
+backend = "metal"
+bandwidth_gb_s = 800
+bandwidth_url = "https://support.apple.com/en-us/111900"
+generation = "M1"
+gpu_cores = 48
+gpu_cores_max = 64
+
+[[device]]
+id = "mac-studio-m1-ultra-128gb"
+name = "Mac Studio M1 Ultra 128 GB"
+reported_as = ["M1 Ultra"]
+memory_gb = 128
+kind = "mac"
+url = "https://support.apple.com/en-us/111900"
+backend = "metal"
+bandwidth_gb_s = 800
+bandwidth_url = "https://support.apple.com/en-us/111900"
+generation = "M1"
+gpu_cores = 48
+gpu_cores_max = 64
+
+[[device]]
+id = "mac-studio-m2-max-32gb"
+name = "Mac Studio M2 Max 32 GB"
+memory_gb = 32
+kind = "mac"
+url = "https://support.apple.com/en-us/111835"
+backend = "metal"
+bandwidth_gb_s = 400
+bandwidth_url = "https://support.apple.com/en-us/111835"
+generation = "M2"
+gpu_cores = 30
+gpu_cores_max = 38
+
+[[device]]
+id = "mac-studio-m2-max-64gb"
+name = "Mac Studio M2 Max 64 GB"
+memory_gb = 64
+kind = "mac"
+url = "https://support.apple.com/en-us/111835"
+backend = "metal"
+bandwidth_gb_s = 400
+bandwidth_url = "https://support.apple.com/en-us/111835"
+generation = "M2"
+gpu_cores = 30
+gpu_cores_max = 38
+
+[[device]]
+id = "mac-studio-m2-max-96gb"
+name = "Mac Studio M2 Max 96 GB"
+memory_gb = 96
+kind = "mac"
+url = "https://support.apple.com/en-us/111835"
+backend = "metal"
+bandwidth_gb_s = 400
+bandwidth_url = "https://support.apple.com/en-us/111835"
+generation = "M2"
+gpu_cores = 38
+
+[[device]]
+id = "mac-studio-m2-ultra-64gb"
+name = "Mac Studio M2 Ultra 64 GB"
+memory_gb = 64
+kind = "mac"
+url = "https://support.apple.com/en-us/111835"
+backend = "metal"
+bandwidth_gb_s = 800
+bandwidth_url = "https://support.apple.com/en-us/111835"
+generation = "M2"
+gpu_cores = 60
+gpu_cores_max = 76
+
+[[device]]
+id = "mac-studio-m2-ultra-128gb"
+name = "Mac Studio M2 Ultra 128 GB"
+memory_gb = 128
+kind = "mac"
+url = "https://support.apple.com/en-us/111835"
+backend = "metal"
+bandwidth_gb_s = 800
+bandwidth_url = "https://support.apple.com/en-us/111835"
+generation = "M2"
+gpu_cores = 60
+gpu_cores_max = 76
+
+[[device]]
+id = "mac-studio-m2-ultra-192gb"
+name = "Mac Studio M2 Ultra 192 GB"
+memory_gb = 192
+kind = "mac"
+url = "https://support.apple.com/en-us/111835"
+backend = "metal"
+bandwidth_gb_s = 800
+bandwidth_url = "https://support.apple.com/en-us/111835"
+generation = "M2"
+gpu_cores = 60
+gpu_cores_max = 76
+
+[[device]]
+id = "mac-studio-m4-max-36gb"
+name = "Mac Studio M4 Max 36 GB"
+memory_gb = 36
+kind = "mac"
+url = "https://support.apple.com/en-us/122211"
+backend = "metal"
+bandwidth_gb_s = 410
+bandwidth_url = "https://support.apple.com/en-us/122211"
+generation = "M4"
+gpu_cores = 32
+
+[[device]]
+id = "mac-studio-m4-max-48gb"
+name = "Mac Studio M4 Max 48 GB"
+memory_gb = 48
+kind = "mac"
+url = "https://support.apple.com/en-us/122211"
+backend = "metal"
+bandwidth_gb_s = 546
+bandwidth_url = "https://support.apple.com/en-us/122211"
+generation = "M4"
+gpu_cores = 40
+
+[[device]]
+id = "mac-studio-m4-max-64gb"
+name = "Mac Studio M4 Max 64 GB"
+memory_gb = 64
+kind = "mac"
+url = "https://support.apple.com/en-us/122211"
+backend = "metal"
+bandwidth_gb_s = 546
+bandwidth_url = "https://support.apple.com/en-us/122211"
+generation = "M4"
+gpu_cores = 40
+
+[[device]]
+id = "mac-studio-m4-max-128gb"
+name = "Mac Studio M4 Max 128 GB"
+memory_gb = 128
+kind = "mac"
+url = "https://support.apple.com/en-us/122211"
+backend = "metal"
+bandwidth_gb_s = 546
+bandwidth_url = "https://support.apple.com/en-us/122211"
+generation = "M4"
+gpu_cores = 40
+
+[[device]]
+id = "mac-studio-m3-ultra-96gb"
+name = "Mac Studio M3 Ultra 96 GB"
+reported_as = ["M3 Ultra"]
+memory_gb = 96
+kind = "mac"
+url = "https://support.apple.com/en-us/122211"
+backend = "metal"
+bandwidth_gb_s = 819
+bandwidth_url = "https://support.apple.com/en-us/122211"
+generation = "M3"
+gpu_cores = 60
+gpu_cores_max = 80
+
+[[device]]
+id = "mac-studio-m3-ultra-256gb"
+name = "Mac Studio M3 Ultra 256 GB"
+reported_as = ["M3 Ultra"]
+memory_gb = 256
+kind = "mac"
+url = "https://support.apple.com/en-us/122211"
+backend = "metal"
+bandwidth_gb_s = 819
+bandwidth_url = "https://support.apple.com/en-us/122211"
+generation = "M3"
+gpu_cores = 60
+gpu_cores_max = 80
+
+[[device]]
+id = "mac-studio-m3-ultra-512gb"
+name = "Mac Studio M3 Ultra 512 GB"
+reported_as = ["M3 Ultra"]
+memory_gb = 512
+kind = "mac"
+url = "https://www.apple.com/newsroom/2025/03/apple-unveils-new-mac-studio-the-most-powerful-mac-ever/"
+backend = "metal"
+bandwidth_gb_s = 819
+bandwidth_url = "https://support.apple.com/en-us/122211"
+generation = "M3"
+gpu_cores = 80
+
+[[device]]
+id = "mac-studio-m5-max-36gb"
+name = "Mac Studio M5 Max 36 GB"
+memory_gb = 36
+kind = "mac"
+url = "https://www.apple.com/mac-studio/specs/"
+backend = "metal"
+bandwidth_gb_s = 460
+bandwidth_url = "https://www.apple.com/mac-studio/specs/"
+generation = "M5"
+gpu_cores = 32
+
+[[device]]
+id = "mac-studio-m5-max-48gb"
+name = "Mac Studio M5 Max 48 GB"
+memory_gb = 48
+kind = "mac"
+url = "https://www.apple.com/mac-studio/specs/"
+backend = "metal"
+bandwidth_gb_s = 614
+bandwidth_url = "https://www.apple.com/mac-studio/specs/"
+generation = "M5"
+gpu_cores = 40
+
+[[device]]
+id = "mac-studio-m5-max-64gb"
+name = "Mac Studio M5 Max 64 GB"
+memory_gb = 64
+kind = "mac"
+url = "https://www.apple.com/mac-studio/specs/"
+backend = "metal"
+bandwidth_gb_s = 614
+bandwidth_url = "https://www.apple.com/mac-studio/specs/"
+generation = "M5"
+gpu_cores = 40
+
+[[device]]
+id = "mac-studio-m5-ultra-96gb"
+name = "Mac Studio M5 Ultra 96 GB"
+reported_as = ["M5 Ultra"]
+memory_gb = 96
+kind = "mac"
+url = "https://www.apple.com/mac-studio/specs/"
+backend = "metal"
+bandwidth_gb_s = 1200
+bandwidth_url = "https://www.apple.com/mac-studio/specs/"
+generation = "M5"
+gpu_cores = 64
+gpu_cores_max = 80
+
+[[device]]
+id = "mac-studio-m5-ultra-256gb"
+name = "Mac Studio M5 Ultra 256 GB"
+reported_as = ["M5 Ultra"]
+memory_gb = 256
+kind = "mac"
+url = "https://www.apple.com/mac-studio/specs/"
+backend = "metal"
+bandwidth_gb_s = 1200
+bandwidth_url = "https://www.apple.com/mac-studio/specs/"
+generation = "M5"
+gpu_cores = 64
+gpu_cores_max = 80
+
+[[device]]
+id = "mac-pro-m2-ultra-64gb"
+name = "Mac Pro M2 Ultra 64 GB"
+memory_gb = 64
+kind = "mac"
+url = "https://support.apple.com/en-us/111343"
+backend = "metal"
+bandwidth_gb_s = 800
+bandwidth_url = "https://support.apple.com/en-us/111343"
+generation = "M2"
+gpu_cores = 60
+gpu_cores_max = 76
+
+[[device]]
+id = "mac-pro-m2-ultra-128gb"
+name = "Mac Pro M2 Ultra 128 GB"
+memory_gb = 128
+kind = "mac"
+url = "https://support.apple.com/en-us/111343"
+backend = "metal"
+bandwidth_gb_s = 800
+bandwidth_url = "https://support.apple.com/en-us/111343"
+generation = "M2"
+gpu_cores = 60
+gpu_cores_max = 76
+
+[[device]]
+id = "mac-pro-m2-ultra-192gb"
+name = "Mac Pro M2 Ultra 192 GB"
+memory_gb = 192
+kind = "mac"
+url = "https://support.apple.com/en-us/111343"
+backend = "metal"
+bandwidth_gb_s = 800
+bandwidth_url = "https://support.apple.com/en-us/111343"
+generation = "M2"
+gpu_cores = 60
+gpu_cores_max = 76
+
+[[device]]
+id = "mac-mini-m1-8gb"
+name = "Mac mini M1 8 GB"
+memory_gb = 8
+kind = "mac"
+url = "https://support.apple.com/en-us/111894"
+backend = "metal"
+bandwidth_gb_s = 68
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "M1"
+gpu_cores = 8
+
+[[device]]
+id = "mac-mini-m1-16gb"
+name = "Mac mini M1 16 GB"
+memory_gb = 16
+kind = "mac"
+url = "https://support.apple.com/en-us/111894"
+backend = "metal"
+bandwidth_gb_s = 68
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "M1"
+gpu_cores = 8
+
+[[device]]
+id = "mac-mini-m2-8gb"
+name = "Mac mini M2 8 GB"
+memory_gb = 8
+kind = "mac"
+url = "https://support.apple.com/en-us/111837"
+backend = "metal"
+bandwidth_gb_s = 100
+bandwidth_url = "https://support.apple.com/en-us/111837"
+generation = "M2"
+gpu_cores = 10
+
+[[device]]
+id = "mac-mini-m2-16gb"
+name = "Mac mini M2 16 GB"
+memory_gb = 16
+kind = "mac"
+url = "https://support.apple.com/en-us/111837"
+backend = "metal"
+bandwidth_gb_s = 100
+bandwidth_url = "https://support.apple.com/en-us/111837"
+generation = "M2"
+gpu_cores = 10
+
+[[device]]
+id = "mac-mini-m2-24gb"
+name = "Mac mini M2 24 GB"
+memory_gb = 24
+kind = "mac"
+url = "https://support.apple.com/en-us/111837"
+backend = "metal"
+bandwidth_gb_s = 100
+bandwidth_url = "https://support.apple.com/en-us/111837"
+generation = "M2"
+gpu_cores = 10
+
+[[device]]
+id = "mac-mini-m2-pro-16gb"
+name = "Mac mini M2 Pro 16 GB"
+memory_gb = 16
+kind = "mac"
+url = "https://support.apple.com/en-us/111837"
+backend = "metal"
+bandwidth_gb_s = 200
+bandwidth_url = "https://support.apple.com/en-us/111837"
+generation = "M2"
+gpu_cores = 16
+gpu_cores_max = 19
+
+[[device]]
+id = "mac-mini-m4-16gb"
+name = "Mac mini M4 16 GB"
+memory_gb = 16
+kind = "mac"
+url = "https://support.apple.com/en-us/121555"
+backend = "metal"
+bandwidth_gb_s = 120
+bandwidth_url = "https://support.apple.com/en-us/121555"
+generation = "M4"
+gpu_cores = 10
+
+[[device]]
+id = "mac-mini-m4-24gb"
+name = "Mac mini M4 24 GB"
+memory_gb = 24
+kind = "mac"
+url = "https://support.apple.com/en-us/121555"
+backend = "metal"
+bandwidth_gb_s = 120
+bandwidth_url = "https://support.apple.com/en-us/121555"
+generation = "M4"
+gpu_cores = 10
+
+[[device]]
+id = "mac-mini-m4-32gb"
+name = "Mac mini M4 32 GB"
+memory_gb = 32
+kind = "mac"
+url = "https://support.apple.com/en-us/121555"
+backend = "metal"
+bandwidth_gb_s = 120
+bandwidth_url = "https://support.apple.com/en-us/121555"
+generation = "M4"
+gpu_cores = 10
+
+[[device]]
+id = "mac-mini-m4-pro-24gb"
+name = "Mac mini M4 Pro 24 GB"
+memory_gb = 24
+kind = "mac"
+url = "https://support.apple.com/en-us/121555"
+backend = "metal"
+bandwidth_gb_s = 273
+bandwidth_url = "https://support.apple.com/en-us/121555"
+generation = "M4"
+gpu_cores = 16
+gpu_cores_max = 20
+
+[[device]]
+id = "mac-mini-m4-pro-64gb"
+name = "Mac mini M4 Pro 64 GB"
+memory_gb = 64
+kind = "mac"
+url = "https://support.apple.com/en-us/121555"
+backend = "metal"
+bandwidth_gb_s = 273
+bandwidth_url = "https://support.apple.com/en-us/121555"
+generation = "M4"
+gpu_cores = 16
+gpu_cores_max = 20
+
+[[device]]
+id = "mac-mini-m5-pro-24gb"
+name = "Mac mini M5 Pro 24 GB"
+memory_gb = 24
+kind = "mac"
+url = "https://www.apple.com/mac-mini/specs/"
+backend = "metal"
+bandwidth_gb_s = 307
+bandwidth_url = "https://www.apple.com/mac-mini/specs/"
+generation = "M5"
+gpu_cores = 16
+gpu_cores_max = 20
+
+[[device]]
+id = "mac-mini-m5-pro-64gb"
+name = "Mac mini M5 Pro 64 GB"
+memory_gb = 64
+kind = "mac"
+url = "https://www.apple.com/mac-mini/specs/"
+backend = "metal"
+bandwidth_gb_s = 307
+bandwidth_url = "https://www.apple.com/mac-mini/specs/"
+generation = "M5"
+gpu_cores = 16
+gpu_cores_max = 20
+
+[[device]]
+id = "imac-m1-8gb"
+name = "iMac M1 8 GB"
+memory_gb = 8
+kind = "mac"
+url = "https://support.apple.com/en-us/111895"
+backend = "metal"
+bandwidth_gb_s = 68
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "M1"
+gpu_cores = 7
+gpu_cores_max = 8
+
+[[device]]
+id = "imac-m1-16gb"
+name = "iMac M1 16 GB"
+memory_gb = 16
+kind = "mac"
+url = "https://support.apple.com/en-us/111895"
+backend = "metal"
+bandwidth_gb_s = 68
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "M1"
+gpu_cores = 7
+gpu_cores_max = 8
+
+[[device]]
+id = "imac-m3-8gb"
+name = "iMac M3 8 GB"
+memory_gb = 8
+kind = "mac"
+url = "https://support.apple.com/en-us/117734"
+backend = "metal"
+bandwidth_gb_s = 100
+bandwidth_url = "https://support.apple.com/en-us/117734"
+generation = "M3"
+gpu_cores = 8
+gpu_cores_max = 10
+
+[[device]]
+id = "imac-m3-16gb"
+name = "iMac M3 16 GB"
+memory_gb = 16
+kind = "mac"
+url = "https://support.apple.com/en-us/117734"
+backend = "metal"
+bandwidth_gb_s = 100
+bandwidth_url = "https://support.apple.com/en-us/117734"
+generation = "M3"
+gpu_cores = 8
+gpu_cores_max = 10
+
+[[device]]
+id = "imac-m3-24gb"
+name = "iMac M3 24 GB"
+memory_gb = 24
+kind = "mac"
+url = "https://support.apple.com/en-us/117734"
+backend = "metal"
+bandwidth_gb_s = 100
+bandwidth_url = "https://support.apple.com/en-us/117734"
+generation = "M3"
+gpu_cores = 8
+gpu_cores_max = 10
+
+[[device]]
+id = "imac-m4-16gb"
+name = "iMac M4 16 GB"
+memory_gb = 16
+kind = "mac"
+url = "https://support.apple.com/en-us/121556"
+backend = "metal"
+bandwidth_gb_s = 120
+bandwidth_url = "https://support.apple.com/en-us/121556"
+generation = "M4"
+gpu_cores = 8
+gpu_cores_max = 10
+
+[[device]]
+id = "imac-m4-24gb"
+name = "iMac M4 24 GB"
+memory_gb = 24
+kind = "mac"
+url = "https://support.apple.com/en-us/121556"
+backend = "metal"
+bandwidth_gb_s = 120
+bandwidth_url = "https://support.apple.com/en-us/121556"
+generation = "M4"
+gpu_cores = 8
+gpu_cores_max = 10
+
+[[device]]
+id = "imac-m4-32gb"
+name = "iMac M4 32 GB"
+memory_gb = 32
+kind = "mac"
+url = "https://support.apple.com/en-us/121557"
+backend = "metal"
+bandwidth_gb_s = 120
+bandwidth_url = "https://support.apple.com/en-us/121557"
+generation = "M4"
+gpu_cores = 10
+
+[[device]]
+id = "imac-m6-16gb"
+name = "iMac M6 16 GB"
+memory_gb = 16
+kind = "mac"
+url = "https://www.apple.com/imac/specs/"
+backend = "metal"
+bandwidth_gb_s = 170
+bandwidth_url = "https://www.apple.com/imac/specs/"
+generation = "M6"
+gpu_cores = 10
+gpu_cores_max = 12
+
+[[device]]
+id = "imac-m6-24gb"
+name = "iMac M6 24 GB"
+memory_gb = 24
+kind = "mac"
+url = "https://www.apple.com/imac/specs/"
+backend = "metal"
+bandwidth_gb_s = 170
+bandwidth_url = "https://www.apple.com/imac/specs/"
+generation = "M6"
+gpu_cores = 10
+gpu_cores_max = 12
+
+[[device]]
+id = "imac-m6-32gb"
+name = "iMac M6 32 GB"
+memory_gb = 32
+kind = "mac"
+url = "https://www.apple.com/imac/specs/"
+backend = "metal"
+bandwidth_gb_s = 170
+bandwidth_url = "https://www.apple.com/imac/specs/"
+generation = "M6"
+gpu_cores = 12
+
+[[device]]
+id = "rx-9070"
+name = "RX 9070 16 GB"
+memory_gb = 16
+kind = "gpu"
+url = "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070.html"
+backend = "rocm"
+bandwidth_gb_s = 640
+bandwidth_url = "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070.html"
+
+[[device]]
+id = "rx-9070-gre"
+name = "RX 9070 GRE 12 GB"
+memory_gb = 12
+kind = "gpu"
+url = "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070-gre.html"
+backend = "rocm"
+bandwidth_gb_s = 432
+bandwidth_url = "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9070-gre.html"
+
+[[device]]
+id = "rx-9060-xt-8gb"
+name = "RX 9060 XT 8 GB"
+memory_gb = 8
+kind = "gpu"
+url = "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9060xt.html"
+backend = "rocm"
+bandwidth_gb_s = 320
+bandwidth_url = "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9060xt.html"
+
+[[device]]
+id = "rx-9060"
+name = "RX 9060 8 GB"
+memory_gb = 8
+kind = "gpu"
+url = "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9060.html"
+backend = "rocm"
+bandwidth_gb_s = 288
+bandwidth_url = "https://www.amd.com/en/products/graphics/desktops/radeon/9000-series/amd-radeon-rx-9060.html"
+
+[[device]]
+id = "rx-7900-xt"
+name = "RX 7900 XT 20 GB"
+memory_gb = 20
+kind = "gpu"
+url = "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xt.html"
+backend = "rocm"
+bandwidth_gb_s = 800
+bandwidth_url = "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xt.html"
+
+[[device]]
+id = "rx-7900-gre"
+name = "RX 7900 GRE 16 GB"
+memory_gb = 16
+kind = "gpu"
+url = "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900-gre.html"
+backend = "rocm"
+bandwidth_gb_s = 576
+bandwidth_url = "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900-gre.html"
+
+[[device]]
+id = "rx-7700"
+name = "RX 7700 16 GB"
+memory_gb = 16
+kind = "gpu"
+url = "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7700.html"
+backend = "rocm"
+bandwidth_gb_s = 624
+bandwidth_url = "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7700.html"
+
+[[device]]
+id = "rx-7400"
+name = "RX 7400 8 GB"
+memory_gb = 8
+kind = "gpu"
+url = "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7400.html"
+backend = "rocm"
+bandwidth_gb_s = 173
+bandwidth_url = "https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7400.html"
+
+[[device]]
+id = "rx-6950-xt"
+name = "RX 6950 XT 16 GB"
+memory_gb = 16
+kind = "gpu"
+url = "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6950-xt.html"
+backend = "rocm"
+bandwidth_gb_s = 576
+bandwidth_url = "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6950-xt.html"
+
+[[device]]
+id = "rx-6900-xt"
+name = "RX 6900 XT 16 GB"
+memory_gb = 16
+kind = "gpu"
+url = "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6900-xt.html"
+backend = "rocm"
+bandwidth_gb_s = 512
+bandwidth_url = "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6900-xt.html"
+
+[[device]]
+id = "rx-6800-xt"
+name = "RX 6800 XT 16 GB"
+memory_gb = 16
+kind = "gpu"
+url = "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6800-xt.html"
+backend = "rocm"
+bandwidth_gb_s = 512
+bandwidth_url = "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6800-xt.html"
+
+[[device]]
+id = "rx-6800"
+name = "RX 6800 16 GB"
+memory_gb = 16
+kind = "gpu"
+url = "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6800.html"
+backend = "rocm"
+bandwidth_gb_s = 512
+bandwidth_url = "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6800.html"
+
+[[device]]
+id = "rx-6750-xt"
+name = "RX 6750 XT 12 GB"
+memory_gb = 12
+kind = "gpu"
+url = "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6750-xt.html"
+backend = "rocm"
+bandwidth_gb_s = 432
+bandwidth_url = "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6750-xt.html"
+
+[[device]]
+id = "rx-6700"
+name = "RX 6700 10 GB"
+memory_gb = 10
+kind = "gpu"
+url = "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6700.html"
+backend = "rocm"
+bandwidth_gb_s = 320
+bandwidth_url = "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6700.html"
+
+[[device]]
+id = "rx-6650-xt"
+name = "RX 6650 XT 8 GB"
+memory_gb = 8
+kind = "gpu"
+url = "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6650-xt.html"
+backend = "rocm"
+bandwidth_gb_s = 280
+bandwidth_url = "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6650-xt.html"
+
+[[device]]
+id = "rx-6600-xt"
+name = "RX 6600 XT 8 GB"
+memory_gb = 8
+kind = "gpu"
+url = "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6600-xt.html"
+backend = "rocm"
+bandwidth_gb_s = 256
+bandwidth_url = "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6600-xt.html"
+
+[[device]]
+id = "rx-6400"
+name = "RX 6400 4 GB"
+memory_gb = 4
+kind = "gpu"
+url = "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6400.html"
+backend = "rocm"
+bandwidth_gb_s = 128
+bandwidth_url = "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6400.html"
+
+[[device]]
+id = "rx-6500-xt-4gb"
+name = "RX 6500 XT 4 GB"
+memory_gb = 4
+kind = "gpu"
+url = "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6500-xt.html"
+backend = "rocm"
+bandwidth_gb_s = 144
+bandwidth_url = "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6500-xt.html"
+
+[[device]]
+id = "rx-6500-xt-8gb"
+name = "RX 6500 XT 8 GB"
+memory_gb = 8
+kind = "gpu"
+url = "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6500-xt.html"
+backend = "rocm"
+bandwidth_gb_s = 144
+bandwidth_url = "https://www.amd.com/en/products/graphics/desktops/radeon/6000-series/amd-radeon-rx-6500-xt.html"
+
+[[device]]
+id = "rx-5700-xt"
+name = "RX 5700 XT 8 GB"
+memory_gb = 8
+kind = "gpu"
+url = "https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-rx/radeon-rx-5000-series/amd-radeon-rx-5700-xt.html"
+
+[[device]]
+id = "rx-5700"
+name = "RX 5700 8 GB"
+memory_gb = 8
+kind = "gpu"
+url = "https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-rx/radeon-rx-5000-series/amd-radeon-rx-5700.html"
+
+[[device]]
+id = "rx-5600-xt"
+name = "RX 5600 XT 6 GB"
+memory_gb = 6
+kind = "gpu"
+url = "https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-rx/radeon-rx-5000-series/amd-radeon-rx-5600-xt.html"
+
+[[device]]
+id = "rx-590"
+name = "RX 590 8 GB"
+memory_gb = 8
+kind = "gpu"
+url = "https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-600-500-400/radeon-rx-500-series/radeon-rx-590.html"
+
+[[device]]
+id = "rx-580"
+name = "RX 580 8 GB"
+memory_gb = 8
+kind = "gpu"
+url = "https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-600-500-400/radeon-rx-500-series/radeon-rx-580.html"
+
+[[device]]
+id = "rx-570-8gb"
+name = "RX 570 8 GB"
+memory_gb = 8
+kind = "gpu"
+url = "https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-600-500-400/radeon-rx-500-series/radeon-rx-570.html"
+
+[[device]]
+id = "rx-570-4gb"
+name = "RX 570 4 GB"
+reported_as = ["RX 570 4GB"]
+memory_gb = 4
+kind = "gpu"
+url = "https://www.amd.com/en/support/downloads/drivers.html/graphics/radeon-600-500-400/radeon-rx-500-series/radeon-rx-570.html"
+
+[[device]]
+id = "radeon-pro-w7900"
+name = "Radeon Pro W7900 48 GB"
+memory_gb = 48
+kind = "gpu"
+url = "https://www.amd.com/en/products/graphics/workstations/radeon-pro/w7900.html"
+backend = "rocm"
+bandwidth_gb_s = 864
+bandwidth_url = "https://www.amd.com/en/products/graphics/workstations/radeon-pro/w7900.html"
+
+[[device]]
+id = "radeon-pro-w7800"
+name = "Radeon Pro W7800 32 GB"
+memory_gb = 32
+kind = "gpu"
+url = "https://www.amd.com/en/products/graphics/workstations/radeon-pro/w7800.html"
+backend = "rocm"
+bandwidth_gb_s = 576
+bandwidth_url = "https://www.amd.com/en/products/graphics/workstations/radeon-pro/w7800.html"
+
+[[device]]
+id = "radeon-ai-pro-r9600d"
+name = "Radeon AI Pro R9600D 32 GB"
+memory_gb = 32
+kind = "gpu"
+url = "https://www.amd.com/en/products/graphics/workstations/radeon-ai-pro/ai-9000-series/amd-radeon-ai-pro-r9600d.html"
+backend = "rocm"
+bandwidth_gb_s = 640
+bandwidth_url = "https://www.amd.com/en/products/graphics/workstations/radeon-ai-pro/ai-9000-series/amd-radeon-ai-pro-r9600d.html"
+
+[[device]]
+id = "rtx-3090-ti"
+name = "RTX 3090 Ti 24 GB"
+memory_gb = 24
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3090-3090ti/"
+backend = "cuda"
+bandwidth_gb_s = 1008
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 30"
+gpu_cores = 10752
+
+[[device]]
+id = "rtx-3060-8gb"
+name = "RTX 3060 8 GB"
+memory_gb = 8
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+
+[[device]]
+id = "rtx-2080-ti"
+name = "RTX 2080 Ti 11 GB"
+memory_gb = 11
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+backend = "cuda"
+bandwidth_gb_s = 616
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+
+[[device]]
+id = "rtx-2080-super"
+name = "RTX 2080 Super 8 GB"
+memory_gb = 8
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+backend = "cuda"
+bandwidth_gb_s = 496
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+
+[[device]]
+id = "rtx-2080"
+name = "RTX 2080 8 GB"
+memory_gb = 8
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+backend = "cuda"
+bandwidth_gb_s = 448
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+
+[[device]]
+id = "rtx-2070-super"
+name = "RTX 2070 Super 8 GB"
+memory_gb = 8
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+backend = "cuda"
+bandwidth_gb_s = 448
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+
+[[device]]
+id = "rtx-2070"
+name = "RTX 2070 8 GB"
+memory_gb = 8
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+backend = "cuda"
+bandwidth_gb_s = 448
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+
+[[device]]
+id = "rtx-2060-super"
+name = "RTX 2060 Super 8 GB"
+memory_gb = 8
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+backend = "cuda"
+bandwidth_gb_s = 448
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+
+[[device]]
+id = "rtx-2060-12gb"
+name = "RTX 2060 12 GB"
+memory_gb = 12
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+backend = "cuda"
+bandwidth_gb_s = 336
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+
+[[device]]
+id = "rtx-2060-6gb"
+name = "RTX 2060 6 GB"
+memory_gb = 6
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+backend = "cuda"
+bandwidth_gb_s = 336
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+
+[[device]]
+id = "gtx-1660-ti"
+name = "GTX 1660 Ti 6 GB"
+memory_gb = 6
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+
+[[device]]
+id = "gtx-1660-super"
+name = "GTX 1660 Super 6 GB"
+memory_gb = 6
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+
+[[device]]
+id = "gtx-1660"
+name = "GTX 1660 6 GB"
+memory_gb = 6
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+
+[[device]]
+id = "gtx-1650-super"
+name = "GTX 1650 Super 4 GB"
+memory_gb = 4
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+
+[[device]]
+id = "gtx-1650"
+name = "GTX 1650 4 GB"
+memory_gb = 4
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+
+[[device]]
+id = "gtx-1080-ti"
+name = "GTX 1080 Ti 11 GB"
+memory_gb = 11
+kind = "gpu"
+url = "https://nvidianews.nvidia.com/news/nvidia-introduces-the-beastly-geforce-gtx-1080-ti-fastest-gaming-gpu-ever"
+
+[[device]]
+id = "gtx-1080"
+name = "GTX 1080 8 GB"
+memory_gb = 8
+kind = "gpu"
+url = "https://nvidianews.nvidia.com/news/a-quantum-leap-in-gaming:-nvidia-introduces-geforce-gtx-1080"
+
+[[device]]
+id = "gtx-1070-ti"
+name = "GTX 1070 Ti 8 GB"
+memory_gb = 8
+kind = "gpu"
+url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+
+[[device]]
+id = "gtx-1070"
+name = "GTX 1070 8 GB"
+memory_gb = 8
+kind = "gpu"
+url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+
+[[device]]
+id = "gtx-1050-ti"
+name = "GTX 1050 Ti 4 GB"
+memory_gb = 4
+kind = "gpu"
+url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+
+[[device]]
+id = "gtx-1060-6gb"
+name = "GTX 1060 6 GB"
+memory_gb = 6
+kind = "gpu"
+url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+
+[[device]]
+id = "gtx-1060-3gb"
+name = "GTX 1060 3 GB"
+memory_gb = 3
+kind = "gpu"
+url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+
+[[device]]
+id = "rtx-5090-laptop"
+name = "RTX 5090 Laptop 24 GB"
+memory_gb = 24
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/laptops/compare/"
+backend = "cuda"
+bandwidth_gb_s = 896
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 50"
+gpu_cores = 10496
+
+[[device]]
+id = "rtx-5080-laptop"
+name = "RTX 5080 Laptop 16 GB"
+memory_gb = 16
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/laptops/compare/"
+backend = "cuda"
+bandwidth_gb_s = 896
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 50"
+gpu_cores = 7680
+
+[[device]]
+id = "rtx-5070-ti-laptop"
+name = "RTX 5070 Ti Laptop 12 GB"
+memory_gb = 12
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/laptops/compare/"
+backend = "cuda"
+bandwidth_gb_s = 672
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 50"
+gpu_cores = 5888
+
+[[device]]
+id = "rtx-5070-laptop"
+name = "RTX 5070 Laptop 8 GB"
+memory_gb = 8
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/laptops/compare/"
+backend = "cuda"
+bandwidth_gb_s = 384
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 50"
+gpu_cores = 4608
+
+[[device]]
+id = "rtx-5050-laptop"
+name = "RTX 5050 Laptop 8 GB"
+memory_gb = 8
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/laptops/compare/"
+backend = "cuda"
+bandwidth_gb_s = 384
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 50"
+gpu_cores = 2560
+
+[[device]]
+id = "rtx-4090-laptop"
+name = "RTX 4090 Laptop 16 GB"
+memory_gb = 16
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/laptops/compare/"
+backend = "cuda"
+bandwidth_gb_s = 576
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 40"
+gpu_cores = 9728
+
+[[device]]
+id = "rtx-4080-laptop"
+name = "RTX 4080 Laptop 12 GB"
+memory_gb = 12
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/laptops/compare/"
+backend = "cuda"
+bandwidth_gb_s = 432
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 40"
+gpu_cores = 7424
+
+[[device]]
+id = "rtx-4070-laptop"
+name = "RTX 4070 Laptop 8 GB"
+memory_gb = 8
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/laptops/compare/"
+backend = "cuda"
+bandwidth_gb_s = 256
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 40"
+gpu_cores = 4608
+
+[[device]]
+id = "rtx-3080-ti-laptop"
+name = "RTX 3080 Ti Laptop 16 GB"
+memory_gb = 16
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/laptops/compare/30-series/"
+backend = "cuda"
+bandwidth_gb_s = 512
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 30"
+gpu_cores = 7424
+
+[[device]]
+id = "rtx-3080-laptop"
+name = "RTX 3080 Laptop 16 GB"
+memory_gb = 16
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/laptops/compare/30-series/"
+backend = "cuda"
+bandwidth_gb_s = 448
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 30"
+gpu_cores = 6144
+
+[[device]]
+id = "rtx-3070-ti-laptop"
+name = "RTX 3070 Ti Laptop 8 GB"
+memory_gb = 8
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/laptops/compare/30-series/"
+backend = "cuda"
+bandwidth_gb_s = 448
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 30"
+gpu_cores = 5888
+
+[[device]]
+id = "rtx-3070-laptop"
+name = "RTX 3070 Laptop 8 GB"
+memory_gb = 8
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/laptops/compare/30-series/"
+backend = "cuda"
+bandwidth_gb_s = 448
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 30"
+gpu_cores = 5120
+
+[[device]]
+id = "rtx-3060-laptop"
+name = "RTX 3060 Laptop 6 GB"
+memory_gb = 6
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/laptops/compare/30-series/"
+backend = "cuda"
+bandwidth_gb_s = 336
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 30"
+gpu_cores = 3840
+
+[[device]]
+id = "rtx-3050-laptop"
+name = "RTX 3050 Laptop 4 GB"
+memory_gb = 4
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/laptops/compare/30-series/"
+backend = "cuda"
+bandwidth_gb_s = 192
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+generation = "RTX 30"
+gpu_cores = 2048
+
+[[device]]
+id = "rtx-5070-laptop-12gb"
+name = "RTX 5070 Laptop 12 GB"
+memory_gb = 12
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/laptops/compare/"
+
+[[device]]
+id = "rtx-3050-laptop-6gb"
+name = "RTX 3050 Laptop 6 GB"
+memory_gb = 6
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/geforce/laptops/compare/30-series/"
+
+[[device]]
+id = "rtx-pro-6000-max-q"
+name = "RTX PRO 6000 Max-Q 96 GB"
+reported_as = ["RTX PRO 6000 Blackwell Max-Q Workstation Edition"]
+memory_gb = 96
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-6000-max-q/"
+backend = "cuda"
+bandwidth_gb_s = 1792
+bandwidth_url = "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-6000-max-q/"
+
+[[device]]
+id = "rtx-pro-6000-server"
+name = "RTX PRO 6000 Server Edition 96 GB"
+reported_as = ["RTX PRO 6000 Blackwell Server Edition"]
+memory_gb = 96
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/data-center/rtx-pro-6000-blackwell-server-edition/"
+backend = "cuda"
+bandwidth_gb_s = 1597
+bandwidth_url = "https://www.nvidia.com/en-us/data-center/rtx-pro-6000-blackwell-server-edition/"
+
+[[device]]
+id = "rtx-pro-5000-48gb"
+name = "RTX PRO 5000 48 GB"
+reported_as = ["RTX PRO 5000 Blackwell"]
+memory_gb = 48
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-5000/"
+backend = "cuda"
+bandwidth_gb_s = 1344
+bandwidth_url = "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-5000/"
+
+[[device]]
+id = "rtx-pro-5000-72gb"
+name = "RTX PRO 5000 72 GB"
+reported_as = ["RTX PRO 5000 Blackwell"]
+memory_gb = 72
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-5000/"
+backend = "cuda"
+bandwidth_gb_s = 1344
+bandwidth_url = "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-5000/"
+
+[[device]]
+id = "rtx-pro-4500"
+name = "RTX PRO 4500 32 GB"
+reported_as = ["RTX PRO 4500 Blackwell"]
+memory_gb = 32
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-4500/"
+backend = "cuda"
+bandwidth_gb_s = 896
+bandwidth_url = "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-4500/"
+
+[[device]]
+id = "rtx-pro-4000"
+name = "RTX PRO 4000 24 GB"
+reported_as = ["RTX PRO 4000 Blackwell"]
+memory_gb = 24
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-4000/"
+backend = "cuda"
+bandwidth_gb_s = 672
+bandwidth_url = "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-4000/"
+
+[[device]]
+id = "rtx-pro-2000"
+name = "RTX PRO 2000 16 GB"
+reported_as = ["RTX PRO 2000 Blackwell"]
+memory_gb = 16
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-2000/"
+backend = "cuda"
+bandwidth_gb_s = 288
+bandwidth_url = "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-2000/"
+
+[[device]]
+id = "rtx-6000-ada"
+name = "RTX 6000 Ada 48 GB"
+reported_as = ["RTX 6000 Ada Generation"]
+memory_gb = 48
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/products/workstations/rtx-6000/"
+backend = "cuda"
+bandwidth_gb_s = 960
+bandwidth_url = "https://www.nvidia.com/content/dam/en-zz/Solutions/gtcs22/design-visualization/quadro-product-literature/rtx-6000-l40-linecard-nvidia-us-2653097-r7-web.pdf"
+generation = "RTX 40"
+gpu_cores = 18176
+
+[[device]]
+id = "rtx-5000-ada"
+name = "RTX 5000 Ada 32 GB"
+reported_as = ["RTX 5000 Ada Generation"]
+memory_gb = 32
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/products/workstations/rtx-5000/"
+
+[[device]]
+id = "rtx-4500-ada"
+name = "RTX 4500 Ada 24 GB"
+reported_as = ["RTX 4500 Ada Generation"]
+memory_gb = 24
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/products/workstations/rtx-4500/"
+backend = "cuda"
+bandwidth_gb_s = 432
+bandwidth_url = "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-4500-datasheet.pdf"
+
+[[device]]
+id = "rtx-4000-ada"
+name = "RTX 4000 Ada 20 GB"
+reported_as = ["RTX 4000 Ada Generation"]
+memory_gb = 20
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/products/workstations/rtx-4000/"
+backend = "cuda"
+bandwidth_gb_s = 360
+bandwidth_url = "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-4000-datasheet.pdf"
+
+[[device]]
+id = "rtx-4000-sff-ada"
+name = "RTX 4000 SFF Ada 20 GB"
+reported_as = ["RTX 4000 SFF Ada Generation"]
+memory_gb = 20
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/products/workstations/rtx-4000-sff/"
+backend = "cuda"
+bandwidth_gb_s = 280
+bandwidth_url = "https://www.nvidia.com/content/dam/en-zz/Solutions/products/workstations/nvidia-rtx-4000-sff-datasheet.pdf"
+generation = "RTX 40"
+gpu_cores = 6144
+
+[[device]]
+id = "rtx-2000-ada"
+name = "RTX 2000 Ada 16 GB"
+reported_as = ["RTX 2000 Ada Generation"]
+memory_gb = 16
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/products/workstations/rtx-2000/"
+backend = "cuda"
+bandwidth_gb_s = 224
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+
+[[device]]
+id = "rtx-a5500"
+name = "RTX A5500 24 GB"
+memory_gb = 24
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/products/workstations/rtx-a5500/"
+backend = "cuda"
+bandwidth_gb_s = 768
+bandwidth_url = "https://www.nvidia.com/content/dam/en-zz/Solutions/gtcs22/design-visualization/quadro-product-literature/rtx-6000-l40-linecard-nvidia-us-2653097-r7-web.pdf"
+generation = "RTX 30"
+gpu_cores = 10240
+
+[[device]]
+id = "rtx-a5000"
+name = "RTX A5000 24 GB"
+memory_gb = 24
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/products/workstations/rtx-a5000/"
+backend = "cuda"
+bandwidth_gb_s = 768
+bandwidth_url = "https://www.nvidia.com/content/dam/en-zz/Solutions/gtcs22/design-visualization/quadro-product-literature/rtx-6000-l40-linecard-nvidia-us-2653097-r7-web.pdf"
+generation = "RTX 30"
+gpu_cores = 8192
+
+[[device]]
+id = "rtx-a4500"
+name = "RTX A4500 20 GB"
+memory_gb = 20
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/products/workstations/rtx-a4500/"
+backend = "cuda"
+bandwidth_gb_s = 640
+bandwidth_url = "https://www.nvidia.com/content/dam/en-zz/Solutions/gtcs22/design-visualization/quadro-product-literature/rtx-6000-l40-linecard-nvidia-us-2653097-r7-web.pdf"
+generation = "RTX 30"
+gpu_cores = 7168
+
+[[device]]
+id = "rtx-a4000"
+name = "RTX A4000 16 GB"
+memory_gb = 16
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/products/workstations/rtx-a4000/"
+backend = "cuda"
+bandwidth_gb_s = 448
+bandwidth_url = "https://www.nvidia.com/content/dam/en-zz/Solutions/gtcs22/design-visualization/quadro-product-literature/rtx-6000-l40-linecard-nvidia-us-2653097-r7-web.pdf"
+generation = "RTX 30"
+gpu_cores = 6144
+
+[[device]]
+id = "rtx-a2000-12gb"
+name = "RTX A2000 12 GB"
+reported_as = ["RTX A2000 12GB"]
+memory_gb = 12
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/products/workstations/rtx-a2000/"
+backend = "cuda"
+bandwidth_gb_s = 288
+bandwidth_url = "https://www.nvidia.com/content/dam/en-zz/Solutions/gtcs22/design-visualization/quadro-product-literature/rtx-6000-l40-linecard-nvidia-us-2653097-r7-web.pdf"
+generation = "RTX 30"
+gpu_cores = 3328
+
+[[device]]
+id = "rtx-a2000-6gb"
+name = "RTX A2000 6 GB"
+memory_gb = 6
+kind = "gpu"
+url = "https://www.nvidia.com/en-us/products/workstations/rtx-a2000/"
+backend = "cuda"
+bandwidth_gb_s = 288
+bandwidth_url = "https://www.nvidia.com/content/dam/en-zz/Solutions/gtcs22/design-visualization/quadro-product-literature/rtx-6000-l40-linecard-nvidia-us-2653097-r7-web.pdf"
+generation = "RTX 30"
+gpu_cores = 3328
+
+[[device]]
+id = "tesla-v100-32gb"
+name = "Tesla V100 32 GB"
+reported_as = ["Tesla V100-PCIE-32GB", "Tesla V100-SXM2-32GB"]
+memory_gb = 32
+kind = "gpu"
+url = "https://images.nvidia.com/content/technologies/volta/pdf/volta-v100-datasheet-update-us-1165301-r5.pdf"
+backend = "cuda"
+bandwidth_gb_s = 900
+bandwidth_url = "https://images.nvidia.com/content/technologies/volta/pdf/volta-v100-datasheet-update-us-1165301-r5.pdf"
+
+[[device]]
+id = "tesla-v100-16gb"
+name = "Tesla V100 16 GB"
+reported_as = ["Tesla V100-PCIE-16GB", "Tesla V100-SXM2-16GB"]
+memory_gb = 16
+kind = "gpu"
+url = "https://images.nvidia.com/content/technologies/volta/pdf/volta-v100-datasheet-update-us-1165301-r5.pdf"
+backend = "cuda"
+bandwidth_gb_s = 900
+bandwidth_url = "https://images.nvidia.com/content/technologies/volta/pdf/volta-v100-datasheet-update-us-1165301-r5.pdf"
+
+[[device]]
+id = "tesla-t4"
+name = "Tesla T4 16 GB"
+reported_as = ["T4"]
+memory_gb = 16
+kind = "gpu"
+url = "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/tesla-t4/t4-tensor-core-datasheet-951643.pdf"
+backend = "cuda"
+bandwidth_gb_s = 300
+bandwidth_url = "https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/tesla-t4/t4-tensor-core-datasheet-951643.pdf"
+
+[[device]]
+id = "tesla-p40"
+name = "Tesla P40 24 GB"
+memory_gb = 24
+kind = "gpu"
+url = "https://images.nvidia.com/content/pdf/tesla/184427-Tesla-P40-Datasheet-NV-Final-Letter-Web.pdf"
+
+[[device]]
+id = "tesla-p100"
+name = "Tesla P100 16 GB"
+reported_as = ["Tesla P100-PCIE-16GB", "Tesla P100-SXM2-16GB"]
+memory_gb = 16
+kind = "gpu"
+url = "https://images.nvidia.com/content/tesla/pdf/nvidia-tesla-p100-PCIe-datasheet.pdf"
+
+[[device]]
+id = "cmp-170hx-64gb"
+name = "CMP 170HX unlocked 64 GB"
+reported_as = ["CMP 170HX"]
+memory_gb = 64
+kind = "gpu"
+url = "https://rits.shanghai.nyu.edu/ai/the-8-gb-accelerator-that-becomes-64-gb-cmpunlocker-v0-5/"
+
+[[device]]
+id = "arc-pro-b60"
+name = "Arc Pro B60 24 GB"
+reported_as = ["Intel Arc Pro B60"]
+memory_gb = 24
+kind = "gpu"
+url = "https://www.intel.com/content/www/us/en/products/sku/243916/intel-arc-pro-b60-graphics/specifications.html"
+
+[[device]]
+id = "arc-pro-b50"
+name = "Arc Pro B50 16 GB"
+reported_as = ["Intel Arc Pro B50"]
+memory_gb = 16
+kind = "gpu"
+url = "https://www.intel.com/content/www/us/en/products/sku/242615/intel-arc-pro-b50-graphics/specifications.html"
+
+[[device]]
+id = "arc-b580"
+name = "Arc B580 12 GB"
+reported_as = ["Intel Arc B580"]
+memory_gb = 12
+kind = "gpu"
+url = "https://www.intel.com/content/www/us/en/products/sku/241598/intel-arc-b580-graphics/specifications.html"
+
+[[device]]
+id = "arc-b570"
+name = "Arc B570 10 GB"
+reported_as = ["Intel Arc B570"]
+memory_gb = 10
+kind = "gpu"
+url = "https://www.intel.com/content/www/us/en/products/sku/241676/intel-arc-b570-graphics/specifications.html"
+
+[[device]]
+id = "arc-a770"
+name = "Arc A770 16 GB"
+reported_as = ["Intel Arc A770"]
+memory_gb = 16
+kind = "gpu"
+url = "https://www.intel.com/content/www/us/en/products/sku/229151/intel-arc-a770-graphics-16gb/specifications.html"
+
+[[device]]
+id = "arc-a750"
+name = "Arc A750 8 GB"
+reported_as = ["Intel Arc A750"]
+memory_gb = 8
+kind = "gpu"
+url = "https://www.intel.com/content/www/us/en/products/sku/227954/intel-arc-a750-graphics/specifications.html"
+
+[[device]]
+id = "arc-a380"
+name = "Arc A380 6 GB"
+reported_as = ["Intel Arc A380"]
+memory_gb = 6
+kind = "gpu"
+url = "https://www.intel.com/content/www/us/en/products/sku/227959/intel-arc-a380-graphics/specifications.html"
+
+[[device]]
+id = "ryzen-ai-max-395-64gb"
+name = "Ryzen AI Max+ 395 64 GB"
+memory_gb = 64
+kind = "unified"
+url = "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-plus-395.html"
+backend = "rocm"
+bandwidth_gb_s = 256
+bandwidth_url = "https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks/blob/main/gpu_specs.json"
+
+[[device]]
+id = "ryzen-ai-max-385-32gb"
+name = "Ryzen AI Max 385 32 GB"
+memory_gb = 32
+kind = "unified"
+url = "https://www.amd.com/en/products/processors/laptop/ryzen/ai-300-series/amd-ryzen-ai-max-385.html"

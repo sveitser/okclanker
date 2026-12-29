@@ -7,10 +7,11 @@ for(const n of[4,6,8,10,11,12,16,20,24])DEV[`gpu-${n}gb`]={id:`gpu-${n}gb`,name:
 const byMem=(a,b)=>a.memory_gb-b.memory_gb||a.name.localeCompare(b.name,'en',{numeric:true}),byName=(a,b)=>chip(a).localeCompare(chip(b),'en',{numeric:true})||a.memory_gb-b.memory_gb;
 // "MacBook Pro M5 Max 64 GB" sorts as M5, then M5 Max, then memory
 const chip=d=>d.name.replace(/ \d+ GB$/,'').replace(/ Pro$/,' 1').replace(/ Max$/,' 2');
-const GRP=[['Graphics cards','gpu','',byMem],['MacBook Air and Neo','mac',/^MacBook (Air|Neo)/,byName],['MacBook Pro','mac',/^MacBook Pro/,byName],['Desktop Macs','mac',/^Mac (mini|Studio)/,byMem],['Small AI computers','unified','',byMem]].map(([n,k,m,by])=>[n,Object.values(DEV).filter(d=>d.kind==k&&!d.any&&d.name.match(m)).sort(by).map(d=>d.id)]);
-GRP.splice(1,0,['Other graphics cards',Object.values(DEV).filter(d=>d.any).map(d=>d.id)]);
+const PRO=/^(RTX (A\d|PRO)|.* Ada$|Tesla|CMP|Radeon|Arc Pro)/,base=d=>d.name.replace(/ \d+ GB$/,'');
+const GRP=[['Graphics cards','gpu',d=>!PRO.test(base(d))&&!/Laptop/.test(d.name),byMem],['Laptop graphics','gpu',d=>/Laptop/.test(d.name),byMem],['Workstation and server cards','gpu',d=>PRO.test(base(d)),byMem],['MacBook Air and Neo','mac',d=>/^MacBook (Air|Neo)/.test(d.name),byName],['MacBook Pro','mac',d=>/^MacBook Pro/.test(d.name),byName],['Desktop Macs','mac',d=>/^(iMac|Mac (mini|Studio|Pro)) /.test(d.name),byName],['Small AI computers','unified',()=>true,byMem]].map(([n,k,m,by])=>[n,Object.values(DEV).filter(d=>d.kind==k&&!d.any&&m(d)).sort(by).map(d=>d.id)]);
+GRP.splice(3,0,['Other graphics cards',Object.values(DEV).filter(d=>d.any).map(d=>d.id)]);
 // other words people type for a device
-const ALSO=d=>[d.name,d.kind=='mac'?'apple silicon mac'+(d.name.startsWith('MacBook')?' laptop':' desktop'):d.id.startsWith('rtx')?'nvidia geforce gpu':/^r(x|adeon)-/.test(d.id)?'amd radeon gpu':d.id.startsWith('arc-')?'intel gpu':d.any?'gpu graphics nvidia geforce amd radeon intel arc':d.id.startsWith('ryzen')?'amd strix halo unified':'nvidia unified'];
+const ALSO=d=>[d.name,d.kind=='mac'?'apple silicon mac'+(d.name.startsWith('MacBook')?' laptop':' desktop'):/^(rtx|gtx|tesla|cmp)/.test(d.id)?'nvidia geforce gpu':/^r(x|adeon)-/.test(d.id)?'amd radeon gpu':d.id.startsWith('arc-')?'intel gpu':d.any?'gpu graphics nvidia geforce amd radeon intel arc':d.id.startsWith('ryzen')?'amd strix halo unified':'nvidia unified'];
 export const RAM={0:'Not used',8:'8 GB',16:'16 GB',32:'32 GB',64:'64 GB',128:'128 GB'};
 export const TPS={0:'Any',15:'15',30:'30',60:'60',100:'100'};
 export const CTX={32768:'32k tokens',131072:'128k tokens',262144:'256k tokens'};

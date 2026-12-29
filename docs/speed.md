@@ -60,7 +60,10 @@ How far the estimate is off for the median measurement, when one measurement, on
 - Prompt speed on AMD: all measurements are of one model, so there is no error on an unseen one.
 - Prompt speed of models below about 7B: up to 2 times off.
 - Prompt speed on M5 and M6: our M5 measurements are about twice what the public data gives, and there is none for M6.
-- "Any 6 GB card" and similar: no bandwidth. GTX 16 cards came out up to 6 times too fast.
+- "Any 6 GB card" and similar: no bandwidth.
+- GTX 10 and 16, Tesla P40 and P100: [measured](https://huggingface.co/datasets/cn0303/local-llm-speed-benchmarks) at 0.16 to 0.61 times the estimate.
+- Intel Arc, RX 500 and RX 5000: no tested formula.
+- RTX 20, RTX Ada, Tesla V100 and T4 are estimated but were not in the fit: measured at 0.42 to 1.06 times the estimate, inside the bar.
 
 ## Limits
 
