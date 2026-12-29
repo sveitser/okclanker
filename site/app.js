@@ -1,54 +1,20 @@
 // Filters and tables. Emits class names only; looks live in theme.css, placement in layout.css.
 import{search}from'./fuzzy.js';
-import{combo,dress}from'./pick.js';
+import{dress}from'./pick.js';
+import{DEV,RAM,CTX,TPS,S,HOW,units,pooled,rigName,rigBox,fitting,onRig,changed,sig,over}from'./own.js';
 import{D,by as judgedBy,value,text,link as scoreLink,range,judge,onChange,options}from'./score.js';
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const link=(u,t)=>`<a href="${esc(u)}">${t}</a>`;
 const by=Object.fromEntries(D.models.map(m=>[m.id,m])),P=Object.fromEntries(D.hosts.map(p=>[p.id,p]));
-const DEV=Object.fromEntries(D.devices.map(d=>[d.id,d]));
-for(const n of[4,6,8,10,11,12,16,20,24])DEV[`gpu-${n}gb`]={id:`gpu-${n}gb`,name:`Any ${n} GB card`,memory_gb:n,kind:'gpu',any:true};
-const byMem=(a,b)=>a.memory_gb-b.memory_gb||a.name.localeCompare(b.name,'en',{numeric:true}),byName=(a,b)=>chip(a).localeCompare(chip(b),'en',{numeric:true})||a.memory_gb-b.memory_gb;
-// "MacBook Pro M5 Max 64 GB" sorts as M5, then M5 Max, then memory
-const chip=d=>d.name.replace(/ \d+ GB$/,'').replace(/ Pro$/,' 1').replace(/ Max$/,' 2');
-const GRP=[['Graphics cards','gpu','',byMem],['MacBook Air and Neo','mac',/^MacBook (Air|Neo)/,byName],['MacBook Pro','mac',/^MacBook Pro/,byName],['Desktop Macs','mac',/^Mac (mini|Studio)/,byMem],['Small AI computers','unified','',byMem]].map(([n,k,m,by])=>[n,Object.values(DEV).filter(d=>d.kind==k&&!d.any&&d.name.match(m)).sort(by).map(d=>d.id)]);
-GRP.splice(1,0,['Other graphics cards',Object.values(DEV).filter(d=>d.any).map(d=>d.id)]);
-// other words people type for a device
-const ALSO=d=>[d.name,d.kind=='mac'?'apple silicon mac'+(d.name.startsWith('MacBook')?' laptop':' desktop'):d.id.startsWith('rtx')?'nvidia geforce gpu':/^r(x|adeon)-/.test(d.id)?'amd radeon gpu':d.id.startsWith('arc-')?'intel gpu':d.any?'gpu graphics nvidia geforce amd radeon intel arc':d.id.startsWith('ryzen')?'amd strix halo unified':'nvidia unified'];
-const RAM={0:'Not used',8:'8 GB',16:'16 GB',32:'32 GB',64:'64 GB',128:'128 GB'};
 const ECI='https://epoch.ai/eci';
-const CTX={32768:'32k tokens',131072:'128k tokens',262144:'256k tokens'};
 const FW={any:'Any'};for(const e of['llama.cpp',...D.models.flatMap(m=>(m.build||[]).map(b=>b.engine)),...D.runs.map(r=>r.engine)])FW[e]=e;
-let S={route:'own',lic:'any',rig:[['rtx-4090',1]],pool:true,ctx:'32768',ram:'0',tps:'0',est:false,fw:'any',max:'0',ver:true,sort:'score'},all=false,find='',open=new Set;
-try{Object.assign(S,JSON.parse(localStorage.okclanker2||'{}'))}catch{}
-S.rig=(Array.isArray(S.rig)?S.rig:[]).filter(u=>DEV[u[0]]&&u[1]>0);if(!S.rig.length)S.rig=[['rtx-4090',1]];if(!FW[S.fw])S.fw='any';
-
-const units=()=>S.rig.reduce((n,u)=>n+u[1],0),pooled=()=>S.pool&&units()>1;
-const rigName=()=>S.rig.map(u=>(u[1]>1||S.rig.length>1?u[1]+'× ':'')+DEV[u[0]].name).join(' + ');
-// what a build has to fit in: the whole rig, or each device on its own
-const targets=()=>pooled()?[{name:'pooled',gb:S.rig.reduce((n,u)=>n+u[1]*DEV[u[0]].memory_gb,0),uni:S.rig.some(u=>DEV[u[0]].kind!='gpu'),nv:S.rig.every(u=>u[0].startsWith('rtx'))}]:[...new Set(S.rig.map(u=>u[0]))].map(i=>({id:i,name:DEV[i].name,gb:DEV[i].memory_gb,uni:DEV[i].kind!='gpu',nv:i.startsWith('rtx')}));
-// leaderboard figure is for 262,144 tokens; only the part that grows with context is scaled
-// a mixture-of-experts build can keep its experts in system RAM; a build with no memory figure is judged by file size
-const fits=(m,b,t)=>{
- if(b.engine=='TabbyAPI'&&!t.nv)return null;
- if(!b.gpu_gb)return b.file_gb<=t.gb?{t,n:b.file_gb,file:true}:null;
- const n=(t.uni?b.unified_gb:b.gpu_gb)-m.context_gb*(1-S.ctx/262144);
- if(n<=t.gb)return{t,n};
- return!t.uni&&b.engine=='llama.cpp'&&b.experts_gb&&b.experts_gb<=+S.ram&&n-b.experts_gb<=t.gb?{t,n:n-b.experts_gb,ram:b.experts_gb}:null};
-// Nobody measured it: a range from memory bandwidth, or from GPU cores for the prompt. docs/speed.md has the formula and its error.
+if(!FW[S.fw])S.fw='any';
+let all=false,find='',open=new Set;
 const T=D.speed.test;
 // newest date any value was read
 const ASOF=JSON.stringify(D).match(/"checked":"\d{4}-\d\d-\d\d/g).sort().at(-1).slice(-10);
 // offers added by hand come after the daily ones in the file
 for(const m of D.models)m.api?.offer.sort((a,b)=>a.out+3*a.in-b.out-3*b.in);
-const HOW='https://github.com/sveitser/okclanker/blob/main/docs/speed.md';
-const guess=(m,b,f)=>{
- const z=m.size,d=DEV[f.t.id];if(!z||!d?.bandwidth_gb_s||f.ram||b.engine!='llama.cpp'||units()>1)return null;
- const o=D.speed.output.find(o=>o.backend==d.backend&&(o.moe||z.active_b>=z.params_b)),p=z.prompt_estimate&&D.speed.prompt.find(p=>p.generation==d.generation);
- if(!o)return null;
- const t=1000/(b.file_gb*z.active_b/z.params_b/(d.bandwidth_gb_s*o.efficiency)*1000+z.layers*o.layer_ms+o.token_ms);
- // [low end of the error bar, high end, estimate]; some Macs come with more than one GPU size
- const c=d.gpu_cores,C=d.gpu_cores_max||c,s=p&&p.k/z.active_b;
- return{out:[t*o.low,t*o.high,t],prompt:p&&[c*s*p.low,C*s*p.high,Math.sqrt(c*C)*s]}};
 const licOk=m=>S.lic=='any'||(S.lic=='open'?m.tier!='closed':m.tier=='free');
 const money=n=>'$'+(n>=.1?n.toFixed(2):n.toFixed(3)),slug=m=>m.eci?.source.split('/').pop(),result=m=>m.eci&&value(slug(m)),rate=m=>result(m)??-1;
 // measured, or the low end of the error bar if those are switched on
@@ -59,14 +25,7 @@ function rows(){
  for(const m of D.models){if(!licOk(m))continue;
   if(S.route=='any'){const h=(m.api?.offer||[]).filter(h=>!+S.max||h.out<=+S.max);if(h.length)r.push({m,h,out:h[0].out})}
   else if(S.route=='tee'){const o=(m.confidential||[]).filter(o=>!S.ver||P[o.host].attestation=='verified').filter(o=>!+S.max||o.out<=+S.max).sort((a,b)=>a.out-b.out);if(o.length)r.push({m,o,out:o[0].out})}
-  else{const T=targets(),mine=D.runs.filter(x=>x.model==m.id&&x.device.every(d=>S.rig.some(u=>u[0]==d.id&&u[1]>=d.count))),used=new Set;
-   for(const b of m.build||[]){
-    const fit=T.map(t=>fits(m,b,t)).filter(Boolean);
-    const runs=mine.filter(x=>x.build==b.name&&x.engine==b.engine&&b.url.startsWith(x.url));runs.forEach(x=>used.add(x));
-    if((fit.length||runs.length)&&(S.fw=='any'||S.fw==b.engine))r.push({m,b,fit,runs,est:!runs.length&&fit.length?guess(m,b,fit[0]):null})}
-   // measured on this device, but no agent score for that exact build
-   const rest={};for(const x of mine)if(!used.has(x)&&(S.fw=='any'||S.fw==x.engine))(rest[x.build+x.url+x.engine]??=[]).push(x);
-   for(const runs of Object.values(rest))r.push({m,fit:[],runs})}}
+  else r.push(...fitting(m).filter(x=>S.fw=='any'||S.fw==x.engine))}
  const own=S.route=='own',key={score:x=>own?-(x.b?.score||0):-rate(x.m),price:x=>x.out,speed:x=>-top(x),prompt:x=>-top(x,'prefill_tok_s'),eci:x=>-rate(x.m)}[S.sort]||(x=>-rate(x.m));
  return r.filter(x=>!own||!+S.tps||top(x)>=+S.tps).sort((a,b)=>key(a)-key(b)||rate(b.m)-rate(a.m))}
 
@@ -86,16 +45,12 @@ function scale(){
 const sel=(k,lab,o)=>`<label class="f"><span>${lab}</span><select id="s-${k}" name="${k}">${o}</select></label>`,opt=(o,k)=>Object.entries(o).map(([v,t])=>`<option value="${v}"${S[k]==v?' selected':''}>${t}</option>`).join('');
 function controls(){
  for(const n of['route','lic'])for(const e of document.getElementsByName(n))e.checked=e.value==S[n];
- const own=S.route=='own',cards=S.rig.every(u=>DEV[u[0]].kind=='gpu');$('rig').hidden=!own;
- if(own)$('rig').innerHTML=`<legend>Devices</legend><div class="rig">`+S.rig.map((u,i)=>`<div class="unit"><select data-n="${i}" aria-label="Count">${[1,2,3,4,5,6,7,8].map(n=>`<option value="${n}"${n==u[1]?' selected':''}>${n}×</option>`).join('')}</select><div class="combo"><input data-d="${i}" type="text" aria-label="Device"></div>${DEV[u[0]].url?link(DEV[u[0]].url,'Spec'):'<span></span>'}${S.rig.length>1?`<button type="button" class="cp q" data-x="${i}">Remove</button>`:''}</div>`).join('')+
-  `<div class="row2"><button type="button" class="cp q" id="add">Add device</button>${units()>1?`<label><input type="radio" name="pool" value="1"${S.pool?' checked':''}><span>Pool memory</span></label><label><input type="radio" name="pool" value=""${S.pool?'':' checked'}><span>Each on its own</span></label>${S.pool?`<small class="small">${link(cards?'https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md':'https://github.com/ggml-org/llama.cpp/blob/master/tools/rpc/README.md',cards?'llama.cpp multi-GPU':'llama.cpp RPC')}</small>`:''}`:''}</div></div>`;
- $('opts').innerHTML=`<label class="f"><span>Judge by</span><select id="s-by" name="by">${options()}</select></label>`+(own?sel('ctx','Context',opt(CTX,'ctx'))+(S.rig.some(u=>DEV[u[0]].kind=='gpu')?sel('ram','System RAM',opt(RAM,'ram')):'')+sel('tps','Min output tok/s',opt({0:'Any',15:'15',30:'30',60:'60',100:'100'},'tps'))+`<label class="chk"><input type="checkbox" id="s-est" name="est"${S.est?' checked':''}>Filter and sort estimates too</label>`+sel('fw','Framework',opt(FW,'fw'))+sel('sort','Sort by',opt({score:'Agent score',speed:'Output tok/s',prompt:'Prompt tok/s',eci:judgedBy().name},'sort'))
+ const own=S.route=='own';$('rig').hidden=!own;if(own)drawRig();
+
+ $('opts').innerHTML=`<label class="f"><span>Judge by</span><select id="s-by" name="by">${options()}</select></label>`+(own?sel('ctx','Context',opt(CTX,'ctx'))+(S.rig.some(u=>DEV[u[0]].kind=='gpu')?sel('ram','System RAM',opt(RAM,'ram')):'')+sel('tps','Min output tok/s',opt(TPS,'tps'))+`<label class="chk"><input type="checkbox" id="s-est" name="est"${S.est?' checked':''}>Filter and sort estimates too</label>`+sel('fw','Framework',opt(FW,'fw'))+sel('sort','Sort by',opt({score:'Agent score',speed:'Output tok/s',prompt:'Prompt tok/s',eci:judgedBy().name},'sort'))
   :sel('max','Max $/M out',opt({0:'Any',0.5:'$0.50','2':'$2','10':'$10'},'max'))+sel('sort','Sort by',opt({score:judgedBy().name,price:'Price, output'},'sort'))+(S.route=='tee'?`<label class="chk"><input type="checkbox" id="s-ver" name="ver"${S.ver?' checked':''}>Attestation passed</label>`:''));
- dress();
- if(own)S.rig.forEach((u,i)=>combo(box(i),{typed:true,current:()=>u[0],shown:()=>DEV[u[0]].name,
-  groups:()=>GRP.map(([t,k])=>[t,k.map(k=>({value:k,name:DEV[k].name,extra:ALSO(DEV[k])[1]}))]),
-  pick:k=>{u[0]=k;all=false;controls();draw();box(i).focus()}}))}
-const box=i=>document.querySelector(`[data-d="${i}"]`)
+ dress()}
+const drawRig=rigBox($('rig'));
 
 const bar=(v,lo,hi,s)=>`<span class="meter ${s||''}"><i style="--w:${Math.max(3,Math.min(100,(v-lo)/(hi-lo)*100))}%"></i></span>`;
 const name=m=>`<b>${link(m.url,esc(m.name))}</b><small>${esc(m.org)}, ${link(m.licence_url,esc(m.licence))}</small>${m.framework?`<small>${m.framework.map(f=>link(f.url,esc(f.name))).join(', ')}</small>`:''}`;
@@ -107,9 +62,8 @@ const price=(a,o)=>`<span class="num">${link(o.source||a.source,money(o.in)+' / 
 const label=t=>document.querySelectorAll(t+' td').forEach(c=>c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex].textContent);
 const by1=u=>{const p=new URL(u);return p.host=='huggingface.co'?p.pathname.split('/')[1]:p.host};
 const build=x=>{const r=x.runs[0];return x.b?`${link(x.b.url,esc(x.b.name))}<small>${esc(x.b.by)}, ${esc(x.b.engine)}, ${x.b.file_gb.toFixed(0)} GB file</small>`:`${link(r.url,esc(r.build))}<small>${esc(by1(r.url))}, ${esc(r.engine)}${r.file_gb?`, ${r.file_gb} GB file`:''}</small>`};
-const mem=x=>x.fit.length?x.fit.map(f=>`<span class="num">${link(x.b.source||x.b.url,f.n.toFixed(1))} of ${f.t.gb} GB</span>${f.file?'<small>file only, context extra</small>':''}${f.ram?`<small>and ${link(x.b.source,f.ram.toFixed(1))} GB RAM</small>`:''}${S.rig.length>1||pooled()?`<small>${esc(f.t.name)}</small>`:''}${bar(f.n,0,f.t.gb)}`).join(''):'–';
+const mem=x=>x.fit.length?x.fit.map(f=>`<span class="num">${link(x.b.source||x.b.url,f.n.toFixed(1))} of ${f.t.gb} GB</span>${f.file?'<small>file only, context extra</small>':''}${over(f)?`<small>${over(f)}</small>`:''}${f.ram?`<small>and ${link(x.b.source,f.ram.toFixed(1))} GB RAM</small>`:''}${S.rig.length>1||pooled()?`<small>${esc(f.t.name)}</small>`:''}${bar(f.n,0,f.t.gb)}`).join(''):'–';
 const on=r=>r.device.map(d=>`${d.count}× ${DEV[d.id].name}`).join(' + ');
-const sig=n=>{const k=10**Math.max(0,Math.floor(Math.log10(n))-1);return (Math.round(n/k)*k).toLocaleString('en')};
 // error bars share one log scale per column, so rows compare
 const SPAN={out:[2,1000],prompt:[15,25000]},spot=(n,k)=>{const[a,b]=SPAN[k];return(100*Math.min(1,Math.max(0,Math.log(n/a)/Math.log(b/a)))).toFixed(1)+'%'};
 const rough=(r,k)=>r?`<span class="num est">${link(HOW,'≈ '+sig(r[2]))}</span><small>${sig(r[0])} to ${sig(r[1])}</small><span class="eb" aria-hidden="true" style="--a:${spot(r[0],k)};--z:${spot(r[1],k)};--p:${spot(r[2],k)}"></span>`:'–';
@@ -145,14 +99,13 @@ const V={cuda:'NVIDIA',metal:'Apple',rocm:'AMD'};
 $('loo').innerHTML=T.map(t=>{const o=D.speed[t.speed].find(o=>t.speed=='output'?o.backend==t.backend:o.generation.startsWith('M')==(t.backend=='metal')),n=v=>`<span class="num">${v}</span>`;
  return`<tr><td><b>${t.speed=='output'?'Output':'Prompt'}, ${V[t.backend]}</b></td>${[t.measurements,...['measurement','device','model'].map(k=>'±'+t[`error_${k}_pct`]+'%'),`×${o.low} to ×${o.high}`,t.inside_pct+'%'].map(v=>`<td>${n(v)}</td>`).join('')}</tr>`}).join('');label('#tests');
 $('q').addEventListener('input',e=>{find=e.target.value;all=false;draw()});
-$('f').addEventListener('change',e=>{const t=e.target,d=t.dataset;all=false;if(t.name=='by'){judge(t.value);$('s-by').box.focus();return}
- if(d.n)S.rig[d.n][1]=+t.value;else if(t.name=='pool')S.pool=!!t.value;else S[t.name]=t.type=='checkbox'?t.checked:t.value;
- if(t.name=='route')S.sort=first();
- if(d.n||t.name=='route'||t.name=='pool'){const k=d.n?`[data-n="${d.n}"]`:t.name=='pool'?`[name=pool][value="${t.value}"]`:'';controls();if(k){const x=document.querySelector(k);(x?.box||x)?.focus()}}draw()});
+$('f').addEventListener('change',e=>{const t=e.target;all=false;if(t.name=='by'){judge(t.value);$('s-by').box.focus();return}
+ S[t.name]=t.type=='checkbox'?t.checked:t.value;
+ if(t.name=='route'){S.sort=first();controls()}draw();changed('table')});
+onRig('table',()=>{all=false;controls();draw()});
 $('f').addEventListener('submit',e=>e.preventDefault());
-$('rig').addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(x)S.rig.splice(x.dataset.x,1);else if(e.target.id=='add')S.rig.push([S.rig.at(-1)[0],1]);else return;all=false;controls();draw();(x?$('add'):box(S.rig.length-1)).focus()});
 $('out').addEventListener('click',e=>{const o=e.target.dataset.o;if(e.target.id=='more'){all=true;draw()}else if(o){open.has(o)?open.delete(o):open.add(o);draw();document.querySelector(`[data-o="${o}"]`).focus()}});
-$('scale').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;Object.assign(S,{max:'0'},structuredClone(RUNG[b.dataset.i][2]));S.sort=first();all=false;find=$('q').value='';controls();draw();$('find').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+$('scale').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;Object.assign(S,{max:'0'},structuredClone(RUNG[b.dataset.i][2]));S.sort=first();all=false;find=$('q').value='';controls();draw();changed('table');$('find').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 for(const b of document.querySelectorAll('[data-copy]'))b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText($(b.dataset.copy).textContent);b.textContent='Copied'}catch{b.textContent='Select the text to copy'}setTimeout(()=>b.textContent='Copy',1600)});
 // on own hardware the agent score comes first, until a benchmark is picked
 onChange(()=>{S.sort=first();all=false;controls();draw()});if(!judgedBy().eci)S.sort=first();

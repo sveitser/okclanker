@@ -94,3 +94,5 @@ footer p{max-width:90ch;margin-top:8px}
 header .go{display:inline-flex;align-items:center;padding:0 16px}header .go:hover{text-decoration:none}
 /* until looks.js says that the page is ready */
 html{background:var(--bg)}.wait body{visibility:hidden;animation:show 0s 3s forwards}@keyframes show{to{visibility:visible}}
+/* what runs on my hardware */
+#fam[hidden]{display:none}.on{display:flex;flex-wrap:wrap;gap:14px 40px;margin-top:14px}.on+.ctl{margin-top:14px}.on [hidden],.ctl[hidden],.ctl [hidden]{display:none}#read .rest{font-weight:400;font-size:var(--text-s)}#read dl+p{margin-top:10px}

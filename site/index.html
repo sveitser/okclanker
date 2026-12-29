@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="en" data-look="wash"><head><meta charset="utf-8">
 <title>okclanker</title>
-<meta name="claude:search" content="okclanker, an open index for choosing an AI language model. A visitor picks where prompts may go (any API, attested enclave, own hardware), licence, one or more devices, context and measured speed, and gets a ranked table where every value links to its source. A chart compares models from every maker by score and release date, price or memory, against families the visitor chooses. Visitors pick one of 13 themes, from watercolour and solarpunk to cyberpunk and a green terminal, each bright or dark, with a robot holding a bowl of slop at the top. Similar to an LLM leaderboard or model picker.">
+<meta name="claude:search" content="okclanker, an open index for choosing an AI language model. A visitor picks where prompts may go (any API, attested enclave, own hardware), licence, one or more devices, context and measured speed, and gets a ranked table where every value links to its source. A chart compares models from every maker by score and release date, price or memory, against families the visitor chooses, or answers which local model to run on given hardware for a given task, by score and speed. Visitors pick one of 13 themes, from watercolour and solarpunk to cyberpunk and a green terminal, each bright or dark, with a robot holding a bowl of slop at the top. Similar to an LLM leaderboard or model picker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="layout.css">
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="looks.css">
 <script src="looks.js"></script>
-<link rel="modulepreload" href="look.js"><link rel="modulepreload" href="scenes.js"><link rel="modulepreload" href="app.js"><link rel="modulepreload" href="fuzzy.js"><link rel="modulepreload" href="pick.js"><link rel="modulepreload" href="score.js"><link rel="modulepreload" href="chart.js">
+<link rel="modulepreload" href="look.js"><link rel="modulepreload" href="scenes.js"><link rel="modulepreload" href="app.js"><link rel="modulepreload" href="fuzzy.js"><link rel="modulepreload" href="pick.js"><link rel="modulepreload" href="score.js"><link rel="modulepreload" href="own.js"><link rel="modulepreload" href="chart.js">
 </head><body>
 <div id="top"><div id="scene"></div><h1>okclanker</h1>
 <details id="wear"><summary>Theme: <span id="look-now"></span></summary><div></div></details></div>
@@ -19,10 +19,20 @@
 
 <div class="band" id="compare"><div class="in">
 <h2>Compare models</h2>
+<div class="on"><fieldset class="seg"><legend>That run on</legend><div>
+<label><input type="radio" name="on" value=""><span>Anything</span></label>
+<label><input type="radio" name="on" value="own"><span>My hardware</span></label></div></fieldset>
+<fieldset class="seg" id="mine" hidden></fieldset></div>
 <div class="ctl wide">
 <label class="f"><span>Judge by</span><select id="by"></select></label>
 <div id="fam"></div></div>
-<div class="ctl">
+<div class="ctl" id="ctl-own" hidden>
+<label class="f"><span>Across</span><select id="m-x"><option value="speed">Speed, output tok/s</option><option value="memory">Memory, GB</option></select></label>
+<label class="f"><span>Min output tok/s</span><select id="m-tps"></select></label>
+<label class="f"><span>Context</span><select id="m-ctx"></select></label>
+<label class="f" id="ram-f"><span>System RAM</span><select id="m-ram"></select></label>
+</div>
+<div class="ctl" id="ctl-all">
 <label class="f"><span>Across</span><select id="across"><option value="date">Release date</option><option value="price">API price, $/M output</option><option value="memory">Graphics memory, GB</option></select></label>
 <label class="f"><span>Up</span><select id="up"><option value="score">Score</option><option value="behind">Months behind</option></select></label>
 <label class="f" id="since-f"><span>Since</span><select id="since"></select></label>
@@ -32,7 +42,7 @@
 <div class="chart"><div><svg id="plot" role="img" aria-label="Models by score and time against the chosen families. The tables below have the same data."></svg><p class="small" id="key"></p></div><div id="read" aria-live="polite"></div></div>
 <p class="small add" id="about"></p>
 <details><summary>What reaches each version</summary><p class="small add">Memory is for the largest build at 256k tokens. Smaller builds need less and lose some of the score. Price is for output, per million tokens.</p><table class="stack"><thead><tr><th>Version</th><th>Released</th><th class="by">ECI</th><th>First open model there</th><th>Least graphics memory</th><th>Lowest API price, open model</th></tr></thead><tbody id="reach"></tbody></table></details>
-<details><summary>All models in the chart</summary><table class="stack"><thead><tr><th>Model</th><th>Maker</th><th>Released</th><th class="by">ECI</th><th>Weights</th></tr></thead><tbody id="every"></tbody></table></details>
+<details><summary id="every-t"></summary><table class="stack"><thead><tr id="every-h"></tr></thead><tbody id="every"></tbody></table></details>
 </div></div>
 
 <div class="band panel" id="measure"><div class="in">
