@@ -55,7 +55,7 @@ function picks(){$('fam').innerHTML=slots.map((k,i)=>`<label class="f"><span>${k
 
 // --- the visitor's own hardware: one dot per build with a score of its own, or per model if the score is the model's ---
 const LOCAL='https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard',slugOf=m=>m.eci?.source.split('/').pop();
-let I=[],REST=[],FIT=[],sel=null; // dots, models without a result, models that fit
+let I=[],REST=[],FIT=[],sel=null; // dots, models without a result, models that fit, or that someone ran on it
 function mine(){sel=hover=null;I=[];REST=[];FIT=[];
  for(const m of D.models){
   const R=fitting(m).map(x=>{const run=x.runs.reduce((a,b)=>!a||b.speed.decode_tok_s>a.speed.decode_tok_s?b:a,null),e=x.est?.out,v=run?.speed.decode_tok_s;
@@ -67,14 +67,14 @@ function mine(){sel=hover=null;I=[];REST=[];FIT=[];
   if(v==null){REST.push(m);continue}
   I.push({...R.sort((a,b)=>!!a.over-!!b.over||(b.x.b?.score||0)-(a.x.b?.score||0)||b.size-a.size)[0],value:v,low:e?.low,high:e?.high})}
  if(+MY.tps)I=I.filter(i=>i.sp?.v>=+MY.tps)}
-// the best score, then builds that give up some of it to be clearly faster
-const front=()=>{const r=[],easy=I.filter(i=>!i.over);for(const i of[...(easy.length?easy:I)].sort((a,b)=>b.value-a.value||(b.sp?.v||0)-(a.sp?.v||0)))if(!r.length||i.sp&&i.sp.v>1.25*(r.at(-1).sp?.v||0))r.push(i);return r.slice(0,4)};
+// the best score, then builds that give up some of it, at most half, to be clearly faster
+const front=()=>{const r=[],easy=I.filter(i=>!i.over);for(const i of[...(easy.length?easy:I)].sort((a,b)=>b.value-a.value||(b.sp?.v||0)-(a.sp?.v||0)))if(!r.length||i.sp&&i.sp.v>1.25*(r.at(-1).sp?.v||0)&&i.value>=r[0].value/2)r.push(i);return r.slice(0,4)};
 const speed=i=>i.sp?`${link(i.sp.url,(i.open?'':'≈ ')+sig(i.sp.v)+' tok/s')}${i.sp.hi>i.sp.lo?` (${sig(i.sp.lo)} to ${sig(i.sp.hi)})`:''}${i.open?', measured':', estimate'}`:'speed not known';
 const result=i=>S.score=='build'?`${link(LOCAL,i.value.toFixed(1))} (${i.low.toFixed(0)} to ${i.high.toFixed(0)})`:link(scoreLink(slugOf(i.model)),text(i.value));
-const room=i=>i.n?`${link(i.x.b.source||i.x.b.url,i.n.toFixed(1))} of ${i.gb} GB${i.ram?` and ${i.ram.toFixed(1)} GB RAM`:''}${i.over?', '+i.over:''}`:'';
+const room=i=>i.n?`${link(i.x.b.source||i.x.b.url,i.n.toFixed(1))} of ${i.gb} GB${i.ram?` and ${i.ram.toFixed(1)} GB RAM`:''}${i.over?', '+i.over:''}`:i.x.b?.gpu_gb?'does not fit in graphics memory alone':'';
 function readOwn(cur,top){const a=top[0],row=(t,i)=>`<div><dt>${t}</dt><dd>${link(i.url,esc(i.name))}<small>Score ${result(i)}${i!=a&&a&&i.low!=null&&i.high>=a.value?', within the error of the best':''}<br>${speed(i)}${room(i)?'<br>'+room(i):''}</small></dd></div>`;
- $('read').innerHTML=`<h3>${esc(rigName())}</h3><p class="small">${FIT.length} model${FIT.length==1?' fits':'s fit'}, ${FIT.length-REST.length} tested on this</p><dl>`+(cur&&!top.includes(cur)?row('Selected',cur):'')+top.map((i,n)=>row(!n?'Best score':top[n-1].sp?'Faster':'With a known speed',i)).join('')+
- (REST.length?`<div><dt>Fit too, but not tested on this</dt><dd class="rest">${REST.map(m=>link(m.url,esc(m.name))).join(', ')}</dd></div>`:'')+`</dl><p class="small">${link('#measure','Measure the speed on yours')}</p>`}
+ $('read').innerHTML=`<h3>${esc(rigName())}</h3><p class="small">${FIT.length} model${FIT.length==1?' runs':'s run'} on it, ${FIT.length-REST.length} tested on this</p><dl>`+(cur&&!top.includes(cur)?row('Selected',cur):'')+top.map((i,n)=>row(!n?'Best score':top[n-1].sp?'Faster':'With a known speed',i)).join('')+
+ (REST.length?`<div><dt>Run on it too, but not tested on this</dt><dd class="rest">${REST.map(m=>link(m.url,esc(m.name))).join(', ')}</dd></div>`:'')+`</dl><p class="small">${link('#measure','Measure the speed on yours')}</p>`}
 
 let P=[]; // what can be pointed at: {m,x,y}
 function draw(){
