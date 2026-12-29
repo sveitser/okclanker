@@ -183,7 +183,7 @@ pub fn strata_part(manifest: str, platform: str) -> Option<Part> {
 
 pub const RELEASES: str = "https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=12"
 /// NixOS can't start programs built for other systems.
-pub const NIX: str = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.xz#llama-cpp-vulkan"
+pub const NIX: str = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz#llama-cpp-vulkan"
 
 @derive(std.Json)
 priv struct Asset { name: str, size: i64, browser_download_url: str, digest: Option<str> }
