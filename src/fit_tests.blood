@@ -1,0 +1,83 @@
+namespace okclanker
+
+priv fn start() -> Constants { Constants { read: 1.25, layer_ms: 0.1, token_ms: 1.0 } }
+
+/// Eight models on six chips that behave as the formula says; one chip and one model can be faster.
+priv fn measured(c: Constants, chip: f64, model: f64) -> Vec<Timing> {
+    let out: Vec<Timing> = []
+    for m in 0..8 {
+        for d in 0..6 {
+            let read = 2.0 + 3.0 * m.to_f64() + d.to_f64()
+            let layers = 20.0 + 8.0 * (m % 4).to_f64()
+            let speed = 1000.0 / (c.read * read + c.layer_ms * layers + c.token_ms)
+            if d == 0 { speed *= chip }
+            if m == 0 { speed *= model }
+            out.push(Timing { family: "m$m", chip: "d$d", backend: "x", moe: false, bandwidth: 1000.0, read_gb: read, layers, out: speed })
+        }
+    }
+    out
+}
+
+priv fn near(a: f64, b: f64, by: f64) -> bool { (a - b).abs() < by }
+
+priv fn factor(list: [(str, f64)], name: str) -> f64 { for p in list { if p.0 == name { return p.1 } }; 0.0 }
+
+test "the fit keeps constants that are right, and moves towards better ones" {
+    let g = [Group { backend: "x", moe: false, known: start() }]
+    let same = fit(measured(start(), 1.0, 1.0), g).groups[0]
+    assert near(same.constants.read, 1.25, 0.001) && near(same.low, 1.0, 0.001) && near(same.high, 1.0, 0.001) && same.measurements == 48
+    let other = fit(measured(Constants { read: 1.6, layer_ms: 0.1, token_ms: 1.0 }, 1.0, 1.0), g).groups[0].constants.read
+    // 48 rows of 8 models on 6 chips weigh about 7, the known constants 10.
+    assert other > 1.29 && other < 1.6
+}
+
+test "a fast chip and a slow model get their own factor, the others stay" {
+    let f = fit(measured(start(), 1.5, 0.5), [Group { backend: "x", moe: false, known: start() }])
+    let (chips, models) = (f.groups[0].chips.clone(), f.models.clone())
+    assert factor(chips, "d0") > 1.2 && factor(chips, "d0") < 1.5 && near(factor(chips, "d3"), 1.0, 0.05)
+    assert factor(models, "m0") > 0.5 && factor(models, "m0") < 0.65 && near(factor(models, "m5"), 1.0, 0.07)
+}
+
+test "without measurements the known constants stay" {
+    let f = fit([], [Group { backend: "x", moe: false, known: start() }]).groups[0]
+    assert f.constants == start() && f.measurements == 0
+}
+
+priv fn named(text: str) -> str fails { toml.Error } { chip(toml.parse(text)?) }
+
+test "a chip is named the same in every device that has it" {
+    assert named("name = \"MacBook Pro M3 Max 48 GB\"\nmemory_gb = 48\nbackend = \"metal\"\ngeneration = \"M3\"\n")? == "M3 Max"
+    assert named("name = \"Mac mini M4 16 GB\"\nmemory_gb = 16\nbackend = \"metal\"\ngeneration = \"M4\"\n")? == "M4"
+    assert named("name = \"RTX 3050 6 GB\"\nmemory_gb = 6\nbackend = \"cuda\"\n")? == "RTX 3050"
+}
+
+priv fn run_of(engine: str, draft: bool) -> toml.Value fails { toml.Error } {
+    toml.parse("model = \"m\"\nengine = \"$engine\"\nfile_gb = 8.0\nspeculative = $draft\n[[device]]\nid = \"d\"\ncount = 1\n[speed]\ndecode_tok_s = 20.0\n")?
+}
+
+test "only plain llama.cpp runs are fitted" {
+    let model = toml.parse("id = \"m\"\n[size]\nparams_b = 10.0\nactive_b = 5.0\nlayers = 20\n[[build]]\nname = \"Q4\"\nengine = \"llama.cpp\"\nfile_gb = 8.0\n")?
+    let device = toml.parse("id = \"d\"\nname = \"RTX 1 8 GB\"\nmemory_gb = 8\nbackend = \"cuda\"\nbandwidth_gb_s = 100\n")?
+    let wanted = Timing { family: "m", chip: "RTX 1", backend: "cuda", moe: false, bandwidth: 100.0, read_gb: 4.0, layers: 20.0, out: 20.0 }
+    assert own_timings([model.clone()], [device.clone()], [run_of("llama.cpp", false)?, run_of("llama.cpp", true)?, run_of("vLLM", false)?], [], "") == [wanted.clone()]
+    let head = "model,build,repo,engine,device,count,draft,runs,out,low,high,prompt,out_run,prompt_run,date\n"
+    let pulled = read_speeds("${head}m,Q4,a/b,llama.cpp,d,1,false,1,20.0,20.0,20.0,,r1,,2026-12-02\nm,Q4,a/b,llama.cpp,d,1,false,1,30.0,30.0,30.0,,r2,,2026-12-01\n")?
+    assert own_timings([model], [device], [], pulled, "2026-12-01") == [wanted]
+}
+
+test "a measurement that is not above zero is refused" {
+    let head = "family,repo,build,chip,count,backend,moe,bandwidth_gb_s,read_gb,layers,out,run,date\n"
+    let (list, newest) = read_timings("${head}a,x/a,Q4,RTX 1,1,cuda,false,100,2.0,20,30.0,r1,2026-12-01\nb,x/b,Q4,RTX 1,1,cuda,true,100,1.0,20,30.0,r2,2026-11-01\n")?
+    assert list.len() == 2 && newest == "2026-12-01" && list[0].read_gb == 2.0 && list[0].bandwidth == 100.0 && list[1].moe
+    assert try { read_timings("${head}a,x/a,Q4,RTX 1,1,cuda,false,100,2.0,20,0,r1,2026-12-01\n")?; false } catch { Refused { why } => std.text.contains(why, "r1") }
+}
+
+test "a run slower than on a weaker chip is left out" {
+    let on = Timing { family: "m", chip: "weak", backend: "x", moe: false, bandwidth: 100.0, read_gb: 4.0, layers: 20.0, out: 20.0 }
+    let strong = Timing { chip: "strong", bandwidth: 200.0, out: 9.0, ..on.clone() }
+    assert sift([on.clone(), strong.clone()]) == ([on.clone()], [strong.clone()])
+    // Slower for a reason: a bigger file, less bandwidth, or not by much.
+    for other in [Timing { read_gb: 8.0, ..strong.clone() }, Timing { bandwidth: 50.0, ..strong.clone() }, Timing { out: 11.0, ..strong.clone() }] {
+        assert sift([on.clone(), other.clone()]).1.len() == 0
+    }
+}

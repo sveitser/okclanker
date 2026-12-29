@@ -36,10 +36,13 @@ pub struct Run { pub model: str, pub build: str, pub engine: str, pub speculativ
 
 /// How the output speed follows from memory bandwidth; docs/speed.md has the formula.
 @derive(std.Json, std.Eq)
-pub struct Fit { pub backend: str, pub moe: bool, pub efficiency: f64, pub layer_ms: f64, pub token_ms: f64, pub low: f64, pub high: f64 }
+pub struct Fit { pub backend: str, pub moe: bool, pub efficiency: f64, pub layer_ms: f64, pub token_ms: f64, pub low: f64, pub high: f64, pub devices: Option<std.Map<str, f64>> }
 
 @derive(std.Json, std.Eq)
-pub struct Fits { pub output: Vec<Fit> }
+pub struct Fits { pub output: Vec<Fit>, pub models: Option<std.Map<str, f64>> }
+
+/// How much faster than the formula says a device or a model was measured to be; 1 if it is not in the list.
+priv fn factor(list: Option<std.Map<str, f64>>, id: str) -> f64 { match list { .Some(m) => std.Map.lookup_str(m, id) ?? 1.0, .None => 1.0 } }
 
 @derive(std.Json, std.Eq)
 pub struct Catalog { pub models: Vec<Model>, pub devices: Vec<Device>, pub runs: Vec<Run>, pub speed: Fits }
@@ -48,13 +51,13 @@ pub struct Catalog { pub models: Vec<Model>, pub devices: Vec<Device>, pub runs:
 pub struct Guess { pub low: f64, pub mid: f64, pub high: f64 }
 
 /// The expected output speed of a llama.cpp build on one device.
-pub fn guess(size: Option<Size>, file_gb: f64, device: Device, fits: Fits) -> Option<Guess> {
+pub fn guess(model: str, size: Option<Size>, file_gb: f64, device: Device, fits: Fits) -> Option<Guess> {
     let .Some(z) = size else { return .None }
     let .Some(bandwidth) = device.bandwidth_gb_s else { return .None }
     for f in fits.output {
         if f.backend != (device.backend ?? "") || f.moe != (z.moe ?? false) { continue }
         let ms = file_gb * z.active_b / z.params_b / (bandwidth * f.efficiency) * 1000.0 + (z.layers ?? 0.0) * f.layer_ms + f.token_ms
-        let t = 1000.0 / ms
+        let t = 1000.0 / ms * factor(f.devices, device.id) * factor(fits.models, model)
         return .Some(Guess { low: t * f.low, mid: t, high: t * f.high })
     }
     .None

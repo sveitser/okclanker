@@ -89,6 +89,10 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
         let speeds_found = try { read_speeds(community)? } catch {
             Refused { why } => { std.sys.Stdio.eprintln("data/speeds.csv: $why"); return 1 },
         }
+        let elsewhere = std.sys.Fs.read_text("data/fit.csv")?
+        let (timings, newest) = try { read_timings(elsewhere)? } catch {
+            Refused { why } => { std.sys.Stdio.eprintln("data/fit.csv: $why"); return 1 },
+        }
         let models = load_dir("data", "models")?
         let runs = load_dir("data", "runs")?
 
@@ -111,9 +115,15 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
             return 1
         }
 
+        let model_values = [m.value.clone() for m in models]
+        let device_values = devices.value.get_array("device") ?? []
+        timings.append_move(own_timings(model_values, device_values, [d.value.clone() for d in runs], speeds_found, newest))
+        let (plausible, slow) = sift(timings)
+        let fitted = fit(plausible, groups(speed.value))
+
         let all_runs = [toml.encode_json(r.value, false) for r in runs]
         for s in speeds_found { all_runs.push(speed_json(s)) }
-        let json = "{\"models\":${array(models)},\"runs\":[${std.text.join(all_runs, ",")}],\"devices\":${list(devices, "device")},\"hosts\":${list(hosts, "host")},\"speed\":${toml.encode_json(speed.value, false)},\"makers\":${list(families, "maker")},\"eci\":${std.json.encode(scores)},\"benchmarks\":${list(benchmarks, "benchmark")},\"results\":${results_json(ids(benchmarks, "benchmark"), results)}}"
+        let json = "{\"models\":${array(models)},\"runs\":[${std.text.join(all_runs, ",")}],\"devices\":${list(devices, "device")},\"hosts\":${list(hosts, "host")},\"speed\":${fit_json(speed.value, fitted, model_values, device_values)},\"makers\":${list(families, "maker")},\"eci\":${std.json.encode(scores)},\"benchmarks\":${list(benchmarks, "benchmark")},\"results\":${results_json(ids(benchmarks, "benchmark"), results)}}"
         let page = std.text.replace(std.sys.Fs.read_text("site/index.html")?, "/*DATA*/", script_safe(json))
         std.sys.Fs.make_dir_all("out")?
         std.sys.write_text("out/index.html", page)?
@@ -125,7 +135,7 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
             std.sys.Fs.write("out/$file", std.sys.Fs.read("site/$file")?)?
         }
         std.sys.Fs.write("out/bench.sh", std.sys.Fs.read("bench/start.sh")?)?
-        std.sys.Stdio.write_out("${models.len()} models, ${runs.len()} runs, ${speeds_found.len()} speeds from LocalMaxxing, ${device_ids.len()} devices, ${host_ids.len()} hosts, ${scores.len()} scores, ${results.len()} benchmark results\n")?
+        std.sys.Stdio.write_out("${models.len()} models, ${runs.len()} runs, ${speeds_found.len()} speeds from LocalMaxxing, ${device_ids.len()} devices, ${host_ids.len()} hosts, ${scores.len()} scores, ${results.len()} benchmark results\n${fit_report(speed.value, fitted, slow)}")?
         0
     }
 }

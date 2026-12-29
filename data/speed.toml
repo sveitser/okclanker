@@ -3,8 +3,8 @@ source = "https://www.localmaxxing.com"
 
 # moe: for mixture-of-experts models, or for all others.
 # cards: up to this many equal cards, their memory pooled, were measured to run like one.
-# low and high are the ends of the error bar, as multiples of the estimate: 80% of the errors on models
-# the formula had not seen fall between them.
+# The other three are where the fit starts. Every build of the site fits them again to all measurements, and
+# computes the error bars and the tests; the results are in https://okclanker.app/index.json under "speed".
 
 [[output]]
 backend = "cuda"
@@ -12,8 +12,6 @@ moe = false
 efficiency = 0.87
 layer_ms = 0.04
 token_ms = 1
-low = 0.7
-high = 1.29
 cards = 4
 
 [[output]]
@@ -22,8 +20,6 @@ moe = true
 efficiency = 0.59
 layer_ms = 0.071
 token_ms = 0
-low = 0.52
-high = 1.5
 cards = 4
 
 [[output]]
@@ -32,8 +28,6 @@ moe = false
 efficiency = 0.87
 layer_ms = 0.2
 token_ms = 1
-low = 0.63
-high = 1.19
 cards = 1
 
 [[output]]
@@ -42,8 +36,6 @@ moe = true
 efficiency = 0.87
 layer_ms = 0.2
 token_ms = 1
-low = 0.63
-high = 1.56
 cards = 1
 
 [[output]]
@@ -52,8 +44,6 @@ moe = false
 efficiency = 0.75
 layer_ms = 0
 token_ms = 1
-low = 0.89
-high = 1.3
 cards = 3
 
 [[output]]
@@ -62,8 +52,6 @@ moe = true
 efficiency = 0.95
 layer_ms = 0.179
 token_ms = 0
-low = 0.5
-high = 1.32
 cards = 3
 
 [[output]]
@@ -72,8 +60,6 @@ moe = false
 efficiency = 0.75
 layer_ms = 0
 token_ms = 1
-low = 0.6
-high = 1.12
 cards = 1
 
 [[output]]
@@ -82,9 +68,9 @@ moe = true
 efficiency = 0.43
 layer_ms = 0.087
 token_ms = 2.88
-low = 0.66
-high = 1.59
 cards = 1
+
+# low and high are the ends of the error bar, as multiples of the estimate.
 
 [[prompt]]
 generation = "M1"
@@ -140,89 +126,9 @@ k = 6.21
 low = 0.83
 high = 1.21
 
-# Leave-one-out tests: what was left out is predicted by a formula that has not seen it.
+# Leave-one-out tests of the prompt speed: what was left out is predicted by a formula that has not seen it.
 # error_*_pct: how far the estimate is off for the median measurement.
 # inside_pct: measurements inside the error bar when neither formula nor bar had seen the model.
-
-[[test]]
-speed = "output"
-backend = "cuda"
-moe = false
-measurements = 355
-error_measurement_pct = 11
-error_device_pct = 11
-error_model_pct = 11
-inside_pct = 78
-
-[[test]]
-speed = "output"
-backend = "cuda"
-moe = true
-measurements = 116
-error_measurement_pct = 26
-error_device_pct = 29
-error_model_pct = 28
-inside_pct = 80
-
-[[test]]
-speed = "output"
-backend = "metal"
-moe = false
-measurements = 21
-error_measurement_pct = 19
-error_device_pct = 19
-error_model_pct = 19
-inside_pct = 76
-
-[[test]]
-speed = "output"
-backend = "metal"
-moe = true
-measurements = 29
-error_measurement_pct = 24
-error_device_pct = 24
-error_model_pct = 24
-inside_pct = 77
-
-[[test]]
-speed = "output"
-backend = "rocm"
-moe = false
-measurements = 92
-error_measurement_pct = 11
-error_device_pct = 11
-error_model_pct = 11
-inside_pct = 73
-
-[[test]]
-speed = "output"
-backend = "rocm"
-moe = true
-measurements = 101
-error_measurement_pct = 18
-error_device_pct = 19
-error_model_pct = 19
-inside_pct = 77
-
-[[test]]
-speed = "output"
-backend = "intel"
-moe = false
-measurements = 28
-error_measurement_pct = 22
-error_device_pct = 22
-error_model_pct = 22
-inside_pct = 78
-
-[[test]]
-speed = "output"
-backend = "intel"
-moe = true
-measurements = 31
-error_measurement_pct = 13
-error_device_pct = 12
-error_model_pct = 14
-inside_pct = 69
 
 [[test]]
 speed = "prompt"

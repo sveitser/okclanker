@@ -11,7 +11,7 @@
 | Benchmarks to judge by | `data/benchmarks.toml`; results in `data/benchmarks.csv`, written by the daily update | the benchmark's page at Epoch |
 | Families in the chart | `data/families.toml` | |
 | Device | `data/devices.toml` | manufacturer's spec |
-| Speed estimate | `data/speed.toml`, `[size]` in the model, bandwidth in the device | [the formula and its tests](speed.md) |
+| Speed estimate | `data/fit.csv` and the measured speeds, `data/speed.toml`, `[size]` in the model, bandwidth in the device | [the formula and its tests](speed.md) |
 | Confidential host | `data/hosts.toml` | host, attestation result |
 | Measured speed | `data/runs/<device>/<model>-<build>-<engine>-<count>x-<day>-<fingerprint>.toml` | the measurement |
 | Measured speed, from the users of LocalMaxxing | `data/speeds.csv`, written by the daily update | the median run |

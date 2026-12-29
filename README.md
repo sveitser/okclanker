@@ -5,7 +5,7 @@
 Which model to use, and what it runs on. Every value links to its source.
 
 - `data/`: one TOML file per model and per measured speed
-- `src/`: Blood program that checks `data/` and writes `out/`
+- `src/`: Blood program that checks `data/`, fits the speed estimates to the measurements and writes `out/`
 - `bench/`: measures speeds on your computer
 - `site/`: the page. `theme.css` holds colours, type and shapes, `looks.css` the same for each theme, `looks.js` the list of themes and their fonts, `look.js` the theme picker, `scenes.js` the pictures, `layout.css` placement, `app.js` the filters, `chart.js` the chart, `own.js` what fits the visitor's hardware and how fast it runs, `score.js` what both judge models by, `pick.js` the lists, `fuzzy.js` their text search
 - [`docs/representation.md`](docs/representation.md): how the data is laid out

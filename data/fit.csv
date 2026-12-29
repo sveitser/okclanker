@@ -1,0 +1,773 @@
+family,repo,build,chip,count,backend,moe,bandwidth_gb_s,read_gb,layers,out,run,date
+DeepHermes-3-Mistral-24B-Preview,NousResearch/DeepHermes-3-Mistral-24B-Preview,Q4_K_M,RTX 3060,2,cuda,false,360,14.121,40,24.54,cmrhyzup4011fmj0132njyw3g,2026-07-12
+DeepHermes-3-Mistral-24B-Preview,NousResearch/DeepHermes-3-Mistral-24B-Preview,Q4_K_M,RTX 3060,2,cuda,false,360,14.709,40,23.5,cmrhyzvnz011lmj01tr667wcp,2026-07-12
+DeepSeek-R1-Distill-Qwen-14B,Qwen/Qwen2.5-Coder-14B-Instruct,Q4_K_M,RTX 3060,1,cuda,false,360,8.57,48,35,cmp4l8fl0001xql01jhmgir5y,2026-05-13
+DeepSeek-R1-Distill-Qwen-14B,Qwen/Qwen2.5-14B-Instruct,Q4_K_M,RTX 3060,1,cuda,false,360,8.57,48,36,cmp4l9u7v0020ql012gbwqrxi,2026-05-13
+DeepSeek-R1-Distill-Qwen-14B,bartowski/DeepSeek-R1-Distill-Qwen-14B-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,8.628,48,35.07,cmrhkb23500skmj017xgjnirj,2026-07-12
+DeepSeek-R1-Distill-Qwen-14B,bartowski/DeepSeek-R1-Distill-Qwen-14B-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,9.332,48,32.66,cmrhkb2ux00sqmj01tsrxgu1h,2026-07-12
+DeepSeek-R1-Distill-Qwen-14B,OpenGVLab/InternVL3-14B,Q4_K_M,RTX 3060,2,cuda,false,360,8.897,48,35.13,cmrilyiwm01s7mj01381d1nds,2026-07-13
+DeepSeek-R1-Distill-Qwen-14B,OpenGVLab/InternVL3-14B,Q4_K_M,RTX 3060,2,cuda,false,360,9.602,48,32.71,cmrilyju001sdmj01uwsh1pcr,2026-07-13
+DeepSeek-R1-Distill-Qwen-14B,Qwen/Qwen2.5-14B-Instruct,Q4_K_M,RTX 3080,1,cuda,false,760,8.57,48,44.0,cmp5oos3x00dno3015r7vac0d,2026-05-14
+DeepSeek-R1-Distill-Qwen-14B,Qwen/Qwen2.5-Coder-14B-Instruct,Q4_K_M,RTX 3080,1,cuda,false,760,8.57,48,72,cmpb9fbfk00yymn0196hc7l4o,2026-05-18
+DeepSeek-R1-Distill-Qwen-14B,deepseek-ai/DeepSeek-R1-Distill-Qwen-14B,Q4_K_M,RTX 3090,1,cuda,false,936,8.683,48,50.92,cmrvhkyrn09h5lg01ozpatp6f,2026-07-22
+DeepSeek-R1-Distill-Qwen-14B,deepseek-ai/DeepSeek-R1-Distill-Qwen-14B,Q4_K_M,RTX 3090,1,cuda,false,936,9.388,48,47.6,cmrvhl4fy09hilg01182wlx2h,2026-07-22
+DeepSeek-R1-Distill-Qwen-32B,bartowski/DeepSeek-R1-Distill-Qwen-32B-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,19.531,64,16.12,cmrih2tu801lemj01qvwepu0w,2026-07-13
+DeepSeek-R1-Distill-Qwen-32B,bartowski/DeepSeek-R1-Distill-Qwen-32B-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,20.47,64,15.42,cmrih2uq501lkmj01vxbju4pf,2026-07-13
+DeepSeek-R1-Distill-Qwen-32B,lmstudio-community/OpenReasoning-Nemotron-32B-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,19.531,64,16.11,cmriohvfk01xjmj01k2xrrmfv,2026-07-13
+DeepSeek-R1-Distill-Qwen-32B,lmstudio-community/OpenReasoning-Nemotron-32B-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,20.202,64,15.6,cmriohwtr01xrmj01e0hjfcea,2026-07-13
+DeepSeek-R1-Distill-Qwen-32B,nvidia/OpenReasoning-Nemotron-32B,Q4_K_M,RTX 3090,1,cuda,false,936,19.742,64,23.33,cmryiymgs03wvo401f8immgo6,2026-07-24
+DeepSeek-R1-Distill-Qwen-32B,nvidia/OpenReasoning-Nemotron-32B,Q4_K_M,RTX 3090,1,cuda,false,936,20.413,64,22.34,cmryiyq4403x1o401bgwydt1m,2026-07-24
+DeepSeek-R1-Distill-Qwen-32B,deepseek-ai/DeepSeek-R1-Distill-Qwen-32B,Q4_K_M,RTX 3090,1,cuda,false,936,19.742,64,23.25,cmrylcfkr040yo401jkskluik,2026-07-24
+DeepSeek-R1-Distill-Qwen-32B,deepseek-ai/DeepSeek-R1-Distill-Qwen-32B,Q4_K_M,RTX 3090,1,cuda,false,936,20.682,64,22.01,cmrylcl6r041bo401xy8e6wyk,2026-07-24
+DeepSeek-R1-Distill-Qwen-7B,Qwen/Qwen2.5-Coder-7B-Instruct,Q4_K_M,RTX 2080,1,cuda,false,448,4.331,28,93,cmp5don3n006lo301kuun4hp7,2026-05-14
+DeepSeek-R1-Distill-Qwen-7B,deepseek-ai/DeepSeek-R1-Distill-Qwen-7B,Q4_K_M,RTX 2080,1,cuda,false,448,4.331,28,80,cmp5e6vhy0082o301keyoue3k,2026-05-14
+DeepSeek-R1-Distill-Qwen-7B,deepseek-ai/DeepSeek-R1-Distill-Qwen-7B,Q4_K_M,RTX 3060,1,cuda,false,360,4.331,28,69,cmp5ke32t00a1o301bg92t9i3,2026-05-14
+DeepSeek-R1-Distill-Qwen-7B,deepseek-ai/DeepSeek-R1-Distill-Qwen-7B,Q4_K_M,RTX 3060,1,cuda,false,360,4.569,28,65.07,cmrxqn6ks00v0o4017dvldlrn,2026-07-23
+DeepSeek-R1-Distill-Qwen-7B,nvidia/AceReason-Nemotron-1.1-7B,Q4_K_M,RTX 3060,1,cuda,false,360,4.364,28,68.01,cmrxstc4w015lo401r2ft8ad3,2026-07-23
+DeepSeek-R1-Distill-Qwen-7B,nvidia/AceReason-Nemotron-1.1-7B,Q4_K_M,RTX 3060,1,cuda,false,360,4.569,28,65.1,cmrxstczs015vo401kwelscla,2026-07-23
+DeepSeek-R1-Distill-Qwen-7B,OpenGVLab/InternVL3-8B,Q4_K_M,RTX 3060,1,cuda,false,360,4.566,28,67.95,cmrxuznbw01ieo401z4a3zlnx,2026-07-23
+DeepSeek-R1-Distill-Qwen-7B,OpenGVLab/InternVL3-8B,Q4_K_M,RTX 3060,1,cuda,false,360,4.772,28,65.04,cmrxuzo2401iko401ll1o3v9e,2026-07-23
+DeepSeek-R1-Distill-Qwen-7B,lmstudio-community/OpenReasoning-Nemotron-7B-GGUF,Q4_K_M,RTX 3060,1,cuda,false,360,4.381,28,67.99,cmrygs6xs03r1o4012nqfhcvn,2026-07-24
+DeepSeek-R1-Distill-Qwen-7B,lmstudio-community/OpenReasoning-Nemotron-7B-GGUF,Q4_K_M,RTX 3060,1,cuda,false,360,4.586,28,65.05,cmrygs7l703r7o401sm9gxjcx,2026-07-24
+DeepSeek-R1-Distill-Qwen-7B,lmstudio-community/AceReason-Nemotron-1.1-7B-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,4.381,28,67.94,cmrhbfenu00domj01n8a49a1g,2026-07-12
+DeepSeek-R1-Distill-Qwen-7B,lmstudio-community/AceReason-Nemotron-1.1-7B-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,4.586,28,65.16,cmrhbfflu00dumj01e8hrp840,2026-07-12
+DeepSeek-R1-Distill-Qwen-7B,unsloth/InternVL3-8B-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,4.394,28,68.02,cmrhbflhw00eomj01ncjtd2ad,2026-07-12
+DeepSeek-R1-Distill-Qwen-7B,unsloth/InternVL3-8B-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,4.599,28,65.17,cmrhbfm3l00eumj0191ngx3cd,2026-07-12
+DeepSeek-R1-Distill-Qwen-7B,lmstudio-community/OpenReasoning-Nemotron-7B-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,4.381,28,67.97,cmrhbfrqh00fgmj01oygg79zb,2026-07-12
+DeepSeek-R1-Distill-Qwen-7B,lmstudio-community/OpenReasoning-Nemotron-7B-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,4.586,28,65.13,cmrhbfsij00fomj018plxf2gz,2026-07-12
+DeepSeek-R1-Distill-Qwen-7B,bartowski/DeepSeek-R1-Distill-Qwen-7B-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,4.381,28,67.98,cmrhdnc2a00i2mj01cy3zbvvx,2026-07-12
+DeepSeek-R1-Distill-Qwen-7B,bartowski/DeepSeek-R1-Distill-Qwen-7B-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,4.586,28,65.11,cmrhdnd8a00i8mj01jpme96ln,2026-07-12
+DeepSeek-R1-Distill-Qwen-7B,bartowski/UI-TARS-7B-DPO-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,4.408,28,67.94,cmrhdnj1500iumj01ttwy0rup,2026-07-12
+DeepSeek-R1-Distill-Qwen-7B,bartowski/UI-TARS-7B-DPO-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,4.614,28,65.15,cmrhdnjrn00j0mj018c5i2sfr,2026-07-12
+DeepSeek-R1-Distill-Qwen-7B,OpenGVLab/InternVL3-8B,Q4_K_M,RTX 3060 Ti,1,cuda,false,448,4.772,28,76.37,cms3go1mb011os201483neico,2026-07-27
+DeepSeek-R1-Distill-Qwen-7B,OpenGVLab/InternVL3-8B,Q4_K_M,RTX 3060 Ti,1,cuda,false,448,4.566,28,79.87,cms3go53c011rs201fn9998ir,2026-07-27
+DeepSeek-R1-Distill-Qwen-7B,nvidia/AceReason-Nemotron-1.1-7B,Q4_K_M,RTX 3060 Ti,1,cuda,false,448,4.569,28,75.9,cms3l5ko40164s201mcvb2v9d,2026-07-27
+DeepSeek-R1-Distill-Qwen-7B,nvidia/AceReason-Nemotron-1.1-7B,Q4_K_M,RTX 3060 Ti,1,cuda,false,448,4.364,28,79.82,cms3l5mj10169s201kwao2hsk,2026-07-27
+DeepSeek-R1-Distill-Qwen-7B,lmstudio-community/OpenReasoning-Nemotron-7B-GGUF,Q4_K_M,RTX 3060 Ti,1,cuda,false,448,4.586,28,76.47,cms3l63j60175s201175opbtd,2026-07-27
+DeepSeek-R1-Distill-Qwen-7B,lmstudio-community/OpenReasoning-Nemotron-7B-GGUF,Q4_K_M,RTX 3060 Ti,1,cuda,false,448,4.381,28,79.86,cms3l65ii0178s201ar0zi0kp,2026-07-27
+DeepSeek-R1-Distill-Qwen-7B,deepseek-ai/DeepSeek-R1-Distill-Qwen-7B,Q4_K_M,RTX 3060 Ti,1,cuda,false,448,4.569,28,75.29,cms3nh5yh019zs201gc4xxrk8,2026-07-27
+DeepSeek-R1-Distill-Qwen-7B,deepseek-ai/DeepSeek-R1-Distill-Qwen-7B,Q4_K_M,RTX 3060 Ti,1,cuda,false,448,4.364,28,79.4,cms3nh7uu01a4s201bthlxiuo,2026-07-27
+DeepSeek-R1-Distill-Qwen-7B,Qwen/Qwen2.5-Coder-7B-Instruct,Q4_K_M,RTX 3080,1,cuda,false,760,4.331,28,140.75,cmp49t9k800aopc01iirm7iir,2026-05-13
+DeepSeek-R1-Distill-Qwen-7B,deepseek-ai/DeepSeek-R1-Distill-Qwen-7B,Q4_K_M,RTX 3080,1,cuda,false,760,4.331,28,144,cmp5kcllz009uo301bspbs6ke,2026-05-14
+DeepSeek-R1-Distill-Qwen-7B,Qwen/Qwen2.5-7B-Instruct,Q4_K_M,RTX 4070 SUPER,1,cuda,false,504,4.331,28,77.4,cmofvuf7v0005jv046xvcrah0,2026-04-26
+gemma-4-12b,unsloth/gemma-4-12b-it-GGUF,Q8_K,RTX 2080 Ti,2,cuda,false,616,12.971,48,20.81,cmq05ev5m00d1o601gn4zkk88,2026-06-04
+gemma-4-12b,unsloth/gemma-4-12B-it-qat-GGUF,UD-Q4_K_XL,RTX 2080 Ti,1,cuda,false,616,6.866,48,62.3,cmwulyp830034ox0105dav597,2026-11-24
+gemma-4-12b,unsloth/gemma-4-12b-it-GGUF,Q4_K_M,RTX 3060,1,cuda,false,360,7.403,48,36.96,cmsyvz9bk0dofms017di2u5ts,2026-08-18
+gemma-4-12b,google/gemma-4-12B-it,Q4_K_XL,RTX 3060,1,cuda,false,360,7.524,48,37.69,cmr3p0jrv06xipi01ecdv11ph,2026-07-02
+gemma-4-12b,google/gemma-4-12B-it,Q4_K_M,RTX 3090,1,cuda,false,936,7.524,48,57.03,cmrss5cdm06wjlg01hwx1e08m,2026-07-20
+gemma-4-12b,google/gemma-4-12B-it,Q4_K_M,RTX 3090,1,cuda,false,936,7.729,48,54.06,cmrss5ipn06x0lg01xvz5b8gl,2026-07-20
+gemma-4-12b,unsloth/gemma-4-12b-it-GGUF,Q8_K_XL,RTX 3090,2,cuda,false,936,13.823,48,50.84,cmqeblwmz0127mp01r1qthbmf,2026-06-14
+gemma-4-12b,unsloth/gemma-4-12b-it-GGUF,Q4_K_XL,RTX 5060 Ti,1,cuda,false,448,7.565,48,51.34,cmqxp3rll0023pk01514mjpbd,2026-06-28
+gemma-4-12b,ggml-org/gemma-4-12B-it-GGUF,Q4_K_M,RTX 5070,1,cuda,false,672,7.524,48,72.11,cmr70fmmk00immn01m9xdhtpc,2026-07-04
+gemma-4-12b,unsloth/gemma-4-12b-it-GGUF,UD-Q5_K_XL,RTX 5070,1,cuda,false,672,8.804,48,62.76,cmr713hr000jhmn01402hfujj,2026-07-05
+gemma-4-12b,unsloth/gemma-4-12b-it-GGUF,UD-Q6_K_XL,RTX 5070,1,cuda,false,672,10.883,48,51.26,cmr717ajg00jlmn01j7xg0gn2,2026-07-05
+gemma-4-12b,google/gemma-4-12B-it,UD-Q8_K_XL,RTX 5090,1,cuda,false,1792,12.824,48,87.2,cmqdzcto500r0mp019jylhjqk,2026-06-14
+gemma-4-31B-it-GGUF,unsloth/gemma-4-31B-it-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,19.503,60,15.87,cmrif8xjy01hvmj013ifxnpb6,2026-07-12
+gemma-4-31B-it-GGUF,unsloth/gemma-4-31B-it-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,18.843,60,15.8,cmsyi0ewj0czjms016nwwqjss,2026-08-18
+gemma-4-31B-it-GGUF,unsloth/gemma-4-31B-it-GGUF,Q4_K_S,RTX 3060,2,cuda,false,360,19.081,60,15.2,cmpq2e4ph00alpl01rah431hy,2026-05-28
+gemma-4-31B-it-GGUF,unsloth/gemma-4-31B-it-GGUF,Q4_K_M,RTX 3090,1,cuda,false,936,18.324,60,38.82,cmofb2r0p0001kv04p9ar0tg5,2026-04-26
+gemma-4-31B-it-GGUF,unsloth/gemma-4-31B-it-GGUF,UD-Q6_K_XL,RTX 3090,2,cuda,false,936,28.213,60,14.38,cmofeyn1i000gl204hiwvdqj0,2026-04-26
+gemma-4-31B-it-GGUF,google/gemma-4-31B-it,UD-Q4_K_XL,RTX 5060 Ti,2,cuda,false,448,19.546,60,24.7,cmx0nziix00dgmz01fbwmiwav,2026-11-28
+gemma-4-31B-it-GGUF,unsloth/gemma-4-31B-it-GGUF,Q6_K_XL,RTX 5090,1,cuda,false,1792,28.04,60,51.68,cmqxpgrdz002epk0198amy3h9,2026-06-28
+gemma-4-31B-it-GGUF,google/gemma-4-31B-it,UD-Q4_K_XL-QAT,RTX 5090,1,cuda,false,1792,19.459,60,68.5,cmqdzr0s500smmp01heujx7zc,2026-06-14
+gemma-4-31B-it-GGUF,google/gemma-4-31B-it,UD-Q6_K_XL,RTX 5090,1,cuda,false,1792,26.105,60,46.5,cmqdzjwwf00rvmp01wh65kqgx,2026-06-14
+gemma-4-E2B-it-GGUF,google/gemma-4-E2B-it,Q4_0,RTX 3060,1,cuda,false,360,1.722,35,133.36,cmr3pjxbz06xvpi01add4ufo5,2026-07-02
+gemma-4-E2B-it-GGUF,unsloth/gemma-4-E2B-it-GGUF,Q4_K_M,RTX 3060,1,cuda,false,360,1.711,35,113.4,cmsyvzb190dowms01ss5wwp1u,2026-08-18
+gemma-4-e4b,google/gemma-4-E4B-it,Q4_K_M,RTX 2080,1,cuda,false,448,3.171,42,29.0,cmp5e2nnf007no301vaz5eotf,2026-05-14
+gemma-4-e4b,unsloth/gemma-4-E4B-it-GGUF,Q4_K_M,RTX 2080 Ti,1,cuda,false,616,3.245,42,107.5,cmwulvc6j002wox01yks0myqz,2026-11-24
+gemma-4-e4b,unsloth/gemma-4-E4B-it-GGUF,Q6_K,RTX 2080 Ti,1,cuda,false,616,4.581,42,89,cmofaj0p0000al404oiosotyw,2026-04-26
+gemma-4-e4b,unsloth/gemma-4-E4B-it-GGUF,Q8_0,RTX 2080 Ti,1,cuda,false,616,5.305,42,80,cmofaplb70003jj048kc47fcj,2026-04-26
+gemma-4-e4b,unsloth/gemma-4-E4B-it-GGUF,Q5_K_M,RTX 3050,1,cuda,false,168,3.579,42,46.4,cmqcypddv00cfmp01vk1am87o,2026-06-13
+gemma-4-e4b,google/gemma-4-E4B,Q4_K_M,RTX 3060,1,cuda,false,360,3.224,42,70.49,cmqqsyavj01b9qo01n82nq2uk,2026-06-23
+gemma-4-e4b,google/gemma-4-E4B-it,Q4_K_M,RTX 3060,1,cuda,false,360,3.198,42,73.32,cmr3pjyro06xzpi011kopr4j1,2026-07-02
+gemma-4-e4b,unsloth/gemma-4-E4B-it-GGUF,Q4_K_M,RTX 3060,1,cuda,false,360,3.379,42,74.42,cmrxhkyre005to401ctd9fsq8,2026-07-23
+gemma-4-e4b,unsloth/gemma-4-E4B-it-GGUF,Q4_K_M,RTX 3060,1,cuda,false,360,3.275,42,73.88,cmsyvzago0doqms01ftifbhpx,2026-08-18
+gemma-4-e4b,jgebbeken/gemma-4-coder-gguf,Q4_K_M,RTX 3060,2,cuda,false,360,3.508,42,38.57,cmr7ja01j000kp301f1kto666,2026-07-05
+gemma-4-e4b,jgebbeken/gemma-4-coder-gguf,Q4_K_M,RTX 3060,2,cuda,false,360,3.611,42,37.31,cmr7ja109000qp301cihg7uva,2026-07-05
+gemma-4-e4b,unsloth/gemma-4-E4B-it-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,3.276,42,75.69,cmrhfvlm300n6mj01vwa0aurb,2026-07-12
+gemma-4-e4b,unsloth/gemma-4-E4B-it-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,3.379,42,73.06,cmrhfvlwb00n9mj01scsb01rm,2026-07-12
+gemma-4-e4b,google/gemma-4-E4B-it-qat-q4_0-gguf,Q4_K_XL,RTX 3060,1,cuda,false,360,3.333,42,88.11,cmrz00bvh05h6o401em8c6unn,2026-07-24
+gemma-4-e4b,google/gemma-4-E4B-it,Q4_K_M,RTX 3080,1,cuda,false,760,3.171,42,130,cmp5oj60h00d3o301wcohwf6a,2026-05-14
+gemma-4-e4b,google/gemma-4-E4B-it-qat-q4_0-gguf,QAT_Q4_0,RTX 5070,1,cuda,false,672,3.192,42,152.7,cmtwgcs7c097sps01sdq9ihbu,2026-09-11
+gemma-4-e4b,ggml-org/gemma-4-E4B-it-GGUF,Q4_K_M,RTX A5000,1,cuda,false,768,3.244,42,120.98,cmp54gr03003po301zr2e8u9o,2026-05-14
+gemma-4-e4b,ggml-org/gemma-4-E4B-it-GGUF,Q8_0,RTX A5000,1,cuda,false,768,5.273,42,95.31,cmp54i3hq003so301uxfnlqf6,2026-05-14
+GLM-Z1-Rumination-32B-0414,zai-org/GLM-Z1-32B-0414,Q4_K_M,RTX 3060,2,cuda,false,360,19.412,61,16.65,cmrifuv1a01j7mj019x095frb,2026-07-12
+GLM-Z1-Rumination-32B-0414,zai-org/GLM-Z1-32B-0414,Q4_K_M,RTX 3060,2,cuda,false,360,19.636,61,16.08,cmrifux6i01jhmj01w9wxomv7,2026-07-12
+GLM-Z1-Rumination-32B-0414,zai-org/GLM-Z1-Rumination-32B-0414,Q4_K_M,RTX 3060,2,cuda,false,360,19.873,61,16.3,cmrihosj701m2mj01jae9abg5,2026-07-13
+GLM-Z1-Rumination-32B-0414,zai-org/GLM-Z1-Rumination-32B-0414,Q4_K_M,RTX 3060,2,cuda,false,360,20.768,61,15.61,cmrihotv501mcmj01cvuirerb,2026-07-13
+granite-4.2-8b,ibm-granite/granite-4.2-8b-GGUF,Q4_K_M,RTX 3060,1,cuda,false,360,5.192,40,53.55,cmt8wx9zq00ftli014hldgmc6,2026-08-25
+granite-4.2-8b,ibm-granite/granite-4.2-8b-GGUF,Q4_K_S,RTX 3060,1,cuda,false,360,4.947,40,57.06,cmt8zl9b300ikli01o2v42b0q,2026-08-25
+granite-4.2-8b,ibm-granite/granite-4.2-8b-GGUF,Q5_K_M,RTX 3060,1,cuda,false,360,6.056,40,52.53,cmt8zlca200ioli019ukksygh,2026-08-25
+granite-4.2-8b,ibm-granite/granite-4.2-8b-GGUF,Q4_K_M,RTX 5070,1,cuda,false,672,5.192,40,107.85,cmug9qe0i0d5wlq01lep45uua,2026-09-25
+Hy-MT2-7B,unsloth/Hy-MT2-7B-GGUF,Q4_K_M,RTX 3060,1,cuda,false,360,4.7,32,63.94,cmrxhl34q006go401crw3ygzd,2026-07-23
+Hy-MT2-7B,unsloth/Hy-MT2-7B-GGUF,Q4_K_M,RTX 3060,1,cuda,false,360,5.17,32,58.63,cmrxhl3oo006oo401en4z6paj,2026-07-23
+Hy-MT2-7B,tencent/Hunyuan-MT-7B,Q4_K_M,RTX 3090,1,cuda,false,936,4.994,32,98.1,cmrsullru070jlg013p2lw8r7,2026-07-20
+Hy-MT2-7B,tencent/Hunyuan-MT-7B,Q4_K_M,RTX 3090,1,cuda,false,936,5.464,32,90.5,cmrsulpga070rlg01q471986b,2026-07-20
+internlm3-8b-instruct,bartowski/internlm3-8b-instruct-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,5.067,48,57.96,cmrhi35jj00p3mj011wwbyfx8,2026-07-12
+internlm3-8b-instruct,bartowski/internlm3-8b-instruct-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,5.243,48,55.53,cmrhi36s900p9mj01z3sgavpw,2026-07-12
+LFM2.5-1.2B-Instruct,LiquidAI/LFM2.5-1.2B-Thinking-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,0.775,16,251.2,cmpq1u0sh009hpl01pq2jp7ta,2026-05-28
+LFM2.5-1.2B-Instruct,LiquidAI/LFM2.5-1.2B-Instruct,Q8_0,RTX 3060,1,cuda,false,360,1.154,16,231.22,cmrz354ye063no401xdkrx978,2026-07-24
+LFM2.5-1.2B-Instruct,LiquidAI/LFM2.5-1.2B-Instruct-GGUF,Q4_K_M,RTX 3090,1,cuda,false,936,0.65,16,660.59,cmr1w30ik01lald01jc64n2to,2026-07-01
+LFM2.5-1.2B-Instruct,LiquidAI/LFM2.5-1.2B-Instruct-GGUF,Q6_K,RTX 3090,1,cuda,false,936,0.858,16,517.7,cmtnoc6aj01kgmm01b8idjygt,2026-09-05
+LFM2.5-2.6B,LiquidAI/LFM2.5-2.6B-GGUF,Q4_K_M,RTX 3090,1,cuda,false,936,1.682,30,305.6,cmtmpgp4o0005q101uw96l2yg,2026-09-04
+LFM2.5-230M,LiquidAI/LFM2.5-230M,Q4_K_M,RTX 3090,1,cuda,false,936,0.148,14,144.39,cmr2l2fml06gzpi017d27my3h,2026-07-01
+LFM2.5-350M,LiquidAI/LFM2-350M,Q8_0,RTX 3060,1,cuda,false,360,0.448,16,574.52,cmrz34f5m063io401jbnu5gqg,2026-07-24
+LFM2.5-350M,LiquidAI/LFM2.5-350M,Q8_0,RTX 3060,1,cuda,false,360,0.359,16,574.67,cmrz39cnl063so4016tt0flhl,2026-07-24
+lfm3-1.7b,Qwen/Qwen3.5-2B,Q4_K_M,RTX 3060,1,cuda,false,360,1.446,24,166.19,cmrz02nz205ixo401szmp6a5m,2026-07-24
+lfm3-1.7b,LiquidAI/LFM3-1.7B-GGUF,Q6_K,RTX 3060,1,cuda,false,360,1.436,24,135.2,cmvyr3cjs097voa01obn0fm13,2026-11-02
+lfm3-1.7b,LiquidAI/LFM3-1.7B-GGUF,Q6_K,RTX 3060,1,cuda,false,360,1.484,24,132.4,cmvzxgbcq0a9xoa01koma4hrw,2026-11-03
+lfm3-1.7b,LiquidAI/LFM3-1.7B-GGUF,Q4_0,RTX 3090,1,cuda,false,936,1.058,24,407.8,cmwycgw6a001jp601c4fs4gvw,2026-11-27
+lfm3-1.7b,LiquidAI/LFM3-1.7B-GGUF,Q4_K_M,RTX 3090,1,cuda,false,936,1.108,24,385.3,cmwycgtoh001fp601nnvnh96x,2026-11-27
+lfm3-1.7b,LiquidAI/LFM3-1.7B-GGUF,Q6_K,RTX 3090,1,cuda,false,936,1.436,24,250.3,cmvymc9y4096eoa01165bvva9,2026-11-02
+lfm3-1.7b,LiquidAI/LFM3-1.7B-GGUF,Q6_K,RTX 3090,1,cuda,false,936,1.484,24,246.5,cmvzv19130a0goa01olepy3x6,2026-11-02
+lfm3-1.7b,bartowski/Qwen_Qwen3.5-2B-GGUF,Q4_K_M,RTX A5000,1,cuda,false,768,1.412,24,254.4,cmp54cply003go3010534e7vo,2026-05-14
+lfm3-1.7b,LiquidAI/LFM3-1.7B-GGUF,Q4_K_M,RTX PRO 6000,1,cuda,false,1792,1.108,24,238.75,cmvsz718x08hjs601e84x5hcx,2026-10-29
+Ministral-3-3B-Instruct-2512,mistralai/Ministral-3-3B-Instruct-2512,Q4_K_M,RTX 3060,1,cuda,false,360,2.419,26,115.49,cmryelyi30301o401ig5y4wwq,2026-07-24
+Ministral-3-3B-Instruct-2512,mistralai/Ministral-3-3B-Instruct-2512,Q4_K_M,RTX 3060,1,cuda,false,360,2.801,26,102.02,cmryelz0l0307o401likqulrc,2026-07-24
+Ministral-3-3B-Instruct-2512,mistralai/Ministral-3-3B-Instruct-2512,Q8_0,RTX 3060,1,cuda,false,360,4.553,26,77.95,cmrz00gbc05hpo401wbctp4ko,2026-07-24
+Muse-Glimmer-30B,unsloth/Muse-Glimmer-30B-GGUF,UD-Q4_K_XL,RTX 3060,2,cuda,false,360,15.161,52,19.6,cmsyi0tmz0cznms01wqv3la16,2026-08-18
+Muse-Glimmer-30B,unsloth/Muse-Glimmer-30B-GGUF,Unsloth-Dynamic-Q6_K_XL,RTX 3090,2,cuda,false,936,23.46,52,31.67,cmsnf37pe00bqo001jze3l8kj,2026-08-10
+Muse-Glimmer-30B,meta-models/Muse-Glimmer-30B,BF16,RTX PRO 6000,1,cuda,false,1792,57.042,52,28.75,cmsoveowo00dsmp01cf38c65a,2026-08-11
+Muse-Glimmer-30B,unsloth/Muse-Glimmer-30B-GGUF,Q8_K_XL,RTX PRO 6000,1,cuda,false,1792,31.014,52,48.1,cmsovepet00e0mp01w8cnywhq,2026-08-11
+Muse-Glimmer-30B,unsloth/Muse-Glimmer-30B-GGUF,Q8_K_XL,RTX PRO 6000,1,cuda,false,1792,30.883,52,48.1,cmsovepw700e6mp01lmkajllm,2026-08-11
+NVIDIA-Nemotron-Nano-12B-v2,nvidia/NVIDIA-Nemotron-Nano-12B-v2,Q4_K_M,RTX 3060,2,cuda,false,360,7.275,62,40.37,cmrhi3hek00qhmj01aoz6b4pv,2026-07-12
+NVIDIA-Nemotron-Nano-12B-v2,nvidia/NVIDIA-Nemotron-Nano-12B-v2,Q4_K_M,RTX 3060,2,cuda,false,360,7.925,62,40.06,cmrhi3i0100qpmj01utry9m80,2026-07-12
+NVIDIA-Nemotron-Nano-9B-v2,nvidia/NVIDIA-Nemotron-Nano-9B-v2,Q4_K_M,RTX 3060,2,cuda,false,360,7.312,56,46.52,cmrhi3c8500prmj014wl3gu5s,2026-07-12
+NVIDIA-Nemotron-Nano-9B-v2,nvidia/NVIDIA-Nemotron-Nano-9B-v2,Q4_K_M,RTX 3060,2,cuda,false,360,7.9,56,46.23,cmrhi3ctn00pxmj01ay42oo1z,2026-07-12
+NVIDIA-Nemotron-Nano-9B-v2,nvidia/NVIDIA-Nemotron-Nano-9B-v2,Q4_K_M,RTX 3080,1,cuda,false,760,7.18,56,98,cmpbo0x17016nmn01prs56ekq,2026-05-18
+Olmo-3-32B-Think,allenai/Olmo-3-32B-Think,Q4_K_M,RTX 3060,2,cuda,false,360,19.58,64,16.37,cmri8jxox01bmmj01k4kausdy,2026-07-12
+Olmo-3-32B-Think,allenai/Olmo-3-32B-Think,Q4_K_M,RTX 3060,2,cuda,false,360,20.506,64,15.65,cmri8jzft01bwmj012dnruuaa,2026-07-12
+Phi-4-mini-reasoning-GGUF,unsloth/Phi-4-mini-reasoning-GGUF,Q4_K_M,RTX 3060,1,cuda,false,360,2.567,32,108.2,cmrygsbbf03ruo4016clkkm3q,2026-07-24
+Phi-4-mini-reasoning-GGUF,unsloth/Phi-4-mini-reasoning-GGUF,Q4_K_M,RTX 3060,1,cuda,false,360,3.037,32,93.97,cmrygsbuj03s0o4013jzyods5,2026-07-24
+Phi-4-mini-reasoning-GGUF,unsloth/Phi-4-mini-reasoning-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,2.567,32,108.17,cmrh7crie00bkmj01aro2k0hb,2026-07-12
+Phi-4-mini-reasoning-GGUF,unsloth/Phi-4-mini-reasoning-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,3.037,32,93.97,cmrh7csa400bsmj017j1cgt43,2026-07-12
+Phi-4-mini-reasoning-GGUF,microsoft/Phi-4-mini-reasoning,Q4_K_M,RTX 3090,1,cuda,false,936,2.425,32,162.36,cmru4zzaw08svlg01psv4239l,2026-07-21
+Phi-4-mini-reasoning-GGUF,microsoft/Phi-4-mini-reasoning,Q4_K_M,RTX 3090,1,cuda,false,936,2.895,32,148.82,cmru5055a08t8lg01zv1hh5uf,2026-07-21
+Qwen2.5-0.5B-Instruct,Qwen/Qwen2.5-0.5B-Instruct,Q8_0,RTX 3060,1,cuda,false,360,0.578,24,396.16,cmrz00hdo05hso401n1yr3nik,2026-07-24
+Qwen2.5-0.5B-Instruct,Qwen/Qwen2.5-0.5B-Instruct,Q8_0,RTX PRO 6000,1,cuda,false,1792,0.578,24,1060.05,cmtifkr3w04dfp401cr3cb4q4,2026-09-01
+Qwen2.5-1.5B-Instruct,Qwen/Qwen2.5-1.5B-Instruct-GGUF,Q4_K_M,RTX A5000,1,cuda,false,768,1.155,28,320.55,cmp54a0p10039o301inqkqaa7,2026-05-14
+Qwen2.5-1.5B-Instruct,Qwen/Qwen2.5-1.5B-Instruct-GGUF,Q8_0,RTX A5000,1,cuda,false,768,1.932,28,267.99,cmp54bd4h003do301idc0252y,2026-05-14
+Qwen3-0.6B,Qwen/Qwen3-0.6B-GGUF,Q4_K_M,RTX 3060,1,cuda,false,360,0.526,28,323.34,cmrygsg5103slo401a62dr002,2026-07-24
+Qwen3-0.6B,Qwen/Qwen3-0.6B-GGUF,Q4_K_M,RTX 3060,1,cuda,false,360,0.937,28,230.55,cmrygsgmw03sro4014qizbh9a,2026-07-24
+Qwen3-0.6B,Qwen/Qwen3-0.6B-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,0.526,28,316.63,cmrh7c3fi00a4mj01qnlttipf,2026-07-12
+Qwen3-0.6B,Qwen/Qwen3-0.6B-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,0.937,28,227.41,cmrh7c46c00aamj01x70onl5b,2026-07-12
+Qwen3-0.6B,Qwen/Qwen3-0.6B,Q8_0,RTX 3060,1,cuda,false,360,1.298,28,310.39,cmrz3enlm064co4016dvuc0cm,2026-07-24
+Qwen3-0.6B,Qwen/Qwen3-0.6B,Q4_K_M,RTX 3060 Ti,1,cuda,false,448,0.937,28,268.85,cms3l6qvk017ws2013qvv8s3e,2026-07-27
+Qwen3-0.6B,Qwen/Qwen3-0.6B,Q4_K_M,RTX 3060 Ti,1,cuda,false,448,0.526,28,370.26,cms3l6sqe017zs201dl4y2cl9,2026-07-27
+Qwen3-0.6B,Qwen/Qwen3-0.6B-GGUF,Q4_K_M,RTX PRO 6000,1,cuda,false,1792,0.526,28,956.36,cmtifksy104djp4010zdex11q,2026-09-01
+Qwen3-1.7B,Qwen/Qwen3-1.7B-GGUF,Q4_K_M,RTX 3060,1,cuda,false,360,1.311,28,200.15,cmrxogow700pgo401prj7f84u,2026-07-23
+Qwen3-1.7B,Qwen/Qwen3-1.7B-GGUF,Q4_K_M,RTX 3060,1,cuda,false,360,1.722,28,160.64,cmrxogpgz00pmo401b9ot3jwt,2026-07-23
+Qwen3-1.7B,Qwen/Qwen3-1.7B-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,1.311,28,198.13,cmrh7cfk800aumj016z73sbd4,2026-07-12
+Qwen3-1.7B,Qwen/Qwen3-1.7B-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,1.722,28,158.83,cmrh7cg5h00b0mj01r5b8iv2b,2026-07-12
+Qwen3-1.7B,Qwen/Qwen3-1.7B,Q8_0,RTX 3060,1,cuda,false,360,2.658,28,147.69,cmrz3fzd0064fo401ez1cro4z,2026-07-24
+Qwen3-1.7B,Qwen/Qwen3-1.7B-GGUF,Q4_K_M,RTX 3060 Ti,1,cuda,false,448,1.604,28,194.95,cms3ngona0190s201z5ql5eru,2026-07-27
+Qwen3-1.7B,Qwen/Qwen3-1.7B-GGUF,Q4_K_M,RTX 3060 Ti,1,cuda,false,448,1.311,28,224.56,cms3ngqm00193s201t2rj7a8x,2026-07-27
+Qwen3-1.7B,Qwen/Qwen3-1.7B-GGUF,Q4_K_M,RTX 3090,2,cuda,false,936,1.311,28,403.14,cmv7pqumh0088rz018b4bgmh0,2026-10-14
+Qwen3-14B,microsoft/phi-4,Q4_K_M,RTX 3060,1,cuda,false,360,8.664,40,36,cmp6b2s4900nwo301xfj21fhc,2026-05-15
+Qwen3-14B,Qwen/Qwen3-14B,Q4_K_M,RTX 3060,1,cuda,false,360,8.616,40,34.82,cmry2xh9i01o4o401jxao9voi,2026-07-23
+Qwen3-14B,Qwen/Qwen3-14B,Q4_K_M,RTX 3060,1,cuda,false,360,9.251,40,30.72,cmry2xiao01oao401cpdmyia0,2026-07-23
+Qwen3-14B,microsoft/Phi-4-reasoning-plus,Q4_K_M,RTX 3060,1,cuda,false,360,8.782,40,34.48,cmrydj3oi02y2o401deb88f0q,2026-07-24
+Qwen3-14B,microsoft/Phi-4-reasoning-plus,Q4_K_M,RTX 3060,1,cuda,false,360,9.306,40,31.61,cmrydj4am02yao4017lg98hfo,2026-07-24
+Qwen3-14B,DhruvalLabs/WebWorld-14B-GGUF,Q4_K_M,RTX 3060,1,cuda,false,360,8.622,40,34.64,cmrz0edt505j9o401m651wafy,2026-07-24
+Qwen3-14B,DhruvalLabs/WebWorld-14B-GGUF,Q4_K_M,RTX 3060,1,cuda,false,360,9.209,40,30.72,cmrz0eegl05jfo401oy2q9paw,2026-07-24
+Qwen3-14B,DhruvalLabs/WebWorld-14B-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,8.622,40,35.37,cmr7g34v30009l70100ah7l3r,2026-07-05
+Qwen3-14B,DhruvalLabs/WebWorld-14B-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,9.209,40,33.34,cmr7g3640000jl7017w8a36fb,2026-07-05
+Qwen3-14B,nvidia/Nemotron-Cascade-14B-Thinking,Q4_K_M,RTX 3060,2,cuda,false,360,8.663,40,35.73,cmrhkbdh400tamj01duszronu,2026-07-12
+Qwen3-14B,nvidia/Nemotron-Cascade-14B-Thinking,Q4_K_M,RTX 3060,2,cuda,false,360,9.251,40,33.59,cmrhkbe2o00timj01jkniekw5,2026-07-12
+Qwen3-14B,unsloth/Qwen3-14B-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,8.622,40,35.75,cmrhxuefu00yomj01yy71tazi,2026-07-12
+Qwen3-14B,unsloth/Qwen3-14B-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,9.209,40,33.65,cmrhxugh400yumj01n9elcrul,2026-07-12
+Qwen3-14B,microsoft/Phi-4-reasoning,Q4_K_M,RTX 3060,2,cuda,false,360,8.782,40,35.42,cmri0m6p00141mj015luo9iev,2026-07-12
+Qwen3-14B,microsoft/Phi-4-reasoning,Q4_K_M,RTX 3060,2,cuda,false,360,9.516,40,32.85,cmri0m7og0147mj01ygw4nlk0,2026-07-12
+Qwen3-14B,microsoft/phi-4,Q4_K_M,RTX 3080,1,cuda,false,760,8.664,40,77,cmpbnwp8g0163mn0127yxm5wi,2026-05-18
+Qwen3-14B,Qwen/Qwen3-14B,Q4_K_M,RTX 3080,1,cuda,false,760,8.569,40,75,cmpbny3tr016cmn01s9mx3kay,2026-05-18
+Qwen3-14B,Qwen/Qwen3-14B,Q4_K_M,RTX 3090,1,cuda,false,936,8.663,40,51.69,cmru50mh808ualg01yd1g57i8,2026-07-21
+Qwen3-14B,Qwen/Qwen3-14B,Q4_K_M,RTX 3090,1,cuda,false,936,9.251,40,48.28,cmru50ryo08ujlg01foy14dar,2026-07-21
+Qwen3-14B,unsloth/Qwen3-14B-GGUF,Q4_K_M,RTX 5070,1,cuda,false,672,8.622,40,66.57,cmr70nhyx00j9mn01odlwybk4,2026-07-04
+Qwen3-8B,Qwen/Qwen3-8B,Q4_K_M,RTX 3060,1,cuda,false,360,4.721,36,62.55,cmrxx66vf01l1o401bwjo0sat,2026-07-23
+Qwen3-8B,Qwen/Qwen3-8B,Q4_K_M,RTX 3060,1,cuda,false,360,5.249,36,56.89,cmrxx67k001l7o401s17f760q,2026-07-23
+Qwen3-8B,DhruvalLabs/WebWorld-8B-GGUF,Q4_K_M,RTX 3060,1,cuda,false,360,4.731,36,62.56,cmrz0ei9l05juo4013aycdvag,2026-07-24
+Qwen3-8B,DhruvalLabs/WebWorld-8B-GGUF,Q4_K_M,RTX 3060,1,cuda,false,360,5.259,36,56.84,cmrz0eisl05k0o40132erd5of,2026-07-24
+Qwen3-8B,Qwen/Qwen3-8B-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,4.731,36,61.83,cmr7cmlmt004xni01o2d4a2f9,2026-07-05
+Qwen3-8B,Qwen/Qwen3-8B-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,5.259,36,56.55,cmr7cmncd0053ni01vo4q3gjx,2026-07-05
+Qwen3-8B,DhruvalLabs/WebWorld-8B-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,4.731,36,62.32,cmr7eokdj008tni016k5xhdhj,2026-07-05
+Qwen3-8B,DhruvalLabs/WebWorld-8B-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,5.259,36,56.67,cmr7eom710093ni01jkc51jv5,2026-07-05
+Qwen3-8B,bartowski/nvidia_Nemotron-Cascade-8B-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,4.731,36,62.39,cmrhfv9ap00lsmj01cc6d9qy7,2026-07-12
+Qwen3-8B,bartowski/nvidia_Nemotron-Cascade-8B-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,5.259,36,56.8,cmrhfva0v00lymj01bj4h9wxv,2026-07-12
+Qwen3-8B,nvidia/Nemotron-Orchestrator-8B,Q4_K_M,RTX 3060,2,cuda,false,360,4.721,36,62.45,cmrhfvey700mimj01shjnl3a8,2026-07-12
+Qwen3-8B,nvidia/Nemotron-Orchestrator-8B,Q4_K_M,RTX 3060,2,cuda,false,360,5.249,36,56.86,cmrhfvg5700momj01tadxujvs,2026-07-12
+Qwen3-8B,Qwen/Qwen3-8B,Q4_K_M,RTX 3060 Ti,1,cuda,false,448,5.249,36,60.82,cms3gmyx50109s201w8l39zug,2026-07-27
+Qwen3-8B,Qwen/Qwen3-8B,Q4_K_M,RTX 3060 Ti,1,cuda,false,448,4.721,36,71.73,cms3gn0u6010cs201fx47ks49,2026-07-27
+Qwen3-8B,Qwen/Qwen3-8B,Q4_K_M,RTX 3090 Ti,1,cuda,false,1008,4.749,36,133.01,cmogsu1xc000mjv04iforumvd,2026-04-27
+Qwen3-8B,Qwen/Qwen3-8B-GGUF,Q4_K_M,RTX 4070 Ti,1,cuda,false,504,4.708,36,111.8,cmx057r81007enp01p9il74vv,2026-11-28
+Qwen3-8B,Qwen/Qwen3-8B,Q4_K_M,RTX 4090,1,cuda,false,1008,4.749,36,141.36,cmxzo294o0082mj01ti8a608j,2026-12-23
+Qwen3-8B,Qwen/Qwen3-8B,Q4_K_M,RTX 5090,1,cuda,false,1792,4.684,36,227.1,cmqe0qfq700tump014x7698g7,2026-06-14
+Qwen3.5-0.8B,unsloth/Qwen3.5-0.8B-GGUF,BF16,RTX 3060,1,cuda,false,360,1.57,24,143.3,cmrz00iuo05hwo40137peiepl,2026-07-24
+Qwen3.5-0.8B,Qwen/Qwen3.5-0.8B,Q4_K_M,RTX 3060,1,cuda,false,360,0.536,24,209.8,cmqg7omcg001bp201mw26eenj,2026-06-16
+Qwen3.5-0.8B,Qwen/Qwen3.5-0.8B,Q8_0,RTX 3060,1,cuda,false,360,0.982,24,242.75,cmrz3hb3f064io401u21xxj6h,2026-07-24
+Qwen3.5-0.8B,Qwen/Qwen3.5-0.8B,Q8_0,RTX 3060,1,cuda,false,360,0.936,24,229.3,cmudp69530ayrlq01iq3nzxm2,2026-09-23
+Qwen3.5-0.8B,Qwen/Qwen3.5-0.8B,Q4_K_M,RTX 5060 Ti,1,cuda,false,448,0.536,24,280.9,cmqg7nyjg0016p201i1dotymk,2026-06-16
+qwen3.5-4b,InternScience/Agents-A1-4B-Q4_K_M-GGUF,Q4_K_M,RTX 3060,1,cuda,false,360,2.728,32,87.23,cmrxhw662007do401l63khn34,2026-07-23
+qwen3.5-4b,InternScience/Agents-A1-4B-Q4_K_M-GGUF,Q4_K_M,RTX 3060,1,cuda,false,360,2.845,32,84.36,cmrxhw767007jo401cjenmk4k,2026-07-23
+qwen3.5-4b,Qwen/Qwen3.5-4B,Q4_K_M,RTX 3060,1,cuda,false,360,2.873,32,86.92,cmrxqmwjj00t8o401qw8vxhb3,2026-07-23
+qwen3.5-4b,Qwen/Qwen3.5-4B,Q4_K_M,RTX 3060,1,cuda,false,360,2.957,32,82.7,cmrxqmxi100tho401s6ktc5q6,2026-07-23
+qwen3.5-4b,unsloth/Qwen3.5-4B-GGUF,BF16,RTX 5070,1,cuda,false,672,8.441,32,68,cmtwcmm3207eqps01w7fubuuw,2026-09-11
+qwen3.5-9b,empero-ai/Qwen3.8-9B-Distill-GGUF,Q4_K_M,RTX 2060 Super,1,cuda,false,448,5.19,32,60.4,cmtjjvmnf0183p70162uueols,2026-09-02
+qwen3.5-9b,empero-ai/Qwen3.8-9B-Distill-GGUF,Q5_K_M,RTX 2060 Super,1,cuda,false,448,5.962,32,55.75,cmtjjvn4y0187p701cekbth5c,2026-09-02
+qwen3.5-9b,Qwen/Qwen3.5-9B,Q3_K_M,RTX 3060,1,cuda,false,360,4.353,32,44.03,cmrz00npf05ido401xbgnsbdt,2026-07-24
+qwen3.5-9b,unsloth/Qwen3.5-9B-GGUF,Q4_1,RTX 3060,1,cuda,false,360,5.365,32,52.52,cmrz00osl05iho401rtyvto1u,2026-07-24
+qwen3.5-9b,Qwen/Qwen3.5-9B,Q4_K_M,RTX 3060,1,cuda,false,360,5.426,32,54.73,cmrxqn1w700u5o401u6ce7eku,2026-07-23
+qwen3.5-9b,kai-os/Carnice-9b-GGUF,Q4_K_M,RTX 3060,1,cuda,false,360,5.055,32,56.37,cmrynblpx042ao401u3m65xb2,2026-07-24
+qwen3.5-9b,kai-os/Carnice-9b-GGUF,Q4_K_M,RTX 3060,1,cuda,false,360,5.175,32,54.5,cmrynbmly042jo401185zytjh,2026-07-24
+qwen3.5-9b,unsloth/Qwen3.5-9B-GGUF,Q4_K_M,RTX 3060,1,cuda,false,360,5.114,32,53.96,cmsyvz8zx0docms01bah9z5zv,2026-08-18
+qwen3.5-9b,empero-ai/Qwythos-9B-v2-GGUF,Q4_K_M,RTX 3060,1,cuda,false,360,5.163,32,51.06,cmsyvz9uj0donms011f86emb7,2026-08-18
+qwen3.5-9b,unsloth/Qwen3.5-9B-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,5.101,32,55.61,cmr7bxsf0003vni0109q8x1b6,2026-07-05
+qwen3.5-9b,unsloth/Qwen3.5-9B-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,5.285,32,53.83,cmr7bxt5v0041ni01ym0lqchw,2026-07-05
+qwen3.5-9b,kai-os/Carnice-9b-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,5.055,32,56.15,cmr7fo9cu00anni012tdjy2ou,2026-07-05
+qwen3.5-9b,kai-os/Carnice-9b-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,5.172,32,54.97,cmr7foaaz00atni01xvb8ci4o,2026-07-05
+qwen3.5-9b,empero-ai/Qwythos-9B-v2-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,5.268,32,54.31,cmrioeqpx01wtmj01wrn9hdfp,2026-07-13
+qwen3.5-9b,empero-ai/Qwythos-9B-v2-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,5.151,32,55.43,cmrldhi5y070vmj01fj5of9e2,2026-07-15
+qwen3.5-9b,Qwen/Qwen3.5-9B,Q4_K_M,RTX 3060 Ti,1,cuda,false,448,5.308,32,63.48,cmr3y4bw40002mx01idpcyfbx,2026-07-02
+qwen3.5-9b,Qwen/Qwen3.5-9B,Q8_0,RTX 3080 Ti,1,cuda,false,912,9.176,32,15.36,cmonueb7t0002kv04rhpfu8jb,2026-05-02
+qwen3.5-9b,empero-ai/Qwythos-9B-v2,Q4_K_M,RTX 3090,1,cuda,false,936,5.308,32,85.17,cmru5152208v4lg01thfhs418,2026-07-21
+qwen3.5-9b,empero-ai/Qwythos-9B-v2,Q4_K_M,RTX 3090,1,cuda,false,936,5.426,32,81.8,cmru51bcm08vdlg01zdrtmcko,2026-07-21
+qwen3.5-9b,unsloth/Qwen3.5-9B-GGUF,Q4_K_S,RTX 3090,2,cuda,false,936,4.845,32,110.11,cmofbm4i90004jt04iovaovs7,2026-04-26
+qwen3.5-9b,unsloth/Qwen3.5-9B-MTP-GGUF,Q6_K_XL,RTX 3090,1,cuda,false,936,8.056,32,90.8,cmtmrn4e8000dtp01utdazb0z,2026-09-04
+qwen3.5-9b,Qwen/Qwen3.5-9B,Q8_0,RTX 3090,2,cuda,false,936,9.243,32,71.71,cmofaj1s6000el404psn4wmcm,2026-04-26
+qwen3.5-9b,unsloth/Qwen3.5-9B-MTP-GGUF,Q8_K_XL,RTX 3090,2,cuda,false,936,12.003,32,70.6,cmpz2i2if000uo6019xudmvji,2026-06-04
+qwen3.5-9b,Qwen/Qwen3.5-9B,UD-Q4_K_XL,RTX 3090 Ti,1,cuda,false,1008,5.315,32,119.05,cmogt0ksa000wjv04oqlbcm4w,2026-04-27
+qwen3.5-9b,ornith-ai/Ornith-1.5-9B,Q4_K_M,RTX 5070,1,cuda,false,672,5.308,32,102.04,cmtc6sopl0007o601d7hqrj1z,2026-08-28
+qwen3.5-9b,unsloth/Qwen3.5-9B-GGUF,Q8_0,RTX 5070,1,cuda,false,672,8.541,32,67.3,cmtwcn79807eups01faxxmyr1,2026-09-11
+qwen3.5-9b,unsloth/Qwen3.5-9B-GGUF,Q4_K_S,RTX 5070 Ti,1,cuda,false,896,4.845,32,124.05,cmofdcwum0002le04bjtwiwze,2026-04-26
+qwen3.5-9b,Qwen/Qwen3.5-9B,Q6_K,RTX 5090,1,cuda,false,1792,7.144,32,170.01,cmrejmi9i000epb01vrfkojuw,2026-07-10
+qwen3.5-9b,Qwen/Qwen3.5-9B,Q8_0,RTX A6000,1,cuda,false,768,9.19,32,70.4,cmvpubw4702clng010phj0y88,2026-10-26
+Qwen3.6-27B,unsloth/Qwen3.5-27B-GGUF,UD-Q4_K_XL,DGX Spark,1,cuda,false,273,16.819,64,11.1,cmof5r0ig0005kv04jg8v0ozv,2026-04-26
+Qwen3.6-27B,prism-ml/Ternary-Bonsai-2-27B-gguf,PQ2_0,RTX 2080 Ti,1,cuda,false,616,6.908,64,43.3,cmu7msl6y08hvlq01ren2uv3t,2026-09-19
+Qwen3.6-27B,prism-ml/Ternary-Bonsai-2-27B-gguf,Q2_0,RTX 2080 Ti,1,cuda,false,616,6.907,64,43.5,cmwulx6y70030ox01u22486i5,2026-11-24
+Qwen3.6-27B,Jackrong/Qwopus3.6-27B-v2-GGUF,Q4_K_M,RTX 2080 Ti,2,cuda,false,616,15.902,64,20.1,cmpym945z002xo601dgdx41kn,2026-06-03
+Qwen3.6-27B,unsloth/Qwen3.6-27B-GGUF,IQ4_NL,RTX 3060,2,cuda,false,360,15.453,64,18.89,cmsuclt6i05g5ms01zr325t9d,2026-08-15
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,IQ4_NL,RTX 3060,2,cuda,false,360,16.248,64,18.66,cmsugqjzo05i7ms01fm11npll,2026-08-15
+Qwen3.6-27B,prism-ml/Ternary-Bonsai-2-27B-gguf,PQ2_0,RTX 3060,1,cuda,false,360,6.921,64,34.5,cmudm688r0ay9lq01lm43qqxx,2026-09-23
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,Q3_K_M,RTX 3060,2,cuda,false,360,12.934,64,15.49,cmsugqklk05ibms019yu3wbgl,2026-08-15
+Qwen3.6-27B,Jackrong/Qwopus3.6-27B-v2-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,15.828,64,18.76,cmr7n22h9002sp301q71kmv7o,2026-07-05
+Qwen3.6-27B,Jackrong/Qwopus3.6-27B-v2-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,16.063,64,18.5,cmr7n24bf002yp301r2bdtfwl,2026-07-05
+Qwen3.6-27B,migtissera/Tess-4-27B,Q4_K_M,RTX 3060,2,cuda,false,360,16.275,64,18.84,cmri6q6db018wmj01uptf1snv,2026-07-12
+Qwen3.6-27B,migtissera/Tess-4-27B,Q4_K_M,RTX 3060,2,cuda,false,360,16.51,64,18.59,cmri6q7gi0194mj01v5gjy0lj,2026-07-12
+Qwen3.6-27B,unsloth/Qwen3.6-27B-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,16.153,64,17.96,cmsucls0c05g1ms015hii60yx,2026-08-15
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,15.924,64,17.95,cmsuds9zu05gxms017noxgx0z,2026-08-15
+Qwen3.6-27B,Qwen/Qwen3.6-27B,Q4_K_S,RTX 3060,2,cuda,false,360,16.926,64,17.6,cmpq24qi500a6pl01kyncpeoq,2026-05-28
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,UD-IQ2_M,RTX 3060,1,cuda,false,360,9.941,64,18.24,cmsugqktp05igms01jhtvchlj,2026-08-15
+Qwen3.6-27B,Qwen/Qwen3.8-27B,Q6_K_XL,RTX 3080,2,cuda,false,760,22.254,64,43.1,cmvf82jcf00igrf01gr9zj2i2,2026-10-19
+Qwen3.6-27B,unsloth/Qwen3.6-27B,IQ4_NL,RTX 3090,2,cuda,false,936,16.248,64,40.39,cmoi5t8qc0008ib04atua9wzl,2026-04-28
+Qwen3.6-27B,prism-ml/Ternary-Bonsai-2-27B-gguf,PQ2_0,RTX 3090,1,cuda,false,936,6.907,64,73.45,cmu7hs0gw085alq0148tfc9ef,2026-09-18
+Qwen3.6-27B,unsloth/Qwen3.5-27B-GGUF,Q4_0,RTX 3090,1,cuda,false,936,15.002,64,38.4,cmof7yxtg0003l804v9nek86b,2026-04-26
+Qwen3.6-27B,unsloth/Qwen3.5-27B-GGUF,Q4_K_M,RTX 3090,1,cuda,false,936,15.975,64,40.85,cmof8c3e30003l80461yycsyd,2026-04-26
+Qwen3.6-27B,Qwen/Qwen3.6-27B,Q4_K_M,RTX 3090,1,cuda,false,936,16.275,64,26.72,cmryiyz7m03xgo4013z8v2uxn,2026-07-24
+Qwen3.6-27B,Jackrong/Qwopus3.5-27B-v3,Q4_K_M,RTX 3090,1,cuda,false,936,16.275,64,26.81,cmrylbx0w0404o401sz5m6r8c,2026-07-24
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,Q4_K_M,RTX 3090,1,cuda,false,936,15.816,64,40.8,cmsurfonh06t1ms01sq2vmpx4,2026-08-15
+Qwen3.6-27B,unsloth/Qwen3.6-27B-MTP-GGUF,Q4_K_M,RTX 3090,2,cuda,false,936,16.359,64,43.2,cmvqkszlw0xusng01uvi5w744,2026-10-27
+Qwen3.6-27B,unsloth/Qwen3.6-27B-GGUF,Q4_K_P,RTX 3090,2,cuda,false,936,16.275,64,38.41,cmofb8rpy0008jx04r6ydaaf8,2026-04-26
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,Q4_K_XL,RTX 3090,1,cuda,false,936,16.884,64,41.3,cmtmo4lbj000jlt018flrbc49,2026-09-04
+Qwen3.6-27B,Qwen/Qwen3.6-27B,Q6_K_XL,RTX 3090,2,cuda,false,936,22.006,64,22.7,cmofaq1o3000gl204444fs640,2026-04-26
+Qwen3.6-27B,unsloth/Qwen3.6-27B-GGUF,Q8_0,RTX 3090,2,cuda,false,936,27.325,64,26.82,cmofbffzj000ujx04vi0k6a8v,2026-04-26
+Qwen3.6-27B,unsloth/Qwen3.6-27B-GGUF,UD-Q6_K_XL,RTX 3090,2,cuda,false,936,24.514,64,22.23,cmofe2x2b0002jv04nd165jxz,2026-04-26
+Qwen3.6-27B,unsloth/Qwen3.6-27B-GGUF,UD-Q8_K_XL,RTX 3090,2,cuda,false,936,33.759,64,19.22,cmofefde70002ie04ag5nc5pd,2026-04-26
+Qwen3.6-27B,unsloth/Qwen3.6-27B-GGUF,Q4_K_M,RTX 3090 Ti,1,cuda,false,1008,16.601,64,32.65,cmoerpri70001i904utd6uxna,2026-04-25
+Qwen3.6-27B,unsloth/Qwen3.6-27B-GGUF,Q4_K_M,RTX 3090 Ti,1,cuda,false,1008,16.092,64,36.04,cmoffvmc00001l504493iorau,2026-04-26
+Qwen3.6-27B,unsloth/Qwen3.6-27B-GGUF,UD-IQ2_XXS,RTX 4070,1,cuda,false,504,8.997,64,21.05,cmsdfst6o0062pp014i4f29gp,2026-08-03
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,UD-IQ4_XS,RTX 4080 SUPER,1,cuda,false,736,13.733,64,44.4,cmxm81fjp0017o101bv3jo1ho,2026-12-13
+Qwen3.6-27B,Qwen/Qwen3.6-27B,IQ4_NL,RTX 4090,1,cuda,false,1008,16.287,64,44.2,cmok73fys000dl1040u12pav9,2026-04-29
+Qwen3.6-27B,unsloth/Qwen3.6-27B,Q3_K_XL,RTX 4090,1,cuda,false,1008,12.94,64,49.37,cmohe99tn0015js04kxz8g21x,2026-04-27
+Qwen3.6-27B,unsloth/Qwen3.5-27B-GGUF,Q4_0,RTX 4090,1,cuda,false,1008,15.002,64,44,cmof7sd4b0002l40473uvzk0u,2026-04-26
+Qwen3.6-27B,unsloth/Qwen3.5-27B-GGUF,Q4_K_M,RTX 4090,1,cuda,false,1008,15.975,64,46.69,cmof85if50007l4048uhps6jx,2026-04-26
+Qwen3.6-27B,Qwen/Qwen3.6-27B,Q4_K_P,RTX 4090,1,cuda,false,1008,16.254,64,42.7,cmohe2eo50019kw04s0yxiow1,2026-04-27
+Qwen3.6-27B,unsloth/Qwen3.6-27B-GGUF,UD-Q4_K_XL,RTX 4090,1,cuda,false,1008,16.945,64,41.82,cmofbmhhd0007jt04k1tmw4hb,2026-04-26
+Qwen3.6-27B,Qwen/Qwen3.8-27B,BF16,RTX 5060 Ti,7,cuda,false,448,53.036,64,15.3,cmumwawem0jnqlq01q8knj9on,2026-09-29
+Qwen3.6-27B,unsloth/Qwen3.6-27B-GGUF,Q4_K_XL,RTX 5060 Ti,2,cuda,false,448,16.817,64,22.3,cmrhaz4x800dlmj01x4rakh1f,2026-07-12
+Qwen3.6-27B,Qwen/Qwen3.8-27B,Q4_K_XL,RTX 5060 Ti,2,cuda,false,448,16.251,64,26.9,cmsyq0i5y0d5zms01u6d4lkdt,2026-08-18
+Qwen3.6-27B,Qwen/Qwen3.8-27B,Q8_0,RTX 5060 Ti,7,cuda,false,448,28.183,64,26.3,cmumvt1j70jnnlq01ks2an05z,2026-09-29
+Qwen3.6-27B,prism-ml/Ternary-Bonsai-2-27B-gguf,PTQ1_0,RTX 5070,1,cuda,false,672,5.712,64,59.22,cmuajqjjd09y4lq01wrf8ht0j,2026-09-21
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,UD-IQ2_XXS,RTX 5070,1,cuda,false,672,6.914,64,46.31,cmsv68xl3085ims01w8aeacig,2026-08-16
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,UD-Q2_K_XL,RTX 5070,1,cuda,false,672,9.56,64,47.04,cmtku7vqj040mp701px3bds4i,2026-09-03
+Qwen3.6-27B,Qwen/Qwen3.6-27B,IQ4_XS,RTX 5090,1,cuda,false,1792,16.259,64,79.2,cmqe1svir00w7mp0168phor3m,2026-06-14
+Qwen3.6-27B,nvidia/Qwen3.6-27B-NVFP4,NVFP4,RTX 5090,1,cuda,false,1792,15.243,64,51.2,cmr2iwjvn06cspi01jphtk06h,2026-07-01
+Qwen3.6-27B,Qwen/Qwen3.6-27B,Q3_K_M,RTX 5090,1,cuda,false,1792,12.945,64,74.4,cmqe1zyj700wjmp01uf8rwu45,2026-06-14
+Qwen3.6-27B,Qwen/Qwen3.6-27B,Q3_K_S,RTX 5090,1,cuda,false,1792,12.945,64,72.4,cmqe271kv00wpmp01ysznkyfp,2026-06-14
+Qwen3.6-27B,unsloth/Qwen3.6-27B-GGUF,Q4_K_M,RTX 5090,1,cuda,false,1792,16.048,64,89,cmoevn4cu0016l804vaasia9h,2026-04-25
+Qwen3.6-27B,Qwen/Qwen3.6-27B,UD-Q3_K_XL,RTX 5090,1,cuda,false,1792,12.945,64,73.5,cmqe2e4m600wvmp01ofxpvoab,2026-06-14
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,UD-Q3_K_XL,RTX 5090,1,cuda,false,1792,13.41,64,79.38,cmstsg2pk03r5ms01c5uoolfk,2026-08-15
+Qwen3.6-27B,unsloth/Qwen3.6-27B-GGUF,UD-Q3_K_XL,RTX 5090,1,cuda,false,1792,14.713,64,73.12,cmstwqmf1040mms019tni11qu,2026-08-15
+Qwen3.6-27B,Qwen/Qwen3.6-27B,UD-Q4_K_XL,RTX 5090,1,cuda,false,1792,16.259,64,69.8,cmqe0c9t900timp01j7ybhm2h,2026-06-14
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,UD-Q4_K_XL,RTX 5090,1,cuda,false,1792,17.726,64,65.82,cmstsga1303r9ms01r3ofe0v9,2026-08-15
+Qwen3.6-27B,unsloth/Qwen3.6-27B-GGUF,UD-Q4_K_XL,RTX 5090,1,cuda,false,1792,17.711,64,66.4,cmstvvxgm03zsms0103wzkipp,2026-08-15
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,UD-Q4_K_XL,RTX 5090,1,cuda,false,1792,16.875,64,67.75,cmsxftgtn0b99ms01ubcci7my,2026-08-17
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,UD-Q5_K_XL,RTX 5090,1,cuda,false,1792,20.922,64,60.22,cmstsgbvv03rdms01ra0sl7e5,2026-08-15
+Qwen3.6-27B,unsloth/Qwen3.6-27B-GGUF,UD-Q5_K_XL,RTX 5090,1,cuda,false,1792,20.038,64,60.47,cmstvvyj303zvms01etu4o8l8,2026-08-15
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,UD-Q6_K_XL,RTX 5090,1,cuda,false,1792,25.015,64,51.89,cmstsgdvy03rhms01oqj1mgqi,2026-08-15
+Qwen3.6-27B,unsloth/Qwen3.6-27B-GGUF,UD-Q6_K_XL,RTX 5090,1,cuda,false,1792,25.392,64,50.89,cmstvvz6d03zyms0158x3djfr,2026-08-15
+Qwen3.6-27B,unsloth/Qwen3.6-27B-GGUF,Q4_K_M,RTX A5000,1,cuda,false,768,16.133,64,32.25,cmp54jfz9003vo301ikhi2ysx,2026-05-14
+Qwen3.6-27B,Qwen/Qwen3.8-27B,Q8_0,RTX A6000,1,cuda,false,768,28.198,64,23.1,cmvpy07mb02gmng01qlksplfq,2026-10-27
+Qwen3.6-27B,Qwen/Qwen3.8-27B,UD-IQ4_XS,RTX A6000,1,cuda,false,768,16.269,64,39.8,cmvpww8c102f1ng01w5y9jfkk,2026-10-26
+Qwen3.6-27B,Qwen/Qwen3.8-27B,UD-Q4_K_XL,RTX A6000,1,cuda,false,768,16.268,64,35.15,cmvpx9i6a02fmng01gfdcb0pv,2026-10-27
+Qwen3.6-27B,Qwen/Qwen3.8-27B,UD-Q5_K_M,RTX A6000,1,cuda,false,768,18.919,64,31.6,cmvpxmqnc02g1ng01xn3r655y,2026-10-27
+Qwen3.6-27B,Qwen/Qwen3.8-27B,UD-Q6_K,RTX A6000,1,cuda,false,768,21.902,64,29.1,cmvpxzxvg02gdng01tx9x8gnu,2026-10-27
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,BF16,RTX PRO 6000,1,cuda,false,1792,52.514,64,29.31,cmsxk2thv0bqtms010tts34h5,2026-08-17
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,IQ4_NL,RTX PRO 6000,1,cuda,false,1792,16.686,64,79.99,cmsxk2u3i0bqxms01fnvahc23,2026-08-17
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,IQ4_XS,RTX PRO 6000,1,cuda,false,1792,14.035,64,81.91,cmsxk2uoy0br1ms01z0hgg1gs,2026-08-17
+Qwen3.6-27B,Qwen/Qwen3.8-27B,NVFP4,RTX PRO 6000,1,cuda,false,1792,15.268,64,119.3,cmtk8a7hs03prp701ljql59f3,2026-09-02
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,Q3_K_M,RTX PRO 6000,1,cuda,false,1792,13.295,64,85.77,cmsxk2uyf0br5ms01bhysf3lh,2026-08-17
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,Q3_K_S,RTX PRO 6000,1,cuda,false,1792,13.308,64,89.27,cmsxk2v8c0br9ms01zejo2hc4,2026-08-17
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,Q4_0,RTX PRO 6000,1,cuda,false,1792,15.653,64,81.05,cmsxk2vha0brdms01cht8bkh6,2026-08-17
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,Q4_1,RTX PRO 6000,1,cuda,false,1792,17.134,64,75.97,cmsxk2w560brhms014nq63n5n,2026-08-17
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,Q4_K_M,RTX PRO 6000,1,cuda,false,1792,16.143,64,75.53,cmsxk2wr40brlms01ed9ys3sq,2026-08-17
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,Q4_K_S,RTX PRO 6000,1,cuda,false,1792,15.003,64,79.27,cmsxk2xot0brpms0108er4uy8,2026-08-17
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,Q5_K_M,RTX PRO 6000,1,cuda,false,1792,19.365,64,67.8,cmsxk2yc30brtms01145z9bit,2026-08-17
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,Q5_K_S,RTX PRO 6000,1,cuda,false,1792,18.303,64,69.34,cmsxk2yna0brxms01uotjogis,2026-08-17
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,Q6_K,RTX PRO 6000,1,cuda,false,1792,21.356,64,60.43,cmsxk2z870bs1ms01zzh64v12,2026-08-17
+Qwen3.6-27B,Qwen/Qwen3.6-27B,Q8_0,RTX PRO 6000,1,cuda,false,1792,28.21,64,46.95,cmrk1yzjd02vomj01sg8i3uhl,2026-07-14
+Qwen3.6-27B,Qwen/Qwen3.6-27B,Q8_0,RTX PRO 6000,1,cuda,false,1792,28.825,64,46.1,cmrk1yzvc02vtmj01wllm9azh,2026-07-14
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,Q8_0,RTX PRO 6000,1,cuda,false,1792,28.089,64,50.24,cmsxk2zgy0bs5ms013j0rorfo,2026-08-17
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,UD-IQ2_M,RTX PRO 6000,1,cuda,false,1792,10.307,64,100.72,cmsxk302e0bs9ms01ja3xs0wx,2026-08-17
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,UD-IQ2_XXS,RTX PRO 6000,1,cuda,false,1792,7.252,64,109.67,cmsxk30bo0bsdms0110w25oqq,2026-08-17
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,UD-IQ3_XXS,RTX PRO 6000,1,cuda,false,1792,10.815,64,93.01,cmsxk30kl0bshms014xlch1k7,2026-08-17
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,UD-Q2_K_XL,RTX PRO 6000,1,cuda,false,1792,9.853,64,98.83,cmsxk30tm0bslms01s0pax920,2026-08-17
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,UD-Q3_K_XL,RTX PRO 6000,1,cuda,false,1792,12.96,64,88.57,cmsxk312o0bspms01o6nzcy0j,2026-08-17
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,UD-Q4_K_XL,RTX PRO 6000,1,cuda,false,1792,17.229,64,72.16,cmsxk31os0bstms01fmazotoo,2026-08-17
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,UD-Q5_K_XL,RTX PRO 6000,1,cuda,false,1792,20.393,64,66.37,cmsxk31yo0bsxms01fz9yolx5,2026-08-17
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,UD-Q6_K_XL,RTX PRO 6000,1,cuda,false,1792,24.516,64,54.54,cmsxk327k0bt1ms01ia56ig6y,2026-08-17
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,UD-Q8_K_XL,RTX PRO 6000,1,cuda,false,1792,30.338,64,46.96,cmsxk32gi0bt5ms01vyzysv3e,2026-08-17
+reka-flash-3,RekaAI/reka-flash-3,Q4_K_M,RTX 3060,2,cuda,false,360,12.505,44,23.92,cmrjbl96x02epmj015rotpq9k,2026-07-13
+reka-flash-3,RekaAI/reka-flash-3,Q4_K_M,RTX 3060,2,cuda,false,360,12.989,44,23.1,cmrjblaiy02ezmj0156yyf9cg,2026-07-13
+Seed-OSS-36B-Instruct,lmstudio-community/Seed-OSS-36B-Instruct-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,21.435,64,14.69,cmrjoghm902snmj01lx9rprky,2026-07-13
+Seed-OSS-36B-Instruct,lmstudio-community/Seed-OSS-36B-Instruct-GGUF,Q4_K_M,RTX 3060,2,cuda,false,360,21.838,64,14.12,cmrjogi2c02sqmj01wmbresjv,2026-07-13
+SmolLM2-135M-Instruct,HuggingFaceTB/SmolLM2-135M-Instruct,Q8_0,RTX 3060,1,cuda,false,360,0.243,30,684.49,cmrz3imgp064lo401oswn2rrj,2026-07-24
+SmolLM2-135M-Instruct,unsloth/SmolLM2-135M-Instruct-GGUF,Q4_K_M,RTX 3090,2,cuda,false,936,0.119,30,768.8,cmv5c53hn039uno014ndnd23c,2026-10-12
+SmolLM2-135M-Instruct,unsloth/SmolLM2-135M-Instruct-GGUF,Q2_K,RTX 5090,1,cuda,false,1792,0.101,30,1102.14,cmsxkikfy0btrms01s07oty3q,2026-08-17
+SmolLM2-135M-Instruct,unsloth/SmolLM2-135M-Instruct-GGUF,Q4_K_M,RTX 5090,1,cuda,false,1792,0.119,30,1003.09,cmsxk9ynu0btams017h90ri7w,2026-08-17
+SmolLM2-360M-Instruct,HuggingFaceTB/SmolLM2-360M-Instruct,Q8_0,RTX 3060,1,cuda,false,360,0.563,32,437.02,cmrz3jy81064oo401fbbdw2sb,2026-07-24
+SmolLM2-360M-Instruct,HuggingFaceTB/SmolLM2-360M-Instruct,Q8_0,RTX PRO 6000,1,cuda,false,1792,0.563,32,968.11,cmtifkp9504dcp4010bp1ufdx,2026-09-01
+Spark-X2.5-4B,Qwen/Qwen3-4B,Q4_K_M,RTX 2080 Ti,1,cuda,false,616,2.526,36,147.3,cmu7oklt808iwlq0169wk6f62,2026-09-19
+Spark-X2.5-4B,XHToken/Spark-X2.5-4B,Q3_K_M,RTX 3060,1,cuda,false,360,2.082,36,76.1,cmtjcun7l000mp701ndmpt3zi,2026-09-02
+Spark-X2.5-4B,XHToken/Spark-X2.5-4B,Q4_K_M,RTX 3060,1,cuda,false,360,2.597,36,90.65,cmtjct8e5000ip7016hh0h5bs,2026-09-02
+Spark-X2.5-4B,XHToken/Spark-X2.5-4B,Q5_K_M,RTX 3060,1,cuda,false,360,3.008,36,89.2,cmtjcrtys000ep701918cj7d8,2026-09-02
+Spark-X2.5-4B,XHToken/Spark-X2.5-4B,Q6_K,RTX 3060,1,cuda,false,360,3.47,36,77.9,cmtjcqf6x000ap701sj95as7y,2026-09-02
+VibeThinker-3B,WeiboAI/VibeThinker-3B,F16,RTX 3060,2,cuda,false,360,6.193,36,49.76,cmr7ecxka007jni01h9rdg4cb,2026-07-05
+VibeThinker-3B,WeiboAI/VibeThinker-3B,F16,RTX 3060,2,cuda,false,360,6.325,36,48.67,cmr7ecyhj007pni01p1vv1xjn,2026-07-05
+VibeThinker-3B,WeiboAI/VibeThinker-3B,Q4_K_M,RTX 3060,1,cuda,false,360,1.911,36,50.11,cmryl565j03yeo401xoytt1ox,2026-07-24
+VibeThinker-3B,WeiboAI/VibeThinker-3B,Q4_K_M,RTX 3060,1,cuda,false,360,2.043,36,49.01,cmryl56tg03yko401xqfn5t39,2026-07-24
+DeepSeek-Coder-V2-Lite-Instruct,deepseek-ai/DeepSeek-Coder-V2-Lite-Instruct,Q4_K_M,RTX 3060,1,cuda,true,360,1.502,27,149,cmp4kzzmt000zql01l8j3cpg9,2026-05-13
+DeepSeek-Coder-V2-Lite-Instruct,deepseek-ai/DeepSeek-Coder-V2-Lite-Instruct,Q4_K_M,RTX 3080,1,cuda,true,760,1.502,27,87.0,cmp5ohrhl00cyo301xwzxdjoj,2026-05-14
+flint,unsloth/flint-GGUF,Q8_0,RTX PRO 6000,1,cuda,true,1792,2.724,49,95.1,cmvlolud6006png014k25dffl,2026-10-24
+Gemma-4-19B,mradermacher/gemma-4-19b-a4b-it-REAP-GGUF,Q4_K_M,RTX 3060,2,cuda,true,360,2.968,30,82.52,cmr78uwvt001zni017pzjj72q,2026-07-05
+Gemma-4-19B,mradermacher/gemma-4-19b-a4b-it-REAP-GGUF,Q4_K_M,RTX 3060,2,cuda,true,360,3.133,30,78.37,cmr78uybf0025ni0180e6xpfl,2026-07-05
+gemma-4-26B-A4B-it-GGUF,unsloth/gemma-4-26B-A4B-it-GGUF,UD-Q4_K_XL,DGX Spark,1,cuda,true,273,3.128,30,50.7,cmof5du4k000cl404c4nwc77c,2026-04-26
+gemma-4-26B-A4B-it-GGUF,unsloth/gemma-4-26B-A4B-it-GGUF,UD-Q8_K_XL,DGX Spark,1,cuda,true,273,4.938,30,38.8,cmof5kerg0001kw046apvlu7t,2026-04-26
+gemma-4-26B-A4B-it-GGUF,unsloth/gemma-4-26B-A4B-it-GGUF,Q4_K_M,RTX 3060,2,cuda,true,360,3.181,30,71.82,cmr7d9fic005oni01u91z5zxg,2026-07-05
+gemma-4-26B-A4B-it-GGUF,unsloth/gemma-4-26B-A4B-it-qat-GGUF,Q4_K_M,RTX 3060,2,cuda,true,360,2.822,30,95.31,cmrjb83mk02bkmj011dmsfpj0,2026-07-13
+gemma-4-26B-A4B-it-GGUF,unsloth/gemma-4-26B-A4B-it-qat-GGUF,Q4_K_M,RTX 3060,2,cuda,true,360,2.987,30,90.04,cmrjb84na02bqmj01b14kewxm,2026-07-13
+gemma-4-26B-A4B-it-GGUF,unsloth/gemma-4-26B-A4B-it-GGUF,Q4_K_M,RTX 3060,2,cuda,true,360,3.016,30,75.58,cmrjbenyu02ccmj01vqay6404,2026-07-13
+gemma-4-26B-A4B-it-GGUF,unsloth/gemma-4-26B-A4B-it-GGUF,UD-Q4_K_M,RTX 3060,2,cuda,true,360,2.887,30,62.07,cmsyoq3hx0d47ms01vplfthik,2026-08-18
+gemma-4-26B-A4B-it-GGUF,unsloth/gemma-4-26B-A4B-it-qat-GGUF,Q4_K_M,RTX 3090,1,cuda,true,936,2.987,30,146.1,cmryixurl03v8o401gc8mdr0i,2026-07-24
+gemma-4-26B-A4B-it-GGUF,unsloth/gemma-4-26B-A4B-it-GGUF,Q4_K_M,RTX 3090,2,cuda,true,936,3.013,30,119.3,cmvqks3ai0xupng01ccl4oo7s,2026-10-27
+gemma-4-26B-A4B-it-GGUF,unsloth/gemma-4-26B-A4B-it-GGUF,Q3_K_M,RTX 5060 Ti,1,cuda,true,448,2.298,30,105.72,cmqxoymb7001wpk01vmfwatf6,2026-06-28
+gemma-4-26B-A4B-it-GGUF,unsloth/gemma-4-26B-A4B-it-GGUF,Q3_K_XL,RTX 5060 Ti,1,cuda,true,448,2.328,30,101.15,cmqxp2pjo0020pk012y61px5c,2026-06-28
+gemma-4-26B-A4B-it-GGUF,unsloth/gemma-4-26B-A4B-it-GGUF,Q3_K_M,RTX 5090,1,cuda,true,1792,2.298,30,255.67,cmqxolrvl001spk01fjsgg723,2026-06-28
+GLM-4.7-Flash,unsloth/GLM-4.7-Flash-GGUF,Q5_K_M,RTX 5090,1,cuda,true,1792,5.973,47,219.24,cmsr3q9h300zmmr01y3h5eyyu,2026-08-13
+GLM-4.7-Flash,zai-org/GLM-4.7-Flash,UD-Q6_K_XL,RTX 5090,1,cuda,true,1792,3.634,47,175.9,cmqdzy3so00t1mp01vqgylwx9,2026-06-14
+gpt-oss-20b,unsloth/gpt-oss-20b-GGUF,Q4_K_M,RTX 3060,2,cuda,true,360,2.009,24,93.44,cmsyor53a0d4hms01cyj8vns9,2026-08-18
+gpt-oss-20b,ggml-org/gpt-oss-20b-GGUF,MXFP4,RTX 3090,2,cuda,true,936,2.11,24,194.65,cmvqkqw4e0xumng01racygmd3,2026-10-27
+gpt-oss-20b,openai/gpt-oss-20b,Q4_K_M,RTX 3090,1,cuda,true,936,2.231,24,180.42,cmrsuifoq06ynlg01mfbg10dc,2026-07-20
+gpt-oss-20b,openai/gpt-oss-20b,Q4_K_M,RTX 3090,1,cuda,true,936,2.319,24,175.89,cmrsuijzd06z0lg01w6cx3xhz,2026-07-20
+gpt-oss-20b,ggml-org/gpt-oss-20b-GGUF,MXFP4,RTX 4070 Ti,1,cuda,true,504,2.107,24,179.1,cmx06br8u0084np01arswjec3,2026-11-28
+gpt-oss-20b,openai/gpt-oss-20b,MXFP4,RTX 5070 Ti,1,cuda,true,896,2.096,24,154.4,cmw97wcs80cr2oa01q5b8onb8,2026-11-09
+gpt-oss-20b,ggml-org/gpt-oss-20b-GGUF,MXFP4,RTX 5080,1,cuda,true,960,2.102,24,197.4,cmtrw77qx002gps01w16n9e3a,2026-09-07
+Hy3,AngelSlim/Hy3-GGUF,IQ1_M,RTX 5090,4,cuda,true,1792,6.132,80,87.11,cmrqhowf005rolg01k8ri92nx,2026-07-18
+inkling-2-mini,unsloth/Inkling-2-Mini-GGUF,Unsloth-Dynamic-IQ2_XXS,Tesla T4,1,cuda,true,300,2.145,48,27.0,cmwx1lgg70031qd010unw5fnh,2026-11-26
+inkling-2-mini,unsloth/Inkling-2-Mini-GGUF,Unsloth-Dynamic-IQ3_XXS,Tesla T4,1,cuda,true,300,2.768,48,28.39,cmwzl9rxk0002s201kcl395qz,2026-11-27
+KAT-Coder-V2.5-Dev,Frosty40/Ornith-1.0-35B-GGUF-NVFP4,GGUF-NVFP4 (qwen35moe),DGX Spark,1,cuda,true,273,1.234,40,68.98,cmr809uyg000zqr015aijr3kx,2026-07-05
+KAT-Coder-V2.5-Dev,bartowski/Kwaipilot_KAT-Coder-V2.5-Dev-GGUF,Q4_K_M,DGX Spark,1,cuda,true,273,1.818,40,72,cmsb59nkq004xqd01a04f0psj,2026-08-02
+KAT-Coder-V2.5-Dev,InternScience/Agents-A1,Q4_K_M,RTX 3060,2,cuda,true,360,1.597,40,96.41,cmriadok901dvmj01oy5nfdt7,2026-07-12
+KAT-Coder-V2.5-Dev,InternScience/Agents-A1,Q4_K_M,RTX 3060,2,cuda,true,360,1.67,40,93.86,cmriadp7201e5mj01a82d25i7,2026-07-12
+KAT-Coder-V2.5-Dev,badtheorylabs/BTL-4-Compact,IQ2_XXS,RTX 3090,2,cuda,true,936,0.975,40,165.92,cmv5brdtj038sno01ojtn84uy,2026-10-12
+Kimi-K2.6,unsloth/Kimi-K2.6-GGUF,UD-Q2_K_XL,RTX PRO 6000 Max-Q,4,cuda,true,1792,12.027,61,50.24,cmvjgnsj603s5rf014s4yjqwm,2026-10-22
+Kimi-K2.6,unsloth/Kimi-K2.6-GGUF,UD-Q2_K_XL,RTX PRO 6000 Max-Q,4,cuda,true,1792,21.593,61,47.49,cmvjgntsq03sbrf01a5y8x4sm,2026-10-22
+Kimi-Linear-48B-A3B-Instruct,moonshotai/Kimi-Linear-48B-A3B-Instruct,Q5_K_M,RTX PRO 6000,1,cuda,true,1792,2.504,27,266.99,cmsql86r900ormr01g9onr8qj,2026-08-12
+Kimi-Linear-48B-A3B-Instruct,moonshotai/Kimi-Linear-48B-A3B-Instruct,Q6_K,RTX PRO 6000,1,cuda,true,1792,2.663,27,256.34,cmsql8moh00oumr01xysi0qbl,2026-08-12
+Kimi-Linear-48B-A3B-Instruct,moonshotai/Kimi-Linear-48B-A3B-Instruct,Q8_0,RTX PRO 6000,1,cuda,true,1792,3.401,27,233.05,cmsql8rfx00p0mr0158cbxwwb,2026-08-12
+Laguna-S-2.1,unsloth/Laguna-S-2.1-GGUF,IQ4_NL,RTX 3090,2,cuda,true,936,4.093,48,43.4,cmsett2vr00m6pp01w39dydmv,2026-08-04
+Laguna-XS-2.1,poolside/Laguna-XS-2.1-GGUF,Q3_K_M,RTX 3090,1,cuda,true,936,1.371,40,110.7,cmrva5kx009edlg01pt3msy2j,2026-07-21
+Laguna-XS-2.1,poolside/Laguna-XS-2.1-GGUF,Q4_K_M,RTX 3090,1,cuda,true,936,1.705,40,125.2,cmrva4syb09dllg01i489ks1m,2026-07-21
+LFM2.5-8B-A1B,LiquidAI/LFM2-8B-A1B,Q4_K_M,RTX 3060,1,cuda,true,360,0.681,24,243.17,cmry6bmq201qjo401olaa7hpf,2026-07-24
+LFM2.5-8B-A1B,LiquidAI/LFM2-8B-A1B,Q4_K_M,RTX 3060,1,cuda,true,360,0.725,24,234.37,cmry6bniv01qto401rctcah0u,2026-07-24
+LFM2.5-8B-A1B,LiquidAI/LFM2.5-8B-A1B,Q4_K_M,RTX 3060,1,cuda,true,360,0.681,24,221.71,cmry6eef401rso4016uzm60l6,2026-07-24
+LFM2.5-8B-A1B,LiquidAI/LFM2.5-8B-A1B,Q4_K_M,RTX 3060,1,cuda,true,360,0.725,24,214.36,cmry6ef8201ryo401dk2wj6xl,2026-07-24
+LFM2.5-8B-A1B,unsloth/LFM2-8B-A1B-GGUF,Q4_K_M,RTX 3060,2,cuda,true,360,0.672,24,238.14,cmrhdnop200jkmj01vdgngtvo,2026-07-12
+LFM2.5-8B-A1B,unsloth/LFM2-8B-A1B-GGUF,Q4_K_M,RTX 3060,2,cuda,true,360,0.717,24,229.1,cmrhdnpmc00jsmj01u2w0ub6l,2026-07-12
+LFM2.5-8B-A1B,LiquidAI/LFM2.5-8B-A1B-GGUF,Q4_K_M,RTX 3060,2,cuda,true,360,0.746,24,218.2,cmrik4nqq01r8mj01o01ejofu,2026-07-13
+LFM2.5-8B-A1B,LiquidAI/LFM2.5-8B-A1B-GGUF,Q4_K_M,RTX 3060,2,cuda,true,360,0.677,24,218.2,cmrjbrthj02g4mj01704rbzsm,2026-07-13
+LFM2.5-8B-A1B,LiquidAI/LFM2.5-8B-A1B,Q4_K_XL,RTX 3060,1,cuda,true,360,0.675,24,188.7,cmqg6k2i80001p201f9yugzx1,2026-06-16
+LFM2.5-8B-A1B,LiquidAI/LFM2.5-8B-A1B-GGUF,Q6_K,RTX 3060,2,cuda,true,360,1.032,24,175.6,cmpq1hmnb008vpl012oxwq1o0,2026-05-28
+LFM2.5-8B-A1B,LiquidAI/LFM2.5-8B-A1B,Q8_K_XL,RTX 3060,1,cuda,true,360,1.17,24,128.5,cmqg7lgxh000tp201ayvdrkg2,2026-06-16
+LFM2.5-8B-A1B,LiquidAI/LFM2.5-8B-A1B-GGUF,Q8_0,RTX 3090,2,cuda,true,936,1.174,24,302.9,cmpqj1mlh00fwpl01xbp7uqfh,2026-05-29
+LFM2.5-8B-A1B,LiquidAI/LFM2.5-8B-A1B-GGUF,Q8_0,RTX 3090,2,cuda,true,936,1.296,24,293.15,cmpqj1qrv00fzpl01z9ztgyuf,2026-05-29
+LFM2.5-8B-A1B,LiquidAI/LFM2.5-8B-A1B,Q4_K_XL,RTX 5060 Ti,1,cuda,true,448,0.675,24,254.3,cmqg6j391000rpi01eeyduyqa,2026-06-16
+LFM2.5-8B-A1B,LiquidAI/LFM2.5-8B-A1B,Q8_K_XL,RTX 5060 Ti,1,cuda,true,448,1.17,24,183.1,cmqg7kj2j000qp2016ybj1t69,2026-06-16
+LFM2.5-8B-A1B,LiquidAI/LFM2.5-8B-A1B-GGUF,Q6_K,RTX 5070,1,cuda,true,672,0.911,24,349.51,cmuesvedt0blllq01g15im5np,2026-09-24
+LFM2.5-8B-A1B,LiquidAI/LFM2.5-8B-A1B,Q4_K_XL,RTX 5070 Ti,1,cuda,true,896,0.675,24,402.3,cmqg8ivnf002tp201kpqfp8ho,2026-06-16
+LFM2.5-8B-A1B,LiquidAI/LFM2.5-8B-A1B,Q8_0,RTX 5070 Ti,1,cuda,true,896,1.17,24,313.4,cmqg8xj1i002zp2017no4kbxi,2026-06-16
+LFM2.5-8B-A1B,LiquidAI/LFM2.5-8B-A1B,Q8_K_XL,RTX 5070 Ti,1,cuda,true,896,1.17,24,301.3,cmqg905oo0032p20194xx8szd,2026-06-16
+Ling-3.0-tiny,inclusionAI/Ling-3.0-tiny,Q4_K_L,RTX 2080 Ti,1,cuda,true,616,0.786,24,171,cmu7o134708illq01bxk2ppu8,2026-09-19
+Ling-3.0-tiny,inclusionAI/Ling-3.0-tiny,Q8_0,RTX 2080 Ti,1,cuda,true,616,1.299,24,157.1,cmu7oc7xn08itlq01gdkv97ix,2026-09-19
+Ling-3.0-tiny,inclusionAI/Ling-3.0-tiny,Q4_K_M,RTX 3060,1,cuda,true,360,0.812,24,157,cmsp5fd3700jpmp01e6lyvt50,2026-08-11
+Ling-3.0-tiny,inclusionAI/Ling-3.0-tiny,Q4_K_M,RTX PRO 6000,1,cuda,true,1792,0.812,24,369.11,cmtifkytu04dtp401xydm6emu,2026-09-01
+Mellum2-12B-A2.5B-Instruct,JetBrains/Mellum2-12B-A2.5B-Instruct-GGUF-Q4_K_M,Q4_K_M,RTX 3090,2,cuda,true,936,1.491,28,277.39,cmv5byek50397no01v0wiyj0s,2026-10-12
+Mellum2-12B-A2.5B-Instruct,JetBrains/Mellum2-12B-A2.5B-Instruct-GGUF-Q4_K_M,Q4_K_M,RTX 5070,1,cuda,true,672,1.503,28,261.41,cmr70k3u900j4mn01lyejcnis,2026-07-04
+Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16,lmstudio-community/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-GGUF,Q4_K_M,RTX 3090 Ti,2,cuda,true,1008,2.494,52,222,cmx1ecf7u0018nx01dc5g2iv7,2026-11-29
+Nemotron-Cascade-2-30B-A3B,nvidia/Nemotron-Cascade-2-30B-A3B,Q4_K_M,RTX 3090,1,cuda,true,936,2.052,52,197.26,cmrvhm80009j0lg011kzdgqgw,2026-07-22
+Nemotron-Cascade-2-30B-A3B,nvidia/Nemotron-Cascade-2-30B-A3B,Q4_K_M,RTX 3090,1,cuda,true,936,2.188,52,195.66,cmryix3v503v0o4012ubtcn3n,2026-07-24
+Nemotron-Cascade-2-30B-A3B,nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16,Q4_0,RTX A6000,1,cuda,true,768,2.044,52,168.4,cmvpx9cvw02fgng01z89zvlmt,2026-10-27
+North-Mini-Code-1.0,CohereLabs/North-Mini-Code-1.0,Q4_K_M,RTX 3060,2,cuda,true,360,1.753,49,101.6,cmri7v9ld01a9mj01grpeiqye,2026-07-12
+North-Mini-Code-1.0,CohereLabs/North-Mini-Code-1.0,Q4_K_M,RTX 3060,2,cuda,true,360,2.108,49,91.05,cmri7vbfh01ajmj01tdjjyopw,2026-07-12
+North-Mini-Code-1.0,CohereLabs/North-Mini-Code-1.0,UD-Q6_K_XL,RTX 5090,1,cuda,true,1792,2.331,49,258.4,cmqdxgli700nzmp01qzuxcy3a,2026-06-14
+Qwen3-235B-A22B-Instruct-2507,Qwen/Qwen3-235B-A22B-Instruct-2507,Q4_K_M,RTX PRO 6000 Max-Q,2,cuda,true,1792,13.38,94,72.63,cmvjdnb6g03q1rf01ynf9eqrc,2026-10-22
+Qwen3-Coder-30B-A3B-Instruct,unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF,Q4_K_M,RTX 3090 Ti,1,cuda,true,1008,1.92,48,186.3,cmx1edrf8001fnx01zrjohiq8,2026-11-29
+Qwen3-Coder-30B-A3B-Instruct,Qwen/Qwen3-Coder-30B-A3B-Instruct,UD-Q6_K_XL,Tesla V100,2,cuda,true,900,2.51,48,100.5,cmqho99zd000znv01li8dzfw4,2026-06-17
+Qwen3-Coder-Next,Qwen/Qwen3-Coder-Next,UD-Q2_K_XL,RTX A6000,1,cuda,true,768,1.378,48,114.8,cmvqauj5z0xjyng01mabro4m0,2026-10-27
+Qwen3-Coder-Next,Qwen/Qwen3-Coder-Next,UD-Q3_K_XL,RTX A6000,1,cuda,true,768,1.779,48,111.5,cmvqb80aq0xksng019yzog2yy,2026-10-27
+Qwen3.5-122B-A10B,Qwen/Qwen3.5-122B-A10B,UD-Q6_K_XL,DGX Spark,1,cuda,true,273,7.895,48,17.11,cmof5xmak0004jy04vgp81qqc,2026-04-26
+Qwen3.6-35B-A3B,Qwen/Qwen3.6-35B-A3B,GGUF Q6_K,DGX Spark,1,cuda,true,273,2.834,40,56.1,cmr82nlz3005nqr0173soidjh,2026-07-05
+Qwen3.6-35B-A3B,Qwen/Qwen-AgentWorld-35B-A3B,GGUF-NVFP4 (qwen35moe),DGX Spark,1,cuda,true,273,1.976,40,49.05,cmr80a1me003lqr01r5t79w7v,2026-07-05
+Qwen3.6-35B-A3B,unsloth/Qwen3.5-35B-A3B-GGUF,UD-Q4_K_XL,DGX Spark,1,cuda,true,273,2.144,40,60.3,cmof50ova0007l4044pi2ppeb,2026-04-26
+Qwen3.6-35B-A3B,unsloth/Qwen3.5-35B-A3B-GGUF,UD-Q8_K_XL,DGX Spark,1,cuda,true,273,4.669,40,35.1,cmof5799c0006jm04jyk81gjl,2026-04-26
+Qwen3.6-35B-A3B,unsloth/Qwen3.6-35B-A3B-GGUF,Q4_K_M,RTX 3060,2,cuda,true,360,2.125,40,81.62,cmrin6fsu01timj01jivdtrva,2026-07-13
+Qwen3.6-35B-A3B,unsloth/Qwen3.6-35B-A3B-GGUF,Q4_K_M,RTX 3060,2,cuda,true,360,2.198,40,79.83,cmrin6gul01tomj01hjoauz9x,2026-07-13
+Qwen3.6-35B-A3B,unsloth/Qwen-AgentWorld-35B-A3B-GGUF,Q4_K_M,RTX 3060,2,cuda,true,360,2.125,40,81.55,cmrjog71p02s5mj01xkauakzv,2026-07-13
+Qwen3.6-35B-A3B,unsloth/Qwen-AgentWorld-35B-A3B-GGUF,Q4_K_M,RTX 3060,2,cuda,true,360,2.198,40,79.86,cmrjog8wl02sbmj0167wcbe4j,2026-07-13
+Qwen3.6-35B-A3B,Qwen/Qwen3.6-35B-A3B,Q4_K_S,RTX 3060,2,cuda,true,360,2.318,40,67.6,cmpq26mhy00abpl015d78bxqe,2026-05-28
+Qwen3.6-35B-A3B,unsloth/Qwen3.6-35B-A3B-GGUF,Unsloth-Dynamic-Q4_K_M,RTX 3060,2,cuda,true,360,2.189,40,70.72,cmsucltyn05g8ms015j783qcf,2026-08-15
+Qwen3.6-35B-A3B,unsloth/Qwen3.6-35B-A3B-GGUF,Q3_K_XL,RTX 3090,2,cuda,true,936,1.619,40,125.94,cmogjbets0008kw045ktjd4zx,2026-04-27
+Qwen3.6-35B-A3B,Qwen/Qwen3.6-35B-A3B,Q4_K_M,RTX 3090,1,cuda,true,936,2.104,40,11.02,cmoto5q5v001rqu01cskl831f,2026-05-06
+Qwen3.6-35B-A3B,unsloth/Qwen3.6-35B-A3B-GGUF,Q4_K_M,RTX 3090,2,cuda,true,936,2.125,40,148.6,cmvqjsfot0xugng01o13ulmh4,2026-10-27
+Qwen3.6-35B-A3B,unsloth/Qwen3.6-35B-A3B,Q4_K_XL,RTX 3090,1,cuda,true,936,2.108,40,91.82,cmovv780100edp101nixpfqc0,2026-05-07
+Qwen3.6-35B-A3B,Qwen/Qwen3.6-35B-A3B,Q6_K,RTX 3090,2,cuda,true,936,2.832,40,137.93,cmp6ckjvr001hqb01bevgfmt8,2026-05-15
+Qwen3.6-35B-A3B,unsloth/Qwen3.5-35B-A3B-GGUF,UD-Q4_K_XL,RTX 3090,1,cuda,true,936,2.123,40,124.4,cmof7ls5a0003l604jnromcue,2026-04-26
+Qwen3.6-35B-A3B,unsloth/Qwen3.6-35B-A3B-GGUF,UD-Q4_K_XL,RTX 3090,2,cuda,true,936,2.135,40,124,cmof29ivq000ajr047dp6behr,2026-04-26
+Qwen3.6-35B-A3B,Qwen/Qwen3.6-35B-A3B,UD-Q6_K_XL,RTX 3090 Ti,2,cuda,true,1008,2.847,40,131.58,cmogsauq70006k40418jb5vob,2026-04-27
+Qwen3.6-35B-A3B,Qwen/Qwen3.6-35B-A3B,Q3_K_P,RTX 4090,1,cuda,true,1008,1.679,40,157.72,cmohdrtfo000hkw04cjyedef1,2026-04-27
+Qwen3.6-35B-A3B,unsloth/Qwen3.6-35B-A3B-GGUF,Q4_K_M,RTX 4090,1,cuda,true,1008,2.129,40,165.06,cmofe5y0g0003l704etimxv7c,2026-04-26
+Qwen3.6-35B-A3B,unsloth/Qwen3.5-35B-A3B-GGUF,UD-Q4_K_XL,RTX 4090,1,cuda,true,1008,2.123,40,157.4,cmof7f8y90002ju04kejdop3a,2026-04-26
+Qwen3.6-35B-A3B,unsloth/Qwen3.6-35B-A3B-GGUF,Q4_K_XL,RTX 5060 Ti,2,cuda,true,448,2.138,40,94.4,cmri074sz013rmj01ce9lvve1,2026-07-12
+Qwen3.6-35B-A3B,unsloth/Qwen3.6-35B-A3B-GGUF,IQ3_XXS,RTX 5070 Ti,1,cuda,true,896,1.273,40,107.2,cmw97z6ct0crboa01aznhjehk,2026-11-09
+Qwen3.6-35B-A3B,Qwen/Qwen3.6-35B-A3B,Q4_K_M,RTX 5090,1,cuda,true,1792,2.118,40,203.26,cmohodksg000ejp04g9tofth9,2026-04-27
+Qwen3.6-35B-A3B,Qwen/Qwen3.6-35B-A3B,UD-Q4_K_XL,RTX 5090,1,cuda,true,1792,2.118,40,190,cmofapunx0008l20407bq5ln9,2026-04-26
+Qwen3.6-35B-A3B,unsloth/Qwen3.6-35B-A3B-GGUF,UD-Q5_K_M,RTX 5090,1,cuda,true,1792,2.814,40,248.08,cmsr47tif010bmr01gws8z6p7,2026-08-13
+Qwen3.6-35B-A3B,Qwen/Qwen3.6-35B-A3B,UD-Q6_K,RTX 5090,1,cuda,true,1792,2.838,40,219.8,cmqe0jctq00tomp01yw2bd2q1,2026-06-14
+Qwen3.6-35B-A3B,unsloth/Qwen3.6-35B-A3B-GGUF,Unsloth-Dynamic-Q4_K_M,RTX 5090,1,cuda,true,1792,2.35,40,261.55,cmsr2sdro00z2mr01qfavvmdn,2026-08-13
+Qwen3.6-35B-A3B,unsloth/Qwen3.6-35B-A3B-GGUF,Unsloth-Dynamic-Q4_K_M,RTX 5090,1,cuda,true,1792,2.119,40,258.1,cmtphr3zz02p6n70190w33em2,2026-09-06
+Qwen3.6-35B-A3B,Qwen/Qwen3.5-35B-A3B,UD-Q4_K_XL,RTX A6000,1,cuda,true,768,2.111,40,133.6,cmvpydgae02h3ng01hgs1zgma,2026-10-27
+Qwen3.6-35B-A3B,Qwen/Qwen3.6-35B-A3B,Q4_K_M,Tesla V100,1,cuda,true,900,2.138,40,66.82,cmoqgwavz000sig04umz3jazs,2026-05-04
+Qwen3.6-35B-A3B,Qwen/Qwen3.6-35B-A3B,UD-Q6_K_XL,Tesla V100,2,cuda,true,900,2.832,40,96.7,cmqho9a640014nv01rp6g7p8g,2026-06-17
+qwen3.8-flash-next,unsloth/Qwen3.8-Flash-Next-GGUF,UD-IQ4_XS,DGX Spark,1,cuda,true,273,3.753,48,27.3,cmtipwk3a066sp401nqezeu6d,2026-09-01
+qwen3.8-flash-next,Qwen/Qwen3.8-Flash-Next,IQ4_XS,RTX 5060 Ti,7,cuda,true,448,4.423,48,44.6,cmumwm2zn0jntlq01l31yicaq,2026-09-29
+Trinity-Mini,arcee-ai/Trinity-Mini,Q4_K_M,RTX 3060,2,cuda,true,360,0.99,32,108.96,cmri647fm0180mj01imbh502q,2026-07-12
+Trinity-Mini,arcee-ai/Trinity-Mini,Q4_K_M,RTX 3060,2,cuda,true,360,1.121,32,103.6,cmri648kw0186mj01oeuageu0,2026-07-12
+gemma-4-31B-it-GGUF,google/gemma-4-31B-it,Q4_K_M,Arc Pro B70,1,intel,false,608,19.501,60,16.14,cmplz7bz500bqnj01gi733c1q,2026-05-26
+gemma-4-31B-it-GGUF,google/gemma-4-31B-it,Q4_K_M,Arc Pro B70,1,intel,false,608,20.167,60,16.03,cmplzjlv100bznj01jsrusovm,2026-05-26
+Muse-Glimmer-30B,meta-models/Muse-Glimmer-30B-GGUF,Q4,Arc Pro B70,1,intel,false,608,17.425,52,31,cmsomb9uw004vmp01jvdwcp0f,2026-08-11
+Muse-Glimmer-30B,meta-models/Muse-Glimmer-30B-GGUF,Q4  Dynamic,Arc Pro B70,1,intel,false,608,17.425,52,28.5,cmson9qfc005pmp01a2onu99y,2026-08-11
+Muse-Glimmer-30B,meta-models/Muse-Glimmer-30B-GGUF,Q4 Dynamic,Arc Pro B70,1,intel,false,608,17.425,52,29.1,cmsolqbb7004kmp0199ka4g37,2026-08-11
+Phi-4-mini-reasoning-GGUF,bartowski/microsoft_Phi-4-mini-instruct-GGUF,GGUF Q4_K_M,Arc Pro B70,1,intel,false,608,2.366,32,96.55,cmr6yazhe00hcmn01i5gz2xe0,2026-07-04
+Phi-4-mini-reasoning-GGUF,bartowski/microsoft_Phi-4-mini-instruct-GGUF,GGUF Q8_0,Arc Pro B70,1,intel,false,608,4.092,32,72.25,cmr6yazvy00hgmn01s5rtowwa,2026-07-04
+qwen3.5-9b,Qwen/Qwen3.5-9B,Q8_0,Arc Pro B65,1,intel,false,608,9.19,32,51.65,cmvtqiy1b0evqs601zcbr7onf,2026-10-29
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,Q4_K_M,Arc Pro B60,1,intel,false,456,15.824,64,21.2,cmt8pcy2v0086li01tfg23tij,2026-08-25
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,Q6_K,Arc Pro B60,1,intel,false,456,21.012,64,15.99,cmsxtoccy0cjlms01lnbw0pzu,2026-08-17
+Qwen3.6-27B,Qwen/Qwen3.6-27B,Q4_K_M,Arc Pro B65,1,intel,false,608,16.275,64,17.79,cmvg5s5bz02a6rf01i57xdw7x,2026-10-20
+Qwen3.6-27B,Qwen/Qwen3.8-27B,Q8_0,Arc Pro B65,1,intel,false,608,28.198,64,15.9,cmvrc4jz300j0s601ppkoyo08,2026-10-27
+Qwen3.6-27B,Qwen/Qwen3.8-27B,UD-IQ4_XS,Arc Pro B65,1,intel,false,608,16.269,64,14.75,cmvtllu6i0dkxs601a3dnzg6n,2026-10-29
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,UD-Q4_K_XL,Arc Pro B65,1,intel,false,608,16.889,64,13.44,cmvg59qp6029krf016ta2f41j,2026-10-20
+Qwen3.6-27B,Qwen/Qwen3.8-27B,UD-Q4_K_XL,Arc Pro B65,1,intel,false,608,16.269,64,16.55,cmvtl8tzb0dkrs6016o2kxs69,2026-10-29
+Qwen3.6-27B,Qwen/Qwen3.8-27B,UD-Q5_K_M,Arc Pro B65,1,intel,false,608,18.919,64,17.95,cmvtnf7z90e8ss601wkn33qgh,2026-10-29
+Qwen3.6-27B,Qwen/Qwen3.8-27B,UD-Q6_K,Arc Pro B65,1,intel,false,608,21.902,64,17.7,cmvto5h420eh5s601b9yivv7o,2026-10-29
+Qwen3.6-27B,unsloth/Qwen3.6-27B-GGUF,IQ4_NL,Arc Pro B70,1,intel,false,608,15.403,64,26.04,cmof524ix0009i904cancoiwn,2026-04-26
+Qwen3.6-27B,AaryanK/Qwen3.6-27B-GGUF,Q4_0,Arc Pro B70,1,intel,false,608,14.836,64,27.65,cmof3j30e000elb048fui2euj,2026-04-26
+Qwen3.6-27B,Qwen/Qwen3.6-27B,Q4_K_M,Arc Pro B70,1,intel,false,608,16.296,64,25.96,cmpiiyfst007doe01sem7mgp1,2026-05-23
+Qwen3.6-27B,unsloth/Qwen3.6-27B-GGUF,Q4_K_S,Arc Pro B70,1,intel,false,608,15.198,64,26.68,cmofaaviq0002l104hna079hb,2026-04-26
+Qwen3.6-27B,Qwen/Qwen3.5-27B,Q4_K_XL,Arc Pro B70,1,intel,false,608,16.243,64,18.02,cmohj9ska000dl704eacefva8,2026-04-27
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,Q6_K,Arc Pro B70,1,intel,false,608,21.002,64,24.07,cmsxr9eof0ch4ms01vqtnxaqs,2026-08-17
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,Q8_0,Arc Pro B70,1,intel,false,608,27.756,64,16.05,cmsxnfe2g0bxyms01v8xiey9u,2026-08-17
+Qwen3.6-27B,Qwen/Qwen3.6-27B,UD-Q4_K_XL,Arc Pro B70,1,intel,false,608,16.376,64,21.95,cmrwffn9d00abnz01foe4kr0t,2026-07-22
+Spark-X2.5-4B,Qwen/Qwen3-4B,Q4_K_M,Arc Pro B60,1,intel,false,456,2.549,36,75.99,cmswdun5508owms01mxkz30bg,2026-08-16
+Spark-X2.5-4B,Qwen/Qwen3-4B,Q4_K_M,Arc Pro B70,1,intel,false,608,2.549,36,100.51,cmswdxj1p08p9ms0108cmdoci,2026-08-16
+Spark-X2.5-4B,XHToken/Spark-X2.6-4B-GGUF,Q4_K_M,Arc Pro B70,1,intel,false,608,3.622,36,113.41,cmvokk9mv01z9ng01xq4kl8eh,2026-10-26
+gemma-4-26B-A4B-it-GGUF,google/gemma-4-26B-A4B-it,Q8_K_XL,Arc Pro B70,1,intel,true,608,4.8,30,43.27,cmswduluz08onms015m8wrwkh,2026-08-16
+gemma-4-26B-A4B-it-GGUF,unsloth/gemma-4-26B-A4B-it-GGUF,UD-Q8_K_XL,Arc Pro B70,1,intel,true,608,4.853,30,42.15,cmqq9nqbh010gqo01a9jnzl6r,2026-06-23
+GLM-4.7-Flash,unsloth/GLM-4.7-Flash-GGUF,GGUF UD-Q4_K_XL,Arc Pro B70,1,intel,true,608,2.654,47,40.77,cmr6xkr2f00gomn01k4u2dua8,2026-07-04
+gpt-oss-20b,openai/gpt-oss-20b,Q8_0,Arc Pro B60,1,intel,true,456,3.857,24,40.69,cmqz7grt5027loe01pvvke4pm,2026-06-29
+KAT-Coder-V2.5-Dev,nex-agi/Nex-N2-mini,Q4_K_M,Arc Pro B70,1,intel,true,608,1.586,40,104.46,cmqjegf8s00kmnv01as54iapn,2026-06-18
+KAT-Coder-V2.5-Dev,Frosty40/Nex-N2-mini-B70-Turbo-GGUF,Q5_K_M GGUF,Arc Pro B70,1,intel,true,608,1.954,40,65.78,cmr5uppp300i3q901shcxilap,2026-07-04
+KAT-Coder-V2.5-Dev,Frosty40/Ornith-1.0-35B-B70-Turbo,Q5_K_M GGUF,Arc Pro B70,1,intel,true,608,1.575,40,75.91,cmr5upqsn00imq901i0z8z7h4,2026-07-04
+KAT-Coder-V2.5-Dev,Frosty40/Ornith-1.0-35B-B70-Turbo,Q5_K_M GGUF,Arc Pro B70,1,intel,true,608,1.535,40,71.2,cmr61sy8t00qoq901rjeu7t4x,2026-07-04
+KAT-Coder-V2.5-Dev,Frosty40/Nex-N2-mini-B70-Turbo-GGUF,Q5_K_M GGUF,Arc Pro B70,1,intel,true,608,1.854,40,70.88,cmr61t0ja00riq901m91g4jy1,2026-07-04
+Laguna-XS-2.1,poolside/Laguna-XS-2.1,Q4_K_M,Arc Pro B60,1,intel,true,456,1.809,40,72.53,cmswduo1s08p4ms018blptma0,2026-08-16
+Laguna-XS-2.1,poolside/Laguna-XS-2.1,Q4_K_M,Arc Pro B70,1,intel,true,608,1.809,40,87.81,cmswdumj608oqms01sbdm6vdo,2026-08-16
+Laguna-XS-2.1,poolside/Laguna-XS-2.1-GGUF,Q5_K_M GGUF,Arc Pro B70,1,intel,true,608,2.031,40,63.71,cmr89jhtd009zqr01sbpwoum8,2026-07-05
+Nemotron-Cascade-2-30B-A3B,nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16,Q4_0,Arc Pro B65,1,intel,true,608,2.044,52,47.75,cmvtq5o4z0es0s601kit4yrxl,2026-10-29
+Nemotron-Cascade-2-30B-A3B,bartowski/nvidia_Nemotron-Cascade-2-30B-A3B-GGUF,GGUF Q4_K_M,Arc Pro B70,1,intel,true,608,2.03,52,50.9,cmr7128uq00jdmn01dn0uttm7,2026-07-05
+Qwen3-Coder-30B-A3B-Instruct,Frosty40/QUEST-30B-RL-B70-Turbo-GGUF,Q5_K_M,Arc Pro B60,1,intel,true,456,2.221,48,77.15,cmsx5j2x00ap1ms01tra7e2ht,2026-08-17
+Qwen3-Coder-30B-A3B-Instruct,unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF,GGUF UD-Q4_K_XL,Arc Pro B70,1,intel,true,608,1.876,48,107.48,cmr6rr2kv008imn019frg0x3m,2026-07-04
+Qwen3-Coder-30B-A3B-Instruct,unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF,GGUF UD-Q4_K_XL,Arc Pro B70,1,intel,true,608,1.876,48,108.12,cmr6w2ekt00gimn01orbith22,2026-07-04
+Qwen3-Coder-30B-A3B-Instruct,Qwen/Qwen3-30B-A3B-Instruct-2507,Q4_K_XL,Arc Pro B70,1,intel,true,608,1.92,48,100.49,cmswd9mgo08nims01vjv4cyta,2026-08-16
+Qwen3-Coder-30B-A3B-Instruct,Frosty40/QUEST-30B-RL-B70-Turbo-GGUF,Q5_K_M,Arc Pro B70,1,intel,true,608,2.221,48,94.59,cmsx5ihe00aoyms01gxlfewdt,2026-08-17
+Qwen3-Coder-30B-A3B-Instruct,Frosty40/QUEST-30B-RL-B70-Turbo-GGUF,Q5_K_M GGUF,Arc Pro B70,1,intel,true,608,2.192,48,66.46,cmr5v07g100jtq901cjlwekfu,2026-07-04
+Qwen3.6-35B-A3B,Qwen/Qwen3.6-35B-A3B,Q4_0,Arc Pro B60,1,intel,true,456,2.114,40,42.61,cmswdxjts08pkms01r8qenrqo,2026-08-16
+Qwen3.6-35B-A3B,Qwen/Qwen3.6-35B-A3B,UD-Q4_K_M,Arc Pro B65,1,intel,true,608,2.114,40,60.05,cmvg61hv102asrf01w37pw3ac,2026-10-20
+Qwen3.6-35B-A3B,Qwen/Qwen3.5-35B-A3B,UD-Q4_K_XL,Arc Pro B65,1,intel,true,608,2.111,40,68.65,cmvtpsqhn0erps601ve2m4nwd,2026-10-29
+Qwen3.6-35B-A3B,Qwen/Qwen3.6-35B-A3B,Q4_0,Arc Pro B70,1,intel,true,608,2.114,40,67.16,cmswdullf08oims01gccc60ru,2026-08-16
+Qwen3.6-35B-A3B,Qwen/Qwen3.6-35B-A3B,Q4_K_M,Arc Pro B70,1,intel,true,608,2.104,40,70.35,cmohirwjq0002l4042ghcjq51,2026-04-27
+Qwen3.6-35B-A3B,Qwen/Qwen3.6-35B-A3B,Q4_K_XL,Arc Pro B70,1,intel,true,608,2.188,40,69.69,cmrvxfxs909qplg0126l0fp0g,2026-07-22
+Qwen3.6-35B-A3B,Qwen/Qwen3.6-35B-A3B,Q5_K_M,Arc Pro B70,1,intel,true,608,2.531,40,66.99,cmrvxnnm209qvlg01yiiiyf00,2026-07-22
+Qwen3.6-35B-A3B,Frosty40/SIQ-1-35B-B70-Turbo-GGUF,Q5_K_M GGUF,Arc Pro B70,1,intel,true,608,2.455,40,71.12,cmr5zf6op00okq901563j6om4,2026-07-04
+Qwen3.6-35B-A3B,Frosty40/SIQ-1-35B-B70-Turbo-GGUF,Q5_K_M GGUF,Arc Pro B70,1,intel,true,608,2.556,40,65.6,cmr5zf7j900owq901b9q1giro,2026-07-04
+Qwen3.6-35B-A3B,Frosty40/Qwen-AgentWorld-35B-A3B-B70-Turbo-GGUF,Q5_K_M GGUF,Arc Pro B70,1,intel,true,608,2.46,40,79.88,cmr5zf8q600peq9017kry8o9p,2026-07-04
+Qwen3.6-35B-A3B,Frosty40/Qwen-AgentWorld-35B-A3B-B70-Turbo-GGUF,Q5_K_M GGUF,Arc Pro B70,1,intel,true,608,2.556,40,66.03,cmr5zf9j100pqq90142zpzox8,2026-07-04
+DeepSeek-R1-Distill-Qwen-32B,Qwen/Qwen3-32B,Q4_K_M,M1 Max,1,metal,false,400,19.632,64,9,cmrwfvceq00bsnz0123uy43ft,2026-07-22
+DeepSeek-R1-Distill-Qwen-7B,Qwen/Qwen2.5-7B-Instruct,Q4_K_M,M1 Max,1,metal,false,400,4.341,28,48.7,cmrwfvajs00bjnz01zhdm515y,2026-07-22
+gemma-4-12b,google/gemma-4-12B-it,BF16,M1 Max,1,metal,false,400,24.149,48,13.98,cmq1h1l1j00ndo601apxmer4p,2026-06-05
+gemma-4-31B-it-GGUF,google/gemma-4-31B-it,Q8_0,M1 Max,1,metal,false,400,33.376,60,8.4,cmrwfv8vo00avnz01zq12nj1v,2026-07-22
+gemma-4-31B-it-GGUF,unsloth/gemma-4-31B-it-GGUF,BF16,M5 Max,1,metal,false,614,61.598,60,8.9,cmtmy9snb0046pb01uthyo8hk,2026-09-04
+gemma-4-31B-it-GGUF,unsloth/gemma-4-31B-it-GGUF,Q4_K_M,M5 Max,1,metal,false,614,18.51,60,24.1,cmtmy9sxy0049pb01x859mf8w,2026-09-04
+gemma-4-31B-it-GGUF,unsloth/gemma-4-31B-it-GGUF,Q6_K,M5 Max,1,metal,false,614,25.389,60,18.1,cmtmy9t99004cpb016cuh8ptw,2026-09-04
+gemma-4-31B-it-GGUF,unsloth/gemma-4-31B-it-GGUF,Q8_0,M5 Max,1,metal,false,614,32.822,60,15.3,cmtmy9tja004fpb01y5diivl5,2026-09-04
+gemma-4-E2B-it-GGUF,unsloth/gemma-4-E2B-it-GGUF,Q8_K_XL,M5 Pro,1,metal,false,307,2.884,35,77.41,cmr1za43x01ocld0173wikwr8,2026-07-01
+gemma-4-e4b,unsloth/gemma-4-E4B-it-GGUF,Q5_K_M,M4 Max,1,metal,false,546,3.607,42,24.9,cmuk4xaak0eailq010x0u0wdw,2026-09-27
+LFM2.5-1.2B-Instruct,LiquidAI/LFM2.5-1.2B-Instruct-GGUF,Q4_K_M,M5 Pro,1,metal,false,307,0.654,16,267.84,cmr29whkt05fppi01w8clprkb,2026-07-01
+Qwen3-0.6B,Qwen/Qwen3-0.6B,BF16,M4 Pro,1,metal,false,273,1.591,28,60.99,cmsmi0yui0033o001nx5g426q,2026-08-10
+Qwen3-14B,Qwen/Qwen3-14B,Q4_K_M,M1 Max,1,metal,false,400,8.595,40,24.8,cmrwfvav900bmnz01jrydfz5e,2026-07-22
+qwen3.5-9b,unsloth/Qwen3.5-9B-GGUF,Q8_0,M4 Max,1,metal,false,546,8.547,32,13.1,cmuk4zk3b0eamlq01ikfk89e4,2026-09-27
+Qwen3.6-27B,Qwen/Qwen3.6-27B,Q8_0,M1 Max,1,metal,false,400,28.21,64,11.34,cmq1h593j00nlo601k4h8lbgv,2026-06-05
+Qwen3.6-27B,unsloth/Qwen3.6-27B,Q4_K_M,M3 Ultra,1,metal,false,819,16.25,64,26.34,cmofn9xde000vkv042mgwvsyr,2026-04-26
+Qwen3.6-27B,unsloth/Qwen3.6-27B-GGUF,Q4_K_XL,M4 Pro,1,metal,false,273,16.844,64,11.99,cmqw1n3wx0360qr0199fgmgv1,2026-06-27
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,Q4_K_M,M5 Max,1,metal,false,614,15.82,64,24.3,cmtmy9ugn004ppb01hljz9pcq,2026-09-04
+Qwen3.6-27B,Jackrong/Qwopus3.8-27B-Flash-GGUF,Q4_K_M,M5 Max,1,metal,false,614,16.054,64,26.5,cmtp26qzy02b2n7017da6s171,2026-09-06
+Qwen3.6-27B,unsloth/Qwen3.6-27B-GGUF,Q4_K_M,M5 Pro,1,metal,false,307,16.059,64,11.36,cmp2vcu63003qmu011v1splns,2026-05-12
+DeepSeek-V4-Flash,deepseek-ai/DeepSeek-V4-Flash,IQ2_XXS (asym MoE),M5 Max,1,metal,true,614,5.04,43,18.9,cmoykhvlr007dmk01tv7riqct,2026-05-09
+gemma-4-26B-A4B-it-GGUF,nvidia/Gemma-4-26B-A4B-NVFP4,NVFP4,M1 Max,1,metal,true,400,2.564,30,52.7,cmrwfv9ue00banz01h4v9vlxd,2026-07-22
+gemma-4-26B-A4B-it-GGUF,google/gemma-4-26B-A4B-it,Q8_0,M1 Max,1,metal,true,400,4.764,30,48.97,cmq1h2rvb00nio601rq1ohzam,2026-06-05
+gemma-4-26B-A4B-it-GGUF,unsloth/gemma-4-26B-A4B-it-qat-GGUF,UD-Q4_K_XL,M1 Max,1,metal,true,400,2.464,30,76.4,cmrwh645x00cunz01s98a583f,2026-07-22
+gemma-4-26B-A4B-it-GGUF,unsloth/gemma-4-26B-A4B-it-GGUF,UD-Q4_K_M,M5 Max,1,metal,true,614,2.933,30,99.2,cmtmy9sdt0043pb01njqu42b9,2026-09-04
+gemma-4-26B-A4B-it-GGUF,unsloth/gemma-4-26B-A4B-it-qat-GGUF,UD-Q4_K_XL,M5 Pro,1,metal,true,307,2.464,30,121.6,cmqss5ixa00x7qr019rg1geyr,2026-06-25
+gemma-4-26B-A4B-it-GGUF,unsloth/gemma-4-26B-A4B-it-GGUF,UD-Q4_K_XL,M5 Pro,1,metal,true,307,3.027,30,54.97,cmr1zzrgt01p4ld01oz8j601i,2026-07-01
+gpt-oss-20b,openai/gpt-oss-20b,MXFP4,M1 Max,1,metal,true,400,2.091,24,68.52,cmrwfvaao00benz01pmfari26,2026-07-22
+gpt-oss-20b,openai/gpt-oss-20b,Q8_0,M1 Max,1,metal,true,400,3.857,24,83.58,cmq1eccf500mko6015zitbqv8,2026-06-05
+gpt-oss-20b,unsloth/gpt-oss-20b-GGUF,Q4_K_M,M5 Pro,1,metal,true,307,2.026,24,69.45,cmr1zmvq601otld01prpkme22,2026-07-01
+Laguna-S-2.1,unsloth/Laguna-S-2.1-GGUF,UD-Q6_K,M5 Max,1,metal,true,614,6.819,48,53,cmtmy9tz2004jpb01xjgjvyj8,2026-09-04
+Laguna-XS-2.1,poolside/Laguna-XS-2.1-GGUF,Q4_K_M,M1 Max,1,metal,true,400,1.791,40,62.3,cmrxivspk0090o401a8500ki3,2026-07-23
+Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16,nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16,Q8_0,M1 Max,1,metal,true,400,3.541,52,57.86,cmq1h6fiy00nqo601tcmkck9f,2026-06-05
+Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16,lmstudio-community/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-GGUF,Q4_K_M,M5 Max,1,metal,true,614,2.483,52,113.66,cms0nawrx009ls201o21jt1xx,2026-07-25
+Nemotron-Cascade-2-30B-A3B,bartowski/nvidia_Nemotron-Cascade-2-30B-A3B-GGUF,Q4_K_M,M1 Max,1,metal,true,400,2.594,52,57.5,cmrwh62u000clnz01z5xtctyx,2026-07-22
+Qwen3-Coder-30B-A3B-Instruct,Qwen/Qwen3-30B-A3B,Q4_K_M,M1 Max,1,metal,true,400,1.879,48,62.6,cmrwfvb5a00bpnz01e8n5b9md,2026-07-22
+Qwen3-Coder-30B-A3B-Instruct,Qwen/Qwen3-Coder-30B-A3B-Instruct,Q4_K_M,M1 Max,1,metal,true,400,1.879,48,72.3,cmrwh63lo00conz013w81emkj,2026-07-22
+Qwen3.5-122B-A10B,Qwen/Qwen3.5-122B-A10B,Q4_K_M,M5 Max,1,metal,true,614,5.864,48,50.1,cmtmy9u7u004mpb01f41mg4dm,2026-09-04
+Qwen3.6-35B-A3B,Qwen/Qwen3.6-35B-A3B,NVFP4,M1 Max,1,metal,true,400,1.977,40,59.25,cmrwfvcz600c2nz01lictdhrd,2026-07-22
+Qwen3.6-35B-A3B,bartowski/Ornith-1.5-35B-A3B-GGUF,IQ4_XS,M1 Pro,1,metal,true,200,1.842,40,32.2,cmt5x6l9h03q6pu01mu2jk7xy,2026-08-23
+Qwen3.6-35B-A3B,unsloth/Qwen3.6-35B-A3B-GGUF,Q4_K_XL,M4 Pro,1,metal,true,273,2.147,40,47.12,cmqw1kxb7035xqr01hjd6ubdf,2026-06-27
+Qwen3.6-35B-A3B,unsloth/Qwen3.6-35B-A3B-GGUF,Q4_K_M,M5,1,metal,true,153,2.119,40,34.3,cmrdkfqku00mro40154dj4gqc,2026-07-09
+Qwen3.6-35B-A3B,Qwen/Qwen3.5-35B-A3B,NVFP4,M5 Max,1,metal,true,614,2.001,40,122.01,cmoj9uhlc0007jl04y8ygqwap,2026-04-28
+Qwen3.6-35B-A3B,Qwen/Qwen3.6-35B-A3B,Q4_K_M,M5 Max,1,metal,true,614,2.106,40,100.8,cmtp1rnmv02afn701s7xemc07,2026-09-06
+Qwen3.6-35B-A3B,unsloth/Qwen3.6-35B-A3B-MTP-GGUF,Q4_K_XL,M5 Max,1,metal,true,614,2.194,40,97.01,cmqptcu9x00sgqo01ivq06sdp,2026-06-22
+Qwen3.6-35B-A3B,HauhauCS/Qwen3.6-35B-A3B-Uncensored-HauhauCS-Aggressive,Q6_K_P,M5 Max,1,metal,true,614,2.939,40,99.72,cms0rbqc700bgs201zchaje6n,2026-07-25
+Qwen3.6-35B-A3B,unsloth/Qwen3.6-35B-A3B-MTP-GGUF,UD-Q4_K_M,M5 Max,1,metal,true,614,2.168,40,115.1,cmtp8azm802gvn701g6n31icn,2026-09-06
+qwen3.8-flash-next,unsloth/Qwen3.8-Flash-Next-GGUF,UD-IQ4_XS,M5 Max,1,metal,true,614,3.759,48,39.4,cmtn9dsmd005qmm01wj9wx39h,2026-09-04
+qwen3.8-flash-next,unsloth/Qwen3.8-Flash-Next-GGUF,UD-Q3_K_XL,M5 Max,1,metal,true,614,3.59,48,41.5,cmtmy9s0p0040pb015sma7md0,2026-09-04
+DeepSeek-R1-Distill-Qwen-14B,bartowski/DeepSeek-R1-Distill-Qwen-14B-GGUF,Q4_K_M,Ryzen AI Max+ 395,1,rocm,false,256,8.795,48,23.95,cmsoqg1rf0090mp015rfcgnad,2026-08-11
+DeepSeek-R1-Distill-Qwen-32B,bartowski/DeepSeek-R1-Distill-Qwen-32B-GGUF,Q4_K_M,Radeon AI Pro R9700,1,rocm,false,640,19.424,64,27.17,cmub1jc0809ztlq01is7c2wof,2026-09-21
+gemma-4-12b,google/gemma-4-12B-it,Q4_K_M,RX 6700 XT,1,rocm,false,384,7.524,48,37.8,cms7rjiwj007npf013n0hz5oe,2026-07-30
+gemma-4-12b,unsloth/gemma-4-12B-it-qat-GGUF,UD-Q4_K_XL,RX 9070 XT,1,rocm,false,640,6.866,48,75,cmwybx4wr000rp601ip1f64wc,2026-11-27
+gemma-4-12b,google/gemma-4-12B-it,BF16,Radeon AI Pro R9700,3,rocm,false,640,24.149,48,19.3,cmqvpim3q02uxqr01oej540fd,2026-06-27
+gemma-4-12b,unsloth/gemma-4-12b-it-GGUF,Q4_K_M,Radeon AI Pro R9700,1,rocm,false,640,7.32,48,58.17,cmt0gabam0eslms01i687rww5,2026-08-19
+gemma-4-12b,google/gemma-4-12B-it,Q8_0,Radeon AI Pro R9700,3,rocm,false,640,12.936,48,36.66,cmsf8pw6i00ugpp01yeil63dl,2026-08-04
+gemma-4-12b,unsloth/gemma-4-12b-it-GGUF,Q4_K_M,Ryzen AI Max+ 395,1,rocm,false,256,7.226,48,26.16,cmvpm40c0027ong0140necn7k,2026-10-26
+gemma-4-31B-it-GGUF,google/gemma-4-31B-it,Q4_K_M,Radeon AI Pro R9700,1,rocm,false,640,19.847,60,28.84,cmpm41ww4000lrt01jdw1rq6j,2026-05-26
+gemma-4-31B-it-GGUF,unsloth/gemma-4-31B-it-GGUF,Q4_K_XL,Radeon AI Pro R9700,1,rocm,false,640,19.342,60,25.42,cmt0g9vez0esims011oodr82y,2026-08-19
+gemma-4-31B-it-GGUF,google/gemma-4-31B-it,Q8_0,Radeon AI Pro R9700,3,rocm,false,640,33.828,60,14.24,cmsf8khyn00tupp01ts6qwliz,2026-08-04
+gemma-4-31B-it-GGUF,google/gemma-4-31B-it,Q4_K_M,Ryzen AI Max+ 395,1,rocm,false,256,19.212,60,10.69,cmofsj7yk000bl804nc6jgclb,2026-04-26
+gemma-4-E2B-it-GGUF,google/gemma-4-E2B-it,Q8_0,Radeon AI Pro R9700,1,rocm,false,640,2.973,35,169.69,cmpm490jb000rrt01clhhv4xd,2026-05-26
+gemma-4-E2B-it-GGUF,google/gemma-4-E2B-it,Q4_K_M,Ryzen AI Max+ 395,1,rocm,false,256,1.702,35,107,cmofqnd00000qju04qj8kwf2w,2026-04-26
+gemma-4-E2B-it-GGUF,unsloth/gemma-4-E2B-it-GGUF,Q4_K_M,Ryzen AI Max+ 395,1,rocm,false,256,1.718,35,107.4,cmspmihgd000io701mpca8gxs,2026-08-12
+gemma-4-E2B-it-GGUF,unsloth/gemma-4-E2B-it-GGUF,Q4_K_XL,Ryzen AI Max+ 395,1,rocm,false,256,1.76,35,103.7,cmsphness00rlmp01t39osgxv,2026-08-12
+gemma-4-e4b,google/gemma-4-E4B-it,Q8_0,RX 9060 XT,1,rocm,false,320,5.657,42,52.51,cmoysse6g0017tl011zbu40x4,2026-05-09
+gemma-4-e4b,unsloth/gemma-4-E4B-it-GGUF,Q4_K_M,RX 9070 XT,1,rocm,false,640,3.267,42,137.6,cmwybx4ky000kp601b3h7luen,2026-11-27
+gemma-4-e4b,google/gemma-4-E4B-it,Q4_K_M,Radeon AI Pro R9700,1,rocm,false,640,3.23,42,137.03,cmpm4cxbe000wrt01crm6mhqr,2026-05-26
+gemma-4-e4b,google/gemma-4-E4B-it,Q8_0,Radeon AI Pro R9700,1,rocm,false,640,5.56,42,95.95,cmpm4f5gl0013rt015gf524oe,2026-05-26
+gemma-4-e4b,google/gemma-4-E4B-it,Q4_K_M,Ryzen AI Max+ 395,1,rocm,false,256,3.178,42,57.25,cmofrlaip0001l8044v98fan6,2026-04-26
+gemma-4-e4b,unsloth/gemma-4-E4B-it-GGUF,Q4_K_M,Ryzen AI Max+ 395,1,rocm,false,256,3.267,42,61.5,cmw18rxg10amsoa01poctw9hb,2026-11-03
+granite-4.2-8b,byroneverson/glm-4-9b-chat-abliterated,Q8_0,RX 6700 XT,1,rocm,false,384,10.365,40,35.02,cms7rjlnv008tpf016aoo3ak5,2026-07-30
+granite-4.2-8b,byroneverson/glm-4-9b-chat-abliterated,Q4_0_ROCMFP4_FAST,Radeon AI Pro R9700,3,rocm,false,640,5.834,40,65.75,cmsf8rkep00uppp01ite0252x,2026-08-04
+granite-4.2-8b,bartowski/THUDM_GLM-4-9B-0414-GGUF,Q4_K_M,Ryzen AI Max+ 395,1,rocm,false,256,5.776,40,35,cmw18rvbi0amfoa01tlhqm76j,2026-11-03
+Hy-MT2-7B,NousResearch/Hermes-3-Llama-3.1-8B,Q5_K_M,Ryzen AI Max+ 395,1,rocm,false,256,5.356,32,38.53,cmofx23xa000nl104wllmo693,2026-04-26
+Kimi-Dev-72B,moonshotai/Kimi-Dev-72B,Q4_0,Radeon AI Pro R9700,3,rocm,false,640,43.992,80,11.0,cmpbjch1p013qmn01xdu6x0iz,2026-05-18
+LFM2.5-1.2B-Instruct,LiquidAI/LFM2.5-1.2B-Instruct,Q4_K_M,RX 6750 XT,1,rocm,false,432,0.644,16,500,cmrrrp6x90626lg01xkbyks9m,2026-07-19
+LFM2.5-1.2B-Instruct,LiquidAI/LFM2.5-1.2B-Instruct-GGUF,Q4_K_M,Ryzen AI Max+ 395,1,rocm,false,256,0.654,16,250.35,cmvhz5v6c03dkrf01zqd3qaqa,2026-10-21
+Mistral-Medium-3.5-128B,mistralai/Mistral-Medium-3.5-128B,F16,Radeon AI Pro R9700,3,rocm,false,640,252.553,88,6.46,cmowm8z0c0059o201cv2okyk0,2026-05-08
+Mistral-Medium-3.5-128B,mistralai/Mistral-Medium-3.5-128B,Q4_0,Radeon AI Pro R9700,3,rocm,false,640,77.598,88,6.5,cmqvmjjbd02qpqr010ursehfv,2026-06-27
+Muse-Glimmer-30B,meta-models/Muse-Glimmer-30B-GGUF,Q4,Radeon AI Pro R9700,1,rocm,false,640,17.425,52,30.4,cmsp5qfz900k7mp01yg2pvkba,2026-08-11
+Muse-Glimmer-30B,unsloth/Muse-Glimmer-30B-GGUF,Q4_K_XL,Radeon AI Pro R9700,1,rocm,false,640,15.192,52,33.2,cmt0g5ckr0erwms01tfiofonz,2026-08-19
+Muse-Glimmer-30B,unsloth/Muse-Glimmer-30B-GGUF,Q5_K_XL,Radeon AI Pro R9700,1,rocm,false,640,20.836,52,25.77,cmt0g46i50ertms01q2h49mbi,2026-08-19
+Muse-Glimmer-30B,meta-models/Muse-Glimmer-30B,UD-Q8_K_XL,Radeon AI Pro R9700,3,rocm,false,640,30.246,52,15.96,cmsnhy3zj00f7o001zp5c1eyf,2026-08-10
+Muse-Glimmer-30B,meta-models/Muse-Glimmer-30B,Q4_K_M,Ryzen AI Max+ 395,1,rocm,false,256,17.493,52,12.85,cmspz0td000epmr01hmbmekku,2026-08-12
+Phi-4-mini-reasoning-GGUF,bartowski/microsoft_Phi-4-mini-instruct-GGUF,Q4_K_M,Ryzen AI Max+ 395,1,rocm,false,256,2.544,32,77.6,cmvusruh80l7zs601f9x92hj7,2026-10-30
+Phi-4-mini-reasoning-GGUF,unsloth/Phi-4-mini-reasoning-GGUF,Q4_K_XL,Ryzen AI Max+ 395,1,rocm,false,256,2.651,32,73.9,cmsop16eo007tmp01sg1ackoq,2026-08-11
+Qwen3-VL-8B-Instruct,Qwen/Qwen3-VL-8B-Instruct,Q4_K_M,Radeon AI Pro R9700,3,rocm,false,640,5.086,36,95.91,cmouxgtmh000kpn01kktu1gra,2026-05-07
+Qwen3-VL-8B-Instruct,Qwen/Qwen3-VL-8B-Instruct,Q8_0,Radeon AI Pro R9700,3,rocm,false,640,8.751,36,58.81,cmsf8tha000uxpp01loqrmr7o,2026-08-04
+qwen3.5-4b,Qwen/Qwen3.5-4B,Q4_K_M,RX 6700,1,rocm,false,320,2.867,32,76.6,cmpv5vvsf007it701sqaahnbu,2026-06-01
+qwen3.5-4b,Qwen/Qwen3.5-4B,Q8_0,Radeon AI Pro R9700,3,rocm,false,640,4.973,32,84.86,cmouwmybf0002pn010u11y9kz,2026-05-07
+qwen3.5-4b,Qwen/Qwen3.5-4B,Q4_K_M,Ryzen AI Max+ 395,1,rocm,false,256,2.856,32,61.32,cmofxt97z000vjv04p050fqlp,2026-04-26
+qwen3.5-9b,unsloth/Qwen3.5-9B,IQ4_NL,Ryzen AI Max+ 395,1,rocm,false,256,5.337,32,38.05,cmspmbz5o0009o701btyw6zt0,2026-08-12
+qwen3.5-9b,Qwen/Qwen3.5-9B,Q4_K_M,Ryzen AI Max+ 395,1,rocm,false,256,5.292,32,37.24,cmofxmgz9000yl104p0vf8h45,2026-04-26
+qwen3.5-9b,empero-ai/Qwythos-9B-Claude-Mythos-5-1M-GGUF,Q4_K_M,Ryzen AI Max+ 395,1,rocm,false,256,5.042,32,35.29,cmqod7bpy00f3qo01wz0fa3f6,2026-06-21
+qwen3.5-9b,empero-ai/Qwythos-9B-Claude-Mythos-5-1M-GGUF,Q5_K_M,Ryzen AI Max+ 395,1,rocm,false,256,5.795,32,31.54,cmqx0z12y03seqr013tfqwkoc,2026-06-28
+Qwen3.6-27B,unsloth/Qwen3.6-27B-GGUF,IQ3_XXS,RX 7900 XTX,1,rocm,false,960,11.484,64,31.69,cmps6b1ov006xmq01i8hqp1e9,2026-05-30
+Qwen3.6-27B,unsloth/Qwen3.6-27B-GGUF,Q3_K_XL,RX 7900 XTX,1,rocm,false,960,13.849,64,33.31,cmogm5x010002jv040zuze5n3,2026-04-27
+Qwen3.6-27B,Qwen/Qwen3.6-27B,Q4_K_M,RX 7900 XTX,1,rocm,false,960,16.237,64,28.34,cmp1ou6ip018blo01uniq1w72,2026-05-11
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,Q4_K_M,RX 7900 XTX,1,rocm,false,960,15.819,64,34.7,cmsu31vtf051ams01lvffu63n,2026-08-15
+Qwen3.6-27B,Jackrong/Qwopus3.5-27B-v3-GGUF,Q4_K_S,RX 7900 XTX,1,rocm,false,960,16.275,64,28.6,cmoethtq9000pjz045yguc0ld,2026-04-25
+Qwen3.6-27B,unsloth/Qwen3.6-27B-GGUF,Q4_K_S,RX 7900 XTX,1,rocm,false,960,15.168,64,28.5,cmoetoim3000sjo04hd67abew,2026-04-25
+Qwen3.6-27B,prism-ml/Ternary-Bonsai-2-27B-gguf,Q2_0,RX 9070 XT,1,rocm,false,640,6.907,64,56.6,cmwybx58h000yp601xze3yxci,2026-11-27
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,Q4_0,Radeon AI Pro R9700,1,rocm,false,640,15.359,64,34.91,cmtm14eqs00wgoe01mmqnbok9,2026-09-03
+Qwen3.6-27B,unsloth/Qwen3.6-27B-GGUF,Q4_K_M,Radeon AI Pro R9700,1,rocm,false,640,16.098,64,32.04,cmpm5bx8i000bmt017n3ifvnz,2026-05-26
+Qwen3.6-27B,unsloth/Qwen3.5-27B,Q4_K_XL,Radeon AI Pro R9700,1,rocm,false,640,16.248,64,29.1,cmrowoucq02f2lg01xf0onia5,2026-07-17
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,Q4_K_XL,Radeon AI Pro R9700,1,rocm,false,640,16.889,64,29.51,cmsuikvcz05jgms010l5zt6rg,2026-08-15
+Qwen3.6-27B,unsloth/Qwen3.5-27B-GGUF,Q4_K_XL,Radeon AI Pro R9700,1,rocm,false,640,16.852,64,26.73,cmt0g74hr0es6ms01vv4ph6h2,2026-08-19
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,Q6_K_XL,Radeon AI Pro R9700,1,rocm,false,640,24.179,64,21.57,cmt0g8x290esfms01weg0cl5u,2026-08-19
+Qwen3.6-27B,Qwen/Qwen3.6-27B,Q8_0,Radeon AI Pro R9700,3,rocm,false,640,28.21,64,16.45,cmpbt323z001zpc01n81tf5pb,2026-05-18
+Qwen3.6-27B,Qwen/Qwen3.6-27B,Q8_0_ROCMFPX,Radeon AI Pro R9700,3,rocm,false,640,28.21,64,17.72,cmro9sn6o028blg01ievmilvi,2026-07-17
+Qwen3.6-27B,unsloth/Qwen3.6-27B-GGUF,BF16,Ryzen AI Max+ 395,1,rocm,false,256,51.396,64,3.81,cmofddmnd0002le049d1ftqzu,2026-04-26
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,IQ4_XS,Ryzen AI Max+ 395,1,rocm,false,256,13.793,64,13,cmsubt3xo05eoms01j05f9fcz,2026-08-15
+Qwen3.6-27B,Qwen/Qwen3.8-27B,IQ4_XS,Ryzen AI Max+ 395,1,rocm,false,256,16.335,64,13,cmsubuipc05erms01agdryqi6,2026-08-15
+Qwen3.6-27B,prism-ml/Ternary-Bonsai-2-27B-gguf,PQ2_0,Ryzen AI Max+ 395,1,rocm,false,256,6.933,64,24.1,cmvhzegau03dsrf01ukypuui2,2026-10-21
+Qwen3.6-27B,prism-ml/Ternary-Bonsai-2-27B-gguf,PTQ1_0,Ryzen AI Max+ 395,1,rocm,false,256,5.731,64,28.1,cmvhy52tl03d5rf01uazgzoo3,2026-10-21
+Qwen3.6-27B,Jackrong/Qwopus3.5-27B-v3,Q4_K_M,Ryzen AI Max+ 395,1,rocm,false,256,16.242,64,12.86,cmoftnxee0005la04hc4010kh,2026-04-26
+Qwen3.6-27B,Qwen/Qwen3.6-27B,Q4_K_M,Ryzen AI Max+ 395,1,rocm,false,256,16.332,64,12.7,cmsplnd4r00u5mp01jb5rbzm1,2026-08-12
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,Q4_K_M,Ryzen AI Max+ 395,1,rocm,false,256,15.862,64,14.03,cmsubbtpk05e5ms01f99zngmp,2026-08-15
+Qwen3.6-27B,Qwen/Qwen3.8-27B,Q4_K_M,Ryzen AI Max+ 395,1,rocm,false,256,16.335,64,12.5,cmsubd8ir05e8ms018eo2hgsf,2026-08-15
+Qwen3.6-27B,unsloth/Qwen3.6-27B,Q4_K_XL,Ryzen AI Max+ 395,1,rocm,false,256,16.305,64,10.35,cmoka4w5b0005jl0473wuuw8s,2026-04-29
+Qwen3.6-27B,Qwen/Qwen3.6-27B,Q4_K_XL,Ryzen AI Max+ 395,1,rocm,false,256,16.332,64,11.95,cmsontz57006lmp01whrjn8kv,2026-08-11
+Qwen3.6-27B,Qwen/Qwen3.6-27B,Q4_K_XL,Ryzen AI Max+ 395,1,rocm,false,256,16.632,64,11.7,cmspiknyx00scmp016xkfh02e,2026-08-12
+Qwen3.6-27B,Jackrong/Qwopus3.5-27B-v3,Q5_K_M,Ryzen AI Max+ 395,1,rocm,false,256,18.893,64,11.27,cmoft3kqa000rl804nbefpj5p,2026-04-26
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,Q5_K_M,Ryzen AI Max+ 395,1,rocm,false,256,18.975,64,13.42,cmstagex802zvms01oo5m2r3b,2026-08-14
+Qwen3.6-27B,Jackrong/Qwopus3.5-27B-v3,Q6_K,Ryzen AI Max+ 395,1,rocm,false,256,21.875,64,9.86,cmofo0dl4000bl504ts4a4vxg,2026-04-26
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,Q6_K,Ryzen AI Max+ 395,1,rocm,false,256,20.988,64,13.33,cmstagfcz02zzms011pybcydb,2026-08-14
+Qwen3.6-27B,Jackrong/Qwopus3.5-27B-v3,Q8_0,Ryzen AI Max+ 395,1,rocm,false,256,28.171,64,7.84,cmofodxzt000gl504hxdms1fu,2026-04-26
+Qwen3.6-27B,Qwen/Qwen3.6-27B,Q8_0,Ryzen AI Max+ 395,1,rocm,false,256,28.261,64,7.7,cmsrg4rbg007sms01x0hpxiel,2026-08-13
+Qwen3.6-27B,Qwen/Qwen3.8-27B,Q8_0,Ryzen AI Max+ 395,1,rocm,false,256,28.213,64,7.81,cmstguawk03kvms01ti4yd1ff,2026-08-14
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,UD-Q4_K_M,Ryzen AI Max+ 395,1,rocm,false,256,15.837,64,12.9,cmvpm4oa7028vng011l44ex55,2026-10-26
+Qwen3.6-27B,unsloth/Qwen3.6-27B-GGUF,UD-Q4_K_XL,Ryzen AI Max+ 395,1,rocm,false,256,16.857,64,11.46,cmofby2jr0001ju04mi7oytym,2026-04-26
+Qwen3.6-27B,unsloth/Qwen3.6-27B,UD-Q4_K_XL,Ryzen AI Max+ 395,1,rocm,false,256,16.242,64,12.02,cmoficrdq000xjx04h7l8upd6,2026-04-26
+Qwen3.6-27B,unsloth/Qwen3.8-27B-GGUF,UD-Q4_K_XL,Ryzen AI Max+ 395,1,rocm,false,256,16.948,64,11.8,cmsuc5fri05ffms01u7umamgt,2026-08-15
+Qwen3.6-27B,Qwen/Qwen3.8-27B,UD-Q4_K_XL,Ryzen AI Max+ 395,1,rocm,false,256,16.335,64,11.8,cmsuc6va105fims0190dgg8cp,2026-08-15
+Qwen3.6-27B,unsloth/Qwen3.6-27B-GGUF,UD-Q6_K_XL,Ryzen AI Max+ 395,1,rocm,false,256,24.514,64,7.81,cmofcdfnc000cla04x0kvl6hc,2026-04-26
+Qwen3.6-27B,Qwen/Qwen3.8-27B,UD-Q6_K_XL,Ryzen AI Max+ 395,1,rocm,false,256,21.968,64,8.4,cmst4dsiw02qqms0172m6elad,2026-08-14
+Qwen3.6-27B,unsloth/Qwen3.6-27B-GGUF,UD-Q8_K_XL,Ryzen AI Max+ 395,1,rocm,false,256,33.759,64,6.07,cmofcwv17000fla04f4cq90a4,2026-04-26
+Qwen3.6-27B,unsloth/Qwen3.6-27B,UD-Q8_K_XL,Ryzen AI Max+ 395,1,rocm,false,256,28.171,64,6.29,cmofjaolm0001l404o1kfrz54,2026-04-26
+Ripple-65B-Preview,ricursiveAI/Ripple-65B-Preview,Q8_0,Radeon AI Pro R9700,3,rocm,false,640,68.431,80,16.84,cmw2unx3z0bduoa01svcc3goj,2026-11-05
+Ripple-65B-Preview,ricursiveAI/Ripple-65B-Preview,Q8_0,Radeon AI Pro R9700,3,rocm,false,640,69.211,80,17.29,cmw2utg3s0be0oa01532vxzdd,2026-11-05
+DeepSeek-V4-Flash,deepseek-ai/DeepSeek-V4-Flash,AD-IQ1_M,Radeon AI Pro R9700,3,rocm,true,640,3.754,43,9.23,cmsf0dwna00oupp01f0yp06ee,2026-08-04
+DeepSeek-V4-Flash,deepseek-ai/DeepSeek-V4-Flash,UD-IQ1_S,Radeon AI Pro R9700,3,rocm,true,640,3.754,43,7.15,cmroggniv02ahlg01rfojffls,2026-07-17
+DeepSeek-V4-Flash,deepseek-ai/DeepSeek-V4-Flash,UD-IQ1_S,Radeon AI Pro R9700,3,rocm,true,640,3.984,43,7.04,cmrogkc4a02amlg016bfrssv2,2026-07-17
+gemma-4-26B-A4B-it-GGUF,unsloth/gemma-4-26B-A4B-it-GGUF,Q4_K_S,RX 7900 XTX,1,rocm,true,960,2.938,30,94.3,cmoeu1wus0003l60472784yfr,2026-04-25
+gemma-4-26B-A4B-it-GGUF,google/gemma-4-26B-A4B-it,MXFP4_MOE,Radeon AI Pro R9700,2,rocm,true,640,2.677,30,87.26,cmorfywj00021l804ah5pcy5o,2026-05-04
+gemma-4-26B-A4B-it-GGUF,unsloth/gemma-4-26B-A4B-it,Q4_K_XL,Radeon AI Pro R9700,1,rocm,true,640,2.729,30,98,cmroy2q7c03a8lg01gy0qihne,2026-07-17
+gemma-4-26B-A4B-it-GGUF,google/gemma-4-26B-A4B-it,Q8_0,Radeon AI Pro R9700,3,rocm,true,640,4.82,30,75.25,cmu2w5uwo068elq013ls2cnfu,2026-09-15
+gemma-4-26B-A4B-it-GGUF,unsloth/gemma-4-26B-A4B-it-qat-GGUF,UD-Q4_K_XL,Radeon AI Pro R9700,1,rocm,true,640,2.427,30,133.1,cmwq6jtqq0883mi01rqk2370d,2026-11-21
+gemma-4-26B-A4B-it-GGUF,unsloth/gemma-4-26B-A4B-it-qat-GGUF,UD-Q4_K_XL,Radeon AI Pro R9700,1,rocm,true,640,2.754,30,125.48,cmwros9za001en601xbu3jewc,2026-11-22
+gemma-4-26B-A4B-it-GGUF,google/gemma-4-26B-A4B-it,Q4_K_M,Ryzen AI Max+ 395,1,rocm,true,256,2.707,30,60.66,cmofs5n9l0006ii04wr3mm1ey,2026-04-26
+gemma-4-26B-A4B-it-GGUF,unsloth/gemma-4-26B-A4B-it-GGUF,Q4_K_XL,Ryzen AI Max+ 395,1,rocm,true,256,3.137,30,49.2,cmsoofcfh007bmp01lrc7xn4b,2026-08-11
+gemma-4-26B-A4B-it-GGUF,google/gemma-4-26B-A4B-it,Q6_K,Ryzen AI Max+ 395,1,rocm,true,256,3.641,30,55.52,cmofq305t000njv044hxarbym,2026-04-26
+gemma-4-26B-A4B-it-GGUF,google/gemma-4-26B-A4B-it,Q8_0,Ryzen AI Max+ 395,1,rocm,true,256,4.684,30,47.16,cmofqgkll0019l504qw9xskvc,2026-04-26
+gemma-4-26B-A4B-it-GGUF,google/gemma-4-26B-A4B-it,Q8_0,Ryzen AI Max+ 395,1,rocm,true,256,4.82,30,45.08,cmrfmxubx00b5qd01jht4ic2i,2026-07-11
+GLM-4.5-Air,zai-org/GLM-4.5-Air,Q3_K_S,Ryzen AI Max+ 395,1,rocm,true,256,7.194,46,29.6,cmsrfzegy007mms019wxmkd1c,2026-08-13
+GLM-4.7-Flash,zai-org/GLM-4.7-Flash,MXFP4_MOE,Radeon AI Pro R9700,2,rocm,true,640,2.698,47,92.93,cmorfk362001nl804ciajvsm6,2026-05-04
+GLM-4.7-Flash,zai-org/GLM-4.7-Flash,MXFP4_MOE,Radeon AI Pro R9700,3,rocm,true,640,2.698,47,97.39,cmsf8bhvw00t4pp01dr4ov6ga,2026-08-04
+GLM-4.7-Flash,unsloth/GLM-4.7-Flash-GGUF,Q2_K_XL,Radeon AI Pro R9700,1,rocm,true,640,1.842,47,82.05,cmt0g65qc0es3ms01b7u8tgwv,2026-08-19
+GLM-4.7-Flash,unsloth/GLM-4.7-Flash-GGUF,Q4_K_XL,Radeon AI Pro R9700,1,rocm,true,640,2.609,47,75.76,cmt0g5nmo0erzms0197t1c86q,2026-08-19
+GLM-4.7-Flash,zai-org/GLM-4.7-Flash,Q8_0,Radeon AI Pro R9700,3,rocm,true,640,4.772,47,93.28,cmos54dmj000al1049e6jxz07,2026-05-05
+GLM-4.7-Flash,unsloth/GLM-4.7-Flash-GGUF,Q4_K_XL,Ryzen AI Max+ 395,1,rocm,true,256,2.937,47,62.7,cmsptejdh004vmr016thw98m0,2026-08-12
+gpt-oss-120b,openai/gpt-oss-120b,F16,Radeon AI Pro R9700,3,rocm,true,640,10.374,36,67.42,cmpble6r6014zmn01l5go31v9,2026-05-18
+gpt-oss-120b,ggml-org/gpt-oss-120b-GGUF,MXFP4,Ryzen AI Max+ 395,1,rocm,true,256,2.828,36,51.7,cmw18ryrz0an1oa01bw8k6c5u,2026-11-03
+gpt-oss-20b,openai/gpt-oss-20b,F16,Radeon AI Pro R9700,3,rocm,true,640,7.249,24,93.27,cmp19y4bo010llo01fufb02ul,2026-05-11
+gpt-oss-20b,openai/gpt-oss-20b,MXFP4,Radeon AI Pro R9700,1,rocm,true,640,2.078,24,161.2,cmwq6jt86087zmi01pagsbkgi,2026-11-21
+gpt-oss-20b,openai/gpt-oss-20b,MXFP4,Radeon AI Pro R9700,1,rocm,true,640,2.3,24,149.65,cmwq6ju910886mi01l45bjxym,2026-11-21
+gpt-oss-20b,openai/gpt-oss-20b,Q8_0,Radeon AI Pro R9700,3,rocm,true,640,3.861,24,153.96,cmsf7kkz300r2pp01exqbc0yv,2026-08-04
+gpt-oss-20b,openai/gpt-oss-20b,MXFP4,Ryzen AI Max+ 395,1,rocm,true,256,2.118,24,74.2,cmsoovksp007mmp01osybqmsf,2026-08-11
+inkling-2-mini,unsloth/Inkling-2-Mini-GGUF,Q3_K_XL,RX 7900 XTX,1,rocm,true,960,2.86,48,33.9,cmwpt5s3b085rmi01nnw2wr0p,2026-11-21
+inkling-2-mini,unsloth/Inkling-2-Mini-GGUF,Unsloth-Dynamic-Q4_K_XL,Radeon AI Pro R9700,1,rocm,true,640,3.458,48,50.2,cmwx091hf002nqd019xjus0au,2026-11-26
+KAT-Coder-V2.5-Dev,Kwaipilot/KAT-Coder-V2.5-Dev,Q8_0,Radeon AI Pro R9700,3,rocm,true,640,3.144,40,75.78,cmsf8i7zs00tppp016vx3rrfp,2026-08-04
+KAT-Coder-V2.5-Dev,Kwaipilot/KAT-Coder-V2.5-Dev,Q4_0_ROCMFP4,Ryzen AI Max+ 395,1,rocm,true,256,1.708,40,66.3,cmsgeticj016app01cmkk2c7m,2026-08-05
+KAT-Coder-V2.5-Dev,Kwaipilot/KAT-Coder-V2.5-Dev,Q4_0_ROCMFP4_STRIX_LEAN,Ryzen AI Max+ 395,1,rocm,true,256,1.708,40,74.36,cmsgesj2d0164pp01wo48rg2k,2026-08-05
+KAT-Coder-V2.5-Dev,InternScience/Agents-A1-Q4_K_M-GGUF,Q4_K_M,Ryzen AI Max+ 395,1,rocm,true,256,1.59,40,74.55,cmsqar38x00lxmr01jb0i2kv7,2026-08-12
+Laguna-S-2.1,poolside/Laguna-S-2.1,Q4_0_ROCMFP4_COHERENT,Radeon AI Pro R9700,3,rocm,true,640,4.783,48,52.29,cms0ptvpi00b8s201pjwxa8rf,2026-07-25
+Laguna-S-2.1,poolside/Laguna-S-2.1,Q4_0_ROCMFP4_FAST,Radeon AI Pro R9700,3,rocm,true,640,5.259,48,40.47,cms0p1oiq00aqs201qa8ik9ne,2026-07-25
+Laguna-S-2.1,poolside/Laguna-S-2.1,Q4_0_ROCMFP4_FAST,Radeon AI Pro R9700,3,rocm,true,640,4.791,48,48.32,cmsf8aogs00szpp01uxu406c8,2026-08-04
+Laguna-S-2.1,poolside/Laguna-S-2.1,Q4_0_ROCMFP4_STRIX_LEAN,Radeon AI Pro R9700,3,rocm,true,640,4.783,48,52.27,cms0ok21200a6s201uprtrrdw,2026-07-25
+Laguna-S-2.1,poolside/Laguna-S-2.1,UD-Q4_K_XL,Radeon AI Pro R9700,3,rocm,true,640,5.096,48,46.63,cmrxvhsah01jgo4013pmdcxur,2026-07-23
+Laguna-S-2.1,poolside/Laguna-S-2.1,IQ2_M,Ryzen AI Max+ 395,1,rocm,true,256,3.195,48,44.2,cmssh4ev301ehms01s9tkzzst,2026-08-14
+Laguna-S-2.1,poolside/Laguna-S-2.1,IQ2_M,Ryzen AI Max+ 395,1,rocm,true,256,3.42,48,42.3,cmsski5ys01m0ms01p4xsudnc,2026-08-14
+Laguna-S-2.1,poolside/Laguna-S-2.1,Q3_K_XL,Ryzen AI Max+ 395,1,rocm,true,256,4.111,48,32.9,cmssgddjf01a8ms01a640pl0k,2026-08-14
+Laguna-S-2.1,poolside/Laguna-S-2.1,Q3_K_XL,Ryzen AI Max+ 395,1,rocm,true,256,4.336,48,42.3,cmssl2vlp01mjms011599q3d8,2026-08-14
+Laguna-S-2.1,poolside/Laguna-S-2.1,Q4_0_ROCMFP4_FAST,Ryzen AI Max+ 395,1,rocm,true,256,4.791,48,40.74,cmsgf1kg8016npp01h89b7kt8,2026-08-05
+Laguna-S-2.1,poolside/Laguna-S-2.1,Q4_0_ROCMFP4_STRIX_LEAN,Ryzen AI Max+ 395,1,rocm,true,256,4.791,48,41.2,cmrz4ejdv0654o401d4q1orev,2026-07-24
+Laguna-S-2.1,poolside/Laguna-S-2.1,UD-Q4_K_XL,Ryzen AI Max+ 395,1,rocm,true,256,5.545,48,28.28,cmry7zokb01tyo401uxsh5o6k,2026-07-24
+Laguna-S-2.1,poolside/Laguna-S-2.1,UD-Q4_K_XL,Ryzen AI Max+ 395,1,rocm,true,256,5.096,48,28.92,cmry8b3qp01vio4013umu5xv9,2026-07-24
+Laguna-XS-2.1,poolside/Laguna-XS-2.1,Q8_0,Radeon AI Pro R9700,3,rocm,true,640,3.077,40,100.32,cmsf8oyp100ubpp01mlyu1u3f,2026-08-04
+Laguna-XS-2.1,poolside/Laguna-XS-2.1-GGUF,Q4_K_M,Ryzen AI Max+ 395,1,rocm,true,256,1.82,40,92.35,cmsoq0ee0008dmp01wn3rh30d,2026-08-11
+LFM2.5-8B-A1B,LiquidAI/LFM2.5-8B-A1B,Q4_K_M,RX 6700,1,rocm,true,320,0.678,24,172.3,cmpv5ss9p007ft701wyuo32n6,2026-06-01
+Ling-3.0-flash,inclusionAI/Ling-3.0-flash,Q4_0_ROCMFP4_STRIX,Radeon AI Pro R9700,3,rocm,true,640,2.964,42,39.34,cmsgkav4a0186pp010h595dbh,2026-08-05
+Ling-3.0-flash,inclusionAI/Ling-3.0-flash,Q4_0_ROCMFP4_STRIX_LEAN,Radeon AI Pro R9700,3,rocm,true,640,2.964,42,39.31,cmsgkayvw018cpp01mou3v9wp,2026-08-05
+Ling-3.0-flash,inclusionAI/Ling-3.0-flash,Q4_K_M,Radeon AI Pro R9700,3,rocm,true,640,3.158,42,33.64,cmsgkaiex0182pp01y6a7zz95,2026-08-05
+Ling-3.0-flash,inclusionAI/Ling-3.0-flash,Q4_0_ROCMFP4_STRIX,Ryzen AI Max+ 395,1,rocm,true,256,2.964,42,39.24,cmsgmi5mu018ypp01rd08j2bg,2026-08-05
+MiniMax-M2.7,MiniMaxAI/MiniMax-M2.7,IQ4_XS,Radeon AI Pro R9700,3,rocm,true,640,6.553,62,28.5,cmowkw8e4003lo201q3mztinv,2026-05-08
+Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16,nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16,Q8_0,Radeon AI Pro R9700,3,rocm,true,640,3.542,52,93.21,cmos19xcf000bih04uwiko6zs,2026-05-05
+Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16,unsloth/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF,UD-Q4_K_M,Ryzen AI Max+ 395,1,rocm,true,256,2.556,52,57.7,cmvpm4kmz028png01zv5zab12,2026-10-26
+Nemotron-Cascade-2-30B-A3B,ggml-org/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF,NVFP4,RX 7900 XT,2,rocm,true,800,0.147,52,115.6,cmspzvqdg00f8mr01q892fpq5,2026-08-12
+Nemotron-Cascade-2-30B-A3B,nvidia/Nemotron-Cascade-2-30B-A3B,Q8_0,Radeon AI Pro R9700,3,rocm,true,640,3.543,52,90.53,cmpbqvdlk000spc0113gbrjpc,2026-05-18
+Qwen3-Coder-30B-A3B-Instruct,1337Hero/qwen3-coder-30b-a3b-codemonkey,BF16,Radeon AI Pro R9700,3,rocm,true,640,6.148,48,20.48,cmoxirl9f00d8ml01z55mbyvq,2026-05-08
+Qwen3-Coder-30B-A3B-Instruct,1337Hero/qwen3-coder-30b-a3b-codemonkey,Q4_K_M,Radeon AI Pro R9700,3,rocm,true,640,1.928,48,126.82,cmoua6grm009nld01b3lcz8xp,2026-05-06
+Qwen3-Coder-30B-A3B-Instruct,1337Hero/qwen3-coder-30b-a3b-codemonkey,Q8_0,Radeon AI Pro R9700,3,rocm,true,640,3.297,48,85.18,cmoxjbme600drml014ycg1biz,2026-05-08
+Qwen3-Coder-30B-A3B-Instruct,Qwen/Qwen3-Coder-30B-A3B-Instruct,Q8_0,Radeon AI Pro R9700,3,rocm,true,640,3.292,48,84.35,cmpbxz6fj004mpc01vg5u2x74,2026-05-19
+Qwen3-Coder-30B-A3B-Instruct,unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF,Q4_K_M,Ryzen AI Max+ 395,1,rocm,true,256,1.92,48,79.48,cmqob3c3v00e5qo01c2ffo7d8,2026-06-21
+Qwen3-Coder-30B-A3B-Instruct,Qwen/Qwen3-Coder-30B-A3B-Instruct,Q4_K_XL,Ryzen AI Max+ 395,1,rocm,true,256,1.997,48,89.6,cmsolpyuj004fmp01drcstvre,2026-08-11
+Qwen3-Coder-30B-A3B-Instruct,unsloth/Qwen3-30B-A3B-GGUF,Q4_K_XL,Ryzen AI Max+ 395,1,rocm,true,256,1.906,48,89.0,cmsph6us000r3mp01z0gvxd76,2026-08-12
+Qwen3-Coder-30B-A3B-Instruct,Qwen/Qwen3-Coder-30B-A3B-Instruct,Q5_K_M,Ryzen AI Max+ 395,1,rocm,true,256,2.174,48,80.41,cmofw454g000kjo04f8ldsdea,2026-04-26
+Qwen3-Coder-Next,Qwen/Qwen3-Coder-Next,MXFP4_MOE,Radeon AI Pro R9700,2,rocm,true,640,2.11,48,80.82,cmorgaii9001ml2049skguv8z,2026-05-04
+Qwen3-Coder-Next,Qwen/Qwen3-Coder-Next,MXFP4_MOE,Radeon AI Pro R9700,3,rocm,true,640,2.11,48,68.0,cmpbvt6ci003mpc015fr6u2vi,2026-05-19
+Qwen3-Coder-Next,Qwen/Qwen3-Coder-Next,Q5_K_M,Radeon AI Pro R9700,3,rocm,true,640,2.601,48,55.36,cmqvpw8y402whqr011dxyhl8d,2026-06-27
+Qwen3-Coder-Next,Qwen/Qwen3-Coder-Next,UD-Q5_K_M,Radeon AI Pro R9700,3,rocm,true,640,2.601,48,67.64,cmsf7wnoh00rppp01nc1clhf3,2026-08-04
+Qwen3-Coder-Next,Qwen/Qwen3-Coder-Next,Q4_K_M,Ryzen AI Max+ 395,1,rocm,true,256,2.189,48,55.77,cmofuf2ai0005l4041lvwfba6,2026-04-26
+Qwen3-Coder-Next,Qwen/Qwen3-Coder-Next,Q5_K_M,Ryzen AI Max+ 395,1,rocm,true,256,2.545,48,51.2,cmofv67ft0008jo04iof7vg2c,2026-04-26
+Qwen3-Coder-Next,Qwen/Qwen3-Coder-Next,UD-Q5_K_M,Ryzen AI Max+ 395,1,rocm,true,256,2.598,48,46.97,cmrfn29fz00blqd01kqh9uv7j,2026-07-11
+Qwen3.5-122B-A10B,Qwen/Qwen3.5-122B-A10B,F16,Radeon AI Pro R9700,3,rocm,true,640,19.151,48,25.43,cmp19slff010elo013bzv41dl,2026-05-11
+Qwen3.5-122B-A10B,Qwen/Qwen3.5-122B-A10B,MXFP4_MOE,Radeon AI Pro R9700,3,rocm,true,640,5.516,48,26.71,cmsf7r1qz00rdpp018iwqtfer,2026-08-04
+Qwen3.5-122B-A10B,Qwen/Qwen3.5-122B-A10B,MXFP4_MOE,Ryzen AI Max+ 395,1,rocm,true,256,5.517,48,15.03,cmrfn15gk00bfqd01zyipck6l,2026-07-11
+Qwen3.5-122B-A10B,Qwen/Qwen3.5-122B-A10B,Q4_K_XL,Ryzen AI Max+ 395,1,rocm,true,256,5.874,48,20.9,cmp9f7lrc0480o401ps28snf8,2026-05-17
+Qwen3.6-35B-A3B,unsloth/Qwen3.6-35B-A3B,Q3_K_XL,RX 7900 XTX,1,rocm,true,960,1.685,40,104.53,cmoh721ve000kla04zc0ki9gs,2026-04-27
+Qwen3.6-35B-A3B,Qwen/Qwen3.5-35B-A3B,Q3_K_M,Radeon AI Pro R9700,3,rocm,true,640,1.687,40,108.42,cmouxy6v60018pn01c9k8cexq,2026-05-07
+Qwen3.6-35B-A3B,Qwen/Qwen3.6-35B-A3B,Q4_K_M,Radeon AI Pro R9700,3,rocm,true,640,2.116,40,91.04,cmsnfwn9m00d8o001elsb3flc,2026-08-10
+Qwen3.6-35B-A3B,Qwen/Qwen3.6-35B-A3B,Q8_0,Radeon AI Pro R9700,3,rocm,true,640,3.66,40,75.22,cmos2n7fw000gl704d1tymmzi,2026-05-05
+Qwen3.6-35B-A3B,HauhauCS/Qwen3.6-35B-A3B-Uncensored-HauhauCS-Aggressive,Q8_K_P,Radeon AI Pro R9700,3,rocm,true,640,4.176,40,76.29,cmsf8ervj00thpp0158yr0a24,2026-08-04
+Qwen3.6-35B-A3B,Qwen/Qwen3.6-35B-A3B,UD-Q3_K_S,Radeon AI Pro R9700,1,rocm,true,640,1.717,40,116.38,cmwrosenk0021n601ghjciacx,2026-11-22
+Qwen3.6-35B-A3B,HauhauCS/Qwen3.6-35B-A3B-Uncensored-HauhauCS-Aggressive,Q4_K_M,Ryzen AI Max+ 395,1,rocm,true,256,2.022,40,71.44,cmofjv1x30006ic04325ox1z9,2026-04-26
+Qwen3.6-35B-A3B,samuelcardillo/Qwopus-MoE-35B-A3B,Q4_K_M,Ryzen AI Max+ 395,1,rocm,true,256,2.104,40,72.47,cmofp530q000bju04vlck19iu,2026-04-26
+Qwen3.6-35B-A3B,samuelcardillo/Qwopus-MoE-35B-A3B-GGUF,Q4_K_M,Ryzen AI Max+ 395,1,rocm,true,256,2.179,40,58.31,cmqzkn29102pnoe01xeq0nohr,2026-06-29
+Qwen3.6-35B-A3B,Qwen/Qwen3.6-35B-A3B,Q4_K_M,Ryzen AI Max+ 395,1,rocm,true,256,2.132,40,62.35,cmspjcwem00symp019f7ty2b6,2026-08-12
+Qwen3.6-35B-A3B,samuelcardillo/Qwopus-MoE-35B-A3B-GGUF,Q4_K_M,Ryzen AI Max+ 395,1,rocm,true,256,2.05,40,74.55,cmsqafauz00lhmr014m6nwpvj,2026-08-12
+Qwen3.6-35B-A3B,Qwen/Qwen3.6-35B-A3B,Q4_K_XL,Ryzen AI Max+ 395,1,rocm,true,256,2.132,40,60.5,cmsqaa4ut00l9mr01cojeplwg,2026-08-12
+Qwen3.6-35B-A3B,unsloth/Qwen-AgentWorld-35B-A3B-GGUF,Q4_K_XL,Ryzen AI Max+ 395,1,rocm,true,256,2.161,40,60.3,cmsqai5ho00lmmr01wrwd9nbx,2026-08-12
+Qwen3.6-35B-A3B,unsloth/Qwen3.6-35B-A3B,Q8_0,Ryzen AI Max+ 395,1,rocm,true,256,3.648,40,52.81,cmofjo9370005js04metyngvd,2026-04-26
+Qwen3.6-35B-A3B,samuelcardillo/Qwopus-MoE-35B-A3B,Q8_0,Ryzen AI Max+ 395,1,rocm,true,256,3.648,40,53.11,cmofpw7w5000kjv04koupet9d,2026-04-26
+Qwen3.6-35B-A3B,unsloth/Qwen3.6-35B-A3B-GGUF,UD-Q4_K_XL,Ryzen AI Max+ 395,1,rocm,true,256,2.15,40,52.12,cmofaz0qz0005l50454g8zfx6,2026-04-26
+Qwen3.6-35B-A3B,unsloth/Qwen3.6-35B-A3B,UD-Q4_K_XL,Ryzen AI Max+ 395,1,rocm,true,256,2.104,40,57.53,cmofkszx2000ejs04gc9gaj5o,2026-04-26
+Qwen3.6-35B-A3B,unsloth/Qwen3.6-35B-A3B-GGUF,UD-Q6_K_XL,Ryzen AI Max+ 395,1,rocm,true,256,3.056,40,50.36,cmofabj2r0003l4043o4pjtu7,2026-04-26
+Qwen3.6-35B-A3B,unsloth/Qwen3.6-35B-A3B-GGUF,UD-Q8_K_XL,Ryzen AI Max+ 395,1,rocm,true,256,3.687,40,41.4,cmofb67rn0002l204mqrg3ymh,2026-04-26
+qwen3.8-flash-next,Qwen/Qwen3.8-Flash-Next,IQ3_XXS,Radeon AI Pro R9700,3,rocm,true,640,3.523,48,55.4,cmw2pqntr0bbvoa01ik1v1nb9,2026-11-04
+qwen3.8-flash-next,Qwen/Qwen3.8-Flash-Next,IQ3_XXS,Radeon AI Pro R9700,3,rocm,true,640,3.623,48,53.8,cmw2pqo520bbyoa015mie6rls,2026-11-04
+qwen3.8-flash-next,Qwen/Qwen3.8-Flash-Next,UD-IQ3_XXS,Radeon AI Pro R9700,3,rocm,true,640,3.533,48,35.58,cmu2w3l4q0686lq019ux31bfo,2026-09-15
+qwen3.8-flash-next,unsloth/Qwen3.8-Flash-Next-GGUF,UD-Q2_K_XL,Ryzen AI Max+ 395,1,rocm,true,256,3.2,48,32,cmvpm4rw10292ng01k4wnsipr,2026-10-26

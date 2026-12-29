@@ -1,0 +1,277 @@
+/// Fits the speed estimates to every measurement, on each build of the site. docs/speed.md explains it.
+namespace okclanker
+
+/// One measured output speed, with what the formula needs.
+@derive(std.Eq, std.Show)
+pub struct Timing {
+    /// Models with the same layers and size count as one.
+    pub family: str,
+    pub chip: str,
+    pub backend: str,
+    pub moe: bool,
+    pub bandwidth: f64,
+    /// Gigabytes read for one token.
+    pub read_gb: f64,
+    pub layers: f64,
+    pub out: f64,
+}
+
+/// The formula's constants for one backend, dense or mixture of experts: `read` is 1 / efficiency.
+@derive(std.Eq, std.Show, Copy)
+pub struct Constants { pub read: f64, pub layer_ms: f64, pub token_ms: f64 }
+
+@derive(std.Eq, std.Show)
+pub struct Group { pub backend: str, pub moe: bool, pub known: Constants }
+
+/// What one group of measurements gave.
+@derive(std.Eq, std.Show)
+pub struct Fitted {
+    pub constants: Constants,
+    /// The ends of the error bar.
+    pub low: f64,
+    pub high: f64,
+    pub measurements: u64,
+    /// The median error in percent when a measurement, a chip or a model is left out.
+    pub off_measurement: f64,
+    pub off_chip: f64,
+    pub off_model: f64,
+    /// Percent of the measurements inside a bar that has not seen their model.
+    pub inside: f64,
+    /// Factors on the estimate for a chip.
+    pub chips: Vec<(str, f64)>,
+}
+
+@derive(std.Eq, std.Show)
+pub struct Fit { pub groups: Vec<Fitted>, pub models: Vec<(str, f64)> }
+
+/// The known constants weigh as much as about ten well spread measurements.
+priv const PULL: f64 = 10.0
+/// How far each constant may plausibly be from the known one.
+priv const READ: f64 = 0.2
+priv const LAYER: f64 = 0.1
+priv const TOKEN: f64 = 1.0
+/// A model's factor weighs against one chip on which it runs as estimated, a chip's factor against four such models.
+priv const MODEL_PULL: f64 = 1.0
+priv const CHIP_PULL: f64 = 4.0
+
+priv fn middle_of(list: [f64]) -> f64 { quantile([(x, 1.0) for x in list], 0.5) }
+
+/// Splits off runs that something must have slowed down: less than half as fast as the same model, in a file
+/// of similar size, on chips of the same maker with no more bandwidth.
+pub fn sift(rows: [Timing]) -> (Vec<Timing>, Vec<Timing>) {
+    let good: Vec<Timing> = []
+    let slow: Vec<Timing> = []
+    for r in rows {
+        let chips: Vec<str> = []
+        let speeds: Vec<Vec<f64>> = []
+        for o in rows {
+            if o.family != r.family || o.backend != r.backend || o.chip == r.chip || o.bandwidth > r.bandwidth { continue }
+            if o.read_gb < r.read_gb / 1.25 || o.read_gb > r.read_gb * 1.6 { continue }
+            let c = index_of(mut chips, o.chip)
+            if c == speeds.len() { speeds.push([]) }
+            speeds[c].push(o.out)
+        }
+        if chips.len() > 0 && r.out * 2.0 < middle_of([middle_of(list) for list in speeds]) { slow.push(r.clone()) } else { good.push(r.clone()) }
+    }
+    (good, slow)
+}
+
+/// The rows as numbers. A place is a chip in one group, a cell one model there.
+priv struct Table {
+    x: Vec<f64>, layers: Vec<f64>, y: Vec<f64>,
+    family: Vec<u64>, place: Vec<u64>, group: Vec<u64>, cell: Vec<u64>, corner: Vec<u64>,
+    families: Vec<str>, places: Vec<(str, u64)>, groups: u64,
+}
+
+priv struct Trained { constants: Vec<Constants>, family: Vec<f64>, place: Vec<f64> }
+
+priv fn index_of(mut list: Vec<str>, item: str) -> u64 {
+    for i in 0..list.len() { if list[i] == item { return i } }
+    list.push(item.clone())
+    list.len() - 1
+}
+
+/// Rows whose backend has no constants are left out.
+priv fn tabulate(rows: [Timing], groups: [Group]) -> Table {
+    let t = Table { x: [], layers: [], y: [], family: [], place: [], group: [], cell: [], corner: [], families: [], places: [], groups: groups.len() }
+    let places: Vec<str> = []
+    for r in rows {
+        for g in 0..groups.len() {
+            if groups[g].backend != r.backend || groups[g].moe != r.moe { continue }
+            let place = index_of(mut places, "$g ${r.chip}")
+            if place == t.places.len() { t.places.push((r.chip.clone(), g)) }
+            t.family.push(index_of(mut t.families, r.family))
+            t.place.push(place)
+            t.group.push(g)
+            t.x.push(1000.0 * r.read_gb / r.bandwidth)
+            t.layers.push(r.layers)
+            t.y.push((1000.0 / r.out).ln())
+        }
+    }
+    for i in 0..t.y.len() {
+        t.cell.push(t.family[i] * t.places.len() + t.place[i])
+        t.corner.push(t.family[i] * t.groups + t.group[i])
+    }
+    t
+}
+
+priv fn counts(of: [u64], n: u64, used: [bool]) -> Vec<f64> {
+    let out = std.Vec.filled(n, 0.0f64)
+    for i in 0..of.len() { if used[i] { out[of[i]] += 1.0 } }
+    out
+}
+
+/// Without this, one much-tested model or chip would decide everything.
+priv fn weights(t: Table, used: [bool]) -> Vec<f64> {
+    let models = counts(t.corner, t.families.len() * t.groups, used)
+    let chips = counts(t.place, t.places.len(), used)
+    [if used[i] { 1.0 / (models[t.corner[i]] * chips[t.place[i]]).sqrt() } else { 0.0 } for i in 0..t.y.len()]
+}
+
+priv fn ms(c: Constants, x: f64, layers: f64) -> f64 { c.read * x + c.layer_ms * layers + c.token_ms }
+
+/// The constants with the smallest errors in proportion, none below zero. Large errors count less than their square.
+priv fn constants(t: Table, w: [f64], g: u64, known: Constants) -> Constants {
+    let c = known
+    for _ in 0..30 {
+        // One Newton step: h is the curvature, b the slope.
+        let (h00, h01, h02) = (PULL / (READ * READ), 0.0f64, 0.0f64)
+        let (h11, h12, h22) = (PULL / (LAYER * LAYER), 0.0f64, PULL / (TOKEN * TOKEN))
+        let (b0, b1, b2) = ((c.read - known.read) * h00, (c.layer_ms - known.layer_ms) * h11, (c.token_ms - known.token_ms) * h22)
+        for i in 0..t.y.len() {
+            if t.group[i] != g || w[i] == 0.0 { continue }
+            let m = ms(c, t.x[i], t.layers[i])
+            let r = (m.ln() - t.y[i]) / 0.15
+            let q = w[i] / (1.0 + r * r).sqrt()
+            let (j0, j1, j2) = (t.x[i] / m / 0.15, t.layers[i] / m / 0.15, 1.0 / m / 0.15)
+            h00 += q * j0 * j0; h01 += q * j0 * j1; h02 += q * j0 * j2
+            h11 += q * j1 * j1; h12 += q * j1 * j2; h22 += q * j2 * j2
+            b0 += q * j0 * r; b1 += q * j1 * r; b2 += q * j2 * r
+        }
+        let (d0, d1, d2) = (0.0f64, 0.0f64, 0.0f64)
+        for _ in 0..200 {
+            let (o0, o1, o2) = (d0, d1, d2)
+            d0 = std.f64.max(1.0 / 1.05 - c.read, 0.0 - (b0 + h01 * d1 + h02 * d2) / h00)
+            d1 = std.f64.max(0.0 - c.layer_ms, 0.0 - (b1 + h01 * d0 + h12 * d2) / h11)
+            d2 = std.f64.max(0.0 - c.token_ms, 0.0 - (b2 + h02 * d0 + h12 * d1) / h22)
+            if (d0 - o0).abs() + (d1 - o1).abs() + (d2 - o2).abs() < 0.0000001 { break }
+        }
+        c = Constants { read: c.read + d0, layer_ms: c.layer_ms + d1, token_ms: c.token_ms + d2 }
+        if d0.abs() + d1.abs() + d2.abs() < 0.00001 { break }
+    }
+    c
+}
+
+/// Moves the factors of all models, or of all chips, to the middle of what the others leave unexplained.
+priv fn factors(e: [f64], v: [f64], of: [u64], other: [u64], theirs: [f64], pull: f64, mut mine: Vec<f64>) {
+    let sum = std.Vec.filled(mine.len(), 0.0f64)
+    let weight = std.Vec.filled(mine.len(), pull)
+    for i in 0..e.len() {
+        if v[i] == 0.0 { continue }
+        let x = e[i] - theirs[other[i]]
+        let r = (x - mine[of[i]]) / 0.5
+        let q = v[i] / (1.0 + r * r).sqrt()
+        sum[of[i]] += q * x
+        weight[of[i]] += q
+    }
+    for i in 0..mine.len() { mine[i] = sum[i] / weight[i] }
+}
+
+/// Fits on the rows in use. `near` has the constants of a fit on nearly the same rows, for the groups that did not change.
+priv fn train(t: Table, groups: [Group], used: [bool], near: [Constants], changed: [bool]) -> Trained {
+    let w = weights(t, used)
+    let all = [if changed[g] { constants(t, w, g, groups[g].known) } else { near[g] } for g in 0..groups.len()]
+    // What is left: how much faster than estimated, as a logarithm. A model on a chip has one vote, however many builds were tested.
+    let e = [ms(all[t.group[i]], t.x[i], t.layers[i]).ln() - t.y[i] for i in 0..t.y.len()]
+    let votes = counts(t.cell, t.families.len() * t.places.len(), used)
+    let v = [if used[i] { 1.0 / votes[t.cell[i]] } else { 0.0 } for i in 0..t.y.len()]
+    let family = std.Vec.filled(t.families.len(), 0.0f64)
+    let place = std.Vec.filled(t.places.len(), 0.0f64)
+    for _ in 0..6 {
+        factors(e, v, t.family, t.place, place, MODEL_PULL, mut family)
+        factors(e, v, t.place, t.family, family, CHIP_PULL, mut place)
+    }
+    Trained { constants: all, family, place }
+}
+
+/// How far a row is above the estimate, as a logarithm.
+priv fn error(t: Table, m: Trained, i: u64) -> f64 {
+    ms(m.constants[t.group[i]], t.x[i], t.layers[i]).ln() - t.y[i] - m.family[t.family[i]] - m.place[t.place[i]]
+}
+
+/// The errors on rows the fit has not seen: every value of `of` is left out once.
+priv fn unseen(t: Table, groups: [Group], used: [bool], of: [u64], n: u64, near: [Constants]) -> Vec<f64> {
+    let out = std.Vec.filled(t.y.len(), 0.0f64)
+    for k in 0..n {
+        let some = false
+        let rest = used.to_vec()
+        let changed = std.Vec.filled(groups.len(), false)
+        for i in 0..of.len() { if of[i] == k && used[i] { rest[i] = false; changed[t.group[i]] = true; some = true } }
+        if !some { continue }
+        let m = train(t, groups, rest, near, changed)
+        for i in 0..of.len() { if of[i] == k && used[i] { out[i] = error(t, m, i) } }
+    }
+    out
+}
+
+/// The value below which a share of the weight lies.
+priv fn quantile(list: [(f64, f64)], share: f64) -> f64 {
+    let sorted = list.to_vec()
+    sorted.sort_by({ a, b => if a.0 < b.0 { .Less } else if a.0 > b.0 { .Greater } else { .Equal } })
+    let all = 0.0f64
+    for p in sorted { all += p.1 }
+    let sum = 0.0f64
+    for p in sorted { sum += p.1; if sum >= share * all { return p.0 } }
+    0.0
+}
+
+priv fn in_group(t: Table, w: [f64], e: [f64], g: u64) -> Vec<(f64, f64)> { [(e[i], w[i]) for i in 0..e.len() if t.group[i] == g && w[i] > 0.0] }
+
+priv fn typical(list: [(f64, f64)]) -> f64 { (quantile([(p.0.abs(), p.1) for p in list], 0.5).exp() - 1.0) * 100.0 }
+
+pub fn fit(rows: [Timing], groups: [Group]) -> Fit {
+    let t = tabulate(rows, groups)
+    let n = t.y.len()
+    let used = std.Vec.filled(n, true)
+    let every = std.Vec.filled(groups.len(), true)
+    let known = [g.known for g in groups]
+    let best = train(t, groups, used, known, every)
+    let w = weights(t, used)
+    let each = [i for i in 0..n]
+    let by_row = unseen(t, groups, used, each, n, best.constants)
+    let by_chip = unseen(t, groups, used, t.place, t.places.len(), best.constants)
+    let by_model = unseen(t, groups, used, t.family, t.families.len(), best.constants)
+
+    // Is the bar honest? Measure it without a model, then look where that model falls.
+    let inside = std.Vec.filled(groups.len(), 0.0f64)
+    for f in 0..t.families.len() {
+        let rest = [t.family[i] != f for i in 0..n]
+        let changed = std.Vec.filled(groups.len(), false)
+        for i in 0..n { if !rest[i] { changed[t.group[i]] = true } }
+        let near = train(t, groups, rest, best.constants, changed)
+        let errors = unseen(t, groups, rest, t.family, t.families.len(), near.constants)
+        let kept = weights(t, rest)
+        for g in 0..groups.len() {
+            if !changed[g] { continue }
+            let list = in_group(t, kept, errors, g)
+            let (low, high) = (quantile(list, 0.1), quantile(list, 0.9))
+            for i in 0..n { if !rest[i] && t.group[i] == g && by_model[i] >= low && by_model[i] <= high { inside[g] += w[i] } }
+        }
+    }
+
+    let out = Fit { groups: [], models: [(t.families[f].clone(), best.family[f].exp()) for f in 0..t.families.len()] }
+    for g in 0..groups.len() {
+        let list = in_group(t, w, by_model, g)
+        let all = 0.0f64
+        for p in list { all += p.1 }
+        out.groups.push(Fitted {
+            constants: best.constants[g],
+            low: quantile(list, 0.1).exp(), high: quantile(list, 0.9).exp(),
+            measurements: list.len(),
+            off_measurement: typical(in_group(t, w, by_row, g)), off_chip: typical(in_group(t, w, by_chip, g)), off_model: typical(list),
+            inside: if all > 0.0 { inside[g] / all * 100.0 } else { 0.0 },
+            chips: [(t.places[p].0.clone(), best.place[p].exp()) for p in 0..t.places.len() if t.places[p].1 == g],
+        })
+    }
+    out
+}

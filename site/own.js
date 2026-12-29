@@ -40,7 +40,7 @@ const guess=(m,b,f)=>{
  const z=m.size,d=DEV[S.rig[0][0]],n=pooled()?units():1;if(!z||!d?.bandwidth_gb_s||f.ram||b.engine!='llama.cpp'||S.rig.length>1)return null;
  const o=D.speed.output.find(o=>o.backend==d.backend&&o.moe==!!z.moe),p=n==1&&z.prompt_estimate&&D.speed.prompt.find(p=>p.generation==d.generation);
  if(!o||n>o.cards)return null; // equal cards take turns, so together they are as fast as one
- const t=1000/(b.file_gb*z.active_b/z.params_b/(d.bandwidth_gb_s*o.efficiency)*1000+z.layers*o.layer_ms+o.token_ms);
+ const t=1000/(b.file_gb*z.active_b/z.params_b/(d.bandwidth_gb_s*o.efficiency)*1000+z.layers*o.layer_ms+o.token_ms)*(o.devices[d.id]||1)*(D.speed.models[m.id]||1); // measured on this chip or with this model: how far off it was
  // [low end of the error bar, high end, estimate]; some Macs come with more than one GPU size
  const c=d.gpu_cores,C=d.gpu_cores_max||c,s=p&&p.k/z.active_b;
  return{out:[t*o.low,t*o.high,t],prompt:p&&[c*s*p.low,C*s*p.high,Math.sqrt(c*C)*s]}};

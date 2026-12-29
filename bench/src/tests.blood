@@ -108,7 +108,7 @@ test "a model in several parts" {
 
 priv fn catalog() -> Catalog {
     Catalog {
-        devices: devices(), runs: [], speed: Fits { output: [] },
+        devices: devices(), runs: [], speed: Fits { output: [], models: .None },
         models: [
             Model { id: "gemma-4-12b", name: "Gemma 4 12B", org: "Google", size: .None, build: .Some([Build { name: "Q4_K_M", by: .None, engine: "llama.cpp", url: "https://huggingface.co/a/g-GGUF/blob/main/g.gguf", file_gb: 7.0, score: .None }]) },
             Model { id: "lfm3", name: "LFM3 1.7B", org: "Liquid", size: .None, build: .Some([Build { name: "Q8_0", by: .None, engine: "llama.cpp", url: "https://huggingface.co/a/l-GGUF/blob/main/l.gguf", file_gb: 1.0, score: .None }]) },
@@ -266,4 +266,12 @@ test "two people with the same computer on the same day send different files" {
     assert mine == result(c)
     assert std.text.starts_with(mine.path, "data/runs/${devices()[0].id}/${c.model}-") && std.text.ends_with(mine.path, ".toml")
     assert std.text.contains(mine.text, "commits/main/${mine.path}\"")
+}
+
+test "the expected speed counts what was measured on the chip and with the model" {
+    let fits = std.json.decode<Fits>("{\"output\":[{\"backend\":\"${devices()[0].backend ?? ""}\",\"moe\":false,\"efficiency\":1,\"layer_ms\":0,\"token_ms\":0,\"low\":0.5,\"high\":2,\"cards\":4,\"devices\":{\"${devices()[0].id}\":1.5}}],\"models\":{\"slow\":0.5}}")?
+    let size = Size { params_b: 1.0, active_b: 1.0, layers: .Some(10.0), moe: .None }
+    let of: Vec<f64> = []
+    for id in ["slow", "other"] { if guess(id, .Some(size), 10.0, devices()[0], fits) is .Some(g) { of.push(g.mid) } }
+    assert (of[1] / of[0] - 2.0).abs() < 0.001 && (of[1] / ((devices()[0].bandwidth_gb_s ?? 0.0) / 10.0) - 1.5).abs() < 0.001
 }

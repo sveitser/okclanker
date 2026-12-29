@@ -1,0 +1,125 @@
+/// Collects what the speed estimates are fitted to, and writes the result the way the page reads it.
+namespace okclanker
+
+priv const FIT: [str; 13] = ["family", "repo", "build", "chip", "count", "backend", "moe", "bandwidth_gb_s", "read_gb", "layers", "out", "run", "date"]
+
+/// `data/fit.csv`: measurements of all kinds of models, most of which are not on the site. Also gives the newest date in it.
+pub fn read_timings(text: str) -> (Vec<Timing>, str) fails { Refused } {
+    let out: Vec<Timing> = []
+    let newest = ""
+    for c in table(text, FIT)? {
+        let (bandwidth, read, speed) = (json<f64>(c[7])?, json<f64>(c[8])?, json<f64>(c[10])?)
+        if bandwidth <= 0.0 || read <= 0.0 || speed <= 0.0 { fail Refused { why: "run ${c[11]} has a number that is not above zero" } }
+        out.push(Timing { family: c[0].clone(), chip: c[3].clone(), backend: c[5].clone(), moe: json<bool>(c[6])?, bandwidth, read_gb: read, layers: json<f64>(c[9])?, out: speed })
+        if c[12].cmp(newest) == .Greater { newest = c[12].clone() }
+    }
+    (out, newest)
+}
+
+/// The chip in a device: `M3 Max` for every Mac that has one, else the name without the memory.
+pub fn chip(device: toml.Value) -> str {
+    let name = device.get_str("name") ?? ""
+    let generation = device.get_str("generation") ?? ""
+    if std.text.contains(generation, "Ryzen") { return generation }
+    if (device.get_str("backend") ?? "") == "metal" {
+        let words = std.text.split(name, " ")
+        for i in 0..words.len() {
+            if words[i] != generation { continue }
+            let size = if i + 1 < words.len() { words[i + 1].clone() } else { "" }
+            return if size == "Pro" || size == "Max" || size == "Ultra" { "$generation $size" } else { generation }
+        }
+    }
+    try { std.text.strip_suffix(name, " ${device.get_int("memory_gb") ?? 0} GB")?.clone() } catch { NotFound { .. } => name }
+}
+
+priv fn timing(model: toml.Value, device: toml.Value, file_gb: f64, out: f64) -> Option<Timing> {
+    let size = model.get("size")?
+    let (all, active) = (number(size, "params_b")?, number(size, "active_b")?)
+    let bandwidth = number(device, "bandwidth_gb_s")?
+    if out <= 0.0 { return .None }
+    .Some(Timing {
+        family: model.get_str("id")?, chip: chip(device), backend: device.get_str("backend")?, moe: size.get_bool("moe") ?? false,
+        bandwidth, read_gb: file_gb * active / all, layers: number(size, "layers")?, out,
+    })
+}
+
+priv fn with_id(list: [toml.Value], id: str) -> Option<toml.Value> {
+    for v in list { if (v.get_str("id") ?? "") == id { return .Some(v.clone()) } }
+    .None
+}
+
+/// Our own runs, and the daily pulled ones that are newer than `fit.csv`: llama.cpp without a draft model, on one kind of device.
+pub fn own_timings(models: [toml.Value], devices: [toml.Value], runs: [toml.Value], pulled: [Speed], after: str) -> Vec<Timing> {
+    let out: Vec<Timing> = []
+    for r in runs {
+        let used = r.get_array("device") ?? []
+        if (r.get_str("engine") ?? "") != "llama.cpp" || (r.get_bool("speculative") ?? false) || used.len() != 1 { continue }
+        let .Some(model) = with_id(models, r.get_str("model") ?? "") else { continue }
+        let .Some(device) = with_id(devices, used[0].get_str("id") ?? "") else { continue }
+        let .Some(gb) = number(r, "file_gb") else { continue }
+        let .Some(speed) = r.get("speed") else { continue }
+        if timing(model, device, gb, number(speed, "decode_tok_s") ?? 0.0) is .Some(t) { out.push(t) }
+    }
+    for s in pulled {
+        if s.engine != "llama.cpp" || s.draft || s.date.cmp(after) != .Greater { continue }
+        let .Some(model) = with_id(models, s.model) else { continue }
+        let .Some(device) = with_id(devices, s.device) else { continue }
+        for b in model.get_array("build") ?? [] {
+            if (b.get_str("name") ?? "") != s.build || (b.get_str("engine") ?? "") != "llama.cpp" { continue }
+            if number(b, "file_gb") is .Some(gb) { if timing(model, device, gb, s.out) is .Some(t) { out.push(t) } }
+            break
+        }
+    }
+    out
+}
+
+/// The groups in `speed.toml`.
+pub fn groups(speed: toml.Value) -> Vec<Group> {
+    [Group {
+        backend: o.get_str("backend") ?? "", moe: o.get_bool("moe") ?? false,
+        known: Constants { read: 1.0 / (number(o, "efficiency") ?? 1.0), layer_ms: number(o, "layer_ms") ?? 0.0, token_ms: number(o, "token_ms") ?? 0.0 },
+    } for o in speed.get_array("output") ?? []]
+}
+
+priv fn rounded(x: f64, digits: f64) -> f64 { (x * digits).round() / digits }
+
+priv fn object(pairs: [(str, f64)]) -> str {
+    let parts = ["${std.json.encode(p.0)}:${rounded(p.1, 1000.0)}" for p in pairs if rounded(p.1, 1000.0) != 1.0]
+    "{${std.text.join(parts, ",")}}"
+}
+
+/// `speed.toml` with the fitted numbers, as the page and the benchmark program read it: factors by device and by model id.
+pub fn fit_json(speed: toml.Value, f: Fit, models: [toml.Value], devices: [toml.Value]) -> str {
+    let outputs: Vec<str> = []
+    let tests: Vec<str> = []
+    let given = speed.get_array("output") ?? []
+    for i in 0..given.len() {
+        let g = f.groups[i]
+        let backend = given[i].get_str("backend") ?? ""
+        let moe = given[i].get_bool("moe") ?? false
+        let named: Vec<(str, f64)> = []
+        for d in devices {
+            if (d.get_str("backend") ?? "") != backend || number(d, "bandwidth_gb_s") is .None { continue }
+            for c in g.chips { if c.0 == chip(d) { named.push((d.get_str("id") ?? "", c.1)) } }
+        }
+        let c = g.constants
+        outputs.push("{\"backend\":${std.json.encode(backend)},\"moe\":$moe,\"efficiency\":${rounded(1.0 / c.read, 1000.0)},\"layer_ms\":${rounded(c.layer_ms, 10000.0)},\"token_ms\":${rounded(c.token_ms, 1000.0)},\"low\":${rounded(g.low, 100.0)},\"high\":${rounded(g.high, 100.0)},\"cards\":${given[i].get_int("cards") ?? 1},\"devices\":${object(named)}}")
+        tests.push("{\"speed\":\"output\",\"backend\":${std.json.encode(backend)},\"moe\":$moe,\"measurements\":${g.measurements},\"error_measurement_pct\":${g.off_measurement.round().to_i64()},\"error_device_pct\":${g.off_chip.round().to_i64()},\"error_model_pct\":${g.off_model.round().to_i64()},\"inside_pct\":${g.inside.round().to_i64()}}")
+    }
+    for t in speed.get_array("test") ?? [] { tests.push(toml.encode_json(t, false)) }
+    let here = [m.clone() for m in f.models if with_id(models, m.0) is .Some(_)]
+    let prompt = toml.encode_json(toml.Value.Array { items: speed.get_array("prompt") ?? [] }, false)
+    "{\"source\":${std.json.encode(speed.get_str("source") ?? "")},\"output\":[${std.text.join(outputs, ",")}],\"models\":${object(here)},\"prompt\":$prompt,\"test\":[${std.text.join(tests, ",")}]}"
+}
+
+/// One line per group, for the log of the build.
+pub fn fit_report(speed: toml.Value, f: Fit, slow: [Timing]) -> str {
+    let out = ""
+    for r in slow { out.push("left out, a weaker chip is twice as fast: ${r.family} on ${r.chip}, ${r.out} tok/s\n") }
+    let given = speed.get_array("output") ?? []
+    for i in 0..given.len() {
+        let g = f.groups[i]
+        out.push("${given[i].get_str("backend") ?? ""}${if given[i].get_bool("moe") ?? false { " moe" } else { "" }}: ${g.measurements} measurements, off by ${g.off_model.round().to_i64()}% on unseen models, bar ${rounded(g.low, 100.0)} to ${rounded(g.high, 100.0)}, efficiency ${rounded(1.0 / g.constants.read, 1000.0)}, layer ${rounded(g.constants.layer_ms, 10000.0)} ms, token ${rounded(g.constants.token_ms, 1000.0)} ms\n")
+    }
+    out
+}
