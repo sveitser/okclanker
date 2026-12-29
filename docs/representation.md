@@ -30,10 +30,13 @@
 - With a draft model the speed depends on the text. The benchmark program asks eight questions of MT-Bench, one of each category, after the same long prompt as without. The speed is all tokens by all time; `low` and `high` are the slowest and the fastest answer. Without a draft model it is the median of five equal runs.
 - An engine that turns out not to have drafted gives no such run: llama.cpp counts drafted tokens, for the others the speed has to differ by more than 5%.
 - The page works out memory: the build's figure at 262,144 tokens, minus `context_gb` scaled to the chosen context. `gpu_gb` is for graphics cards, `unified_gb` for shared memory.
+- Where `unified_gb` is more than `gpu_gb`, the difference is a table llama.cpp reads from the SSD on a graphics card; the page names it.
+- A Mac's graphics may use what macOS allows, two thirds of its memory up to 32 GB and three quarters above. The page has a switch for all of it.
+- A device's table shows one build per model: the highest agent score that fits, and of equal ones the smallest. If none fits by the published figure but one was measured, that one is shown and marked as too big.
 - `experts_gb` is the part of a mixture-of-experts build that llama.cpp can keep in system RAM. The figure comes from the same leaderboard; speed drops, and by how much is not measured here.
 - A build without a published memory figure lists only its file size, and the page says so.
 - Cards whose maker has no page to link to (GTX 16, RTX 20, Intel Arc) are covered by "Any 6 GB card" and similar.
-- Pooled devices add up their memory. Overhead for splitting a model is not included, nor is memory the operating system uses.
+- Pooled devices add up their memory. Overhead for splitting a model is not included, nor is memory other programs use.
 
 ## Daily update
 
@@ -78,5 +81,6 @@ Artificial Analysis does not allow its data to be republished without a licence,
 
 - Every page exists twice: `index.html` for people and `index.md` for language models, from the same function in `src/pages.blood` or `src/devices.blood`. `llms.txt` only says which page answers what. `sitemap.xml` lists the pages, `robots.txt` allows search, answers and training.
 - The switches are radio buttons read by CSS. A row of a device's table carries the memory it leaves free as a formula, `--s`, of the number of cards (`--n`), the context and the system RAM, and is visible while that is not negative.
+- `/compare/ID/` has the models of one maker and which open or cheaper ones score as high. A model without `[eci]` gets the score Epoch lists under exactly its name.
 - `index.json` has all the data. The benchmark program reads it, so its fields only grow.
 - A device nobody has measured has only estimates on its page, so that page asks search engines not to list it and is not in the sitemap.

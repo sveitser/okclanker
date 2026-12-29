@@ -13,7 +13,7 @@ pub struct Setup { pub cards: f64, pub context: f64, pub ram: f64 }
 
 pub const PLAIN: Setup = Setup { cards: 1.0, context: 32768.0, ram: 0.0 }
 
-pub fn macos_limit(d: Device) -> f64 { d.memory_gb * (if d.kind != "mac" { 1.0 } else if d.memory_gb > 32.0 { 0.75 } else { 2.0 / 3.0 }) }
+pub fn graphics_gb(d: Device) -> f64 { d.memory_gb * (if d.kind != "mac" { 1.0 } else if d.memory_gb > 32.0 { 0.75 } else { 2.0 / 3.0 }) }
 
 /// Whether the engine of a build exists for the device at all.
 pub fn engine_runs(engine: str, d: Device) -> bool {
@@ -40,7 +40,7 @@ pub fn need_at(n: Need, context: f64) -> f64 { n.gb - (n.context ?? 0.0) * (1.0 
 /// Memory in use when it fits, and the system RAM beside it.
 pub fn fit_in(n: Need, d: Device, s: Setup) -> Option<(f64, f64)> {
     let gb = need_at(n, s.context)
-    let have = s.cards * d.memory_gb
+    let have = s.cards * graphics_gb(d)
     if gb <= have { return .Some((gb, 0.0)) }
     let .Some(e) = n.experts else { return .None }
     if e > 0.0 && e <= s.ram && gb - e <= have { .Some((gb - e, e)) } else { .None }
@@ -107,36 +107,78 @@ pub fn score_on(ix: Index, o: Runnable) -> f64 { match o.build { .Some(k) => (ix
 pub fn size_of(ix: Index, o: Runnable) -> f64 { match o.build { .Some(k) => (ix.models[o.model].build ?? [])[k].file_gb, .None => ix.runs[o.runs[0]].file_gb ?? 0.0 } }
 pub fn eci_of(m: Model) -> f64 { match m.eci { .Some(e) => e.value, .None => 0.0 } }
 
-/// Best agent score first, then the best model, then the largest build of it.
+/// What a build weighs on the graphics card, as far as that is known.
+priv fn weight_of(ix: Index, o: Runnable) -> f64 { match o.build { .Some(k) => { let b = (ix.models[o.model].build ?? [])[k]; b.gpu_gb ?? b.file_gb }, .None => size_of(ix, o) } }
+
+/// Best agent score first, as it is shown, then the best model. Of builds with the same score the lightest, of builds without one the largest.
 pub fn best_first(ix: Index, list: Vec<Runnable>) -> Vec<Runnable> {
     let out = list.clone()
     out.sort_by({ a, b =>
-        let first = score_on(ix, b).cmp(score_on(ix, a))
+        let first = score_on(ix, b).round().cmp(score_on(ix, a).round())
         if first != .Equal { return first }
         let second = eci_of(ix.models[b.model]).cmp(eci_of(ix.models[a.model]))
         if second != .Equal { return second }
-        size_of(ix, b).cmp(size_of(ix, a))
+        if score_on(ix, a) > 0.0 { weight_of(ix, a).cmp(weight_of(ix, b)) } else { weight_of(ix, b).cmp(weight_of(ix, a)) }
     })
     out
 }
 
-/// Whether it runs on a device in a given setup: it fits, or it was measured there with as many cards or fewer.
-pub fn runs_in(ix: Index, o: Runnable, d: Device, s: Setup) -> bool {
-    for r in o.runs { if ix.runs[r].device[0].count.to_f64() <= s.cards { return true } }
+pub fn measured_with(ix: Index, o: Runnable, cards: f64) -> bool {
+    for r in o.runs { if ix.runs[r].device[0].count.to_f64() <= cards { return true } }
+    false
+}
+
+/// Whether its memory at each context is known. If not, a measurement is the best sign that it fits.
+pub fn is_known(ix: Index, o: Runnable) -> bool { match o.build { .Some(k) => (ix.models[o.model].build ?? [])[k].gpu_gb is .Some(_), .None => false } }
+
+/// So many cards were enough, with so much system RAM beside them for what didn't fit.
+@derive(std.Eq, std.Show, Copy)
+pub struct Tried { pub cards: i64, pub ram: f64 }
+
+/// What measurements prove about a build whose memory isn't known.
+pub fn proven(ix: Index, o: Runnable, d: Device) -> Vec<Tried> {
+    let out: Vec<Tried> = []
+    if is_known(ix, o) { return out }
+    for r in o.runs {
+        let cards = ix.runs[r].device[0].count
+        if out.find_index({ t => t.cards == cards }) is .Some(_) { continue }
+        out.push(Tried { cards, ram: if d.kind == "gpu" { (size_of(ix, o) - cards.to_f64() * d.memory_gb).max(0.0) } else { 0.0 } })
+    }
+    out
+}
+
+/// Whether it fits a device in a given setup.
+pub fn fits(ix: Index, o: Runnable, d: Device, s: Setup) -> bool {
+    for t in proven(ix, o, d) { if t.cards.to_f64() <= s.cards && t.ram <= s.ram { return true } }
     let .Some(k) = o.build else { return false }
     let m = ix.models[o.model]
     let b = (m.build ?? [])[k]
     engine_runs(b.engine, d) && fit_in(need(m, b, d.kind != "gpu"), d, s) is .Some(_)
 }
 
-/// The best build of every model that runs in a setup, as places in `list`, which is in order.
+/// The best build of every model in a setup, as places in `list`, which is in order. A build that was measured there
+/// although it is too big for so much context comes last, and only if no other build of the model fits.
 pub fn best_in(ix: Index, list: [Runnable], d: Device, s: Setup) -> Vec<u64> {
     let seen = std.Vec.filled(ix.models.len(), false)
     let out: Vec<u64> = []
-    for i in 0..list.len() {
-        if seen[list[i].model] || !runs_in(ix, list[i], d, s) { continue }
-        seen[list[i].model] = true
-        out.push(i)
+    for too_big in [false, true] {
+        for i in 0..list.len() {
+            if seen[list[i].model] || !(if too_big { is_known(ix, list[i]) && measured_with(ix, list[i], s.cards) } else { fits(ix, list[i], d, s) }) { continue }
+            seen[list[i].model] = true
+            out.push(i)
+        }
+    }
+    out
+}
+
+/// The fastest run of a model on a device with so many cards at most, with any build.
+pub fn fastest(ix: Index, m: Model, d: Device, cards: i64) -> Option<u64> {
+    let out: Option<u64> = .None
+    for r in 0..ix.runs.len() {
+        let x = ix.runs[r]
+        if x.model != m.id || x.device.len() != 1 || x.device[0].id != d.id || x.device[0].count > cards { continue }
+        if out is .Some(o) { if ix.runs[o].speed.decode_tok_s >= x.speed.decode_tok_s { continue } }
+        out = .Some(r)
     }
     out
 }

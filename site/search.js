@@ -20,7 +20,7 @@ const shut=()=>{list.hidden=true;input.setAttribute('aria-expanded',false)};
 async function find(){
  all??=fetch('/search.json').then(r=>r.json());
  const q=input.value.trim();if(!q)return shut();
- const hits=search(q,await all,([name,,also])=>[name,also]).slice(0,12);if(q!=input.value.trim())return;
+ const hits=search(q,await all,([name,,also])=>[name,also]).slice(0,60);if(q!=input.value.trim())return;
  list.replaceChildren(...hits.map(([name,href],i)=>{const a=document.createElement('a');Object.assign(a,{href,textContent:name,id:'found-'+i,role:'option',tabIndex:-1});return a}));
  if(!hits.length)list.textContent='0 results';
  list.hidden=false;input.setAttribute('aria-expanded',true);at=-1;mark(0)}

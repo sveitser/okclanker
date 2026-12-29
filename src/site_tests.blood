@@ -42,3 +42,44 @@ test "devices are listed by number, not by letter" {
     list.sort_by({ a, b => natural(a, b) })
     assert list == ["RTX 980", "RTX 980 Ti", "RTX 1080"]
 }
+
+/// A 16 GB card and a 16 GB Mac, and a model with a heavy, a light and an unscored build; the heavy one was measured.
+priv fn small_index() -> Index fails { std.json.Bad } {
+    let build = "\"by\":\"b\",\"url\":\"https://x.example/a\",\"engine\":\"llama.cpp\""
+    let device = "\"memory_gb\":16,\"url\":\"\""
+    std.json.decode<Index>("{\"models\":[{\"id\":\"m\",\"name\":\"M\",\"org\":\"o\",\"url\":\"\",\"licence\":\"MIT\",\"licence_url\":\"\",\"tier\":\"free\",\"checked\":\"2026-01-01\",\"context_gb\":0,\"build\":[{\"name\":\"heavy\",$build,\"file_gb\":20,\"gpu_gb\":21,\"score\":76.4},{\"name\":\"light\",$build,\"file_gb\":10,\"gpu_gb\":11,\"score\":75.6},{\"name\":\"file\",$build,\"file_gb\":5}]}],\"runs\":[{\"model\":\"m\",\"build\":\"heavy\",\"url\":\"https://x.example\",\"engine\":\"llama.cpp\",\"file_gb\":20,\"device\":[{\"id\":\"c\",\"count\":1}],\"speed\":{\"decode_tok_s\":9},\"source\":{\"url\":\"\",\"checked\":\"\"}}],\"devices\":[{\"id\":\"c\",\"name\":\"C\",\"kind\":\"gpu\",$device},{\"id\":\"a\",\"name\":\"A\",\"kind\":\"mac\",$device}],\"hosts\":[],\"speed\":{\"output\":[],\"prompt\":[],\"models\":{},\"test\":[]},\"makers\":[],\"eci\":[{\"slug\":\"m\",\"name\":\"M\",\"org\":\"o\",\"date\":\"2026-01-01\",\"weights\":\"open\",\"value\":150}],\"benchmarks\":[],\"results\":{}}")?
+}
+
+priv fn picks(ix: Index, list: [Runnable], d: Device, s: Setup) -> Vec<str> { [(ix.models[0].build ?? [])[list[i].build ?? 9].name.clone() for i in best_in(ix, list, d, s)] }
+
+test "the lightest of the best builds that fit is picked" {
+    let ix = small_index()?
+    let card = ix.devices[0]
+    let mac = ix.devices[1]
+    let list = best_first(ix, options_on(ix, card))
+    assert [(ix.models[0].build ?? [])[o.build ?? 9].name.clone() for o in list] == ["light", "heavy", "file"]
+    assert picks(ix, list, card, PLAIN) == ["light"]
+    // macOS leaves the graphics 10.7 of 16 GB
+    assert picks(ix, best_first(ix, options_on(ix, mac)), mac, PLAIN) == ["file"]
+}
+
+test "a measured build that is too big is shown only if nothing fits" {
+    let ix = small_index()?
+    let card = ix.devices[0]
+    let heavy = [o.clone() for o in options_on(ix, card) if o.build == .Some(0)]
+    assert !fits(ix, heavy[0], card, PLAIN)
+    assert picks(ix, heavy, card, PLAIN) == ["heavy"]
+}
+
+test "a file larger than the card needs system RAM for the rest" {
+    let ix = small_index()?
+    let other = Runnable { model: 0, build: .None, runs: [0] }
+    assert proven(ix, other, ix.devices[0]) == [Tried { cards: 1, ram: 4.0 }]
+    assert !fits(ix, other, ix.devices[0], PLAIN)
+    assert fits(ix, other, ix.devices[0], Setup { cards: 1.0, context: PLAIN.context, ram: 32.0 })
+}
+
+test "a model without a score gets the one Epoch has under its name" {
+    let ix = with_scores(small_index()?)
+    assert eci_of(ix.models[0]) == 150.0
+}

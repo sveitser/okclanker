@@ -10,7 +10,7 @@ priv fn weights_word(w: str) -> str { if w == "open" { "Open" } else if w == "cl
 
 /// A model on Epoch's list: its page here if it has one, else Epoch's.
 priv fn known_link(t: Test, p: Point, ix: Index) -> Both {
-    match p.place { .Some(i) => go("/models/${ix.models[i].id}/", p.name), .None => from("https://epoch.ai/models/${p.slug}", p.name) }
+    match p.place { .Some(i) => go("/models/${ix.models[i].id}/", ix.models[i].name), .None => from("https://epoch.ai/models/${p.slug}", p.name) }
 }
 
 priv fn months_apart(a: f64, b: f64) -> str {
@@ -75,15 +75,14 @@ priv fn ladder_view(ix: Index, all: [Point]) -> Both {
         let place = (v - low) / (high - low) * 100.0
         let room = true
         for w in written { if (w - place).abs() < 17.0 { room = false } }
-        if room { written.push(place); names.push("<b style='left:$x%'>${month_name(m % 12 + 1)} ’${m / 12}</b>") }
-        marks.push("<i style='left:$x%'></i>")
+        if room { written.push(place); names.push("<b style='left:$x%'>${month_name(m % 12 + 1)} ’${m / 12}</b>"); marks.push("<i style='left:$x%'></i>") }
     }
     let html = "<div class=ladder><div class='step axis'><p><a href='$ECI'>Epoch ECI</a>, best by date</p><div>$names</div></div>"
     let md = "| Where it runs | Best model | ECI |\n|---|---|---|\n"
     for s in steps {
         let (a, b, x) = ((s.score.low - low) / (high - low) * 100.0, (s.score.high - low) / (high - low) * 100.0, (s.score.value - low) / (high - low) * 100.0)
-        html.push("<div class=step><p><b>${esc(s.title)}</b><a href='${s.href}'>${esc(s.name)}</a>${s.about}</p><div>$marks<span class=ci style='left:${short(a, 1)}%;width:${short(b - a, 1)}%'></span><span class=pt style='left:${short(x, 1)}%'></span></div><a class=val href='${esc(s.score.source)}'>${short(s.score.value, 1)}</a></div>")
-        md.push("| ${s.title} | [${s.name}]($SITE${s.href}index.md)${s.about} | ${short(s.score.value, 1)} |\n")
+        html.push("<div class=step><p><b>${esc(s.title)}</b><a href='${s.href}'>${esc(s.name)}</a>${s.about}</p><div>$marks<span class=ci style='left:${short(a, 1)}%;width:${short(b - a, 1)}%'></span><span class=pt style='left:${short(x, 1)}%'></span></div><a class=val href='${esc(s.score.source)}'>${score_text("eci", s.score.value)}</a></div>")
+        md.push("| ${s.title} | [${s.name}]($SITE${s.href}index.md)${s.about} | ${score_text("eci", s.score.value)} |\n")
     }
     html.push("</div>")
     md.push("\n")
@@ -114,20 +113,30 @@ priv fn task_table(ix: Index) -> Both {
     let rows: Vec<Line> = []
     for t in tests(ix) {
         let list = points(ix, t)
+        let small_one = leader(ix, t, list, top_where(list, { p => match p.place { .Some(i) => (match smallest(ix.models[i]) { .Some(s) => s.0 <= 24.0, .None => false }), .None => false } }))
+        // Epoch tested one at 4 bits, which is how it fits
+        if t.id == "eci" { for m in ix.models { if m.eci_4bit is .Some(e) { small_one = cat([go("/models/${m.id}/", m.name), small(words("${score_text("eci", e.value)}, at 4 bits"))]) } } }
         rows.push(line([
             task_cell(t),
             leader(ix, t, list, top_where(list, { _ => true })), leader(ix, t, list, top_where(list, { p => p.weights == "open" })),
-            leader(ix, t, list, top_where(list, { p => match p.place { .Some(i) => (match smallest(ix.models[i]) { .Some(s) => s.0 <= 24.0, .None => false }), .None => false } })),
+            small_one,
         ]))
     }
     table(["Task", "Best", "Best with open weights", "Best that fits 24 GB"], rows, "tasks")
+}
+
+/// The smallest file of a model whose memory nobody published.
+priv fn lightest(m: Model) -> Option<f64> {
+    let out: Option<f64> = .None
+    for b in m.build ?? [] { if b.file_gb < (out ?? 9999.0) { out = .Some(b.file_gb) } }
+    out
 }
 
 priv fn models_table(ix: Index) -> Both {
     let list = [i for i in 0..ix.models.len()]
     list.sort_by({ a, b => eci_of(ix.models[b]).cmp(eci_of(ix.models[a])) })
     let price = [match cheapest(m) { .Some(o) => o.out, .None => 9999.0 } for m in ix.models]
-    let memory = [match smallest(m) { .Some(s) => s.0, .None => 9999.0 } for m in ix.models]
+    let memory = [match smallest(m) { .Some(s) => s.0, .None => lightest(m) ?? 9999.0 } for m in ix.models]
     let by_price = list.clone()
     by_price.sort_by({ a, b => price[a].cmp(price[b]) })
     let by_memory = list.clone()
@@ -145,10 +154,10 @@ priv fn models_table(ix: Index) -> Both {
                 model_cell(m), eci_cell(m),
                 match cheapest(m) { .Some(o) => cat([number_cell(from(offer_page(m, o), "${dollars(o.r#in)} / ${dollars(o.out)}")), small(words("${o.host}${if hosts > 1 { ", $hosts hosts" } else { "" }}"))]), .None => dash() },
                 sealed,
-                match smallest(m) { .Some((gb, k)) => { let b = (m.build ?? [])[k]; cat([number_cell(from(b.source ?? b.url, "${short(gb, 0)} GB")), small(words(b.name))]) }, .None => if runs { words("small, see its page") } else { dash() } },
+                match smallest(m) { .Some((gb, k)) => { let b = (m.build ?? [])[k]; cat([number_cell(from(b.source ?? b.url, "${short(gb, 0)} GB")), small(words(b.name))]) }, .None => match lightest(m) { .Some(g) => cat([number_cell(words("${short(g, 0)} GB")), small(words("file only"))]), .None => dash() } },
                 Both { html: esc(match m.tier { "free" => "MIT / Apache", "open" => "Open weights", _ => "Closed" }), md: m.licence.clone() },
             ],
-            attributes: " class='$class' style='--s:calc(var(--max) - ${short(if price[i] > 9000.0 { 0.0 } else { price[i] }, 3)});--o2:${by_price.find_index({ x => x == i }) ?? 0};--o3:${by_memory.find_index({ x => x == i }) ?? 0}'",
+            attributes: " class='$class' style='--s:calc(var(--max) - ${short(price[i], 3)});--o2:${by_price.find_index({ x => x == i }) ?? 0};--o3:${by_memory.find_index({ x => x == i }) ?? 0}'",
         })
     }
     table(["Model", "ECI", "API $$/M in / out", "Confidential $$/M out", "Least graphics memory", "Licence"], rows, "list")
@@ -246,7 +255,7 @@ pub fn model_page(ix: Index, place: u64, scored: [(Test, Vec<Point>)]) -> Page {
     let me = every.find_index({ p => p.slug == slug })
     let info: Vec<(str, Both)> = [("Made by", words(m.org)), ("Licence", from(m.licence_url, m.licence))]
     if me is .Some(i) { info.push(("Released", words(day(every[i].date)))) }
-    if m.eci is .Some(e) { info.push(("ECI", cat([from(e.source, short(e.value, 1)), small(words("${short(e.low, 0)} to ${short(e.high, 0)}"))]))) }
+    if m.eci is .Some(e) { info.push(("ECI", cat([from(e.source, score_text("eci", e.value)), small(words("${short(e.low, 0)} to ${short(e.high, 0)}"))]))) }
     if m.size is .Some(z) { info.push(("Parameters", cat([from(z.source, "${short(z.params_b, 1)} billion"), if z.moe ?? false { small(words("${short(z.active_b, 1)} active")) } else { nothing() }]))) }
     if cheapest(m) is .Some(o) { info.push(("Cheapest API", cat([from(offer_page(m, o), "${dollars(o.r#in)} / ${dollars(o.out)}"), small(words("per million tokens in / out, ${o.host}"))]))) }
     if smallest(m) is .Some((gb, k)) { info.push(("Least graphics memory", cat([from(builds[k].source ?? builds[k].url, "${short(gb, 0)} GB"), small(words("${builds[k].name}, 32k context"))]))) }
@@ -277,7 +286,7 @@ pub fn model_page(ix: Index, place: u64, scored: [(Test, Vec<Point>)]) -> Page {
                 near = .Some(j)
             }
             let .Some(n) = near else { continue }
-            rows.push(line([words(k.name), known_link(scored[0].0, every[n], ix), words(short(every[n].value, 1)), cat([words(day(every[n].date)), small(words(months_apart(every[n].at, every[i].at)))])]))
+            rows.push(line([words(k.name), known_link(scored[0].0, every[n], ix), words(score_text("eci", every[n].value)), cat([words(day(every[n].date)), small(words(months_apart(every[n].at, every[i].at)))])]))
         }
         parts.push(heading("like", "As good as"))
         parts.push(table(["Maker", "Closest model by ECI", "ECI", "Released"], rows, ""))
@@ -295,8 +304,11 @@ pub fn model_page(ix: Index, place: u64, scored: [(Test, Vec<Point>)]) -> Page {
                 if b.experts_gb is .Some(e) { if e > 0.0 { words(short(e, 1)) } else { dash() } } else { dash() }, score_cell(ix, Runnable { model: place, build: .Some(k), runs: [] }),
             ]))
         }
+        let aside = 0.0f64
+        for b in builds { if b.gpu_gb is .Some(g) { aside = aside.max((b.unified_gb ?? 0.0) - g) } }
+        let words_table = aside > 5.0
         parts.push(heading("builds", "Builds to run yourself"))
-        parts.push(note(words("GB of graphics memory by context. The part that can be system RAM makes it slower.")))
+        parts.push(note(words("GB of graphics memory by context. The part that can be system RAM makes it slower.${if words_table { " Of the file, up to ${short(aside, 0)} GB are a table that llama.cpp reads from the SSD." } else { "" }}")))
         parts.push(table(["Build", "File, GB", "32k", "128k", "256k", "Of it can be RAM", "Agent score"], rows, ""))
     }
 
@@ -320,7 +332,7 @@ pub fn model_page(ix: Index, place: u64, scored: [(Test, Vec<Point>)]) -> Page {
     if m.confidential is .Some(c) { if c.len() > 0 { parts.push(heading("confidential", "Confidential hosts")); parts.push(ask_rows(ix, m, c, true)); parts.push(note(cat([words("What attestation means: "), go("/confidential/", "confidential hosts"), words(".")]))) } }
 
     let where_it_runs = if builds.len() > 0 { "runs on your own hardware" } else if m.tier == "closed" { "closed weights" } else { "open weights" }
-    page("/models/${m.id}/", m.name, "${m.name} by ${m.org}: ${if m.eci is .Some(e) { "ECI ${short(e.value, 1)}, " } else { "" }}$where_it_runs, ${m.licence} licence. Scores, prices, memory, measured speeds and which models are as good.",
+    page("/models/${m.id}/", m.name, "${m.name} by ${m.org}: ${if m.eci is .Some(e) { "ECI ${score_text("eci", e.value)}, " } else { "" }}$where_it_runs${if m.tier == "closed" { "" } else { ", ${m.licence} licence" }}.",
         "Read $SITE/models/${m.id}/index.md and tell me whether ${m.name} suits me. First ask me what I want to use it for and where it should run.", cat(parts))
 }
 
@@ -344,21 +356,25 @@ pub fn task_page(ix: Index, t: Test, list: [Point]) -> Page {
     let order = [i for i in 0..list.len()]
     order.sort_by({ a, b => list[b].value.cmp(list[a].value) })
     let rows: Vec<Line> = []
-    let rank: u64 = 0
+    // models with the same result share a rank
+    let (rank, place): (u64, u64) = (0, 0)
     for i in order {
         let p = list[i]
-        rank += 1
+        place += 1
+        if place == 1 || p.value < list[order[place - 2]].value { rank = place }
         let least: Option<(f64, u64)> = match p.place { .Some(k) => smallest(ix.models[k]), .None => .None }
         let price: Option<Ask> = match p.place { .Some(k) => cheapest(ix.models[k]), .None => .None }
         rows.push(Line {
             cells: [
-                words("$rank"), cat([known_link(t, p, ix), small(words(p.org))]), number_cell(from(score_page(t, p.slug), score_text(t.id, p.value))), words(day(p.date)), words(weights_word(p.weights)),
+                words("$rank"), cat([known_link(t, p, ix), small(words(p.org))]), number_cell(from(score_page(t, p.slug), score_text(t.id, p.value))), words(day(p.date)), match p.place { .Some(k) => if p.weights == "open" { cat([words("Open"), small(from(ix.models[k].licence_url, ix.models[k].licence))]) } else { words("Closed") }, .None => words(weights_word(p.weights)) },
                 match price { .Some(o) => number_cell(from(offer_page(ix.models[p.place ?? 0], o), dollars(o.out))), .None => dash() },
                 match least { .Some(s) => number_cell(words("${short(s.0, 0)} GB")), .None => dash() },
             ],
             attributes: " class='r t-${p.weights}' style='--s:calc(var(--max) - ${match least { .Some(s) => short(s.0, 1), .None => "999" }})'",
         })
     }
+    let least_of_all = 9999.0f64
+    for p in list { if p.place is .Some(k) { if smallest(ix.models[k]) is .Some(s) { least_of_all = least_of_all.min(s.0) } } }
     let best = list[order[0]]
     let open = top_where(list, { p => p.weights == "open" })
     let switches = "<div class=ctl>${chips("lic", "Weights", [Chip { id: "l0", label: "Any", on: true }, Chip { id: "l2", label: "Open", on: false }])}${chips("max", "Fits in", [Chip { id: "p0", label: "Anything", on: true }, Chip { id: "f8", label: "8 GB", on: false }, Chip { id: "f16", label: "16", on: false }, Chip { id: "f24", label: "24", on: false }, Chip { id: "f48", label: "48", on: false }, Chip { id: "f96", label: "96", on: false }, Chip { id: "f256", label: "256", on: false }])}</div>"
@@ -374,18 +390,25 @@ pub fn task_page(ix: Index, t: Test, list: [Point]) -> Page {
         for c in rows[k].cells { md.push(" ${c.md} |") }
         md.push("\n")
     }
-    md.push("\n${list.len()} models have a result; this lists the best 30, then those with open weights or a page here. Memory is for the smallest build with 32k tokens of context, which scores lower than the full model.\n\n")
+    md.push("\n${list.len()} models have a result; this lists the best 30, then those with open weights or a page here. A model that is not in the list was not tested. – means it is not known here: prices and memory are only collected for the models with a page. Memory is for the smallest build with 32k tokens of context, which scores lower than the full model.\n\n")
     let title = if t.id == "eci" { "Best AI models overall" } else { "Best AI models for ${lower_first(t.task)}: ${t.name}" }
     page("/tasks/${t.id}/", title, "${if t.id == "eci" { "Epoch Capabilities Index" } else { "${t.task}, by ${t.name}" }}: ${best.name} leads with ${score_text(t.id, best.value)}${match open { .Some(o) => ", ${list[o].name} is the best with open weights at ${score_text(t.id, list[o].value)}", .None => "" }}. ${list.len()} models ranked.",
         "Read $SITE/tasks/${t.id}/index.md and recommend a model for this: ${t.task}. First ask me where it should run and what it may cost.",
-        cat([paragraph(cat([words("${t.about} "), link(t.url, "About the test")])), only_html(chart_view(ix, t, list, false)), only_html("<h2 id=ranking>Ranking</h2><div class=listbox>$switches${ranking.html}</div><p class=small>Best result at any reasoning setting. Memory is for the smallest build with 32k tokens of context, which scores lower than the full model.</p>"), only_md("## Ranking\n\n$md")]))
+        cat([paragraph(cat([words("${t.about} "), link(t.url, "About the test")])), only_html(chart_view(ix, t, list, false)), only_html("<h2 id=ranking>Ranking</h2><div class=listbox>$switches<p class=w style='--w:calc(${short(least_of_all - 0.01, 2)} - var(--max))'>None of them is that small.</p>${ranking.html}</div><p class=small>Best result at any reasoning setting. Memory is for the smallest build with 32k tokens of context, which scores lower than the full model.</p>"), only_md("## Ranking\n\n$md")]))
 }
 
 // --- comparison ---
 
-pub fn compare_page(ix: Index, list: [Point]) -> Page {
+/// Names people know better than the maker's.
+priv const KNOWN_AS: [(str, str); 7] = [("anthropic", "Claude"), ("openai", "GPT"), ("google", "Gemini"), ("xai", "Grok"), ("alibaba", "Qwen"), ("moonshot", "Kimi"), ("zai", "GLM")]
+
+/// The page that compares all makers, last, after one page for each.
+pub fn compare_pages(ix: Index, list: [Point]) -> Vec<Page> {
     let t = tests(ix)[0]
-    let parts: Vec<Both> = [paragraph(words("For each closed or older model: the first open one that scored as high on ECI, the one that needs the least graphics memory, and the one with the cheapest API. Models with a similar score can have different strengths.")), only_html(chart_view(ix, t, list, true))]
+    let intro = paragraph(words("For each closed or older model: the first open one that scored as high on ECI, the one that needs the least graphics memory, and the one with the cheapest API. Models with a similar score can have different strengths."))
+    let last = note(words("Memory is for the largest build of that model at 32k tokens of context, which loses the least of the score. – in memory: no build here, or nobody published its memory."))
+    let menu = nothing()
+    let pages: Vec<Page> = []
     for k in ix.makers {
         let rows: Vec<Line> = []
         for n in 0..list.len() {
@@ -404,17 +427,25 @@ pub fn compare_page(ix: Index, list: [Point]) -> Page {
                 if cheapest(m) is .Some(o) { if o.out < (match price { .Some(b) => b.0.out, .None => 9999.0 }) { price = .Some((o, at)) } }
             }
             rows.push(line([
-                cat([known_link(t, q, ix), small(words(day(q.date)))]), number_cell(from(score_page(t, q.slug), short(q.value, 1))),
+                cat([known_link(t, q, ix), small(words(day(q.date)))]), number_cell(from(score_page(t, q.slug), score_text("eci", q.value))),
                 match first { .Some(j) => cat([known_link(t, list[j], ix), small(words(if j == i { "this model is open" } else { months_apart(list[j].at, q.at) }))]), .None => words("not yet") },
                 match memory { .Some((gb, b, at)) => { let x = (ix.models[at].build ?? [])[b]; cat([number_cell(from(x.source ?? x.url, "${short(gb, 0)} GB")), small(words("${ix.models[at].name}, ${x.name}"))]) }, .None => dash() },
                 match price { .Some((o, at)) => cat([number_cell(from(offer_page(ix.models[at], o), dollars(o.out))), small(words("${ix.models[at].name}, ${o.host}"))]), .None => dash() },
             ]))
         }
-        if rows.len() > 0 { parts.push(heading(k.id, k.name)); parts.push(table(["Model", "ECI", "First open model as good", "Least graphics memory", "Cheapest API, $$/M out"], rows, "")) }
+        if rows.len() == 0 { continue }
+        let known = KNOWN_AS.find_index({ n => n.0 == k.id })
+        let name = match known { .Some(i) => KNOWN_AS[i].1, .None => k.name }
+        let body = table(["Model", "ECI", "First open model as good", "Least graphics memory, largest build", "Cheapest API, $$/M out"], rows, "")
+        menu = cat([menu, Both { html: "<a href='/compare/${k.id}/'>${esc(name)}</a> ", md: "- [$name, by ${k.name}]($SITE/compare/${k.id}/index.md)\n" }])
+        pages.push(page("/compare/${k.id}/", "Which open model is as good as $name", "The open-weight equivalent of every $name model of ${k.name} by ECI, with the graphics memory it needs and its cheapest API.",
+            "Read $SITE/compare/${k.id}/index.md, ask me which $name model I know and like, and tell me which open or cheaper model is as good.",
+            cat([intro.clone(), body, last.clone(), only_html("<p class=small><a href='/compare/'>All makers, with a chart</a></p>")])))
     }
-    parts.push(note(words("Memory is for the largest build of that model at 32k tokens of context, which loses the least of the score.")))
-    page("/compare/", "Which open model is as good as Claude, GPT or Gemini", "The open-weight equivalent of every Claude, GPT, Gemini, Qwen and DeepSeek version by ECI, with the graphics memory it needs and its cheapest API.",
-        "Read $SITE/compare/index.md, ask me which model I know and like, and tell me which open or cheaper model is as good.", cat(parts))
+    pages.push(page("/compare/", "Which open model is as good as Claude, GPT or Gemini", "The open-weight equivalent of every Claude, GPT, Gemini, Qwen and DeepSeek version by ECI, with the graphics memory it needs and its cheapest API.",
+        "Read $SITE/compare/index.md, ask me which model I know and like, and tell me which open or cheaper model is as good.",
+        cat([intro, heading("makers", "As good as"), Both { html: "<p class=tags>${menu.html}</p>", md: menu.md }, only_html("<h2>Chart</h2>${chart_view(ix, t, list, true)}")])))
+    pages
 }
 
 /// The build with the most in it, which is closest to the full model.
@@ -434,27 +465,30 @@ priv fn largest(m: Model) -> Option<(f64, u64)> {
 
 priv fn trust(h: Host) -> u64 { match h.attestation { "verified" => 0, "incomplete" => 1, "unreachable" => 2, _ => 3 } }
 
+priv fn unproven(ix: Index, o: Ask) -> u64 { if ix.hosts.find_index({ h => h.id == o.host && h.attestation == "verified" }) is .Some(_) { 0 } else { 1 } }
+
 pub fn confidential_page(ix: Index) -> Page {
     let hosts = [h.clone() for h in ix.hosts]
     hosts.sort_by({ a, b => let o = trust(a).cmp(trust(b)); if o == .Equal { b.models.cmp(a.models) } else { o } })
     let rows: Vec<Line> = []
     for h in hosts {
         let parts = [words(match x { "amd_sev_snp" => "AMD SEV-SNP", "intel_tdx" => "Intel TDX", "nvidia_cc" => "NVIDIA CC", "aws_nitro_enclave" => "AWS Nitro", other => other }) for x in h.hardware]
-        rows.push(line([bold(cat([link(h.url, h.name), if h.place is .Some(p) { small(words(p)) } else { nothing() }])), attestation(h), words(h.trust_tier), join(parts, ", "), number_cell(from(h.source, "${h.models}"))]))
+        rows.push(line([bold(cat([link(h.url, h.name), if h.place is .Some(p) { small(words(p)) } else { nothing() }])), attestation(h), words(match h.trust_tier { "app-e2ee" => "end-to-end encryption to the enclave", "hw-verified-tls" => "a TLS connection that ends in the enclave", "tee-only" => "an enclave", other => other }), join(parts, ", "), number_cell(from(h.source, "${h.models}"))]))
     }
     let models = [m.clone() for m in ix.models if (m.confidential ?? []).len() > 0]
     models.sort_by({ a, b => eci_of(b).cmp(eci_of(a)) })
     let offers: Vec<Line> = []
     for m in models {
         let list = (m.confidential ?? []).clone()
-        list.sort_by({ a, b => a.out.cmp(b.out) })
+        // hosts that passed come first
+        list.sort_by({ a, b => let first = unproven(ix, a).cmp(unproven(ix, b)); if first == .Equal { a.out.cmp(b.out) } else { first } })
         let each: Vec<Both> = []
         for o in list { if ix.hosts.find_index({ h => h.id == o.host }) is .Some(i) { let h = ix.hosts[i]; each.push(cat([Both { html: attestation(h).html, md: "" }, only_html(" "), words("${h.name} "), from(o.source ?? h.source, "${dollars(o.r#in)} / ${dollars(o.out)}"), only_md(if h.attestation == "verified" { " (passed)" } else { " (${h.attestation})" })])) } }
         offers.push(line([model_cell(m), eci_cell(m), Both { html: "<ul><li>${join(each, "<li>").html}</ul>", md: join(each, "; ").md }]))
     }
     page("/confidential/", "Confidential LLM hosts", "${hosts.len()} hosts that run AI models inside secure enclaves, which of them passed attestation, and the prices of ${models.len()} open models there.",
         "Read $SITE/confidential/index.md and help me choose a host and a model for data that nobody else may see. First ask me what I want to do and what it may cost.",
-        cat([paragraph(words("The model runs in an enclave the host can't look into. Attestation is the proof of that; use a host where it passed.")), table(["Host", "Attestation", "Trust tier", "Hardware", "Models"], rows, ""), heading("models", "Models and prices"), note(words("Dollars for a million tokens in / out. Best model first.")), table(["Model", "ECI", "Hosts"], offers, ""),
+        cat([paragraph(words("The model runs in an enclave the host can't look into. Attestation is the proof of that; use a host where it passed.")), paragraph(cat([words("Passed: everything was verified, less than a day before. Incomplete: nothing failed, but not everything was proven. Unreachable: no evidence came back. Failed: the evidence contradicts the host. "), link("https://confidentialinference.net/methodology", "How it is checked")])), table(["Host", "Attestation", "Says it offers", "Hardware", "Models"], rows, ""), heading("models", "Models and prices"), note(words("Dollars for a million tokens in / out. Best model first.")), table(["Model", "ECI", "Hosts"], offers, ""),
             only_html("<p class=small>Add <a href='$REPO/issues/new?template=confidential-provider.yml'>a confidential provider</a> or <a href='$REPO/issues/new?template=provider.yml'>an API provider</a></p>")]))
 }
 
@@ -482,11 +516,11 @@ pub fn estimates_page(ix: Index) -> Page {
 pub fn llms_txt(ix: Index) -> str {
     let out = "# okclanker\n\n> Which AI model to use and what it runs on: scores, API prices, licences, memory and tokens per second. Every value has a source. Updated daily.\n\nOpen the one page that answers the question; each is a short Markdown file. For a device or a model, its id is its name in lower case with dashes: `rtx-4090`, `macbook-air-m4-16gb`, `kimi-k3`.\n\n"
     out.push("## Which page\n\n")
-    out.push("- [Your hardware]($SITE/devices/index.md): ids of all ${ix.devices.len()} graphics cards, Macs and small AI computers. Then `$SITE/devices/ID/index.md`: what fits one, two or four of them, or with system RAM, with speeds and scores\n")
-    out.push("- [One model]($SITE/models/index.md): all ${ix.models.len()} models with score, price, memory and licence. Then `$SITE/models/ID/index.md`: scores by task, builds, measured speeds, every host's price\n")
-    out.push("- [An open or cheaper model as good as one you know]($SITE/compare/index.md): by version of Claude, GPT, Gemini and others\n")
+    out.push("- [Your hardware]($SITE/devices/index.md): ids of all ${ix.devices.len()} graphics cards, Macs and small AI computers. Then `$SITE/devices/ID/index.md`: what fits one, two or four of them, or with system RAM, with speeds, and agent scores of these very builds for coding\n")
+    out.push("- [By price or licence]($SITE/models/index.md): all ${ix.models.len()} models in one table, with score, cheapest API, memory and licence. Then `$SITE/models/ID/index.md` for one: scores by task, builds, measured speeds, every host's price\n")
+    out.push("- [An open or cheaper model as good as one you know]($SITE/compare/index.md): by version. `$SITE/compare/ID/index.md` with ${std.text.join([m.id.clone() for m in ix.makers], ", ")}\n")
     out.push("- [Data nobody else may see]($SITE/confidential/index.md): hosts with secure enclaves, which passed attestation, models and prices\n\n")
-    out.push("## By task\n\n")
+    out.push("## By task\n\nRankings of the full models on one test each.\n\n")
     for t in tests(ix) { out.push("- [${t.task}]($SITE/tasks/${t.id}/index.md): ${t.name}\n") }
     out.push("\n## More\n\n- [Everything as JSON]($SITE/index.json): 400 KB, for programs\n- [How speeds are estimated]($SITE/estimates/index.md): and how far off they are\n- [Add a measurement]($REPO#add-a-measured-speed): a program that measures your computer\n")
     out
@@ -526,7 +560,8 @@ pub fn newest(ix: Index) -> str {
 
 pub fn all_pages(ix: Index) -> Vec<Page> {
     let scored = [(t.clone(), points(ix, t)) for t in tests(ix)]
-    let out: Vec<Page> = [home_page(ix), models_page(ix), devices_page(ix), tasks_page(ix), compare_page(ix, scored[0].1), confidential_page(ix), estimates_page(ix)]
+    let out: Vec<Page> = [home_page(ix), models_page(ix), devices_page(ix), tasks_page(ix), confidential_page(ix), estimates_page(ix)]
+    out.append_move(compare_pages(ix, scored[0].1))
     for i in 0..ix.models.len() { out.push(model_page(ix, i, scored)) }
     for (t, list) in scored { out.push(task_page(ix, t, list)) }
     for d in ix.devices { out.push(device_page(ix, d)) }

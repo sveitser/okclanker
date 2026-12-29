@@ -45,7 +45,7 @@ priv fn step_for(span: f64) -> f64 {
 }
 
 priv fn label_at(place: Option<(str, f64, f64)>, text: str) -> str {
-    match place { .Some((side, dx, dy)) => "<i class=$side style='--dx:${short(dx, 0)};--dy:${short(dy, 0)}'>${esc(text)}</i>", .None => "" }
+    match place { .Some((side, dx, dy)) => "<i class=at-$side style='--dx:${short(dx, 0)};--dy:${short(dy, 0)}'>${esc(text)}</i>", .None => "" }
 }
 
 priv fn quantile_of(move list: Vec<f64>, q: f64) -> f64 {
@@ -171,12 +171,12 @@ pub fn scatter(marks: [Mark], title: str, unit: str, percent: bool) -> str {
         let x = ((m.x / x0).ln() / wide * 100.0)
         dots.push("<a tabindex=-1 aria-label='${esc(m.name)}' class='d rec ${if m.solid { "o" } else { "c" }}${if height_of(up, m.y) < 90.0 { " low" } else { "" }}${if x < 20.0 { " beg" } else if x > 80.0 { " end" } else { "" }} ${m.class}' href='${esc(m.href)}' style='left:${short(x, 2)}%;--y:${short(height_of(up, m.y), 1)}' data-t='${esc(m.tip)}'>${label_at(place, m.name)}</a>")
     }
-    "<div class='plot wide' role=group aria-label='${esc(title)}. The table has the same data.'><div class=axis aria-hidden=true>$axis</div><div class='scroll${if unit == "" { " start" } else { "" }}' tabindex=0 aria-label='Chart, scrolls sideways'><div class=canvas>$rules$dots<div class=ticks aria-hidden=true>$ticks</div></div></div></div>"
+    "<div class='plot wide' role=group aria-label='${esc(title)}. The table has the same data.'><div class=axis aria-hidden=true>$axis</div><div class='scroll start' tabindex=0 aria-label='Chart, scrolls sideways'><div class=canvas>$rules$dots<div class=ticks aria-hidden=true>$ticks</div></div></div></div>"
 }
 
 /// The picker: every family, and which of the three lines it is.
 pub fn family_picker(lines: [Series], shown: [str]) -> str {
-    let out = "<div id=families class=sheet popover><table><thead><tr><th>Lines in the chart<th><span class='key k1'></span><th><span class='key k2'></span><th><span class='key k3'></span></thead><tbody><tr><th>None"
+    let out = "<div id=families class=sheet popover><table><thead><tr><th>Lines in the chart<th><span class='key k1'></span><th><span class='key k2'></span><th><span class='key k3'></span><th><button class=cp popovertarget=families popovertargetaction=hide aria-label=Close>✕</button></thead><tbody><tr><th>None"
     for n in 1..4u64 { out.push("<td><input type=radio name=s$n id=s$n-none aria-label='Line $n: none'>") }
     let maker = ""
     for s in lines {

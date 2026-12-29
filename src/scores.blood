@@ -28,7 +28,7 @@ pub fn points(ix: Index, t: Test) -> Vec<Point> {
         let value: Option<f64> = if t.id == "eci" { .Some(k.value) } else { std.Map.lookup_str(results, k.slug) }
         let .Some(v) = value else { continue }
         let place = std.Map.lookup_str(places, k.slug)
-        out.push(Point { page: match place { .Some(i) => "/models/${ix.models[i].id}/", .None => "" }, slug: k.slug.clone(), name: k.name.clone(), org: k.org.clone(), date: k.date.clone(), at: months_at(k.date), weights: k.weights.clone(), value: v, place })
+        out.push(Point { page: match place { .Some(i) => "/models/${ix.models[i].id}/", .None => "" }, slug: k.slug.clone(), name: match place { .Some(i) => ix.models[i].name.clone(), .None => k.name.clone() }, org: k.org.clone(), date: k.date.clone(), at: months_at(k.date), weights: match place { .Some(i) => if ix.models[i].tier == "closed" { "closed" } else { "open" }, .None => k.weights.clone() }, value: v, place })
     }
     out.sort_by({ a, b => let o = a.at.cmp(b.at); if o == .Equal { a.value.cmp(b.value) } else { o } })
     out

@@ -134,6 +134,7 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
         let ix = try { std.json.decode<okclanker.site.Index>(json)? } catch {
             std.json.Bad { at, field, expected, .. } => { std.sys.Stdio.eprintln("index.json at byte $at, ${field ?? ""}: expected $expected"); return 1 },
         }
+        ix = okclanker.site.with_scores(move ix)
         let css = ""
         for file in ["fonts.css", "theme.css", "looks.css", "layout.css"] { css.push(std.sys.Fs.read_text("site/$file")?) }
         css.push(okclanker.site.mix_css())

@@ -88,7 +88,6 @@
 [data-look=arcade] :is(h2,.val){color:light-dark(#7a1390,#c6ff3d)}
 [data-look=arcade] .pt{border-radius:0}
 [data-look=arcade] .meter i{background:repeating-linear-gradient(90deg,var(--dot) 0 7px,transparent 7px 9px)}
-[data-look=arcade] .r:first-child .meter.s i{background:repeating-linear-gradient(90deg,var(--hot) 0 7px,transparent 7px 9px)}
 
 [data-look=acid]{
   --bg:light-dark(#fafbf4,#111210); --panel:light-dark(#eef0e4,#1c1e19); --ink:light-dark(#111111,#f3f6e8); --mute:light-dark(#50524a,#aeb39f); --line:light-dark(#cfd1c4,#3a3d33); --under:light-dark(#8f9180,#7d8a3a); --track:light-dark(#dfe1d5,#2d3028);

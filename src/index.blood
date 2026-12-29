@@ -141,3 +141,14 @@ pub fn in_family(name: str, f: Family) -> bool {
     for p in f.r#match { if fits_pattern(name, p) { return true } }
     false
 }
+
+/// A model whose file has no ECI yet, but which Epoch lists under the same name, gets it from there.
+pub fn with_scores(move ix: Index) -> Index {
+    for i in 0..ix.models.len() {
+        if ix.models[i].eci is .Some(_) { continue }
+        let .Some(k) = ix.eci.find_index({ k => k.name == ix.models[i].name }) else { continue }
+        let e = ix.eci[k].clone()
+        ix.models[i].eci = .Some(Score { value: e.value, low: e.low ?? e.value, high: e.high ?? e.value, source: "https://epoch.ai/models/${e.slug}" })
+    }
+    ix
+}

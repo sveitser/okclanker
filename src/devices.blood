@@ -20,9 +20,14 @@ priv fn ram_css(n: Need) -> Option<str> {
 }
 
 /// The largest of what is left over with any of these, without those that another one always beats.
-priv fn most_css(list: [Need], cards: Option<i64>) -> str {
+priv fn most_css(list: [Need], tried: [Tried]) -> str {
     let parts: Vec<str> = []
-    if cards is .Some(k) { parts.push("var(--n) - $k") }
+    for i in 0..tried.len() {
+        let t = tried[i]
+        let beaten = false
+        for k in 0..tried.len() { let o = tried[k]; if k != i && o.cards <= t.cards && o.ram <= t.ram && (o.cards < t.cards || o.ram < t.ram || k < i) { beaten = true } }
+        if !beaten { parts.push(if t.ram > 0.0 { "min(var(--n) - ${t.cards},var(--r) - ${short(t.ram, 1)})" } else { "var(--n) - ${t.cards}" }) }
+    }
     let (light, file): (Option<Need>, Option<Need>) = (.None, .None)
     for n in list {
         if n.context is .Some(_) { if light is .Some(l) { if l.gb <= n.gb { continue } }; light = .Some(n) }
@@ -80,6 +85,9 @@ priv fn more_runs(ix: Index, runs: [u64]) -> str {
     out
 }
 
+/// A dash while something else in the cell is hidden.
+priv fn blank(window: str) -> str { "<span class=w style='--w:calc(-.001 - $window)'>–</span>" }
+
 priv fn speed_cells(ix: Index, o: Runnable, d: Device) -> (Both, Both) {
     let m = ix.models[o.model]
     if o.runs.len() > 0 {
@@ -100,14 +108,17 @@ priv fn speed_cells(ix: Index, o: Runnable, d: Device) -> (Both, Both) {
             break
         }
         let guessed = nothing()
+        let covered = "var(--n) - ${counts[0]}"
         if counts[0] > 1 && o.build is .Some(k) {
             let b = (m.build ?? [])[k]
             if estimate(m, b, d, ix.speed) is .Some(e) {
                 let t = estimate_text(e.out)
-                guessed = only_html("<span class=w style='--w:min(${counts[0] - 1} - var(--n),${left_css(need(m, b, d.kind != "gpu"))})'>${t.html}${bar_html(e.out, 2.0, 1000.0)}</span>")
+                let window = "min(${counts[0] - 1} - var(--n),${left_css(need(m, b, d.kind != "gpu"))})"
+                covered = "max($covered,$window)"
+                guessed = only_html("<span class=w style='--w:$window'>${t.html}${bar_html(e.out, 2.0, 1000.0)}</span>")
             }
         }
-        return (Both { html: "${guessed.html}${out.html}${more_runs(ix, rest)}", md: join([run_text(ix.runs[r]) for r in first], "; ").md }, prompt)
+        return (Both { html: "${guessed.html}${if counts[0] > 1 { blank(covered) } else { "" }}${out.html}${more_runs(ix, rest)}", md: join([run_text(ix.runs[r]) for r in first], "; ").md }, prompt)
     }
     let .Some(k) = o.build else { return (dash(), dash()) }
     let b = (m.build ?? [])[k]
@@ -115,18 +126,46 @@ priv fn speed_cells(ix: Index, o: Runnable, d: Device) -> (Both, Both) {
     let left = left_css(need(m, b, d.kind != "gpu"))
     let out = estimate_text(e.out)
     let prompt = match e.prompt {
-        .Some(p) => { let t = estimate_text(p); Both { html: "<span class=w style='--w:min(1 - var(--n),$left)'>${t.html}${bar_html(p, 15.0, 25000.0)}</span>", md: t.md } },
+        .Some(p) => { let t = estimate_text(p); Both { html: "<span class=w style='--w:min(1 - var(--n),$left)'>${t.html}${bar_html(p, 15.0, 25000.0)}</span>${blank("min(1 - var(--n),$left)")}", md: t.md } },
         .None => dash(),
     }
-    (Both { html: "<span class=w style='--w:min(${e.cards} - var(--n),$left)'>${out.html}${bar_html(e.out, 2.0, 1000.0)}</span>", md: out.md }, prompt)
+    (Both { html: "<span class=w style='--w:min(${e.cards} - var(--n),$left)'>${out.html}${bar_html(e.out, 2.0, 1000.0)}</span>${blank("min(${e.cards} - var(--n),$left)")}", md: out.md }, prompt)
 }
 
-/// Output speed to filter and sort by: the best measured one, else the low end of the estimate.
-pub fn sure_speed(ix: Index, o: Runnable, d: Device) -> f64 {
+/// The fastest run of the model here if it was with another build, for each number of cards that has one.
+priv fn fastest_html(ix: Index, o: Runnable, d: Device) -> str {
+    let steps: Vec<(i64, u64)> = []
+    for c in 1..9i64 {
+        let .Some(r) = fastest(ix, ix.models[o.model], d, c) else { continue }
+        if steps.len() == 0 || steps[steps.len() - 1].1 != r { steps.push((c, r)) }
+    }
+    let out = ""
+    for i in 0..steps.len() {
+        let (c, r) = steps[i]
+        if o.runs.contains(r) { continue }
+        let until = if i + 1 < steps.len() { "min(var(--n) - $c,${steps[i + 1].0 - 1} - var(--n))" } else { "calc(var(--n) - $c)" }
+        out.push("<small class='w also' style='--w:$until'>${fastest_words(ix, r).html}</small>")
+    }
+    out
+}
+
+priv fn fastest_words(ix: Index, r: u64) -> Both {
+    let x = ix.runs[r]
+    let count = x.device[0].count
+    cat([words("fastest measured: "), number_cell(from(x.source.url, tokens_a_second(x.speed.decode_tok_s))), words("${if count > 1 { " on $count" } else { "" }} with ${x.build}, ${x.engine}${if x.speculative ?? false { ", draft model" } else { "" }}")])
+}
+
+/// Output speed to sort by: the best measured one, else the estimate.
+pub fn shown_speed(ix: Index, o: Runnable, d: Device) -> f64 { speed_of(ix, o, d, { e => e.mid }) }
+
+/// Output speed to filter by: the best measured one, else the low end of the estimate.
+pub fn sure_speed(ix: Index, o: Runnable, d: Device) -> f64 { speed_of(ix, o, d, { e => e.low }) }
+
+priv fn speed_of(ix: Index, o: Runnable, d: Device, which: Bar -> f64) -> f64 {
     if o.runs.len() > 0 { return ix.runs[o.runs[0]].speed.decode_tok_s }
     let .Some(k) = o.build else { return 0.0 }
     let m = ix.models[o.model]
-    match estimate(m, (m.build ?? [])[k], d, ix.speed) { .Some(e) => e.out.low, .None => 0.0 }
+    match estimate(m, (m.build ?? [])[k], d, ix.speed) { .Some(e) => which(e.out), .None => 0.0 }
 }
 
 pub fn build_cell(ix: Index, o: Runnable) -> Both {
@@ -144,6 +183,12 @@ pub fn build_cell(ix: Index, o: Runnable) -> Both {
     cat([link(b.url, b.name), small(words("${b.by}, ${b.engine}, ${short(b.file_gb, 0)} GB file")), beside])
 }
 
+/// Some models look words up in a table that llama.cpp leaves on the disk. In the figures for shared memory it is included.
+pub fn table_gb(b: Build, d: Device) -> Option<str> {
+    let extra = (b.unified_gb ?? 0.0) - (b.gpu_gb ?? 0.0)
+    if d.kind == "gpu" && b.gpu_gb is .Some(_) && extra > 5.0 { .Some(short(extra, 0)) } else { .None }
+}
+
 /// Memory at each context; layout.css shows the one that is picked.
 priv fn memory_cell(m: Model, b: Build, d: Device) -> Both {
     let n = need(m, b, d.kind != "gpu")
@@ -153,6 +198,7 @@ priv fn memory_cell(m: Model, b: Build, d: Device) -> Both {
     for (c, id) in [(32768.0f64, "32"), (131072.0, "128"), (262144.0, "256")] { html.push("<span class=x$id>${short(need_at(n, c), 1)} GB<small>at ${id}k</small></span> ") }
     html = "<a class=num href='${esc(page)}'>$html</a>"
     if n.experts is .Some(e) { if e > 0.0 { html.push("<small>${short(e, 1)} GB can be RAM</small>") } }
+    if table_gb(b, d) is .Some(t) { html.push("<small>and $t GB on the SSD</small>") }
     Both { html: "$html<span class=meter><i style='width:calc(100%*(${need_css(n)})/var(--g))'></i></span>", md: "${short(need_at(n, 32768.0), 1)}" }
 }
 
@@ -175,19 +221,36 @@ pub fn price_cell(m: Model) -> Both {
 }
 
 pub fn model_cell(m: Model) -> Both {
-    Both { html: "<b><a href='/models/${m.id}/'>${esc(m.name)}</a></b><small>${esc(m.org)}, <a href='${esc(m.licence_url)}'>${esc(m.licence)}</a></small>", md: "[${m.name}]($SITE/models/${m.id}/index.md)" }
+    Both { html: "<b><a href='/models/${m.id}/'>${esc(m.name)}</a></b><small>${esc(m.org)}${if m.tier == "closed" { "" } else { ", <a href='${esc(m.licence_url)}'>${esc(m.licence)}</a>" }}</small>", md: "[${m.name}]($SITE/models/${m.id}/index.md)" }
 }
+
+priv fn own_need(ix: Index, o: Runnable, d: Device) -> Option<Need> {
+    let .Some(k) = o.build else { return .None }
+    let m = ix.models[o.model]
+    let b = (m.build ?? [])[k]
+    if engine_runs(b.engine, d) { .Some(need(m, b, d.kind != "gpu")) } else { .None }
+}
+
+/// The fewest cards it was measured with.
+priv fn fewest(ix: Index, o: Runnable) -> Option<i64> {
+    let out: Option<i64> = .None
+    for r in o.runs { let c = ix.runs[r].device[0].count; if c < (out ?? 99) { out = .Some(c) } }
+    out
+}
+
+/// Minimum speeds to choose from.
+priv const MINIMUM: [u64; 5] = [0, 15, 30, 60, 100]
 
 /// The table with the switches. `d` stands for the rig; the rows are in order, best first.
 pub fn rig_table(ix: Index, d: Device, list: [Runnable], mixed: bool) -> str {
     let head: Vec<str> = ["Model", "Build", "Memory", "Output tok/s", "Prompt tok/s", "Agent score", "ECI", "API $$/M in / out"]
-    let shared = d.kind != "gpu"
     let ready = std.Vec.filled(list.len(), false)
     if !mixed { for i in best_in(ix, list, d, PLAIN) { ready[i] = true } }
     // places by speed and by ECI, for the switch that sorts
-    let speeds = [if mixed { 0.0 } else { sure_speed(ix, o, d) } for o in list]
+    let speeds = [if mixed { 0.0 } else { sure_speed(ix, o, d).round() } for o in list]
     let order = [i for i in 0..list.len()]
-    order.sort_by({ a, b => speeds[b].cmp(speeds[a]) })
+    let seen_speeds = [if mixed { 0.0 } else { shown_speed(ix, o, d) } for o in list]
+    order.sort_by({ a, b => seen_speeds[b].cmp(seen_speeds[a]) })
     let by_speed = std.Vec.filled(list.len(), 0u64)
     for i in 0..order.len() { by_speed[order[i]] = i }
     order.sort_by({ a, b => eci_of(ix.models[list[b].model]).cmp(eci_of(ix.models[list[a].model])) })
@@ -195,44 +258,69 @@ pub fn rig_table(ix: Index, d: Device, list: [Runnable], mixed: bool) -> str {
     for i in 0..order.len() { by_eci[order[i]] = i }
 
     let (now, later) = ("", "")
-    let needs: Vec<Vec<Need>> = std.Vec.filled(ix.models.len(), [])
-    let counts: Vec<Option<i64>> = std.Vec.filled(ix.models.len(), .None)
+    // What the builds before a row need, for every minimum speed there is a switch for; and what all of them need.
+    let before: Vec<Vec<(Vec<Need>, Vec<Tried>)>> = std.Vec.filled(MINIMUM.len(), std.Vec.filled(ix.models.len(), ([], [])))
+    let every: Vec<(Vec<Need>, Vec<Tried>)> = std.Vec.filled(ix.models.len(), ([], []))
+    let (any_need, any_tried): (Vec<Need>, Vec<Tried>) = ([], [])
+    let first_try: Vec<Option<i64>> = std.Vec.filled(ix.models.len(), .None)
+    for o in list {
+        if own_need(ix, o, d) is .Some(n) { every[o.model].0.push(n); any_need.push(n) }
+        for t in proven(ix, o, d) { every[o.model].1.push(t); any_tried.push(t) }
+    }
     for i in 0..list.len() {
         let o = list[i]
         let m = ix.models[o.model]
         let own: Vec<Need> = []
-        let cards: Option<i64> = .None
-        for r in o.runs { let c = ix.runs[r].device[0].count; if c < (cards ?? 99) { cards = .Some(c) } }
-        if o.build is .Some(k) { let b = (m.build ?? [])[k]; if engine_runs(b.engine, d) { own.push(need(m, b, shared)) } }
-        let mine = most_css(own, cards)
-        let better = if needs[o.model].len() == 0 && counts[o.model] is .None { "" } else { most_css(needs[o.model], counts[o.model]) }
-        for n in own { needs[o.model].push(n) }
-        if cards is .Some(c) { if c < (counts[o.model] ?? 99) { counts[o.model] = .Some(c) } }
+        if own_need(ix, o, d) is .Some(n) { own.push(n) }
+        let tried = proven(ix, o, d)
+        let mine = most_css(own, tried)
+        let sum = "--m:$mine;"
+        let last = ""
+        for t in 0..MINIMUM.len() {
+            let (needs, runs) = (before[t][o.model].0.clone(), before[t][o.model].1.clone())
+            let better = if needs.len() + runs.len() == 0 { "-999" } else { most_css(needs, runs) }
+            if better != last { sum.push("--b${MINIMUM[t]}:$better;") }
+            last = better
+            if speeds[i] >= MINIMUM[t].to_f64() { for n in own { before[t][o.model].0.push(n) }; for x in tried { before[t][o.model].1.push(x) } }
+            if mixed { break }
+        }
+        let place = "$i"
+        let cards = fewest(ix, o)
+        let known = is_known(ix, o)
+        if known && cards is .Some(c) {
+            // measured, but too big for the context that is picked: only if no build of the model fits, and below those that do
+            let none = "-.001 - ${most_css(every[o.model].0, every[o.model].1)}"
+            let first = match first_try[o.model] { .Some(t) => "min($none,-.001 - (var(--n) - $t))", .None => none }
+            sum.push("--s:max(min(var(--m),max(var(--e),-.001 - var(--b))),min(var(--n) - $c,max(var(--e),$first)));")
+            place = "calc($i + 999*min(1,max(0,-999*var(--m))))"
+            let least = first_try[o.model] ?? c; first_try[o.model] = .Some(if c < least { c } else { least })
+        }
 
         let engine = match o.build { .Some(k) => (m.build ?? [])[k].engine.clone(), .None => ix.runs[o.runs[0]].engine.clone() }
         let (out, prompt) = if mixed { (nothing(), nothing()) } else { speed_cells(ix, o, d) }
+        if !mixed { out.html.push(fastest_html(ix, o, d)) }
         let memory = match o.build { .Some(k) => memory_cell(m, (m.build ?? [])[k], d), .None => (if (ix.runs[o.runs[0]].file_gb ?? 0.0) > d.memory_gb * ix.runs[o.runs[0]].device[0].count.to_f64() { cat([dash(), small(words("partly in system RAM"))]) } else { dash() }) }
         let cells: Vec<Both> = if mixed { [model_cell(m), build_cell(ix, o), memory, score_cell(ix, o), eci_cell(m), price_cell(m)] } else { [model_cell(m), build_cell(ix, o), memory, out, prompt, score_cell(ix, o), eci_cell(m), price_cell(m)] }
+        if known && cards is .Some(_) { cells[2].html.push("<small class=w style='--w:calc(-.001 - var(--m))'>too big at this context, but measured</small>") }
         if ready[i] {
             let others = [q.clone() for q in list if q.model == o.model]
-            let tried: u64 = 0
-            for q in others { if q.runs.len() > 0 { tried += 1 } }
-            if others.len() > 1 { cells[1].html.push("<small><a href='/models/${m.id}/#builds'>${others.len() - 1} more build${if others.len() > 2 { "s" } else { "" }}</a>${if tried > 0 && o.runs.len() == 0 { ", $tried measured here" } else { "" }}</small>") }
+            if others.len() > 1 { cells[1].html.push("<small><a href='/models/${m.id}/#builds'>${others.len() - 1} more build${if others.len() > 2 { "s" } else { "" }}</a></small>") }
         }
-        let row = row_html(Line { cells, attributes: " class='r t-${m.tier} g-${okclanker.slug(engine)}' style='--s:${if better == "" { mine } else { "min($mine,max(var(--e),-.001 - $better))" }};--v:${short(speeds[i], 0)};--o1:$i;--o2:${by_speed[i]};--o3:${by_eci[i]}'" })
+        let row = row_html(Line { cells, attributes: " class='r t-${m.tier} g-${okclanker.slug(engine)}' style='$sum--v:${short(speeds[i], 0)};--o1:$place;--o2:${by_speed[i]};--o3:${by_eci[i]}'" })
         if ready[i] { now.push(row) } else { later.push(row) }
     }
     let shown: Vec<str> = if mixed { ["Model", "Build", "Memory", "Agent score", "ECI", "API $$/M in / out"] } else { head }
     let titles = [esc(h) for h in shown]
     let start = "<table class='stack rig${if mixed { " mix" } else { "" }}' style='${headings_style(shown)}'><thead><tr><th>${std.text.join(titles, "<th>")}</thead>"
     if mixed { return "$start<tbody>$later</tbody></table>" }
+    start = "<p class=w style='--w:calc(-.001 - ${most_css(any_need, any_tried)})'>No model here fits.</p>$start"
     "$start<tbody>$now</tbody><tbody class=later><tr class=divide><th colspan=8>These need more cards, RAM or less context, or a better build of the model fits</tr>\n$later</tbody></table>"
 }
 
 /// A row that a switch could bring up.
 pub fn reachable(ix: Index, list: [Runnable], d: Device) -> Vec<Runnable> {
     let most = Setup { cards: if d.kind == "gpu" { 8.0 } else { 4.0 }, context: 32768.0, ram: if d.kind == "gpu" { 256.0 } else { 0.0 } }
-    [o.clone() for o in list if runs_in(ix, o, d, most)]
+    [o.clone() for o in list if fits(ix, o, d, most) || measured_with(ix, o, most.cards)]
 }
 
 priv fn context_chips() -> str { chips("ctx", "Context", [Chip { id: "x32", label: "32k", on: true }, Chip { id: "x128", label: "128k", on: false }, Chip { id: "x256", label: "256k", on: false }]) }
@@ -257,12 +345,12 @@ priv fn setups_md(ix: Index, list: [Runnable], d: Device) -> str {
     let gpu = d.kind == "gpu"
     let ask: Vec<(str, Setup)> = [("One ${d.name}", PLAIN), ("One ${d.name}, 128k context", Setup { cards: 1.0, context: 131072.0, ram: 0.0 })]
     if gpu {
-        ask.push(("One ${d.name} and 64 GB of system RAM", Setup { cards: 1.0, context: 32768.0, ram: 64.0 }))
+        ask.push(("One ${d.name} and 64 GB of system RAM, 128k context", Setup { cards: 1.0, context: 131072.0, ram: 64.0 }))
         ask.push(("2× ${d.name}, ${short(d.memory_gb * 2.0, 0)} GB together", Setup { cards: 2.0, context: 32768.0, ram: 0.0 }))
         ask.push(("4× ${d.name}, ${short(d.memory_gb * 4.0, 0)} GB together", Setup { cards: 4.0, context: 32768.0, ram: 0.0 }))
     }
     let linked = std.Vec.filled(ix.models.len(), false)
-    let out = "Best build of each model that runs, best agent score first; its download link is on the model's page. Context is 32k tokens unless it says otherwise. ≈ is an estimate with its error bar, other speeds are measured. Speeds are in tokens a second. Agent score is from 0 to 100 (DeepSWE and Terminal-Bench 2.1, on this exact build), ECI is for the full model.\n\n"
+    let out = "Best build of each model that runs, best agent score first; its download link is on the model's page. Context is 32k tokens unless it says otherwise. Speeds are in tokens a second: ≈ is an estimate with its error bar, without a draft model; the others are measured. With a part of the model in system RAM it is slower, by how much is not known. Agent score is for coding agents, from 0 to 100 (DeepSWE and Terminal-Bench 2.1, on this exact build). ECI is for the full model.${if d.kind == "mac" { " macOS lets the graphics use ${short(graphics_gb(d), 0)} of the ${short(d.memory_gb, 0)} GB; that can be raised." } else { "" }}\n\n"
     for (title, s) in ask {
         out.push("## $title\n\n| Model | Build | GB | Output tok/s | Prompt tok/s | Agent score | ECI | Licence |\n|---|---|---|---|---|---|---|---|\n")
         let any = false
@@ -273,17 +361,18 @@ priv fn setups_md(ix: Index, list: [Runnable], d: Device) -> str {
             let (memory, spill) = match o.build {
                 .Some(k) => {
                     let n = need(m, (m.build ?? [])[k], !gpu)
-                    match fit_in(n, d, s) { .Some((gb, ram)) => ("${short(gb, 1)}${if ram > 0.0 { " + ${short(ram, 1)} RAM" } else { "" }}${if n.context is .None { " (file)" } else { "" }}", ram > 0.0), .None => ("–", false) }
+                    match fit_in(n, d, s) { .Some((gb, ram)) => ("${short(gb, 1)}${if ram > 0.0 { " + ${short(ram, 1)} RAM" } else { "" }}${if table_gb((m.build ?? [])[k], d) is .Some(t) { " + $t SSD" } else { "" }}${if n.context is .None { " (file)" } else { "" }}", ram > 0.0), .None => ("${short(need_at(n, s.context), 1)}, too big at this context, but measured", false) }
                 },
                 .None => (match ix.runs[o.runs[0]].file_gb { .Some(g) => "${short(g, 0)} (file${if g > d.memory_gb * s.cards { ", partly in system RAM" } else { "" }})", .None => "–" }, false),
             }
             let here = Runnable { model: o.model, build: o.build, runs: [r for r in o.runs if ix.runs[r].device[0].count.to_f64() <= s.cards] }
             let cards = match o.build { .Some(k) => (match estimate(m, (m.build ?? [])[k], d, ix.speed) { .Some(e) => e.cards, .None => 1 }), .None => 1 }
             let (speed, prompt) = if here.runs.len() == 0 && (spill || s.cards > cards.to_f64()) { (dash(), dash()) } else { speed_cells(ix, here, d) }
+            let quickest = match fastest(ix, m, d, s.cards.to_i64()) { .Some(r) => if here.runs.contains(r) { "" } else { "; ${fastest_words(ix, r).md}" }, .None => "" }
             let build = match o.build { .Some(k) => { let b = (m.build ?? [])[k]; "${b.name}, ${b.by}, ${b.engine}" }, .None => { let r = ix.runs[o.runs[0]]; "${r.build}, ${r.engine}" } }
             let title = if linked[o.model] { m.name.clone() } else { model_cell(m).md }
             linked[o.model] = true
-            out.push("| $title | $build | $memory | ${speed.md} | ${if s.cards > 1.0 { "–" } else { prompt.md }} | ${score_cell(ix, o).md} | ${eci_cell(m).md} | ${m.licence} |\n")
+            out.push("| $title | $build | $memory | ${speed.md}$quickest | ${if s.cards > 1.0 { "–" } else { prompt.md }} | ${score_cell(ix, o).md} | ${eci_cell(m).md} | ${m.licence} |\n")
         }
         if !any { out.push("| none | | | | | | | |\n") }
         out.push("\n")
@@ -298,20 +387,20 @@ pub fn device_page(ix: Index, d: Device) -> Page {
     let gpu = d.kind == "gpu"
     let top = best_in(ix, list, d, PLAIN)
     // some were measured with a file that is far too big: the rest of it was in system RAM
-    let fitting = [i for i in top if match list[i].build { .Some(_) => true, .None => (ix.runs[list[i].runs[0]].file_gb ?? 0.0) <= d.memory_gb }]
+    let fitting = [i for i in top if fits(ix, list[i], d, PLAIN) && match list[i].build { .Some(_) => true, .None => (ix.runs[list[i].runs[0]].file_gb ?? 0.0) <= d.memory_gb }]
     let measured: u64 = 0
     for o in list { measured += o.runs.len() }
     let spec: Vec<(str, Both)> = [("Memory", from(d.url, "${short(d.memory_gb, 0)} GB"))]
-    if d.kind == "mac" { spec.push(("For graphics", cat([from(MACOS, "${short(macos_limit(d), 0)} GB"), small(words("macOS's limit, can be raised"))]))) }
+    if d.kind == "mac" { spec.push(("For graphics", cat([from(MACOS, "${short(graphics_gb(d), 0)} GB"), small(words("macOS's limit, can be raised"))]))) }
     if d.bandwidth_gb_s is .Some(b) { spec.push(("Bandwidth", from(d.bandwidth_url ?? d.url, "${short(b, 0)} GB/s"))) }
-    spec.push(("Models that fit", words("${fitting.len()}")))
     spec.push(("Measured runs", words("$measured")))
 
     let cards: Vec<Chip> = [Chip { id: "n1", label: "1", on: true }]
     let more: Vec<u64> = if gpu { [2, 3, 4, 6, 8] } else { [2, 4] }
     for n in more { cards.push(Chip { id: "n$n", label: "$n", on: false }) }
-    let limit = "--gb:${short(d.memory_gb, 0)}"
-    let switches = "<div class=ctl>${chips("n", if gpu { "Cards" } else { "Computers" }, cards)}${context_chips()}${if gpu { ram_chips() } else { "" }}</div><details class=extra><summary>Filter and sort</summary><div class=ctl>${chips("min", "Min output tok/s", [Chip { id: "m0", label: "Any", on: true }, Chip { id: "m15", label: "15", on: false }, Chip { id: "m30", label: "30", on: false }, Chip { id: "m60", label: "60", on: false }, Chip { id: "m100", label: "100", on: false }])}${chips("sort", "Sort by", [Chip { id: "o1", label: "Agent score", on: true }, Chip { id: "o2", label: "Output tok/s", on: false }, Chip { id: "o3", label: "ECI", on: false }])}${licence_chips()}${engine_chips(ix, list)}${build_chips()}</div><p class=small>For estimates, the minimum and the order go by the low end of the error bar.</p></details>"
+    let limit = "--lim:${short(graphics_gb(d), 2)};--all:${short(d.memory_gb, 0)}"
+    let raised = if d.kind == "mac" { chips("lim", "Graphics may use", [Chip { id: "y0", label: "${short(graphics_gb(d), 0)} GB, as macOS sets it", on: true }, Chip { id: "y1", label: "All ${short(d.memory_gb, 0)} GB", on: false }]) } else { "" }
+    let switches = "<div class=ctl>${chips("n", if gpu { "Cards" } else { "Computers" }, cards)}${context_chips()}${if gpu { ram_chips() } else { raised }}</div><details class=extra><summary>Filter and sort</summary><div class=ctl>${chips("min", "Min output tok/s", [Chip { id: "m0", label: "Any", on: true }, Chip { id: "m15", label: "15", on: false }, Chip { id: "m30", label: "30", on: false }, Chip { id: "m60", label: "60", on: false }, Chip { id: "m100", label: "100", on: false }])}${chips("sort", "Sort by", [Chip { id: "o1", label: "Agent score", on: true }, Chip { id: "o2", label: "Output tok/s", on: false }, Chip { id: "o3", label: "ECI", on: false }])}${licence_chips()}${engine_chips(ix, list)}${build_chips()}</div><p class=small>For estimates, the minimum goes by the low end of the error bar.</p></details>"
 
     let marks: Vec<Mark> = []
     for i in top {
@@ -332,13 +421,13 @@ pub fn device_page(ix: Index, d: Device) -> Page {
         facts(spec),
         only_html("<div class=rigbox style='$limit'>$switches${rig_table(ix, d, list, false)}<p class=small><span class=open>measured</span> <span class=shut><a href='/estimates/'>estimate</a></span> The error bar is meant to hold 80% of measurements. Agent score: <a href='$LOCAL'>Local LLM Leaderboard</a>, the mean of DeepSWE and Terminal-Bench 2.1 on this exact build. ECI is for the full model.</p></div>$chart"),
         only_md(setups_md(ix, list, d)),
-        if near.len() > 0 { cat([heading("near", "Similar devices"), Both { html: "<p class=tags>${join(near, " ").html}</p>", md: "${join(near, ", ").md}\n\n" }]) } else { nothing() },
+        if near.len() > 0 { cat([only_html("<h2 id=near>Similar devices</h2>"), Both { html: "<p class=tags>${join(near, " ").html}</p>", md: "" }]) } else { nothing() },
         only_html("<p class=small>Is yours faster or slower? <a href='/#measure'>Add your benchmark</a>. Different cards in one computer: <a href='/devices/#mix'>mixed hardware</a>.</p>"),
     ])
     let best = if fitting.len() > 0 { let o = list[fitting[0]]; let m = ix.models[o.model]; " Best by agent score: ${m.name}." } else { "" }
     Page {
         path: "/devices/${d.id}/", title: "Best local LLMs for ${d.name}",
-        description: "${fitting.len()} AI models fit in the ${short(d.memory_gb, 0)} GB of one ${d.name}.$best Memory, measured and estimated tokens per second, scores and sources.",
+        description: "${fitting.len()} AI models fit on one ${d.name}.$best Memory, measured and estimated tokens per second, scores and sources.",
         listed: measured > 0, body,
         question: "Read $SITE/devices/${d.id}/index.md and help me choose a model to run on my ${d.name}. First ask me what I want to use it for, how many I have and how fast it must be.",
     }
@@ -383,7 +472,8 @@ pub fn mix_css() -> str {
     for gb in SHARED {
         let id = "u${short(gb, 0)}"
         for n in 1..3u64 { out.push(".mixbox:has(#$id-$n:checked){--$id:$n}\n"); any.push("${if any == "" { "" } else { "," }}#$id-$n:checked") }
-        sum.push(" + ${short(gb, 0)}*var(--$id,0)")
+        // as macOS sets it
+        sum.push(" + ${short(gb * (if gb > 32.0 { 0.75 } else { 2.0 / 3.0 }), 2)}*var(--$id,0)")
     }
     "$out.mixbox{--g:calc(0$sum)}\n.mixbox:has($any){--u:1}\n"
 }
@@ -420,7 +510,7 @@ pub fn devices_page(ix: Index) -> Page {
     for i in 0..ix.models.len() { let builds = ix.models[i].build ?? []; for k in 0..builds.len() { if builds[k].engine == "llama.cpp" { rows.push(Runnable { model: i, build: .Some(k), runs: [] }) } } }
     for (gb, name) in SIZES { cards.push(count_row("v${short(gb, 0)}", "${short(gb, 0)} GB", name, 4)) }
     for gb in SHARED { shared.push(count_row("u${short(gb, 0)}", "${short(gb, 0)} GB", "", 2)) }
-    let mix = "<h2 id=mix>Mixed hardware</h2><p class=small>Set how many of each you have. llama.cpp can spread a model over <a href='https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md'>different cards</a> and <a href='https://github.com/ggml-org/llama.cpp/blob/master/tools/rpc/README.md'>several computers</a>. Speed depends on the slowest part and isn't estimated.</p><div class='rigbox mixbox'><h3>Graphics cards</h3><div class=counts>$cards</div><details class=extra><summary>Macs and other computers with shared memory</summary><div class=counts>$shared</div></details><div class=ctl>${context_chips()}${ram_chips()}${licence_chips()}${build_chips()}</div><p class=w style='--w:calc(0 - var(--g))'>Set what you have above, and the models that fit show here.</p>${rig_table(ix, any, best_first(ix, rows), true)}</div>"
+    let mix = "<h2 id=mix>Mixed hardware</h2><p class=small>Set how many of each you have. llama.cpp can spread a model over <a href='https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md'>different cards</a> and <a href='https://github.com/ggml-org/llama.cpp/blob/master/tools/rpc/README.md'>several computers</a>. Speed depends on the slowest part and isn't estimated.</p><div class='rigbox mixbox'><h3>Graphics cards</h3><div class=counts>$cards</div><details class=extra><summary>Macs and other computers with shared memory</summary><p class=small>Counted with the two thirds, or above 32 GB three quarters, that macOS lets the graphics use.</p><div class=counts>$shared</div></details><div class=ctl>${context_chips()}${ram_chips()}${licence_chips()}${build_chips()}</div><p class=w style='--w:calc(0 - var(--g))'>Set what you have above, and the models that fit show here.</p>${rig_table(ix, any, best_first(ix, rows), true)}</div>"
     page("/devices/", "Which AI models run on your hardware", "${ix.devices.len()} graphics cards, Macs and small AI computers, from 3 to 512 GB: what fits each, how fast it runs and how good it is.",
         "Read $SITE/devices/index.md, ask me which hardware I have and what I want to do, then open the page of my device and recommend a model.",
         cat([only_html("<nav class=tags>$jump<a href='#mix'>Mixed hardware</a></nav>"), lists, only_html(mix)]))
