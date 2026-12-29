@@ -18,7 +18,7 @@ plain:['Plain',['#e9eaec','#121314','#ff4f00'],'Geist:wght@400;500;600']};
 const root=document.documentElement;
 {const q=new URLSearchParams(location.search),l=q.get('look');if(l)root.dataset.look=l;
 try{const s=localStorage;if(l){s.okclanker_look=l;q.delete('look');history.replaceState(null,'',(q+''?'?'+q:location.pathname)+location.hash)}else if(s.okclanker_look)root.dataset.look=s.okclanker_look;if(s.okclanker_mode)root.dataset.theme=s.okclanker_mode}catch{}
-if(!LOOKS[root.dataset.look])root.dataset.look='wash'}
+if(!LOOKS[root.dataset.look])root.dataset.look='arcade'}
 // Loads the fonts of a look once. Done when the page can be measured with them.
 const got={},fonts=k=>got[k]||=new Promise(done=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?'+[...LOOKS[k][2].split('|'),'Geist+Mono'].map(x=>'family='+x).join('&')+'&display=swap';
  l.onerror=done;l.onload=()=>{root.offsetHeight;document.fonts.ready.then(done)};document.head.append(l)});
