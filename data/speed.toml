@@ -13,7 +13,7 @@ efficiency = 0.87
 layer_ms = 0.04
 token_ms = 1
 low = 0.7
-high = 1.3
+high = 1.29
 cards = 4
 
 [[output]]
@@ -32,8 +32,8 @@ moe = false
 efficiency = 0.87
 layer_ms = 0.2
 token_ms = 1
-low = 0.65
-high = 1.46
+low = 0.63
+high = 1.19
 cards = 1
 
 [[output]]
@@ -52,18 +52,18 @@ moe = false
 efficiency = 0.75
 layer_ms = 0
 token_ms = 1
-low = 0.68
+low = 0.89
 high = 1.3
 cards = 3
 
 [[output]]
 backend = "rocm"
 moe = true
-efficiency = 0.99
-layer_ms = 0.183
+efficiency = 0.95
+layer_ms = 0.179
 token_ms = 0
-low = 0.44
-high = 1.42
+low = 0.5
+high = 1.32
 cards = 3
 
 [[output]]
@@ -79,11 +79,11 @@ cards = 1
 [[output]]
 backend = "intel"
 moe = true
-efficiency = 0.44
-layer_ms = 0.147
-token_ms = 0
-low = 0.63
-high = 1.54
+efficiency = 0.43
+layer_ms = 0.087
+token_ms = 2.88
+low = 0.66
+high = 1.59
 cards = 1
 
 [[prompt]]
@@ -130,15 +130,15 @@ high = 1.61
 
 [[prompt]]
 generation = "Ryzen AI Max+ 395"
-k = 2.78
-low = 0.84
-high = 1.25
+k = 2.83
+low = 0.83
+high = 1.21
 
 [[prompt]]
 generation = "R9700"
 k = 6.21
-low = 0.84
-high = 1.25
+low = 0.83
+high = 1.21
 
 # Leave-one-out tests: what was left out is predicted by a formula that has not seen it.
 # error_*_pct: how far the estimate is off for the median measurement.
@@ -148,31 +148,31 @@ high = 1.25
 speed = "output"
 backend = "cuda"
 moe = false
-measurements = 363
+measurements = 355
 error_measurement_pct = 11
 error_device_pct = 11
 error_model_pct = 11
-inside_pct = 77
+inside_pct = 78
 
 [[test]]
 speed = "output"
 backend = "cuda"
 moe = true
-measurements = 117
-error_measurement_pct = 27
+measurements = 116
+error_measurement_pct = 26
 error_device_pct = 29
-error_model_pct = 29
-inside_pct = 79
+error_model_pct = 28
+inside_pct = 80
 
 [[test]]
 speed = "output"
 backend = "metal"
 moe = false
-measurements = 24
-error_measurement_pct = 20
-error_device_pct = 20
-error_model_pct = 20
-inside_pct = 67
+measurements = 21
+error_measurement_pct = 19
+error_device_pct = 19
+error_model_pct = 19
+inside_pct = 76
 
 [[test]]
 speed = "output"
@@ -188,21 +188,21 @@ inside_pct = 77
 speed = "output"
 backend = "rocm"
 moe = false
-measurements = 100
-error_measurement_pct = 12
-error_device_pct = 12
-error_model_pct = 12
-inside_pct = 78
+measurements = 92
+error_measurement_pct = 11
+error_device_pct = 11
+error_model_pct = 11
+inside_pct = 73
 
 [[test]]
 speed = "output"
 backend = "rocm"
 moe = true
-measurements = 107
-error_measurement_pct = 17
-error_device_pct = 21
-error_model_pct = 18
-inside_pct = 80
+measurements = 101
+error_measurement_pct = 18
+error_device_pct = 19
+error_model_pct = 19
+inside_pct = 77
 
 [[test]]
 speed = "output"
@@ -212,26 +212,26 @@ measurements = 28
 error_measurement_pct = 22
 error_device_pct = 22
 error_model_pct = 22
-inside_pct = 79
+inside_pct = 78
 
 [[test]]
 speed = "output"
 backend = "intel"
 moe = true
-measurements = 32
-error_measurement_pct = 21
-error_device_pct = 25
-error_model_pct = 20
-inside_pct = 71
+measurements = 31
+error_measurement_pct = 13
+error_device_pct = 12
+error_model_pct = 14
+inside_pct = 69
 
 [[test]]
 speed = "prompt"
 backend = "cuda"
-measurements = 73
+measurements = 66
 error_measurement_pct = 21
 error_device_pct = 21
 error_model_pct = 21
-inside_pct = 88
+inside_pct = 93
 
 [[test]]
 speed = "prompt"
@@ -246,7 +246,7 @@ inside_pct = 81
 [[test]]
 speed = "prompt"
 backend = "rocm"
-measurements = 34
+measurements = 33
 error_measurement_pct = 15
 error_model_pct = 15
-inside_pct = 84
+inside_pct = 85

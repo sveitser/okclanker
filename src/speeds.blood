@@ -45,6 +45,7 @@ pub struct Test {
     engine: Engine,
     @std.Json(rename: "engineFlags") flags: Option<Flags>,
     notes: Option<str>,
+    @std.Json(rename: "userId") user: Option<str>,
 }
 
 @derive(std.Json)
@@ -165,7 +166,7 @@ priv fn any(text: str, words: [str]) -> bool {
 
 /// What a run counts as, or nothing if it is not comparable: more than one request at a time,
 /// different cards mixed, or part of the model in system RAM.
-priv fn sort_run(t: Test, model: toml.Value, devices: [toml.Value]) -> Option<Speed> {
+priv fn sort_run(t: Test, model: toml.Value, devices: [toml.Value]) -> Option<Found> {
     if !(t.verified ?? false) || (t.batch ?? 1) != 1 || (t.hardware.mixed ?? false) { return .None }
     let out = round_to(t.out ?? 0.0, 1)
     if out <= 0.0 || !holds(t.model.id, model) { return .None }
@@ -205,8 +206,50 @@ priv fn sort_run(t: Test, model: toml.Value, devices: [toml.Value]) -> Option<Sp
         break
     }
     if size > memory { return .None }
+    // Without a draft model every token reads the active weights once. Faster than the memory means a draft nobody mentioned.
+    if !draft && model.get_table("size") is .Some(s) {
+        let read = size * (number(s, "active_b") ?? 0.0) / (number(s, "params_b") ?? 1.0)
+        for d in devices {
+            if d.get_str("id") != .Some(device.clone()) { continue }
+            if number(d, "bandwidth_gb_s") is .Some(b) { if out * read > b * count.to_f64() * 1.1 { return .None } }
+        }
+    }
     let date = try { std.text.split_once(t.created, "T")?.before } catch { NotFound { .. } => t.created.clone() }
-    .Some(Speed { model: model.get_str("id") ?? "", build: build.clone(), repo, engine: engine.clone(), device: device.clone(), count, draft, runs: 1, out, low: out, high: out, prompt: .None, out_run: t.id.clone(), prompt_run: "", date })
+    let row = Speed { model: model.get_str("id") ?? "", build: build.clone(), repo, engine: engine.clone(), device: device.clone(), count, draft, runs: 1, out, low: out, high: out, prompt: .None, out_run: t.id.clone(), prompt_run: "", date }
+    .Some(Found { key: key(row), row, prompt: .None, size, by: t.user.clone() ?? "" })
+}
+
+/// A run that counts, the prompt speed it may give, its file size and who sent it.
+priv struct Found { key: str, row: Speed, prompt: Option<f64>, size: f64, by: str }
+
+priv fn middle(numbers: [f64]) -> f64 {
+    let list = numbers.to_vec()
+    list.sort_by({ a, b => if a < b { .Less } else if a > b { .Greater } else { .Equal } })
+    let n = list.len()
+    if n % 2 == 1 { list[n / 2] } else { (list[n / 2 - 1] + list[n / 2]) / 2.0 }
+}
+
+/// More than 1.5 times off similar runs: same model, engine and devices, a file within 1.5 times the size,
+/// speed scaled by that size. It takes three of them, one per person and build; other people's come first.
+/// Speed with a draft model depends on the text, so those runs are not compared.
+priv fn is_outlier(f: Found, all: [Found]) -> bool {
+    if f.row.draft { return false }
+    let names: Vec<str> = []
+    let votes: Vec<(str, Vec<f64>)> = []
+    for o in all {
+        if o.row.out_run == f.row.out_run || o.row.draft || o.row.model != f.row.model || o.row.engine != f.row.engine || o.row.device != f.row.device || o.row.count != f.row.count { continue }
+        if o.size > f.size * 1.5 || f.size > o.size * 1.5 { continue }
+        let name = "${o.by}|${o.key}"
+        let speed = o.row.out * o.size
+        let at: u64 = 0
+        while at < names.len() && names[at] != name { at += 1 }
+        if at < names.len() { votes[at].1.push(speed) } else { names.push(name); votes.push((o.by.clone(), [speed])) }
+    }
+    let others: Vec<f64> = [middle(v.1.clone()) for v in votes if v.0 != f.by]
+    if others.len() < 3 { others = [middle(v.1.clone()) for v in votes] }
+    if others.len() < 3 { return false }
+    let ratio = f.row.out * f.size / middle(others)
+    ratio > 1.5 || ratio * 1.5 < 1.0
 }
 
 priv fn key(s: Speed) -> str { "${s.model}|${s.device}|${s.count}|${s.build}|${s.engine}|${s.repo}|${s.draft}" }
@@ -214,21 +257,23 @@ priv fn key(s: Speed) -> str { "${s.model}|${s.device}|${s.count}|${s.build}|${s
 /// One row per model, build, engine and device: the median run, and how far the others are from it.
 /// Output is taken from prompts of up to 8k tokens, prompt speed from 1k to 8k: shorter ones mostly measure the start-up.
 pub fn speeds(tests: [Test], model: toml.Value, devices: [toml.Value]) -> Vec<Speed> {
-    let found: Vec<(str, Speed, Option<f64>)> = []
+    let found: Vec<Found> = []
     for t in tests {
         let tokens = t.prompt_tokens ?? 0
         if tokens > 8192 { continue }
-        if sort_run(t, model, devices) is .Some(s) {
-            found.push((key(s), s, if tokens >= 1000 && t.prompt is .Some(p) { .Some(round_to(p, 0)) } else { .None }))
+        if sort_run(t, model, devices) is .Some(f) {
+            if tokens >= 1000 && t.prompt is .Some(p) { f.prompt = .Some(round_to(p, 0)) }
+            found.push(f)
         }
     }
-    found.sort_by({ a, b => if a.0 != b.0 { a.0.cmp(b.0) } else if a.1.out < b.1.out { .Less } else if a.1.out > b.1.out { .Greater } else { a.1.out_run.cmp(b.1.out_run) } })
+    found = [f.clone() for f in found if !is_outlier(f, found)]
+    found.sort_by({ a, b => if a.key != b.key { a.key.cmp(b.key) } else if a.row.out < b.row.out { .Less } else if a.row.out > b.row.out { .Greater } else { a.row.out_run.cmp(b.row.out_run) } })
     // The same run submitted twice counts once.
-    let kept: Vec<(str, Speed, Option<f64>)> = []
+    let kept: Vec<Found> = []
     for f in found {
         if kept.len() > 0 {
             let last = kept[kept.len() - 1]
-            if last.0 == f.0 && last.1.out == f.1.out && last.2 == f.2 { continue }
+            if last.key == f.key && last.row.out == f.row.out && last.prompt == f.prompt { continue }
         }
         kept.push(f.clone())
     }
@@ -237,13 +282,13 @@ pub fn speeds(tests: [Test], model: toml.Value, devices: [toml.Value]) -> Vec<Sp
     let from: u64 = 0
     while from < found.len() {
         let to = from
-        while to < found.len() && found[to].0 == found[from].0 { to += 1 }
-        let row = found[from + (to - from - 1) / 2].1.clone()
+        while to < found.len() && found[to].key == found[from].key { to += 1 }
+        let row = found[from + (to - from - 1) / 2].row.clone()
         row.runs = (to - from).to_i64()
-        row.low = found[from].1.out
-        row.high = found[to - 1].1.out
+        row.low = found[from].row.out
+        row.high = found[to - 1].row.out
         let prompts: Vec<(f64, str)> = []
-        for i in from..to { if found[i].2 is .Some(p) { if p > 0.0 { prompts.push((p, found[i].1.out_run.clone())) } } }
+        for i in from..to { if found[i].prompt is .Some(p) { if p > 0.0 { prompts.push((p, found[i].row.out_run.clone())) } } }
         prompts.sort_by({ a, b => if a.0 < b.0 { .Less } else if a.0 > b.0 { .Greater } else { a.1.cmp(b.1) } })
         if prompts.len() > 0 {
             let middle = prompts[(prompts.len() - 1) / 2].clone()

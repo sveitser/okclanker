@@ -40,6 +40,30 @@ test "a run submitted twice counts once" {
     assert boiled([run("a", "50", "300", CARD, LLAMA, ""), run("b", "50", "300", CARD, LLAMA, "")])?[0].runs == 1
 }
 
+/// The same run, sent by someone.
+priv fn sent(by: str, run: str) -> str { std.text.replace(run, "\"notes\":\"x\"", "\"notes\":\"x\",\"userId\":\"$by\"") }
+
+/// Three people who agree, then `extra`.
+priv fn beside(extra: Vec<str>) -> Vec<Speed> fails { Refused, toml.Error } {
+    let runs: Vec<str> = [sent("u1", run("a", "50", "300", CARD, LLAMA, "")), sent("u2", run("b", "52", "300", CARD, LLAMA, "")), sent("u3", run("c", "48", "300", CARD, LLAMA, ""))]
+    for e in extra { runs.push(e.clone()) }
+    boiled(runs)?
+}
+
+test "a run far off three similar ones of other people is left out" {
+    let slow = sent("u4", run("d", "9", "300", CARD, LLAMA, ""))
+    let rows = beside([slow.clone()])?
+    assert (rows[0].low, rows[0].high, rows[0].runs) == (48.0, 52.0, 3)
+    // Repeating it does not make it right.
+    assert beside([slow, sent("u4", run("e", "10", "300", CARD, LLAMA, "")), sent("u4", run("f", "11", "300", CARD, LLAMA, "")), sent("u4", run("g", "12", "300", CARD, LLAMA, ""))])?[0].runs == 3
+    // 1.4 times is within what similar machines differ by.
+    assert beside([sent("u4", run("d", "36", "300", CARD, LLAMA, ""))])?[0].runs == 4
+}
+
+test "a few runs alone are not enough to call one an outlier" {
+    assert boiled([sent("u1", run("a", "50", "300", CARD, LLAMA, "")), sent("u2", run("b", "52", "300", CARD, LLAMA, "")), sent("u3", run("c", "9", "300", CARD, LLAMA, ""))])?[0].runs == 3
+}
+
 test "changed versions of a model are not the model" {
     assert holds("other/M-1-FP8-Dynamic", small()?)
     assert holds("lab/M-1-GSQ-GGUF", small()?)
