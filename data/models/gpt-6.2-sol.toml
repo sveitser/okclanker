@@ -8,10 +8,11 @@ tier = "closed"
 checked = 2026-12-28
 
 [eci]
-value = 169.33
-low = 166.13
-high = 172.89
+value = 169.64
+low = 166.48
+high = 173.18
 source = "https://epoch.ai/models/gpt-6-2-sol"
+checked = 2026-12-29
 
 [api]
 hosts = 4

@@ -30,20 +30,13 @@ url = "https://ollama.com/library/deepseek-v4.1-flash"
 [api]
 hosts = 48
 source = "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214#providers"
-checked = 2026-12-28
-
-[[api.offer]]
-host = "PrimaLabs"
-precision = "mxfp4"
-in = 0.02
-cached_in = 0.018
-out = 0.1
+checked = 2026-12-29
 
 [[api.offer]]
 host = "Baidu"
-in = 0.038
-cached_in = 0.0008
-out = 0.15
+in = 0.015
+cached_in = 0.0003
+out = 0.06
 
 [[api.offer]]
 host = "Ornn"
@@ -51,6 +44,13 @@ precision = "fp8"
 in = 0.02
 cached_in = 0.006
 out = 0.22
+
+[[api.offer]]
+host = "PrimaLabs"
+precision = "mxfp4"
+in = 0.05
+cached_in = 0.018
+out = 0.15
 
 [[api.offer]]
 host = "ModelRun"
@@ -67,17 +67,10 @@ cached_in = 0.0011
 out = 0.22
 
 [[api.offer]]
-host = "Morph"
-precision = "fp8"
-in = 0.045
-cached_in = 0.002
-out = 0.27
-
-[[confidential]]
-host = "tinfoil"
-in = 0.6
-out = 1.45
-source = "https://confidentialinference.net/providers/tinfoil"
+host = "DekaLLM"
+in = 0.036
+cached_in = 0.005
+out = 0.3
 
 [[confidential]]
 host = "nanogpt"
@@ -118,7 +111,7 @@ source = "https://confidentialinference.net/providers/maple"
 [[confidential]]
 host = "privatemode"
 in = 0.214
-out = 0.856
+out = 0.854
 source = "https://confidentialinference.net/providers/privatemode"
 
 [[build]]

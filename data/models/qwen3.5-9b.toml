@@ -22,10 +22,11 @@ tokens = 7
 source = "https://huggingface.co/oneiron-dev/Qwen3.5-9B-DFlash-GGUF/blob/main/README.md"
 
 [eci]
-value = 139.42
-low = 137.12
-high = 141.67
+value = 139.35
+low = 137.17
+high = 141.46
 source = "https://epoch.ai/models/qwen3-5-9b"
+checked = 2026-12-29
 
 [[framework]]
 name = "Kapitsa"

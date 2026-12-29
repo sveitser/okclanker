@@ -8,10 +8,11 @@ tier = "closed"
 checked = 2026-12-28
 
 [eci]
-value = 168.94
-low = 165.36
-high = 172.79
+value = 169.65
+low = 166.25
+high = 173.52
 source = "https://epoch.ai/models/claude-sonnet-5-6"
+checked = 2026-12-29
 
 [api]
 hosts = 5

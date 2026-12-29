@@ -8,10 +8,11 @@ tier = "closed"
 checked = 2026-12-28
 
 [eci]
-value = 172.09
-low = 168.64
-high = 175.92
+value = 172.61
+low = 169.23
+high = 176.51
 source = "https://epoch.ai/models/claude-fable-5-2"
+checked = 2026-12-29
 
 [api]
 hosts = 3

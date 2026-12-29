@@ -8,10 +8,11 @@ tier = "open"
 checked = 2026-12-28
 
 [eci]
-value = 161.08
-low = 158.81
-high = 163.6
+value = 161.21
+low = 159.02
+high = 163.71
 source = "https://epoch.ai/models/kimi-k3-1-pro"
+checked = 2026-12-29
 
 [[framework]]
 name = "vLLM"
@@ -20,7 +21,7 @@ url = "https://recipes.vllm.ai/moonshotai/Kimi-K3.1-Pro"
 [api]
 hosts = 31
 source = "https://openrouter.ai/moonshotai/kimi-k3.1-pro#providers"
-checked = 2026-12-28
+checked = 2026-12-29
 
 [[api.offer]]
 host = "Ornn"
@@ -28,13 +29,6 @@ precision = "mxfp4"
 in = 0.66
 cached_in = 0.059
 out = 4.01
-
-[[api.offer]]
-host = "Morph"
-precision = "fp8"
-in = 0.86
-cached_in = 0.105
-out = 5.501
 
 [[api.offer]]
 host = "KT"
@@ -62,6 +56,13 @@ host = "Thinking Machines"
 precision = "fp4"
 in = 0.65
 cached_in = 0.08
+out = 8.0
+
+[[api.offer]]
+host = "Relace"
+precision = "fp4"
+in = 0.7
+cached_in = 0.13
 out = 8.0
 
 [[confidential]]

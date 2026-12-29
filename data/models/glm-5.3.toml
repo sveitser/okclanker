@@ -8,19 +8,20 @@ tier = "open"
 checked = 2026-12-28
 
 [eci]
-value = 156.81
-low = 154.83
-high = 159.01
+value = 156.76
+low = 154.78
+high = 158.92
 source = "https://epoch.ai/models/glm-5-3"
+checked = 2026-12-29
 
 [[framework]]
 name = "vLLM"
 url = "https://recipes.vllm.ai/zai-org/GLM-5.3"
 
 [api]
-hosts = 29
+hosts = 28
 source = "https://openrouter.ai/z-ai/glm-5.3#providers"
-checked = 2026-12-28
+checked = 2026-12-29
 
 [[api.offer]]
 host = "Wafer"
@@ -94,8 +95,8 @@ source = "https://confidentialinference.net/providers/maple"
 
 [[confidential]]
 host = "privatemode"
-in = 1.658
-out = 6.139
+in = 1.655
+out = 6.129
 source = "https://confidentialinference.net/providers/privatemode"
 
 [[confidential]]

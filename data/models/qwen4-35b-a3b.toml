@@ -24,10 +24,11 @@ tokens = 3
 source = "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/main/MTP/README.md"
 
 [eci]
-value = 150.88
-low = 148.81
-high = 152.96
+value = 150.69
+low = 148.6
+high = 152.84
 source = "https://epoch.ai/models/qwen4-35b-a3b"
+checked = 2026-12-29
 
 [[framework]]
 name = "Strata"

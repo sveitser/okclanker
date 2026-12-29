@@ -8,10 +8,11 @@ tier = "open"
 checked = 2026-12-28
 
 [eci]
-value = 160.13
+value = 160.05
 low = 157.7
-high = 162.71
+high = 162.75
 source = "https://epoch.ai/models/mistral-5-flash-preview"
+checked = 2026-12-29
 
 [[framework]]
 name = "vLLM"

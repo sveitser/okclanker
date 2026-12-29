@@ -3,13 +3,13 @@ id = "tinfoil"
 name = "Tinfoil"
 place = "San Francisco, CA"
 url = "https://tinfoil.sh"
-attestation = "verified"
+attestation = "incomplete"
 attestation_url = "https://confidentialinference.net/attestation/tinfoil"
 trust_tier = "hw-verified-tls"
 hardware = ["amd_sev_snp", "intel_tdx", "nvidia_cc"]
-models = 20
+models = 19
 source = "https://confidentialinference.net/providers/tinfoil"
-checked = 2026-12-28
+checked = 2026-12-29
 
 [[host]]
 id = "nanogpt"
@@ -19,9 +19,9 @@ attestation = "unreachable"
 attestation_url = "https://confidentialinference.net/attestation/nanogpt"
 trust_tier = "tee-only"
 hardware = ["nvidia_cc"]
-models = 30
+models = 31
 source = "https://confidentialinference.net/providers/nanogpt"
-checked = 2026-12-28
+checked = 2026-12-29
 
 [[host]]
 id = "confidentialai"
@@ -80,21 +80,21 @@ attestation = "incomplete"
 attestation_url = "https://confidentialinference.net/attestation/redpill"
 trust_tier = "app-e2ee"
 hardware = ["intel_tdx", "nvidia_cc"]
-models = 39
+models = 38
 source = "https://confidentialinference.net/providers/redpill"
-checked = 2026-12-28
+checked = 2026-12-29
 
 [[host]]
 id = "chutes"
 name = "Chutes"
 url = "https://chutes.ai"
-attestation = "failed"
+attestation = "unreachable"
 attestation_url = "https://confidentialinference.net/attestation/chutes"
 trust_tier = "tee-only"
 hardware = ["amd_sev_snp", "intel_tdx"]
 models = 26
 source = "https://confidentialinference.net/providers/chutes"
-checked = 2026-12-28
+checked = 2026-12-29
 
 [[host]]
 id = "near"

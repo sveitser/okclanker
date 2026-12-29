@@ -8,10 +8,11 @@ tier = "closed"
 checked = 2026-12-28
 
 [eci]
-value = 174.66
-low = 170.54
-high = 179.24
+value = 174.5
+low = 170.65
+high = 178.84
 source = "https://epoch.ai/models/gpt-6-3-astra"
+checked = 2026-12-29
 
 [api]
 hosts = 4

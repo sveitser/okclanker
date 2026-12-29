@@ -49,7 +49,6 @@ aime,GLM-5.2,86.4
 aime,GLM-5.3,91.1
 aime,GLM-5.3-Flash,93.9
 aime,GLM-5.4,97.2
-aime,GPT-3.5 Turbo (Jan 2024),2.2
 aime,GPT-4 (Jun 2023),1.1
 aime,GPT-4 (Mar 2023),0.6
 aime,GPT-4 Turbo (Apr 2024),6.7
@@ -201,75 +200,77 @@ aime,o1-preview,31.1
 aime,o3,84.4
 aime,o3-mini,76.9
 aime,o4-mini,81.7
-apex-agents,Amazon Ergo,57.2
-apex-agents,Beam 1.0,48.8
-apex-agents,Claude Fable 5,63.6
-apex-agents,Claude Fable 5.1,68.6
-apex-agents,Claude Fable 5.2,80.1
-apex-agents,Claude Haiku 5.5,56.1
-apex-agents,Claude Opus 4.6,46.3
-apex-agents,Claude Opus 4.7,49.2
-apex-agents,Claude Opus 4.8,48.9
-apex-agents,Claude Opus 5,65.8
-apex-agents,Claude Opus 5.5,73.5
-apex-agents,Claude Sonnet 4.6,43.0
-apex-agents,Claude Sonnet 5,54.5
-apex-agents,Claude Sonnet 5.5,75.5
-apex-agents,DeepSeek V4 Pro 0813,47.3
-apex-agents,DeepSeek V4.1 Flash,39.5
-apex-agents,DeepSeek V4.1 Flash 1017,69.8
-apex-agents,DeepSeek-V3.2,21.3
-apex-agents,GLM-5.1,40.9
-apex-agents,GLM-5.2,45.2
-apex-agents,GLM-5.3,56.6
-apex-agents,GLM-5.3-Flash,52.8
-apex-agents,GLM-5.4,62.0
-apex-agents,GPT-5.4,52.4
-apex-agents,GPT-5.5,55.1
-apex-agents,GPT-5.6 Luna,43.0
-apex-agents,GPT-5.6 Sol,51.4
-apex-agents,GPT-5.6 Terra,58.2
-apex-agents,GPT-6 Astra,64.7
-apex-agents,GPT-6 Luna,44.3
-apex-agents,GPT-6 Sol,54.3
-apex-agents,GPT-6.1 Sol,60.0
-apex-agents,GPT-6.1 Terra,68.3
-apex-agents,GPT-6.2 Astra,72.2
-apex-agents,GPT-6.2 Sol,66.6
-apex-agents,GPT-6.3 Astra,79.9
-apex-agents,Gemini 3.1 Pro,35.1
-apex-agents,Gemini 3.5 Flash,27.5
-apex-agents,Gemini 3.5 Flash-Lite,29.3
-apex-agents,Gemini 3.6 Flash,46.9
-apex-agents,Gemini 3.7 Flash,67.8
-apex-agents,Gemini 3.8 Flash,64.3
-apex-agents,Gemini 4 Argon,82.4
-apex-agents,Gemini 4 Carbon,84.2
-apex-agents,Gemini 4 Hydrogen,78.0
-apex-agents,Gemini 4 Neon,82.9
-apex-agents,Grok 4.5,56.2
-apex-agents,Grok 4.6,65.3
-apex-agents,Grok 4.7,70.0
-apex-agents,Inkling,33.8
-apex-agents,Inkling 2 Mini,50.9
-apex-agents,Inkling 2 Small,46.8
-apex-agents,Kimi K2.7 Code,37.6
-apex-agents,Kimi K3,47.8
-apex-agents,Kimi K3.1 Pro,65.5
-apex-agents,MiniMax-M3,37.7
-apex-agents,Mistral Large 4 Preview,51.6
-apex-agents,Muse Ember,64.3
-apex-agents,Muse Spark 1.1,31.8
-apex-agents,Muse Spark 1.2,45.4
-apex-agents,Muse Spark 1.3,58.6
-apex-agents,Muse Spark Open,33.4
-apex-agents,Muse Wonder,66.1
-apex-agents,Nemotron 3 Ultra,22.7
-apex-agents,Qwen 3.8 27B,47.5
-apex-agents,Qwen 3.8 Max,63.3
-apex-agents,Qwen3.5 397B-A17B,24.9
-apex-agents,Qwen4-Max,67.4
-apex-agents,gpt-oss-120b,4.4
+apex-agents,Amazon Ergo,70.1
+apex-agents,Beam 1.0,62.5
+apex-agents,Claude Fable 5,74.5
+apex-agents,Claude Fable 5.1,77.1
+apex-agents,Claude Fable 5.2,87.6
+apex-agents,Claude Haiku 5.5,68.3
+apex-agents,Claude Opus 4.6,61.8
+apex-agents,Claude Opus 4.7,63.1
+apex-agents,Claude Opus 4.8,64.4
+apex-agents,Claude Opus 5,77.0
+apex-agents,Claude Opus 5.5,81.3
+apex-agents,Claude Sonnet 4.6,57.6
+apex-agents,Claude Sonnet 5,67.4
+apex-agents,Claude Sonnet 5.5,83.7
+apex-agents,DeepSeek V4 Pro 0813,62.3
+apex-agents,DeepSeek V4.1 Flash,50.5
+apex-agents,DeepSeek V4.1 Flash 1017,79.4
+apex-agents,DeepSeek V4.1 Flash 1214,83.1
+apex-agents,DeepSeek-V3.2,35.1
+apex-agents,GLM-5.1,56.8
+apex-agents,GLM-5.2,61.1
+apex-agents,GLM-5.3,66.2
+apex-agents,GLM-5.3-Flash,66.8
+apex-agents,GLM-5.4,73.5
+apex-agents,GPT-5.4,68.2
+apex-agents,GPT-5.5,70.3
+apex-agents,GPT-5.6 Luna,57.8
+apex-agents,GPT-5.6 Sol,65.2
+apex-agents,GPT-5.6 Terra,71.8
+apex-agents,GPT-6 Astra,75.1
+apex-agents,GPT-6 Luna,59.0
+apex-agents,GPT-6 Sol,68.7
+apex-agents,GPT-6.1 Sol,73.2
+apex-agents,GPT-6.1 Terra,79.3
+apex-agents,GPT-6.2 Astra,83.9
+apex-agents,GPT-6.2 Sol,78.1
+apex-agents,GPT-6.3 Astra,88.9
+apex-agents,Gemini 3.1 Pro,52.2
+apex-agents,Gemini 3.5 Flash,44.3
+apex-agents,Gemini 3.5 Flash-Lite,46.1
+apex-agents,Gemini 3.6 Flash,63.4
+apex-agents,Gemini 3.7 Flash,79.4
+apex-agents,Gemini 3.8 Flash,72.9
+apex-agents,Gemini 4 Argon,87.4
+apex-agents,Gemini 4 Carbon,90.4
+apex-agents,Gemini 4 Hydrogen,84.0
+apex-agents,Gemini 4 Neon,88.9
+apex-agents,Grok 4.5,70.5
+apex-agents,Grok 4.6,77.3
+apex-agents,Grok 4.7,80.4
+apex-agents,Inkling,48.8
+apex-agents,Inkling 2 Mini,63.5
+apex-agents,Inkling 2 Small,60.9
+apex-agents,Kimi K2.7 Code,53.4
+apex-agents,Kimi K3,62.2
+apex-agents,Kimi K3.1 Pro,75.9
+apex-agents,MiMo-V2.6 Pro,65.3
+apex-agents,MiniMax-M3,53.5
+apex-agents,Mistral Large 4 Preview,64.3
+apex-agents,Muse Ember,75.7
+apex-agents,Muse Spark 1.1,46.2
+apex-agents,Muse Spark 1.2,59.8
+apex-agents,Muse Spark 1.3,70.4
+apex-agents,Muse Spark Open,48.7
+apex-agents,Muse Wonder,77.0
+apex-agents,Nemotron 3 Ultra,38.3
+apex-agents,Qwen 3.8 27B,62.2
+apex-agents,Qwen 3.8 Max,74.3
+apex-agents,Qwen3.5 397B-A17B,40.3
+apex-agents,Qwen4-Max,77.6
+apex-agents,gpt-oss-120b,8.3
 arc-agi-2,Amazon Ergo,55.4
 arc-agi-2,Beam 1.0,23.5
 arc-agi-2,Claude 3.7 Sonnet,0.9
@@ -295,6 +296,7 @@ arc-agi-2,DeepSeek V4 Flash 0731,61.4
 arc-agi-2,DeepSeek V4 Pro 0813,61.3
 arc-agi-2,DeepSeek V4.1 Flash,72.9
 arc-agi-2,DeepSeek V4.1 Flash 1017,78.1
+arc-agi-2,DeepSeek V4.1 Flash 1214,80.8
 arc-agi-2,DeepSeek-R1,1.3
 arc-agi-2,DeepSeek-R1 (May 2025),1.1
 arc-agi-2,DeepSeek-V3.2,4.0
@@ -384,6 +386,7 @@ critpt,Claude Sonnet 5.5,75.7
 critpt,Claude Sonnet 5.6,80.6
 critpt,DeepSeek V4 Pro 0813,51.1
 critpt,DeepSeek V4.1 Flash 1017,52.3
+critpt,DeepSeek V4.1 Flash 1214,66.3
 critpt,GLM-5.3,57.4
 critpt,GLM-5.3-Flash,46.3
 critpt,GLM-5.4,70.0
@@ -417,6 +420,7 @@ critpt,Inkling 2 Small,55.7
 critpt,Inkling-Small,34.0
 critpt,Kimi K3,62.0
 critpt,Kimi K3.1 Pro,70.6
+critpt,MiMo-V2.6 Pro,56.9
 critpt,MiniMax-M3,45.4
 critpt,Mistral 5 Flash Preview,72.0
 critpt,Mistral 5 Nano Preview,62.9
@@ -502,7 +506,6 @@ frontiermath,GLM-5.2,59.2
 frontiermath,GLM-5.3,68.8
 frontiermath,GLM-5.3-Flash,55.8
 frontiermath,GLM-5.4,67.4
-frontiermath,GPT-3.5 Turbo (Jan 2024),0.0
 frontiermath,GPT-4 Turbo (Apr 2024),0.7
 frontiermath,GPT-4.1,6.0
 frontiermath,GPT-4.1 mini,6.7
@@ -756,7 +759,6 @@ gpqa,GLM-5.2,91.9
 gpqa,GLM-5.3,90.9
 gpqa,GLM-5.3-Flash,90.2
 gpqa,GLM-5.4,90.5
-gpqa,GPT-3.5 Turbo (Jan 2024),27.2
 gpqa,GPT-3.5 Turbo (Nov 2023),28.0
 gpqa,GPT-4 (Jun 2023),30.7
 gpqa,GPT-4 (Mar 2023),35.7
@@ -1027,6 +1029,7 @@ proofbench,Inkling-Small,6.0
 proofbench,Kimi K2.6,16.0
 proofbench,Kimi K3,87.0
 proofbench,Kimi K3.1 Pro,91.0
+proofbench,MiMo-V2.6 Pro,70.0
 proofbench,MiniMax-M2.5,4.0
 proofbench,MiniMax-M3,18.0
 proofbench,Mistral Large 4 Preview,10.0

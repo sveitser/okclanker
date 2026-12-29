@@ -8,10 +8,11 @@ tier = "open"
 checked = 2026-12-28
 
 [eci]
-value = 160.29
-low = 157.97
-high = 162.81
+value = 160.41
+low = 158.07
+high = 162.92
 source = "https://epoch.ai/models/tencent-hy4"
+checked = 2026-12-29
 
 [[framework]]
 name = "vLLM"
