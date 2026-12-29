@@ -1,0 +1,41 @@
+/// Turns the site's CSS into what older browsers read.
+namespace okclanker
+
+/// Replaces `light-dark(a,b)`, which browsers from before 2024 and those built into apps do not know, with
+/// `var(--if-light,a) var(--if-dark,b)`. theme.css sets one of the two to nothing, and the other falls back to its colour.
+pub fn plain_colors(css: str) -> str {
+    let out = std.bytes.Bytes.new()
+    let text = std.bytes.of_str(css)
+    let word = std.bytes.of_str("light-dark(")
+    // For each open light-dark(: how many brackets are open inside it.
+    let open: Vec<u64> = []
+    let i: u64 = 0
+    while i < text.len() {
+        let here = i + word.len() <= text.len()
+        let k: u64 = 0
+        while here && k < word.len() {
+            if text[i + k] != word[k] { here = false }
+            k += 1
+        }
+        if here {
+            out.push_bytes(std.bytes.of_str("var(--if-light,"))
+            open.push(0)
+            i += word.len()
+            continue
+        }
+        let b = text[i]
+        i += 1
+        if open.len() > 0 {
+            let last = open.len() - 1
+            if b == '(' { open[last] += 1 }
+            if b == ',' && open[last] == 0 {
+                out.push_bytes(std.bytes.of_str(") var(--if-dark,"))
+                while i < text.len() && text[i] == ' ' { i += 1 }
+                continue
+            }
+            if b == ')' { if open[last] == 0 { open.truncate(last) } else { open[last] -= 1 } }
+        }
+        out.push_byte(b)
+    }
+    std.text.from_utf8_lossy(out.view_of())
+}

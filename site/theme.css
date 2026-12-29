@@ -44,5 +44,10 @@
   --space: clamp(18px, 2.2vw, 32px);
   --page: 1240px;
 }
-:root[data-theme="light"] { color-scheme: light; }
-:root[data-theme="dark"] { color-scheme: dark; }
+
+/* Bright or dark: the one that is on has no value, so its colour is used; the other is empty.
+   src/style.blood turns every light-dark pair into these two, because older browsers do not know it. */
+:root { --if-light: initial; --if-dark: ; }
+@media (prefers-color-scheme: dark) { :root { --if-light: ; --if-dark: initial; } }
+:root[data-theme="light"] { color-scheme: light; --if-light: initial; --if-dark: ; }
+:root[data-theme="dark"] { color-scheme: dark; --if-light: ; --if-dark: initial; }

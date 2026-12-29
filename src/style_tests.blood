@@ -1,0 +1,8 @@
+namespace okclanker
+
+test "light-dark becomes variables that old browsers know" {
+    assert plain_colors("a{--bg:light-dark(#fff, #000);color:red}") == "a{--bg:var(--if-light,#fff) var(--if-dark,#000);color:red}"
+    assert plain_colors("box-shadow:0 0 0 2px var(--bg),0 0 14px light-dark(#0000,var(--dot))") == "box-shadow:0 0 0 2px var(--bg),0 0 14px var(--if-light,#0000) var(--if-dark,var(--dot))"
+    assert plain_colors("light-dark(rgb(1,2,3),rgb(4,5,6)) é") == "var(--if-light,rgb(1,2,3)) var(--if-dark,rgb(4,5,6)) é"
+    assert plain_colors("a:hover{margin:0 calc(1px + 2px)}") == "a:hover{margin:0 calc(1px + 2px)}"
+}

@@ -56,7 +56,7 @@ Hosts on OpenRouter and confidentialinference.net are [pulled daily](docs/repres
 
 ## Add a theme
 
-1. Add a `[data-look=name]` block to `site/looks.css`. Each colour is `light-dark(bright, dark)`.
+1. Add a `[data-look=name]` block to `site/looks.css`. Each colour is `light-dark(bright, dark)`; the build rewrites it for older browsers.
 2. List it in `site/looks.js` with its name, three button colours and Google Fonts.
 3. Optional: draw its picture in `site/scenes.js`.
 

@@ -118,7 +118,10 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
         std.sys.Fs.make_dir_all("out")?
         std.sys.write_text("out/index.html", page)?
         std.sys.write_text("out/index.json", json)?
-        for file in ["layout.css", "theme.css", "fuzzy.js", "pick.js", "own.js", "looks.js", "look.js", "scenes.js", "looks.css", "score.js", "app.js", "chart.js"] {
+        for file in ["layout.css", "theme.css", "looks.css"] {
+            std.sys.write_text("out/$file", plain_colors(std.sys.Fs.read_text("site/$file")?))?
+        }
+        for file in ["fuzzy.js", "pick.js", "own.js", "looks.js", "look.js", "scenes.js", "score.js", "app.js", "chart.js"] {
             std.sys.Fs.write("out/$file", std.sys.Fs.read("site/$file")?)?
         }
         std.sys.Fs.write("out/bench.sh", std.sys.Fs.read("bench/start.sh")?)?
