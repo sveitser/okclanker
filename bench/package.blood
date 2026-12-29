@@ -1,7 +1,7 @@
 /// Measures how fast models run on this computer, for okclanker.
 Package {
     name: "bench"
-    version: "0.2.0"
+    version: "0.2.1"
     src: "src"
     entry: "bench.main"
     toolchain: "0.0.25"

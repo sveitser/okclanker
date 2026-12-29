@@ -133,10 +133,17 @@ pub fn command(e: Engine, c: Choice, drafting: bool, count: i64 = 1) -> str {
 pub fn version_of(text: str) -> str {
     for line in std.text.lines(text) {
         let l = std.text.trim(line)
-        if std.text.starts_with(l, "version:") { return std.text.trim(l[8..l.len()]).clone() }
+        if std.text.starts_with(l, "version:") { return pathless(std.text.trim(l[8..l.len()])) }
     }
-    for line in std.text.lines(text) { if std.text.trim(line) != "" { return std.text.trim(line).clone() } }
+    for line in std.text.lines(text) { if std.text.trim(line) != "" { return pathless(std.text.trim(line)) } }
     ""
+}
+
+/// Strata adds where its files are. The user's name is in there, and versions are published.
+priv fn pathless(version: str) -> str {
+    if !std.text.contains(version, "/") { return version.clone() }
+    let kept = std.text.split(version, " (")[0].clone()
+    std.text.join([w.clone() for w in std.text.split(kept, " ") if !std.text.contains(w, "/")], " ")
 }
 
 /// Whether llama.cpp sees a graphics card. Without one it would measure the processor.
