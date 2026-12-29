@@ -54,15 +54,17 @@ export const nothingLate = never((d, w) => {
     .map((e: any) => `${e.name} ${Math.round(e.responseEnd)} ms, painted at ${Math.round(paint)} ms`);
 });
 export const paintedWhole = never(d => {
-  const mark = d.querySelector("main > #shown");
-  return mark && !mark.nextElementSibling && d.querySelector("link[rel=expect][blocking=render][href='#shown']") ? [] : ["it can be painted before main is complete"];
+  const mark = d.querySelector("body > #shown"), after = mark?.nextElementSibling;
+  // the theme buttons too: until the kept one is pressed the page is in Arcade
+  return mark && (!after || after.matches(".found,script")) && d.querySelector("link[rel=expect][blocking=render][href='#shown']") ? [] : ["it can be painted before it is complete"];
 });
 
 /** What is open lies on top of everything else. */
 export const openIsOnTop = never((d, w) => all(d, ".found,:popover-open").flatMap(e => {
   const r = e.getBoundingClientRect(), over = new Set<string>();
-  for (let y = Math.max(r.y, 0) + 4; y < Math.min(r.bottom, w.innerHeight) - 4; y += 12)
-    for (let x = Math.max(r.x, 0) + 4; x < Math.min(r.right, w.innerWidth) - 4; x += 20) {
+  // not at its corners, which are round in some themes
+  for (let y = Math.max(r.y, 0) + 8; y < Math.min(r.bottom, w.innerHeight) - 8; y += 12)
+    for (let x = Math.max(r.x, 0) + 8; x < Math.min(r.right, w.innerWidth) - 8; x += 20) {
       const top = d.elementFromPoint(x, y);
       // the row of links stays on top when the page is scrolled, and so does what was opened later
       // while one page fades into the next, all there is to hit is the root
@@ -77,6 +79,8 @@ export const fitsTheScreen = never((d, w) => {
   return all(d, d.documentElement.scrollWidth > width ? "body *" : "nav *,h1,h2,.ctl *,.legend *,.plot,p").filter(e => e.getBoundingClientRect().right + w.scrollX > width + 1 && !e.closest(".scroll,[popover],search")).slice(0, 5).map(e => `${e.nodeName}.${e.className} ${text(e)} reaches ${Math.round(e.getBoundingClientRect().right)} of ${width}`);
 });
 export const noClippedLabels = never(d => all(d, "button,.seg span,nav a").filter(e => e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1).map(text));
+/** Links people asked for at the top of every page. */
+export const topLinks = never(d => ["/devices/", "/tasks/", "/models/", "/compare/", "/confidential/", "/#measure"].filter(to => !all(d, `nav a[href="${to}"]`).length).map(to => `${to} is not linked at the top`));
 export const switchesApart = never(d => {
   const list = all(d, ".ctl>*").map(e => ({ e, r: e.getBoundingClientRect() }));
   return list.flatMap((a, i) => list.slice(i + 1).filter(b => a.r.x < b.r.right - 1 && b.r.x < a.r.right - 1 && a.r.y < b.r.bottom - 1 && b.r.y < a.r.bottom - 1).map(b => `${text(a.e)} over ${text(b.e)}`));

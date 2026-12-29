@@ -11,7 +11,7 @@
 <link rel="describedby" type="text/plain" href="/llms.txt" title="Which page answers what, for AI agents">
 <link rel="icon" href="/scenes/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css?{{version}}">
-<!-- Nothing is painted before the whole page is there; what a browser kept from before a reload is then in place too. -->
+<!-- Nothing is painted before the whole page is there, up to the theme picker at its end; what a browser kept from before a reload is then in place too. -->
 <link rel="expect" href="#shown" blocking="render">
 <!-- The theme, its fonts and its picture, before anything is painted. Without a script it is Arcade until another is picked. -->
 <script data-look="wash solar alley rain edge steam arcade acid hack gelato vapor dream plain" data-mode="auto light dark">{const d=document.documentElement,q=new URLSearchParams(location.search);d.classList.add('js');for(const n of['look','mode']){let v=q.get(n);try{v??=localStorage['okclanker_'+n]}catch{}if(v&&document.currentScript.dataset[n].split(' ').includes(v))d.dataset[n]=v}d.dataset.look??='arcade';document.write(`<link rel=stylesheet href="/looks/${d.dataset.look}.css?{{version}}">`)}</script>
@@ -36,14 +36,13 @@ const look=()=>{if(f.every((_,i)=>s[2*i].offsetWidth==s[2*i+1].offsetWidth)||per
 <header>
 <div class="scene">{{name}}</div>
 <nav aria-label="Main">
-<a href="/devices/">Devices</a><a href="/tasks/">Tasks</a><a href="/models/">Models</a><a href="/compare/">Compare</a><a href="/confidential/">Confidential</a>
+<a href="/devices/">Devices</a><a href="/tasks/">Tasks</a><a href="/models/">Models</a><a href="/compare/">Compare</a><a href="/confidential/">Confidential</a><a href="/#measure">Add your benchmark</a>
 <span class="tools"><search><input type="search" placeholder="Model or device" aria-label="Search models, devices and tasks"></search><button popovertarget="ask" class="hot">Ask your AI</button><button popovertarget="looks">Theme</button></span>
 </nav>
 </header>
 <main id="main">
 {{heading}}
 {{body}}
-<i id="shown"></i>
 </main>
 <div id="looks" class="sheet looks" popover>
 <div class="modes"><label><input type=radio name=mode id=mode-auto value=auto checked><span>Auto</span></label><label><input type=radio name=mode id=mode-light value=light><span>Bright</span></label><label><input type=radio name=mode id=mode-dark value=dark><span>Dark</span></label></div>
@@ -78,5 +77,6 @@ onpageshow=e=>{if(e.persisted)for(const i of document.querySelectorAll('#looks i
 <p>Sources: <a href="https://epoch.ai/benchmarks">Epoch AI</a> (CC BY 4.0), <a href="https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard">Hugging Face Local LLM Leaderboard</a>, <a href="https://openrouter.ai/models">OpenRouter</a>, <a href="https://confidentialinference.net">confidentialinference.net</a>, <a href="https://www.localmaxxing.com">LocalMaxxing</a> and its users, <a href="https://llm-speed.com/data">llm-speed</a> (CC BY 4.0), <a href="https://magnitude.dev/benchmarks">Magnitude</a>, <a href="https://www.olares.com/benchmarks/models/muse-glimmer-1.5-30b">Olares</a>, <a href="https://www.liquid.ai/blog/lfm3">Liquid AI</a>, <a href="https://recipes.vllm.ai">vLLM Recipes</a>. Our own runs with a draft model answer questions from <a href="https://github.com/lm-sys/FastChat/tree/main/fastchat/llm_judge">MT-Bench</a> (Apache 2.0).</p>
 </footer>
 <script type="module" src="/search.js"></script>
+<i id="shown"></i>
 </body>
 </html>
