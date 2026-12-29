@@ -30,6 +30,14 @@ high = 152.85
 source = "https://epoch.ai/models/inkling-2-mini"
 
 [[framework]]
+name = "Strata"
+url = "https://github.com/Niko1221/Strata#readme"
+
+[[framework]]
+name = "mlx-serve"
+url = "https://github.com/ddalcu/mlx-serve/blob/main/docs/models.md"
+
+[[framework]]
 name = "vLLM"
 url = "https://recipes.vllm.ai/thinkingmachines/Inkling-2-Mini"
 
@@ -157,3 +165,24 @@ low = 28.3
 high = 41.4
 provisional = true
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+
+[[build]]
+name = "NVFP4"
+by = "Thinking Machines"
+engine = "vLLM"
+url = "https://huggingface.co/thinkingmachines/Inkling-2-Mini"
+file_gb = 20.19
+
+[build.draft]
+config = '{"method":"dspark","num_speculative_tokens":7,"draft_sample_method":"probabilistic"}'
+source = "https://recipes.vllm.ai/thinkingmachines/Inkling-2-Mini"
+
+[[build]]
+name = "MLX oQ4e"
+by = "mlx-community"
+engine = "MLX"
+url = "https://huggingface.co/mlx-community/Inkling-2-Mini-oQ4e-mtp"
+file_gb = 16.87
+
+[build.draft]
+source = "https://github.com/ddalcu/mlx-serve/blob/main/docs/models.md"

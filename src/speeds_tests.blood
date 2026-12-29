@@ -1,8 +1,8 @@
 namespace okclanker
 
-priv fn small() -> toml.Value fails { toml.Error } {
-    toml.parse("id = \"m-1\"\ntier = \"free\"\nurl = \"https://huggingface.co/maker/M-1\"\n[size]\nparams_b = 30.0\n[[build]]\nname = \"UD-Q4_K_XL\"\nengine = \"llama.cpp\"\nurl = \"https://huggingface.co/unsloth/M-1-GGUF/blob/main/m.gguf\"\nfile_gb = 20.0\n[[build]]\nname = \"GSQ-RCO IQ3_S\"\nengine = \"llama.cpp\"\nurl = \"https://huggingface.co/lab/M-1-GSQ-GGUF/blob/main/m.gguf\"\nfile_gb = 12.0\n")?
-}
+priv const SMALL: str = "id = \"m-1\"\ntier = \"free\"\nurl = \"https://huggingface.co/maker/M-1\"\n[size]\nparams_b = 30.0\n[[build]]\nname = \"UD-Q4_K_XL\"\nengine = \"llama.cpp\"\nurl = \"https://huggingface.co/unsloth/M-1-GGUF/blob/main/m.gguf\"\nfile_gb = 20.0\n[[build]]\nname = \"GSQ-RCO IQ3_S\"\nengine = \"llama.cpp\"\nurl = \"https://huggingface.co/lab/M-1-GSQ-GGUF/blob/main/m.gguf\"\nfile_gb = 12.0\n"
+
+priv fn small() -> toml.Value fails { toml.Error } { toml.parse(SMALL)? }
 
 priv fn cards() -> Vec<toml.Value> fails { toml.Error } {
     toml.parse("[[device]]\nid = \"rtx-3090\"\nname = \"RTX 3090 24 GB\"\nmemory_gb = 24\n[[device]]\nid = \"rtx-3060-12gb\"\nname = \"RTX 3060 12 GB\"\nmemory_gb = 12\n[[device]]\nid = \"arc-pro-b65\"\nname = \"Arc Pro B65 32 GB\"\nmemory_gb = 32\nreported_as = [\"Intel Arc Pro B65\"]\n")?.get_array("device") ?? []
@@ -100,6 +100,20 @@ test "devices match by name and memory, builds by name and engine" {
     assert boiled([run("a", "9", "300", "\"gpuName\":\"RTX 3090\",\"gpuCount\":1,\"vramGb\":48", LLAMA, "")])?.len() == 0
     let lab = std.text.replace(run("a", "9", "300", CARD, "\"engineName\":\"llama.cpp\",\"quantization\":\"IQ3_S\"", ""), "maker/M-1", "lab/M-1-GSQ-GGUF")
     assert boiled([lab])?[0].build == "GSQ-RCO IQ3_S"
+}
+
+/// What a run of an NVFP4 for vLLM from this repository counts for.
+priv fn vllm(repo: str) -> str fails { Refused, toml.Error } {
+    let model = toml.parse("$SMALL[[build]]\nname = \"QAT NVFP4\"\nengine = \"vLLM\"\nurl = \"https://huggingface.co/lab/M-1-NVFP4\"\nfile_gb = 25.0\n")?
+    let sent = std.text.replace(run("a", "9", "300", CARD, "\"engineName\":\"vllm\",\"quantization\":\"NVFP4\"", ""), "maker/M-1", repo)
+    let rows = speeds(parse_tests("{\"speedTests\":[$sent],\"total\":1}")?.tests, model, cards()?)
+    if rows.len() == 1 { "${rows[0].build} of ${rows[0].repo}" } else { "${rows.len()} rows" }
+}
+
+test "vLLM: only the same repository is the same build, and its size is not what a token reads" {
+    // 25 GB would not fit the card.
+    assert vllm("lab/M-1-NVFP4")? == "QAT NVFP4 of lab/M-1-NVFP4"
+    assert vllm("maker/M-1")? == "NVFP4 of maker/M-1"
 }
 
 test "the file reads back as it was written, and is not replaced by much less" {

@@ -17,17 +17,25 @@ pub struct Device {
 }
 
 @derive(std.Json, std.Eq)
-pub struct Build { pub name: str, pub by: Option<str>, pub engine: str, pub url: str, pub file_gb: f64, pub score: Option<f64> }
+pub struct Build { pub name: str, pub by: Option<str>, pub engine: str, pub url: str, pub file_gb: f64, pub score: Option<f64>, pub draft: Option<Beside> }
+
+/// How a build that isn't for llama.cpp is drafted for. Without `url` the draft model is in the build. `config` is vLLM's.
+@derive(std.Json, std.Eq)
+pub struct Beside { pub url: Option<str>, pub file_gb: Option<f64>, pub config: Option<str> }
+
+/// An engine that runs a model.
+@derive(std.Json, std.Eq)
+pub struct Framework { pub name: str }
 
 @derive(std.Json, std.Eq, Copy)
 pub struct Size { pub params_b: f64, pub active_b: f64, pub layers: Option<f64>, pub moe: Option<bool> }
 
 /// The small model that guesses ahead for a model, and how llama.cpp uses it.
 @derive(std.Json, std.Eq)
-pub struct Draft { pub url: str, pub file_gb: f64, pub r#type: str, pub tokens: i64, pub flash_attention: Option<bool> }
+pub struct Draft { pub url: str, pub file_gb: f64, pub r#type: str, pub tokens: i64, pub flash_attention: Option<bool>, pub config: Option<str> }
 
 @derive(std.Json, std.Eq)
-pub struct Model { pub id: str, pub name: str, pub org: str, pub size: Option<Size>, pub draft: Option<Draft>, pub build: Option<Vec<Build>> }
+pub struct Model { pub id: str, pub name: str, pub org: str, pub size: Option<Size>, pub draft: Option<Draft>, pub build: Option<Vec<Build>>, pub framework: Option<Vec<Framework>> }
 
 @derive(std.Json, std.Eq)
 pub struct Used { pub id: str, pub count: i64 }
@@ -73,6 +81,10 @@ pub struct Choice {
     pub model: str,
     pub name: str,
     pub build: str,
+    /// `llama.cpp` for GGUF, `MLX` or `vLLM`.
+    pub format: str,
+    /// Other engines that run the model.
+    pub engines: Vec<str>,
     pub url: str,
     pub file_gb: f64,
     pub score: Option<f64>,
@@ -90,13 +102,13 @@ pub fn room(device: Device, count: i64) -> f64 {
     device.memory_gb * count.to_f64() * (if device.kind == "mac" { 0.72 } else { 0.92 }) - 1.0
 }
 
-/// Every downloadable GGUF build that fits: those nobody has measured first, then the best scores.
+/// Every downloadable build that fits: those nobody has measured first, then the best scores.
 pub fn choices(c: Catalog, device: Device, count: i64) -> Vec<Choice> {
     let out: Vec<Choice> = []
     let most = room(device, count)
     for m in c.models {
         for b in m.build ?? [] {
-            if b.engine != "llama.cpp" || b.file_gb > most || source(b.url).is_none() { continue }
+            if b.file_gb > most || source(b.url).is_none() { continue }
             let known: Option<f64> = .None
             let drafted = false
             for r in c.runs {
@@ -106,8 +118,9 @@ pub fn choices(c: Catalog, device: Device, count: i64) -> Vec<Choice> {
                 if r.speculative ?? false { drafted = true }
             }
             let draft: Option<Draft> = .None
-            if m.draft is .Some(d) { if b.file_gb + d.file_gb <= most && source(d.url).is_some() { draft = .Some(d.clone()) } }
-            out.push(Choice { model: m.id.clone(), name: m.name.clone(), build: b.name.clone(), url: b.url.clone(), file_gb: b.file_gb, score: b.score, size: m.size, draft, known, drafted })
+            if draft_of(m, b) is .Some(d) { if b.file_gb + d.file_gb <= most && (d.url == "" || source(d.url).is_some()) { draft = .Some(d.clone()) } }
+            let engines = [f.name.clone() for f in m.framework ?? []]
+            out.push(Choice { model: m.id.clone(), name: m.name.clone(), build: b.name.clone(), format: b.engine.clone(), engines, url: b.url.clone(), file_gb: b.file_gb, score: b.score, size: m.size, draft, known, drafted })
         }
     }
     out.sort_by({ a, b =>
@@ -117,6 +130,13 @@ pub fn choices(c: Catalog, device: Device, count: i64) -> Vec<Choice> {
         if a.file_gb < b.file_gb { .Less } else if a.file_gb > b.file_gb { .Greater } else { .Equal }
     })
     out
+}
+
+/// The draft model of a build. A GGUF takes the model's own, the others bring theirs.
+priv fn draft_of(m: Model, b: Build) -> Option<Draft> {
+    if b.engine == "llama.cpp" { return m.draft.clone() }
+    let .Some(d) = b.draft else { return .None }
+    .Some(Draft { url: d.url.clone() ?? "", file_gb: d.file_gb ?? 0.0, r#type: "", tokens: 0, flash_attention: .None, config: d.config.clone() })
 }
 
 /// Where a build's files are on Hugging Face.
@@ -137,5 +157,6 @@ pub fn source(url: str) -> Option<Source> {
         let folder = std.path.parent(cut.after) ?? ""
         return .Some(Source { repo: cut.before.clone(), folder: if folder == "." { "" } else { folder }, file: cut.after.clone() })
     }
-    .None
+    // A repository that is one model.
+    if std.text.split(path, "/").len() == 2 { .Some(Source { repo: path.clone(), folder: "", file: "" }) } else { .None }
 }

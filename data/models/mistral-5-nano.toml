@@ -22,6 +22,10 @@ high = 159.89
 source = "https://epoch.ai/models/mistral-5-nano-preview"
 
 [[framework]]
+name = "mlx-serve"
+url = "https://github.com/ddalcu/mlx-serve/blob/main/docs/models.md"
+
+[[framework]]
 name = "vLLM"
 url = "https://recipes.vllm.ai/mistralai/NemoChonk-Nano-95B-A7B-Preview"
 
@@ -152,3 +156,13 @@ low = 65.3
 high = 75.9
 provisional = true
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+
+[[build]]
+name = "MLX MXFP4"
+by = "ddalcu"
+engine = "MLX"
+url = "https://huggingface.co/ddalcu/NemoChonk-Nano-95B-A7B-Preview-MLX-Serve-MXFP4-8bit"
+file_gb = 56.89
+
+[build.draft]
+source = "https://huggingface.co/ddalcu/NemoChonk-Nano-95B-A7B-Preview-MLX-Serve-MXFP4-8bit"

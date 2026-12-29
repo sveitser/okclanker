@@ -26,8 +26,9 @@ pub fn as_toml(r: Result, day: str, system: str, path: str) -> str {
     for x in outs { if x < low { low = x }; if x > high { high = x } }
     let c = r.job.choice.clone()
     let page = if source(c.url) is .Some(s) { "https://huggingface.co/${s.repo}" } else { c.url.clone() }
-    // Which one the other engines take is up to them.
-    let used = if r.job.draft && r.job.engine.name == "llama.cpp" && c.draft is .Some(d) { "draft_url = ${q(d.url)}\n" } else { "" }
+    // Which one Strata takes is up to it.
+    let extra = if r.job.draft { beside(r.job.engine, c.draft) } else { "" }
+    let used = if extra != "" { "draft_url = ${q(extra)}\n" } else { "" }
     let asked = if r.job.draft { "questions = \"MT-Bench\"\n" } else { "" }
     """
     model = ${q(c.model)}
@@ -36,7 +37,7 @@ pub fn as_toml(r: Result, day: str, system: str, path: str) -> str {
     engine = ${q(r.job.engine.name)}
     file_gb = ${c.file_gb}
     speculative = ${r.job.draft}
-    ${used}settings = ${q(command(r.job.engine, c.draft, r.job.draft))}
+    ${used}settings = ${q(command(r.job.engine, c, r.job.draft, r.count))}
     runs = ${r.samples.len()}
 
     [[device]]

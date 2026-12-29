@@ -84,6 +84,12 @@ jobs:
           done
           left=$(find "$XDG_CACHE_HOME/okclanker-bench" -mindepth 1 | wc -l)
           [ "$left" -eq 0 ] || { echo "$left files left behind"; exit 1; }
+      # Every other engine for this system, vLLM included: fetched, asked for its version, deleted.
+      - name: Fetch the engines
+        run: |
+          "$RUNNER_TEMP/bench-${{ matrix.name }}" --try-engines
+          left=$(find "$HOME/.cache/okclanker-bench" -mindepth 1 | wc -l)
+          [ "$left" -eq 0 ] || { echo "$left files left behind"; exit 1; }
       - name: Open the screen
         run: |
           expect -c '

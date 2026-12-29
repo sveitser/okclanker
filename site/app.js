@@ -61,7 +61,8 @@ const cents=n=>n<.01?'$'+n:money(n);
 const price=(a,o)=>`<span class="num">${link(o.source||a.source,money(o.in)+' / '+money(o.out))}</span><small>${o.cached_in?`cached in ${cents(o.cached_in)}<br>`:''}${esc(o.host)}${o.precision?', '+prec(o):''}</small>`;
 const label=t=>document.querySelectorAll(t+' td').forEach(c=>c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex].textContent);
 const by1=u=>{const p=new URL(u);return p.host=='huggingface.co'?p.pathname.split('/')[1]:p.host};
-const build=x=>{const r=x.runs[0];return x.b?`${link(x.b.url,esc(x.b.name))}<small>${esc(x.b.by)}, ${esc(x.b.engine)}, ${x.b.file_gb.toFixed(0)} GB file</small>${x.m.draft&&x.b.engine=='llama.cpp'?`<small>${link(x.m.draft.url,'draft model')}, ${x.m.draft.file_gb} GB</small>`:''}`:`${link(r.url,esc(r.build))}<small>${esc(by1(r.url))}, ${esc(r.engine)}${r.file_gb?`, ${r.file_gb} GB file`:''}</small>`};
+const aside=d=>d?`<small>${d.url?`${link(d.url,'draft model')}, ${d.file_gb} GB`:link(d.source,'draft model included')}</small>`:'';
+const build=x=>{const r=x.runs[0];return x.b?`${link(x.b.url,esc(x.b.name))}<small>${esc(x.b.by)}, ${esc(x.b.engine)}, ${x.b.file_gb.toFixed(0)} GB file</small>${aside(x.b.engine=='llama.cpp'?x.m.draft:x.b.draft)}`:`${link(r.url,esc(r.build))}<small>${esc(by1(r.url))}, ${esc(r.engine)}${r.file_gb?`, ${r.file_gb} GB file`:''}</small>`};
 const mem=x=>x.fit.length?x.fit.map(f=>`<span class="num">${link(x.b.source||x.b.url,f.n.toFixed(1))} of ${f.t.gb} GB</span>${f.file?'<small>file only, context extra</small>':''}${over(f)?`<small>${over(f)}</small>`:''}${f.ram?`<small>and ${link(x.b.source,f.ram.toFixed(1))} GB RAM</small>`:''}${S.rig.length>1||pooled()?`<small>${esc(f.t.name)}</small>`:''}${bar(f.n,0,f.t.gb)}`).join(''):'–';
 const on=r=>r.device.map(d=>`${d.count}× ${DEV[d.id].name}`).join(' + ');
 // error bars share one log scale per column, so rows compare

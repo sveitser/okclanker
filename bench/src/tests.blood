@@ -110,8 +110,8 @@ priv fn catalog() -> Catalog {
     Catalog {
         devices: devices(), runs: [], speed: Fits { output: [], models: .None },
         models: [
-            Model { id: "gemma-4-12b", name: "Gemma 4 12B", org: "Google", size: .None, draft: .None, build: .Some([Build { name: "Q4_K_M", by: .None, engine: "llama.cpp", url: "https://huggingface.co/a/g-GGUF/blob/main/g.gguf", file_gb: 7.0, score: .None }]) },
-            Model { id: "lfm3", name: "LFM3 1.7B", org: "Liquid", size: .None, draft: .None, build: .Some([Build { name: "Q8_0", by: .None, engine: "llama.cpp", url: "https://huggingface.co/a/l-GGUF/blob/main/l.gguf", file_gb: 1.0, score: .None }]) },
+            Model { id: "gemma-4-12b", name: "Gemma 4 12B", org: "Google", size: .None, draft: .None, build: .Some([Build { name: "Q4_K_M", by: .None, engine: "llama.cpp", url: "https://huggingface.co/a/g-GGUF/blob/main/g.gguf", file_gb: 7.0, score: .None, draft: .None }]), framework: .None },
+            Model { id: "lfm3", name: "LFM3 1.7B", org: "Liquid", size: .None, draft: .None, build: .Some([Build { name: "Q8_0", by: .None, engine: "llama.cpp", url: "https://huggingface.co/a/l-GGUF/blob/main/l.gguf", file_gb: 1.0, score: .None, draft: .None }]), framework: .None },
         ],
     }
 }
@@ -283,7 +283,8 @@ test "the expected speed counts what was measured on the chip and with the model
 /// Gemma with a draft model of 0.5 GB, and a second engine.
 priv fn drafting() -> State {
     let s = state(true)
-    s.catalog.models[0].draft = .Some(Draft { url: "https://huggingface.co/a/d/blob/main/mtp/d.gguf", file_gb: 0.5, r#type: "draft-mtp", tokens: 4, flash_attention: .Some(false) })
+    s.catalog.models[0].draft = .Some(Draft { url: "https://huggingface.co/a/d/blob/main/mtp/d.gguf", file_gb: 0.5, r#type: "draft-mtp", tokens: 4, flash_attention: .Some(false), config: .None })
+    for i in 0..2 { s.catalog.models[i].framework = .Some([Framework { name: "Strata" }]) }
     s.engines.push((engines()[1].clone(), "/bin/strata"))
     s.on.push(true)
     refresh(mut s)
@@ -337,14 +338,17 @@ test "measured without a draft model only: still open while drafting is on" {
 }
 
 test "how engines are started" {
-    let c = drafting().catalog.models[0].draft.clone()
+    let c = [x.clone() for x in drafting().list if x.draft.is_some()][0].clone()
     let e = engines()
-    let args = std.text.join(filled(args_of(e[0], c, true), "/m.gguf", "/d.gguf", 1234), " ")
+    let args = std.text.join(filled(args_of(e[0], c.draft, true), "/m.gguf", "/d.gguf", 1234, 1), " ")
     assert args == "-m /m.gguf --host 127.0.0.1 --port 1234 -ngl 999 -c 8192 -np 1 -md /d.gguf -ngld 999 --spec-type draft-mtp --spec-draft-n-max 4 -fa off"
     assert command(e[0], c, false) == "llama-server -m MODEL.gguf -ngl 999 -c 8192 -np 1"
     assert command(e[1], c, true) == "strata launch --model-path MODEL.gguf --drafting auto"
-    assert command(e[2], c, true) == "kapitsa serve --model MODEL.gguf"
-    for x in e { assert command(x, c, true) != command(x, c, false) }
+    let (n, x) = (choice("vLLM"), choice("MLX"))
+    assert command(e[2], n, true, 2) == "vllm serve a/n --max-model-len 8192 --max-num-seqs 1 --language-model-only --tensor-parallel-size 2 --speculative-config '{\"method\":\"dflash\",\"model\":\"a/nd\"}'"
+    assert command(e[2], n, false) == "vllm serve a/n --max-model-len 8192 --max-num-seqs 1 --language-model-only"
+    assert command(e[3], x, true) == "kapitsa serve --model MODEL --dflash DRAFT" && command(e[4], x, true) == "mlx-serve --model MODEL --drafter DRAFT"
+    for (g, y) in [(e[0].clone(), c.clone()), (e[1].clone(), c), (e[2].clone(), n.clone()), (e[3].clone(), x.clone()), (e[4].clone(), x)] { assert command(g, y, true) != command(g, y, false) }
 }
 
 test "with drafting the speed is all tokens by all time, and slow answers count" {
@@ -373,4 +377,70 @@ test "a file with drafting says so, and how to do the same" {
 test "questions: eight different ones, asked after the same long prompt" {
     for q in QUESTIONS { assert std.text.ends_with(prompt(1, false, q), q) && prompt(1, false, q).len() > 15000 }
     assert std.text.contains(request("m", 1, false, QUESTIONS[0]), "\"ignore_eos\":false") && std.text.contains(request("m", 1, false), "\"ignore_eos\":true")
+}
+
+/// The first build of a kind, of a model that has one for every engine.
+priv fn choice(format: str) -> Choice { [x.clone() for x in choices(every(), devices()[0], 1) if x.format == format][0].clone() }
+
+priv fn every() -> Catalog {
+    let c = catalog()
+    let gguf = (c.models[0].build ?? [])[0].clone()
+    let beside = Beside { url: .Some("https://huggingface.co/a/nd"), file_gb: .Some(1.5), config: .Some("{\"method\":\"dflash\",\"model\":\"{draft}\"}") }
+    let own = Beside { url: .Some("https://huggingface.co/a/md"), file_gb: .Some(0.5), config: .None }
+    c.models[0].build = .Some([
+        gguf,
+        Build { name: "NVFP4", by: .None, engine: "vLLM", url: "https://huggingface.co/a/n", file_gb: 8.0, score: .None, draft: .Some(beside) },
+        Build { name: "MLX 4-bit", by: .None, engine: "MLX", url: "https://huggingface.co/a/m/tree/main/Q4", file_gb: 6.0, score: .None, draft: .Some(own) },
+    ])
+    c.models[0].framework = .Some([Framework { name: "Strata" }, Framework { name: "mlx-serve" }])
+    c
+}
+
+test "every engine gets the files made for it, and only models it runs" {
+    let s = state(true)
+    s.catalog = every()
+    s.engines = [(e.clone(), "") for e in engines()]
+    s.on = [true for _ in s.engines]
+    refresh(mut s)
+    let gemma = [c.clone() for c in s.list if c.model == "gemma-4-12b"]
+    let names = ["${j.choice.build} ${j.engine.name} ${j.draft}" for j in jobs_of(s, gemma)]
+    names.sort()
+    assert names == ["MLX 4-bit mlx-serve false", "MLX 4-bit mlx-serve true", "NVFP4 vLLM false", "NVFP4 vLLM true", "Q4_K_M Strata false", "Q4_K_M Strata true", "Q4_K_M llama.cpp false"]
+    // 7 for the GGUF, 9.5 and 6.5 with their draft models, 4.2 for vLLM.
+    assert (weight(s, gemma) / 1000000000.0 - 27.2).abs() < 0.001
+    s.on = [e.0.name == "vLLM" for e in s.engines]
+    refresh(mut s)
+    assert [c.build.clone() for c in s.list] == ["NVFP4"]
+}
+
+priv fn gettable(m: Machine, carded: bool) -> Vec<str> { [e.name.clone() for e in engines() if gets(e, m, carded)] }
+
+priv fn card(move maker: str) -> Machine { pc([Card { name: "x", gb: 24.0, maker }]) }
+
+test "which engines a computer can get" {
+    assert gettable(card("nvidia"), true) == ["llama.cpp", "Strata", "vLLM"]
+    assert gettable(card("amd"), true) == ["llama.cpp", "Strata"] && gettable(pc([]), true) == ["llama.cpp"] && gettable(pc([]), false) == ["llama.cpp", "Strata", "vLLM"]
+    let mac = pc([])
+    mac.system = .Mac
+    mac.arm = true
+    assert gettable(mac, true) == ["llama.cpp", "Strata", "Kapitsa", "mlx-serve"]
+    let nix = card("nvidia")
+    nix.nixos = true
+    assert gettable(nix, true) == ["llama.cpp"]
+}
+
+test "where engines are fetched from" {
+    let .Some(p) = strata_part("linux-x86_64 0.3.1 terminal-linux.tar.gz aabb 1234\r\nmacos-arm64 0.3.1 files/t-mac.tar.gz ccdd 99\n", "macos-arm64") else { assert false; return }
+    assert p.url == "https://github.com/Niko1221/Strata/releases/latest/download/files/t-mac.tar.gz" && p.name == "t-mac.tar.gz" && p.size == 99 && p.sha256 == "ccdd"
+    assert strata_part("linux-x86_64 0.3.1", "linux-x86_64").is_none()
+    let r = "{\"tag_name\":\"v1\",\"assets\":[{\"name\":\"kapitsa-1-darwin-arm64.tar.gz.sha256\",\"size\":1,\"browser_download_url\":\"u0\"},{\"name\":\"kapitsa-1-darwin-arm64.tar.gz\",\"size\":7,\"browser_download_url\":\"u1\",\"digest\":\"sha256:ee\"}]}"
+    let .Some(k) = asset(r, "-darwin-arm64.tar.gz") else { assert false; return }
+    assert k.url == "u1" && k.sha256 == "ee" && k.size == 7 && asset(r, "-linux.tar.gz").is_none()
+}
+
+test "a model that is a whole repository" {
+    let .Some(s) = source("https://huggingface.co/a/b") else { assert false; return }
+    assert s.repo == "a/b" && s.folder == "" && s.file == "" && listing_url(s) == "https://huggingface.co/api/models/a/b/tree/main" && source("https://huggingface.co/a").is_none()
+    let l = "[{\"path\":\"assets\",\"size\":0},{\"path\":\"README.md\",\"size\":3},{\"path\":\"run.py\",\"size\":3},{\"path\":\"model.safetensors\",\"size\":9,\"lfs\":{\"oid\":\"aa\"}},{\"path\":\"config.json\",\"size\":2},{\"path\":\"tokenizer.model\",\"size\":4}]"
+    assert [p.name.clone() for p in parts(s, l)] == ["config.json", "model.safetensors", "tokenizer.model"]
 }

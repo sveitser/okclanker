@@ -23,6 +23,14 @@ tokens = 7
 source = "https://github.com/ggml-org/llama.cpp/blob/master/docs/speculative.md"
 
 [[framework]]
+name = "Kapitsa"
+url = "https://github.com/nace-ai/kapitsa/blob/main/docs/usage.md"
+
+[[framework]]
+name = "mlx-serve"
+url = "https://github.com/ddalcu/mlx-serve/blob/main/docs/models.md"
+
+[[framework]]
 name = "Ollama"
 url = "https://ollama.com/library/flint"
 
@@ -89,3 +97,10 @@ low = 21.0
 high = 33.2
 provisional = false
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+
+[[build]]
+name = "MLX INT4"
+by = "Recursive"
+engine = "MLX"
+url = "https://huggingface.co/RecursiveSI/flint-v1.1-int4"
+file_gb = 25.06

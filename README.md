@@ -16,9 +16,16 @@ Which model to use, and what it runs on. Every value links to its source.
 sh -c "$(curl -fsSL https://okclanker.app/bench.sh)"
 ```
 
-For Linux and Macs with Apple chips. It recognises the computer, lists the models that fit, downloads the ones you pick, measures, deletes the downloads, and offers to open a pull request or an issue with the result. Nothing is sent before that. If llama.cpp isn't installed, it is fetched for the run. [Strata](https://github.com/Niko1221/Strata), [Kapitsa](https://github.com/nace-ai/kapitsa) and [mlx-serve](https://github.com/ddalcu/mlx-serve) are measured too if they are installed.
+For Linux and Macs with Apple chips. It recognises the computer, lists the models that fit, downloads the ones you pick, measures, deletes the downloads, and offers to open a pull request or an issue with the result. Nothing is sent before that. It measures with every engine that suits the computer, and fetches those that aren't installed for the run:
 
-Every engine measures a model twice: plain, and with a draft model that guesses ahead. `e` switches engines and drafting off, without a screen `--engine` and `--plain` do.
+| Engine | Where | Reads |
+|---|---|---|
+| [llama.cpp](https://github.com/ggml-org/llama.cpp) | everywhere | GGUF |
+| [Strata](https://github.com/Niko1221/Strata) | Linux with a graphics card, Mac | GGUF of a few models |
+| [vLLM](https://github.com/vllm-project/vllm) | Linux with an NVIDIA card, driver 580 or newer | its own builds; 4.2 GB to fetch |
+| [Kapitsa](https://github.com/nace-ai/kapitsa), [mlx-serve](https://github.com/ddalcu/mlx-serve) | Mac | MLX |
+
+Every engine measures a model twice: plain, and with a draft model that guesses ahead. `e` switches engines and drafting off, without a screen `--engine` and `--plain` do. On NixOS only llama.cpp is fetched.
 
 Options go after a name: `sh -c "$(curl -fsSL https://okclanker.app/bench.sh)" bench --help`. For example, `--run` measures without a screen.
 
@@ -53,6 +60,8 @@ Or submit it to [LocalMaxxing](https://www.localmaxxing.com): the daily update [
 ## Add a draft model
 
 `[draft]` in the model's file: `url` of the GGUF, `file_gb`, `type` and `tokens` as in [llama.cpp's options](https://github.com/ggml-org/llama.cpp/blob/master/docs/speculative.md), and the page these settings come from as `source`.
+
+A build for vLLM or MLX has its own, in `[build.draft]`: `url` and `file_gb`, unless the build includes it, and for vLLM the value of `--speculative-config` as `config`, with `{draft}` where the draft model goes.
 
 ## Add a provider
 

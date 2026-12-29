@@ -47,6 +47,14 @@ test "a draft model needs its settings and where they come from" {
     assert wrong.len() == 3 && wrong[0] == "draft.source is missing" && wrong[1] == "draft.tokens must be a number" && std.text.starts_with(wrong[2], "draft.type must be one of")
 }
 
+test "a build brings its own draft model, except for llama.cpp" {
+    let model = "id = \"x\"\nname = \"X\"\norg = \"O\"\nurl = \"https://x.example\"\nlicence = \"MIT\"\nlicence_url = \"https://x.example/l\"\ntier = \"free\"\nchecked = 2026-12-28\n[[build]]\nname = \"B\"\nby = \"b\"\nurl = \"https://x.example/b\"\nfile_gb = 1.0\n"
+    let messages_of = ["engine = \"MLX\"\n[build.draft]\nsource = \"https://x.example/r\"\n", "engine = \"vLLM\"\n[build.draft]\nsource = \"https://x.example/r\"\nurl = \"https://x.example/d\"\n", "engine = \"llama.cpp\"\n[build.draft]\nsource = \"https://x.example/r\"\n", "engine = \"vllm\"\n"]
+    let found: Vec<str> = []
+    for text in messages_of { found.push(std.text.join(messages(check_model(doc("models/x.toml", "$model$text")?, [])), "; ")) }
+    assert found == ["", "build.draft.file_gb must be a number; build.draft.config is missing", "a draft model for llama.cpp goes into [draft]", "build.engine must be one of llama.cpp, MLX, vLLM, TabbyAPI"]
+}
+
 test "a bandwidth needs its source" {
     let list = "[[device]]\nid = \"d\"\nname = \"D\"\nurl = \"https://d.example\"\nmemory_gb = 8\nbandwidth_gb_s = 100\nbackend = \"cuda\"\n"
     assert messages(check_list(doc("devices.toml", list)?, "device")) == ["device.bandwidth_url is missing"]

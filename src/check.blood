@@ -113,6 +113,15 @@ pub fn check_model(d: Doc, hosts: Vec<str>) -> Vec<Problem> {
     for b in v.get_array("build") ?? [] {
         need_text(d, b, "build.", ["name", "by", "engine", "url"], mut out)
         need_numbers(d, b, "build.", ["file_gb"], mut out)
+        // The benchmark program picks the engine by it.
+        let formats: Vec<str> = ["llama.cpp", "MLX", "vLLM", "TabbyAPI"]
+        if !formats.contains(b.get_str("engine") ?? "") { out.push(Problem { path: d.path.clone(), message: "build.engine must be one of ${std.text.join(formats, ", ")}" }) }
+        if b.get_table("draft") is .Some(draft) {
+            need_text(d, draft, "build.draft.", ["source"], mut out)
+            if draft.get("url") is .Some(_) { need_numbers(d, draft, "build.draft.", ["file_gb"], mut out) }
+            if b.get_str("engine") == .Some("vLLM") { need_text(d, draft, "build.draft.", ["config"], mut out) }
+            if b.get_str("engine") == .Some("llama.cpp") { out.push(Problem { path: d.path.clone(), message: "a draft model for llama.cpp goes into [draft]" }) }
+        }
         // Memory and score come together, from one source. Without them only the file size is known.
         if b.get("score") is .Some(_) || b.get("gpu_gb") is .Some(_) {
             need_text(d, b, "build.", ["source"], mut out)

@@ -25,11 +25,11 @@ export const rigName=()=>S.rig.map(u=>(u[1]>1||S.rig.length>1?u[1]+'× ':'')+DEV
 export const MACOS='https://github.com/ggml-org/llama.cpp/discussions/2182';
 const lim=d=>d.memory_gb*(d.kind!='mac'?1:d.memory_gb>32?3/4:2/3);
 // what a build has to fit in: the whole rig, or each device on its own
-const targets=()=>pooled()?[{name:'pooled',gb:S.rig.reduce((n,u)=>n+u[1]*DEV[u[0]].memory_gb,0),lim:S.rig.reduce((n,u)=>n+u[1]*lim(DEV[u[0]]),0),uni:S.rig.some(u=>DEV[u[0]].kind!='gpu'),nv:S.rig.every(u=>u[0].startsWith('rtx'))}]:[...new Set(S.rig.map(u=>u[0]))].map(i=>({id:i,name:DEV[i].name,gb:DEV[i].memory_gb,lim:lim(DEV[i]),uni:DEV[i].kind!='gpu',nv:i.startsWith('rtx')}));
+const targets=()=>pooled()?[{name:'pooled',gb:S.rig.reduce((n,u)=>n+u[1]*DEV[u[0]].memory_gb,0),lim:S.rig.reduce((n,u)=>n+u[1]*lim(DEV[u[0]]),0),uni:S.rig.some(u=>DEV[u[0]].kind!='gpu'),nv:S.rig.every(u=>u[0].startsWith('rtx')),mac:S.rig.every(u=>DEV[u[0]].kind=='mac'),nomac:S.rig.every(u=>DEV[u[0]].kind!='mac')}]:[...new Set(S.rig.map(u=>u[0]))].map(i=>({id:i,name:DEV[i].name,gb:DEV[i].memory_gb,lim:lim(DEV[i]),uni:DEV[i].kind!='gpu',nv:i.startsWith('rtx'),mac:DEV[i].kind=='mac',nomac:DEV[i].kind!='mac'}));
 // leaderboard figure is for 262,144 tokens; only the part that grows with context is scaled
 // a mixture-of-experts build can keep its experts in system RAM; a build with no memory figure is judged by file size
 const fits=(m,b,t)=>{
- if(b.engine=='TabbyAPI'&&!t.nv)return null;
+ if(b.engine=='TabbyAPI'&&!t.nv||b.engine=='MLX'&&!t.mac||b.engine=='vLLM'&&!t.nomac)return null;
  if(!b.gpu_gb)return b.file_gb<=t.gb?{t,n:b.file_gb,file:true,over:b.file_gb>t.lim}:null;
  const n=(t.uni?b.unified_gb:b.gpu_gb)-m.context_gb*(1-S.ctx/262144);
  if(n<=t.gb)return{t,n,over:n>t.lim};

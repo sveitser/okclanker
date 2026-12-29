@@ -22,6 +22,10 @@ tokens = 4
 source = "https://huggingface.co/unsloth/gemma-4-12B-it-qat-GGUF/blob/main/MTP/README.md"
 
 [[framework]]
+name = "mlx-serve"
+url = "https://github.com/ddalcu/mlx-serve/blob/main/docs/models.md"
+
+[[framework]]
 name = "vLLM"
 url = "https://recipes.vllm.ai/google/gemma-4-12B-it"
 
@@ -35,3 +39,28 @@ by = "google"
 engine = "llama.cpp"
 url = "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/blob/main/gemma-4-12b-it-qat-q4_0.gguf"
 file_gb = 6.98
+
+[[build]]
+name = "QAT W4A16"
+by = "Google"
+engine = "vLLM"
+url = "https://huggingface.co/google/gemma-4-12B-it-qat-w4a16-ct"
+file_gb = 10.3
+
+[build.draft]
+url = "https://huggingface.co/google/gemma-4-12B-it-assistant"
+file_gb = 0.88
+config = '{"model":"{draft}","num_speculative_tokens":4}'
+source = "https://github.com/vllm-project/recipes/blob/main/models/Google/gemma-4-12B-it.yaml"
+
+[[build]]
+name = "MLX 4-bit"
+by = "lmstudio-community"
+engine = "MLX"
+url = "https://huggingface.co/lmstudio-community/gemma-4-12B-it-MLX-4bit"
+file_gb = 6.77
+
+[build.draft]
+url = "https://huggingface.co/google/gemma-4-12B-it-assistant"
+file_gb = 0.88
+source = "https://github.com/ddalcu/mlx-serve/blob/main/docs/cli.md"

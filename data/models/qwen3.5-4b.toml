@@ -21,6 +21,14 @@ tokens = 7
 source = "https://huggingface.co/oneiron-dev/Qwen3.5-4B-DFlash2-GGUF/blob/main/README.md"
 
 [[framework]]
+name = "Kapitsa"
+url = "https://github.com/nace-ai/kapitsa/blob/main/docs/usage.md"
+
+[[framework]]
+name = "mlx-serve"
+url = "https://github.com/ddalcu/mlx-serve/blob/main/docs/models.md"
+
+[[framework]]
 name = "vLLM"
 url = "https://recipes.vllm.ai/Qwen/Qwen3.5-4B"
 
@@ -62,3 +70,28 @@ by = "unsloth"
 engine = "llama.cpp"
 url = "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/blob/main/Qwen3.5-4B-UD-Q2_K_XL.gguf"
 file_gb = 1.94
+
+[[build]]
+name = "AWQ 4-bit"
+by = "cyankiwi"
+engine = "vLLM"
+url = "https://huggingface.co/cyankiwi/Qwen3.5-4B-AWQ-4bit"
+file_gb = 4.06
+
+[build.draft]
+url = "https://huggingface.co/z-lab/Qwen3.5-4B-DFlash"
+file_gb = 1.27
+config = '{"method":"dflash","model":"{draft}","num_speculative_tokens":7}'
+source = "https://huggingface.co/z-lab/Qwen3.5-4B-DFlash"
+
+[[build]]
+name = "MLX Q4"
+by = "nace-ai"
+engine = "MLX"
+url = "https://huggingface.co/nace-ai/Qwen3.5-4B-MLX/tree/main/Q4"
+file_gb = 3.06
+
+[build.draft]
+url = "https://huggingface.co/z-lab/Qwen3.5-4B-DFlash"
+file_gb = 1.27
+source = "https://github.com/nace-ai/kapitsa/blob/main/docs/usage.md"

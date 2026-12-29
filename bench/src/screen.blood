@@ -61,12 +61,21 @@ priv fn matches(text: str, query: str) -> bool {
     fuzzy.is_subseq(std.text.replace(plain(query), " ", ""), std.text.replace(plain(text), " ", ""), .Fold)
 }
 
+/// What fits the device and an engine that is on can run.
+priv fn runnable(s: State, d: Device) -> Vec<Choice> {
+    let out: Vec<Choice> = []
+    for c in choices(s.catalog, d, s.count) {
+        for i in 0..s.engines.len() { if s.on[i] && runs(s.engines[i].0, c) { out.push(c.clone()); break } }
+    }
+    out
+}
+
 /// The list for the current device and search.
 pub fn refresh(mut s: State) {
     s.list = []
     s.at = 0
     let .Some(d) = s.device else { return }
-    for c in choices(s.catalog, d, s.count) { if s.query == "" || matches("${c.name} ${c.build}", s.query) { s.list.push(c.clone()) } }
+    for c in runnable(s, d) { if s.query == "" || matches("${c.name} ${c.build}", s.query) { s.list.push(c.clone()) } }
 }
 
 /// The devices to choose from: those this could be, then, with a search, all.
@@ -77,7 +86,7 @@ pub fn candidates(s: State) -> Vec<Device> {
 
 pub fn chosen(s: State) -> Vec<Choice> {
     let .Some(d) = s.device else { return [] }
-    [c.clone() for c in choices(s.catalog, d, s.count) if s.picked.contains(key_of(c))]
+    [c.clone() for c in runnable(s, d) if s.picked.contains(key_of(c))]
 }
 
 /// The measurements the chosen models need: every engine that is on, plain and then with drafting.
@@ -85,7 +94,7 @@ pub fn jobs_of(s: State, list: [Choice]) -> Vec<Job> {
     let out: Vec<Job> = []
     for c in list {
         for i in 0..s.engines.len() {
-            if !s.on[i] { continue }
+            if !s.on[i] || !runs(s.engines[i].0, c) { continue }
             let (engine, program) = s.engines[i].clone()
             out.push(Job { choice: c.clone(), engine: engine.clone(), program: program.clone(), draft: false })
             if s.drafting && drafts(engine, c.draft) { out.push(Job { choice: c.clone(), engine, program, draft: true }) }
@@ -97,7 +106,7 @@ pub fn jobs_of(s: State, list: [Choice]) -> Vec<Job> {
 /// Whether a draft model will be downloaded for this one.
 priv fn brings_draft(s: State, c: Choice) -> bool {
     let on = false
-    for i in 0..s.engines.len() { if s.on[i] && s.engines[i].0.name == "llama.cpp" { on = true } }
+    for i in 0..s.engines.len() { if s.on[i] && runs(s.engines[i].0, c) && s.engines[i].0.name != "Strata" { on = true } }
     on && s.drafting && c.draft.is_some()
 }
 
@@ -114,10 +123,14 @@ pub fn open_ones(s: State) -> Vec<Choice> {
     [c.clone() for c in s.list if (c.known.is_none() || (!c.drafted && brings_draft(s, c))) && !mine.contains(key_of(c))]
 }
 
-/// Bytes the chosen models have together.
+/// Bytes to download for the chosen models and the engines they need.
 pub fn weight(s: State, list: [Choice]) -> f64 {
     let n: f64 = 0.0
     for c in list { n += load_of(s, c) }
+    for i in 0..s.engines.len() {
+        if !s.on[i] || s.engines[i].1 != "" { continue }
+        for c in list { if runs(s.engines[i].0, c) { n += s.engines[i].0.gb * 1000000000.0; break } }
+    }
     n
 }
 
@@ -295,6 +308,7 @@ pub fn window(at: u64, n: u64, room: u64) -> (u64, u64) {
 priv fn expected(s: State, c: Choice) -> str {
     let .Some(d) = s.device else { return "" }
     if s.count != 1 { return "" }
+    if c.format != "llama.cpp" { return "" }
     match guess(c.model, c.size, c.file_gb, d, s.catalog.speed) { .Some(g) => "${g.low.to_u64()} to ${g.high.to_u64()}", .None => "" }
 }
 
@@ -418,7 +432,7 @@ priv fn option_row(mut v: tui.View<Msg>, text: str, on: bool) {
 priv fn draw_engines(s: State, mut v: tui.View<Msg>) {
     v.text("Measure with", .{ bold: true })
     v.col(tui.Box { width: .Fill }) { mut v =>
-        for i in 0..s.engines.len() { option_row(mut v, "${if s.on[i] { "●" } else { "○" }} ${s.engines[i].0.name}${if s.engines[i].1 == "" { ", fetched for this run" } else { "  ${s.engines[i].1}" }}", i == s.at) }
+        for i in 0..s.engines.len() { option_row(mut v, "${if s.on[i] { "●" } else { "○" }} ${s.engines[i].0.name}${if s.engines[i].1 == "" { ", fetched for this run${if s.engines[i].0.gb > 0.0 { ", ${s.engines[i].0.gb} GB" } else { "" }}" } else { "  ${s.engines[i].1}" }}", i == s.at) }
         option_row(mut v, "${if s.drafting { "●" } else { "○" }} Also with drafting: a small model guesses ahead, this one checks", s.at == s.engines.len())
     }
 }

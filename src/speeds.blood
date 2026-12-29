@@ -196,13 +196,17 @@ priv fn sort_run(t: Test, model: toml.Value, devices: [toml.Value]) -> Option<Fo
     for b in model.get_array("build") ?? [] {
         let name = b.get_str("name") ?? ""
         let home = std.text.replace(b.get_str("url") ?? "", "https://huggingface.co/", "")
-        let same = slug(name) == slug(build) || (std.text.starts_with(home, "${t.model.id}/") && std.text.ends_with(name, " $build"))
-        // Strata runs the files made for llama.cpp.
         let runs_on = b.get_str("engine") ?? ""
+        // Many people make an NVFP4 of a model, each a different one, so for vLLM and MLX the repository has to be the same.
+        let folder = runs_on == "vLLM" || runs_on == "MLX"
+        let ends = std.text.ends_with(name, " $build")
+        let same = if folder { home == t.model.id && (slug(name) == slug(build) || ends) } else { slug(name) == slug(build) || (std.text.starts_with(home, "${t.model.id}/") && ends) }
+        // Strata runs the files made for llama.cpp.
         if !same || (runs_on != engine && !(engine == "Strata" && runs_on == "llama.cpp")) { continue }
         build = name.clone()
         repo = try { std.text.split_once(home, "/blob/")?.before } catch { NotFound { .. } => home.clone() }
-        size = number(b, "file_gb") ?? size
+        // Theirs hold more than what every token reads, a part for pictures for example.
+        if !folder { size = number(b, "file_gb") ?? size }
         break
     }
     if size > memory { return .None }

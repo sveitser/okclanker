@@ -30,6 +30,18 @@ high = 152.96
 source = "https://epoch.ai/models/qwen4-35b-a3b"
 
 [[framework]]
+name = "Strata"
+url = "https://github.com/Niko1221/Strata#readme"
+
+[[framework]]
+name = "Kapitsa"
+url = "https://github.com/nace-ai/kapitsa/blob/main/docs/usage.md"
+
+[[framework]]
+name = "mlx-serve"
+url = "https://github.com/ddalcu/mlx-serve/blob/main/docs/models.md"
+
+[[framework]]
 name = "vLLM"
 url = "https://recipes.vllm.ai/Qwen/Qwen4-35B-A3B"
 
@@ -447,3 +459,24 @@ low = 26.5
 high = 39.7
 provisional = true
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+
+[[build]]
+name = "NVFP4"
+by = "Red Hat AI"
+engine = "vLLM"
+url = "https://huggingface.co/RedHatAI/Qwen4-35B-A3B-NVFP4"
+file_gb = 44.65
+
+[build.draft]
+config = '{"method":"mtp","num_speculative_tokens":3,"index_share_for_mtp_iteration":true}'
+source = "https://recipes.vllm.ai/Qwen/Qwen4-35B-A3B"
+
+[[build]]
+name = "MLX oQ4e"
+by = "mlx-community"
+engine = "MLX"
+url = "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp"
+file_gb = 35.22
+
+[build.draft]
+source = "https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp"

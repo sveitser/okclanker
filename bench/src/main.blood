@@ -12,10 +12,12 @@ priv const HELP: str = """
     --all                     with --run: everything that fits and nobody has measured
     --pr                      with --run: send all results in one pull request at the end, with gh
     --device ID --count N     if this computer is not recognised
-    --engine NAMES            only these, with commas: llama.cpp (fetched if missing), Strata, Kapitsa, mlx-serve
+    --engine NAMES            only these, with commas: llama.cpp, Strata, vLLM, Kapitsa, mlx-serve.
+                              Without it all that run here; missing ones are fetched for the run
     --plain                   without drafting
     --fetch                   use a fresh llama.cpp, not the installed one
     --quick                   a short try, not for the site
+    --try-engines             fetch every engine there is for this system, print its version, delete it
     --catalog FILE            the site's index.json, instead of the live one
     """
 
@@ -52,7 +54,7 @@ priv fn prepare(args: [str]) -> State needs { std.sys.Process, std.sys.Fs, std.s
     for e in engines() {
         let program = which(e.program) ?? ""
         if e.name == "llama.cpp" && given(args, "--fetch") { program = "" }
-        if program != "" || e.name == "llama.cpp" { list.push((e.clone(), program)) }
+        if program != "" || gets(e, m) { list.push((e.clone(), program)) }
     }
     let on = [true for _ in list]
     if option(args, "--engine") is .Some(names) {
@@ -60,7 +62,7 @@ priv fn prepare(args: [str]) -> State needs { std.sys.Process, std.sys.Fs, std.s
         for name in std.text.split(names, ",") {
             let known = false
             for i in 0..list.len() { if list[i].0.name == std.text.trim(name) { on[i] = true; known = true } }
-            if !known { fail Trouble { why: "$name is not installed, or this program doesn't know it" } }
+            if !known { fail Trouble { why: "$name does not run on this computer, or this program doesn't know it" } }
         }
     }
     let room_on_disk = free(if std.sys.Fs.exists(m.cache) ?? false { m.cache.clone() } else { m.home.clone() })
@@ -193,6 +195,9 @@ pub fn main() -> u8 {
         let args = std.os.args()
         if args.len() == 3 && args[0] == "--guard" { stand_guard(args[1], args[2]); return 0 }
         if given(args, "--help") || given(args, "-h") { print(HELP); return 0 }
+        if given(args, "--try-engines") {
+            return if try_engines(look(), { msg => match msg { .Step { text } => print(text), .Failed { why } => print(why), _ => {} } }) { 0 } else { 1 }
+        }
         let lines = given(args, "--run") || given(args, "--list")
         if !lines { print("Looking at this computer and fetching the list of models") }
         let state = try { prepare(args)? } catch { Trouble { why } => { print(why); return 1 } }

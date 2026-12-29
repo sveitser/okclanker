@@ -78,12 +78,19 @@ priv struct Item { path: str, size: i64, lfs: Option<Lfs> }
 @derive(std.Eq, std.Show)
 pub struct Part { pub url: str, pub name: str, pub size: i64, pub sha256: str }
 
-/// The files of a build, from Hugging Face's list of the folder. Large models come in several parts.
+/// What a model needs besides its weights, as other formats than GGUF have it.
+priv const NEEDED: [str; 6] = [".safetensors", ".json", ".jinja", ".txt", ".model", ".tiktoken"]
+
+priv fn one_of(name: str, ends: [str]) -> bool { for e in ends { if std.text.ends_with(name, e) { return true } }; false }
+
+/// The files of a build, from Hugging Face's list of the folder: its GGUF, which may come in several parts,
+/// or everything a model without one needs.
 pub fn parts(s: Source, listing: str) -> Vec<Part> {
     let out: Vec<Part> = []
     let all = try { std.json.decode<Vec<Item>>(listing)? } catch { std.json.Bad { .. } => return out }
+    let ggufs = [e.path.clone() for e in all if std.text.ends_with(e.path, ".gguf") && !std.text.contains(e.path, "mmproj")]
     for e in all {
-        if (if s.file == "" { !std.text.ends_with(e.path, ".gguf") || std.text.contains(e.path, "mmproj") } else { e.path != s.file }) { continue }
+        if (if s.file != "" { e.path != s.file } else if ggufs.len() > 0 { !ggufs.contains(e.path) } else { !one_of(e.path, NEEDED) }) { continue }
         let sha = if e.lfs is .Some(l) { l.oid.clone() } else { "" }
         out.push(Part { url: "https://huggingface.co/${s.repo}/resolve/main/${e.path}", name: std.path.file_name(e.path) ?? e.path.clone(), size: e.size, sha256: sha })
     }
@@ -343,12 +350,15 @@ priv fn tail(path: str) -> str needs { std.sys.Fs } {
     std.text.join(lines.slice(from, lines.len()), "\n")
 }
 
-/// Runs a program to its end, however long it takes, and gives its output.
-priv fn finish(dir: str, program: str, args: [str], stop: std.sync.Atomic<bool>) -> str needs { std.sys.Process, std.sys.Fs, std.sys.Clock } fails { Trouble, Stopped } {
+/// Runs a program to its end, however long it takes, and gives its output. With `about` it says every few seconds how much is in `folder`.
+priv fn finish(dir: str, program: str, args: [str], stop: std.sync.Atomic<bool>, tell: (Msg) -> (), about: str = "", folder: str = "") -> str needs { std.sys.Process, std.sys.Fs, std.sys.Clock } fails { Trouble, Stopped } {
     let out = "$dir/output"
     let c = start(dir, program, args, .File { path: out.clone() }, .File { path: "$dir/errors" })?
     let ended: Option<std.sys.Exit> = .None
+    let ticks: u64 = 0
     while ended.is_none() {
+        ticks += 1
+        if about != "" && ticks % 50 == 0 { tell(.Step { text: "$about, ${gb(inside(folder))} so far" }) }
         ended = try { pause(200, stop)?; c.try_wait()? } catch {
             Stopped { .. } => { end(move c, dir); fail Stopped {} }
             std.sys.IoError { .. } => .Some(.Unknown)
@@ -363,7 +373,7 @@ priv fn finish(dir: str, program: str, args: [str], stop: std.sync.Atomic<bool>)
 priv fn fetch_engine(m: Machine, dir: str, quick: bool, stop: std.sync.Atomic<bool>, tell: (Msg) -> ()) -> (str, str) needs { std.sys.Process, std.sys.Fs, std.sys.Clock } fails { Trouble, Stopped } {
     if m.nixos {
         tell(.Step { text: "Getting llama.cpp from nixpkgs" })
-        let path = std.text.trim(finish(dir, "nix", ["--extra-experimental-features", "nix-command flakes", "build", "--no-link", "--print-out-paths", NIX], stop)?).clone()
+        let path = std.text.trim(finish(dir, "nix", ["--extra-experimental-features", "nix-command flakes", "build", "--no-link", "--print-out-paths", NIX], stop, tell)?).clone()
         return ("$path/bin/llama-server", "Vulkan")
     }
     let list = page(RELEASES)?
@@ -376,7 +386,7 @@ priv fn fetch_engine(m: Machine, dir: str, quick: bool, stop: std.sync.Atomic<bo
         try { std.sys.Fs.make_dir_all(at)? } catch { std.sys.IoError { .. } => fail Trouble { why: "Can't create $at" } }
         download(files, at, stop, { done, all => tell(.Loaded { done, all }) })?
         // Everything flat in one folder, because the programs look for their libraries beside them.
-        for f in files { let _ = finish(dir, "tar", ["-xzf", "$at/${f.name}", "-C", at.clone(), "--strip-components=1"], stop)? }
+        for f in files { let _ = finish(dir, "tar", ["-xzf", "$at/${f.name}", "-C", at.clone(), "--strip-components=1"], stop, tell)? }
         let server = "$at/llama-server"
         if quick || sees_card(ask(server, ["--list-devices"])) { return (server, if std.text.contains(kind, "cuda") { "CUDA" } else if std.text.contains(kind, "macos") { "Metal" } else { "Vulkan" }) }
         why = "llama.cpp ($kind) starts, but sees no graphics card. Is its driver installed?"
@@ -385,22 +395,120 @@ priv fn fetch_engine(m: Machine, dir: str, quick: bool, stop: std.sync.Atomic<bo
     fail Trouble { why }
 }
 
-/// The path of a file on Hugging Face: on this computer already, or downloaded into `own`.
+/// Bytes in a folder.
+priv fn inside(dir: str) -> f64 needs { std.sys.Process } {
+    let n = std.text.split(std.text.replace(ask("du", ["-sk", dir.clone()]), "\t", " "), " ")[0].clone()
+    (std.num.parse_u64(n) ?? 0).to_f64() * 1024.0
+}
+
+/// Before the program: it thinks this run's folder is the home folder, so that nothing stays behind. vLLM reports its use otherwise.
+priv fn at_home_in(dir: str) -> Vec<str> {
+    ["env", "-u", "XDG_DATA_HOME", "-u", "XDG_STATE_HOME", "-u", "XDG_CONFIG_HOME", "-u", "XDG_CACHE_HOME", "-u", "HF_HOME", "-u", "KAPITSA_HOME", "-u", "STRATA_DATA_DIR", "HOME=$dir/home", "VLLM_NO_USAGE_STATS=1", "HF_HUB_OFFLINE=1"]
+}
+
+/// Downloads one archive, unpacks it into a folder of its own and finds the program in it.
+priv fn unpack(p: Part, program: str, dir: str, stop: std.sync.Atomic<bool>, tell: (Msg) -> ()) -> str needs { std.sys.Process, std.sys.Fs, std.sys.Clock } fails { Trouble, Stopped } {
+    let at = "$dir/${std.path.file_name(program) ?? program}-files"
+    try { std.sys.Fs.make_dir_all(at)?; std.sys.Fs.make_dir_all("$dir/home")? } catch { std.sys.IoError { .. } => fail Trouble { why: "Can't create $at" } }
+    download([p.clone()], at, stop, { done, all => tell(.Loaded { done, all }) })?
+    let _ = finish(dir, "tar", ["-xzf", "$at/${p.name}", "-C", at.clone()], stop, tell)?
+    for hit in std.text.lines(ask("find", [at.clone(), "-type", "f", "-name", std.path.file_name(program) ?? program])) { if std.text.ends_with(hit, "/$program") { return hit.clone() } }
+    fail Trouble { why: "There is no $program in ${p.name}" }
+}
+
+/// Bytes vLLM needs, unpacked and while it is installed.
+priv const VLLM: f64 = 20000000000.0
+
+/// Gets an engine other than llama.cpp for this run only: the start of its command line.
+priv fn get_engine(e: Engine, m: Machine, dir: str, stop: std.sync.Atomic<bool>, tell: (Msg) -> ()) -> Vec<str> needs { std.sys.Process, std.sys.Fs, std.sys.Clock } fails { Trouble, Stopped } {
+    tell(.Step { text: "Getting ${e.name}" })
+    let lead = at_home_in(dir)
+    let none = "There is no ${e.name} to download for this computer"
+    match e.name {
+        "Strata" => {
+            let .Some(p) = strata_part(page("$STRATA/install-manifest.txt")?, platform(m)) else { fail Trouble { why: none } }
+            lead.push(unpack(p, "bin/strata", dir, stop, tell)?)
+        }
+        "vLLM" => lead.push(get_vllm(m, dir, stop, tell)?),
+        _ => {
+            let (repo, end) = if e.name == "Kapitsa" { ("nace-ai/kapitsa", "-darwin-arm64.tar.gz") } else { ("ddalcu/mlx-serve", "-macos-arm64.tar.gz") }
+            let .Some(p) = asset(page(latest(repo))?, end) else { fail Trouble { why: none } }
+            lead.push(unpack(p, e.program, dir, stop, tell)?)
+        }
+    }
+    lead
+}
+
+/// Installs vLLM into this run's folder, with a Python of its own.
+priv fn get_vllm(m: Machine, dir: str, stop: std.sync.Atomic<bool>, tell: (Msg) -> ()) -> str needs { std.sys.Process, std.sys.Fs, std.sys.Clock } fails { Trouble, Stopped } {
+    if free(dir) < VLLM { fail Trouble { why: "vLLM needs ${gb(VLLM)} of disk space while it runs, but only ${gb(free(dir))} are free" } }
+    let .Some(p) = asset(page(latest("astral-sh/uv"))?, "uv-${if m.arm { "aarch64" } else { "x86_64" }}-unknown-linux-musl.tar.gz") else { fail Trouble { why: "There is no uv to install vLLM with" } }
+    let uv = unpack(p, "uv", dir, stop, tell)?
+    let at = "$dir/vllm"
+    let lead: Vec<str> = ["env", "UV_CACHE_DIR=$dir/uv-cache", "UV_PYTHON_INSTALL_DIR=$dir/python", "UV_NO_CONFIG=1", uv]
+    let _ = finish(dir, "env", after(lead, ["venv", "--python", "3.12", at.clone()]), stop, tell, "Installing vLLM", dir)?
+    let _ = finish(dir, "env", after(lead, ["pip", "install", "--python", "$at/bin/python", "vllm"]), stop, tell, "Installing vLLM", dir)?
+    clear("$dir/uv-cache")
+    // Without them it starts slower, but it starts.
+    try { let _ = finish(dir, "env", after(at_home_in(dir), ["$at/bin/vllm", "download-kernels"]), stop, tell, "Getting vLLM's kernels", dir)? } catch { Trouble { .. } => tell(.Step { text: "No kernels for vLLM, it will compile them" }), Stopped { .. } => fail Stopped {} }
+    "$at/bin/vllm"
+}
+
+/// An engine to start: the start of its command line and which llama.cpp was fetched, or why there is none.
+priv struct Ready { name: str, lead: Vec<str>, kind: str, why: str }
+
+/// Finds or gets the engine of a job.
+priv fn ready(j: Job, o: Order, m: Machine, dir: str, stop: std.sync.Atomic<bool>, tell: (Msg) -> ()) -> Ready needs { std.sys.Process, std.sys.Fs, std.sys.Clock } fails { Stopped } {
+    let out = Ready { name: j.engine.name.clone(), lead: [j.program.clone()], kind: "", why: "" }
+    let ours = j.engine.name == "llama.cpp"
+    // An installed one without support for the card is no use.
+    let blind = ours && j.program != "" && !o.quick && m.system == .Linux && !sees_card(ask(j.program, ["--list-devices"]))
+    if j.program != "" && !blind { return out }
+    try {
+        if ours { let got = fetch_engine(m, dir, o.quick, stop, tell)?; out.lead = [got.0]; out.kind = got.1 } else { out.lead = get_engine(j.engine, m, dir, stop, tell)? }
+    } catch {
+        Trouble { why } => out.why = why,
+        Stopped { .. } => fail Stopped {},
+    }
+    out
+}
+
+/// Gets every engine there is for this system, prints what it says its version is, and deletes it again.
+pub fn try_engines(m: Machine, tell: (Msg) -> ()) -> bool needs { std.sys.Process, std.sys.Fs, std.sys.Clock } {
+    let stop = std.sync.Atomic<bool>.new(false)
+    let good = true
+    try {
+        let dir = workdir(m.cache)?
+        defer clear(dir)
+        for e in engines() {
+            if e.name == "llama.cpp" || !gets(e, m, false) { continue }
+            let version = try { said(get_engine(e, m, dir, stop, tell)?, e.version) } catch { Trouble { why } => { tell(.Failed { why: "${e.name}: $why" }); good = false; continue }, Stopped { .. } => fail Stopped {} }
+            tell(.Step { text: "${e.name}: ${if version == "" { "does not start" } else { version }}" })
+            if version == "" { good = false }
+        }
+    } catch {
+        Trouble { why } => { tell(.Failed { why }); return false }
+        Stopped { .. } => return false
+    }
+    good
+}
+
+/// The path of a file on Hugging Face, or the folder of a model that isn't one file: on this computer already, or downloaded into `own`.
 priv fn get(url: str, own: str, m: Machine, stop: std.sync.Atomic<bool>, tell: (Msg) -> ()) -> str needs { std.sys.Process, std.sys.Fs, std.sys.Clock } fails { Trouble, Stopped } {
     tell(.Step { text: "Looking for the files" })
     let .Some(from) = source(url) else { fail Trouble { why: "$url is not a file" } }
     let list = parts(from, page(listing_url(from))?)
     if list.len() == 0 { fail Trouble { why: "$url is gone" } }
     let path = at_home(list, m.shelves) ?? ""
-    if path != "" { return path }
+    if path != "" { return if std.text.ends_with(list[0].name, ".gguf") { path } else { std.path.parent(path) ?? "" } }
     tell(.Step { text: "Downloading" })
     try { std.sys.Fs.make_dir_all(own)? } catch { std.sys.IoError { .. } => fail Trouble { why: "Can't create $own" } }
     download(list, own, stop, { done, all => tell(.Loaded { done, all }) })?
-    std.path.join(own, list[0].name)
+    if std.text.ends_with(list[0].name, ".gguf") { std.path.join(own, list[0].name) } else { own.clone() }
 }
 
 /// The files of one measurement. `draft` is empty without a draft model, `kind` tells which llama.cpp was fetched.
-priv struct Files { program: str, kind: str, model: str, draft: str }
+priv struct Files { lead: Vec<str>, kind: str, model: str, draft: str }
 
 /// Measures one model with one engine. Whatever happens, the engine is stopped.
 priv fn measure(o: Order, j: Job, f: Files, dir: str, stop: std.sync.Atomic<bool>, tell: (Msg) -> ()) -> Result needs { std.sys.Process, std.sys.Fs, std.sys.Clock } fails { Trouble, Stopped } {
@@ -408,8 +516,8 @@ priv fn measure(o: Order, j: Job, f: Files, dir: str, stop: std.sync.Atomic<bool
     let at = port()
     let log = "$dir/engine.log"
     // The guard runs this if the program disappears.
-    if j.engine.stop.len() > 0 { std.sys.write_text("$dir/stop", "${f.program}\n${std.text.join(j.engine.stop, "\n")}") ?? () }
-    let server = start(dir, f.program, filled(args_of(j.engine, j.choice.draft, j.draft), f.model, f.draft, at), .File { path: log.clone() }, .MergeStdout)?
+    if j.engine.stop.len() > 0 { std.sys.write_text("$dir/stop", "${std.text.join(f.lead, "\n")}\n${std.text.join(j.engine.stop, "\n")}") ?? () }
+    let server = start(dir, f.lead[0], after(f.lead, filled(args_of(j.engine, j.choice.draft, j.draft), f.model, f.draft, at, o.count)), .File { path: log.clone() }, .MergeStdout)?
     let samples: Vec<Sample> = []
     let why = ""
     let quit = false
@@ -418,10 +526,10 @@ priv fn measure(o: Order, j: Job, f: Files, dir: str, stop: std.sync.Atomic<bool
         Stopped { .. } => quit = true,
     }
     end(move server, dir)
-    halt(j.engine, f.program, dir)
+    halt(j.engine, f.lead, dir)
     if quit { fail Stopped {} }
     if why != "" { fail Trouble { why } }
-    let version = said(f.program, j.engine.version)
+    let version = said(f.lead, j.engine.version)
     Result { job: j.clone(), version: if f.kind == "" { version } else { "$version, ${f.kind}" }, device: o.device.clone(), count: o.count, samples }
 }
 
@@ -437,15 +545,22 @@ pub fn undrafted(engine: str, samples: [Sample], plain: f64) -> str {
     if ratio > 0.95 && ratio < 1.05 { "$engine is as fast as without drafting, so it probably has no draft model for this one" } else { "" }
 }
 
-priv fn halt(e: Engine, program: str, dir: str) needs { std.sys.Process, std.sys.Fs } {
-    if e.stop.len() > 0 { let _ = ask(program, e.stop); std.sys.Fs.remove("$dir/stop") ?? () }
+/// The arguments of a command that begins with `lead`.
+priv fn after(lead: [str], args: [str]) -> Vec<str> {
+    let out = [lead[i].clone() for i in 1..lead.len()]
+    for a in args { out.push(a.clone()) }
+    out
 }
 
-priv fn said(program: str, args: [str]) -> str needs { std.sys.Process } {
-    let v = std.sys.command(program)
-    for a in args { v.args.push(a.clone()) }
+priv fn halt(e: Engine, lead: [str], dir: str) needs { std.sys.Process, std.sys.Fs } {
+    if e.stop.len() > 0 { let _ = ask(lead[0], after(lead, e.stop)); std.sys.Fs.remove("$dir/stop") ?? () }
+}
+
+priv fn said(lead: [str], args: [str]) -> str needs { std.sys.Process } {
+    let v = std.sys.command(lead[0])
+    v.args = after(lead, args)
     v.stderr = .MergeStdout
-    v.timeout_ns = 20_000_000_000
+    v.timeout_ns = 60_000_000_000
     version_of(output(v) ?? "")
 }
 
@@ -458,7 +573,8 @@ priv fn measured(o: Order, j: Job, at: u64, dir: str, log: str, mut server: std.
         // One that goes on in the background ends well at once.
         if ended.is_some() && (j.engine.stop.len() == 0 || ended != .Some(.Code { code: 0 })) { fail Trouble { why: "${j.engine.name} stopped:\n${tail(log)}" } }
         waited += 1
-        if waited > 1200 { fail Trouble { why: "${j.engine.name} did not start within 10 minutes" } }
+        // Strata gets its other half and tunes itself, vLLM compiles.
+        if waited > 3600 { fail Trouble { why: "${j.engine.name} did not start within 30 minutes" } }
     }
     series("http://127.0.0.1:$at/v1", o.quick, asked(j.draft), dir, stop, tell)?
 }
@@ -502,19 +618,8 @@ priv fn queue(o: Order, m: Machine, stop: std.sync.Atomic<bool>, tell: (Msg) -> 
     try {
         let dir = workdir(m.cache)?
         defer clear(dir)
-        // llama.cpp is fetched once, if it isn't installed. An installed one without support for the card is no use.
-        let (llama, kind, missing) = ("", "", "")
-        let needed = [j.program.clone() for j in o.jobs if j.engine.name == "llama.cpp"]
-        if needed.len() > 0 {
-            llama = needed[0].clone()
-            if llama != "" && !o.quick && m.system == .Linux && !sees_card(ask(llama, ["--list-devices"])) { llama = "" }
-            if llama == "" {
-                try { let got = fetch_engine(m, dir, o.quick, stop, tell)?; llama = got.0; kind = got.1 } catch {
-                    Trouble { why } => { if needed.len() == o.jobs.len() { fail Trouble { why } }; missing = why }
-                    Stopped { .. } => fail Stopped {}
-                }
-            }
-        }
+        // An engine is got once, when the first model needs it.
+        let engines: Vec<Ready> = []
         // One model at a time is on the disk, for all its engines.
         let (here, model, draft) = ("", "", "")
         // The speed without drafting, of the engine and model before.
@@ -523,11 +628,14 @@ priv fn queue(o: Order, m: Machine, stop: std.sync.Atomic<bool>, tell: (Msg) -> 
             tell(.Begin)
             if key_of(j.choice) != here { clear("$dir/model"); clear("$dir/draft"); here = key_of(j.choice); model = ""; draft = "" }
             try {
-                let ours = j.engine.name == "llama.cpp"
-                if ours && missing != "" { fail Trouble { why: missing.clone() } }
+                let at = 0u64
+                while at < engines.len() && engines[at].name != j.engine.name { at += 1 }
+                if at == engines.len() { engines.push(ready(j, o, m, dir, stop, tell)?) }
+                if engines[at].why != "" { fail Trouble { why: engines[at].why.clone() } }
                 if model == "" { model = get(j.choice.url, "$dir/model", m, stop, tell)? }
-                if ours && j.draft && draft == "" && j.choice.draft is .Some(d) { draft = get(d.url, "$dir/draft", m, stop, tell)? }
-                let r = measure(o, j, Files { program: if ours { llama.clone() } else { j.program.clone() }, kind: if ours { kind.clone() } else { "" }, model: model.clone(), draft: draft.clone() }, dir, stop, tell)?
+                let extra = beside(j.engine, j.choice.draft)
+                if j.draft && draft == "" && extra != "" { draft = get(extra, "$dir/draft", m, stop, tell)? }
+                let r = measure(o, j, Files { lead: engines[at].lead.clone(), kind: engines[at].kind.clone(), model: model.clone(), draft: draft.clone() }, dir, stop, tell)?
                 let same = "${j.engine.name} $here"
                 if j.draft {
                     let why = undrafted(j.engine.name, r.samples, if plain_of == same { plain } else { 0.0 })
@@ -543,7 +651,6 @@ priv fn queue(o: Order, m: Machine, stop: std.sync.Atomic<bool>, tell: (Msg) -> 
         }
     } catch {
         Trouble { why } => tell(.Broken { why })
-        Stopped { .. } => return
     }
     tell(.Idle)
 }

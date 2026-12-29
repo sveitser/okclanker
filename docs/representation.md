@@ -24,6 +24,7 @@
 - Standard prices only. Batch, flex, spot, priority and fast tiers are left out.
 - A run names one or more devices, each with a count.
 - `[draft]` is a small model that guesses ahead for the model, for llama.cpp: the file, how llama.cpp uses it, and the page the settings come from. One per model, whichever build it runs beside.
+- A build is made for llama.cpp, vLLM or MLX (`engine`). Other engines that run a model are in `[[framework]]`. Builds for vLLM and MLX name their draft model themselves, in `[build.draft]`.
 - A run with a draft model has `speculative = true`. Runs of the benchmark program also have `settings`, the command, and with llama.cpp `draft_url`.
 - The page puts the fastest run of a build first, whichever engine it was, then the fastest without a draft model.
 - With a draft model the speed depends on the text. The benchmark program asks eight questions of MT-Bench, one of each category, after the same long prompt as without. The speed is all tokens by all time; `low` and `high` are the slowest and the fastest answer. Without a draft model it is the median of five equal runs.

@@ -6,16 +6,22 @@ pub struct Engine {
     /// The name the site uses.
     pub name: str,
     pub program: str,
-    /// Serves one GGUF file, on this computer only: `{model}` and `{port}` are filled in.
+    /// The builds it reads: `llama.cpp` for GGUF, `MLX` or `vLLM`.
+    pub format: str,
+    /// Serves one model, on this computer only: `{model}`, `{port}` and `{count}` are filled in.
     pub serve: Vec<str>,
     /// Added to it: how to have every token come from the model itself, and how to let the engine draft its own way.
     /// llama.cpp is told which draft model to use instead.
     pub plain: Vec<str>,
     pub drafting: Vec<str>,
+    /// What comes before the draft model's folder.
+    pub drafter: str,
     /// For one that goes on in the background: how to stop it.
     pub stop: Vec<str>,
     pub version: Vec<str>,
     pub url: str,
+    /// To download, if it is more than a few hundred MB.
+    pub gb: f64,
 }
 
 priv fn words(line: str) -> Vec<str> { std.text.split(line, " ") }
@@ -23,22 +29,47 @@ priv fn words(line: str) -> Vec<str> { std.text.split(line, " ") }
 pub fn engines() -> Vec<Engine> {
     [
         Engine {
-            name: "llama.cpp", program: "llama-server", url: "https://github.com/ggml-org/llama.cpp",
-            serve: words("-m {model} --host 127.0.0.1 --port {port} -ngl 999 -c 8192 -np 1"), plain: [], drafting: [], stop: [], version: ["--version"],
+            name: "llama.cpp", program: "llama-server", format: "llama.cpp", url: "https://github.com/ggml-org/llama.cpp", gb: 0.0,
+            serve: words("-m {model} --host 127.0.0.1 --port {port} -ngl 999 -c 8192 -np 1"), plain: [], drafting: [], drafter: "", stop: [], version: ["--version"],
         },
         Engine {
-            name: "Strata", program: "strata", url: "https://github.com/Niko1221/Strata",
-            serve: words("launch --model-path {model} --port {port} --access local --yes --no-tui"), plain: words("--drafting off"), drafting: words("--drafting auto"), stop: words("launch --stop"), version: ["--version"],
+            name: "Strata", program: "strata", format: "llama.cpp", url: "https://github.com/Niko1221/Strata", gb: 0.0,
+            serve: words("launch --model-path {model} --port {port} --access local --yes --no-tui"), plain: words("--drafting off"), drafting: words("--drafting auto"), drafter: "", stop: words("launch --stop"), version: ["--version"],
         },
         Engine {
-            name: "Kapitsa", program: "kapitsa", url: "https://github.com/nace-ai/kapitsa",
-            serve: words("serve --model {model} --port {port} --private"), plain: words("--dflash none --spec 0"), drafting: [], stop: [], version: ["--version"],
+            name: "vLLM", program: "vllm", format: "vLLM", url: "https://github.com/vllm-project/vllm", gb: 4.2,
+            serve: words("serve {model} --host 127.0.0.1 --port {port} --max-model-len 8192 --max-num-seqs 1 --language-model-only --tensor-parallel-size {count}"), plain: [], drafting: [], drafter: "", stop: [], version: ["--version"],
         },
         Engine {
-            name: "mlx-serve", program: "mlx-serve", url: "https://github.com/ddalcu/mlx-serve",
-            serve: words("--model {model} --serve --host 127.0.0.1 --port {port} --no-splash"), plain: words("--no-pld --no-mtp --no-drafter --llama-mtp-drafts 0"), drafting: [], stop: [], version: ["--version"],
+            name: "Kapitsa", program: "kapitsa", format: "MLX", url: "https://github.com/nace-ai/kapitsa", gb: 0.0,
+            serve: words("serve --model {model} --port {port} --private"), plain: words("--dflash none --spec 0"), drafting: [], drafter: "--dflash", stop: [], version: ["--version"],
+        },
+        Engine {
+            name: "mlx-serve", program: "mlx-serve", format: "MLX", url: "https://github.com/ddalcu/mlx-serve", gb: 0.0,
+            serve: words("--model {model} --serve --host 127.0.0.1 --port {port}"), plain: words("--no-splash --no-pld --no-mtp --no-drafter"), drafting: [], drafter: "--drafter", stop: [], version: ["--version"],
         },
     ]
+}
+
+/// Whether an engine runs a build. The one the files are made for does, others if the site says so.
+pub fn runs(e: Engine, c: Choice) -> bool { e.format == c.format && (e.name == c.format || c.engines.contains(e.name)) }
+
+/// Whether this program can get an engine that isn't installed. `carded` asks for a graphics card it supports too.
+pub fn gets(e: Engine, m: Machine, carded: bool = true) -> bool {
+    let nvidia = !carded
+    for c in m.cards { if c.maker == "nvidia" { nvidia = true } }
+    match e.name {
+        "llama.cpp" => true,
+        "Strata" => platform(m) != "" && (m.system == .Mac || !carded || m.cards.len() > 0),
+        "vLLM" => m.system == .Linux && !m.nixos && nvidia,
+        _ => m.system == .Mac && m.arm,
+    }
+}
+
+/// Strata's name for a computer. Its build for ARM Linux is for one machine only.
+pub fn platform(m: Machine) -> str {
+    if m.system == .Mac && m.arm { return "macos-arm64" }
+    if m.system == .Linux && !m.arm && !m.nixos { "linux-x86_64" } else { "" }
 }
 
 /// The full path of a program on `PATH`, or where installers without root put it.
@@ -52,10 +83,13 @@ pub fn which(program: str) -> Option<str> needs { std.sys.Fs, std.sys.Env } {
     .None
 }
 
-/// Whether an engine can draft for a model. llama.cpp needs a draft model, the others bring what they have.
-pub fn drafts(e: Engine, draft: Option<Draft>) -> bool { e.name != "llama.cpp" || draft.is_some() }
+/// Whether an engine can draft for a model. Strata brings its own draft models.
+pub fn drafts(e: Engine, draft: Option<Draft>) -> bool { e.name == "Strata" || draft.is_some() }
 
-/// Everything after the program's name, still with `{model}`, `{draft}` and `{port}`.
+/// The draft model to download for an engine; empty if there is none or the engine has its own.
+pub fn beside(e: Engine, draft: Option<Draft>) -> str { if e.name != "Strata" && draft is .Some(d) { d.url.clone() } else { "" } }
+
+/// Everything after the program's name, still with `{model}`, `{draft}`, `{port}` and `{count}`.
 pub fn args_of(e: Engine, draft: Option<Draft>, drafting: bool) -> Vec<str> {
     let out = e.serve.clone()
     if !drafting { for a in e.plain { out.push(a.clone()) }; return out }
@@ -64,17 +98,34 @@ pub fn args_of(e: Engine, draft: Option<Draft>, drafting: bool) -> Vec<str> {
         out.append_move(words("-md {draft} -ngld 999 --spec-type ${d.r#type} --spec-draft-n-max ${d.tokens}"))
         if !(d.flash_attention ?? true) { out.push("-fa"); out.push("off") }
     }
+    if e.name == "vLLM" && draft is .Some(d) { out.push("--speculative-config"); out.push(d.config.clone() ?? "") }
+    if e.drafter != "" && beside(e, draft) != "" { out.push(e.drafter.clone()); out.push("{draft}") }
     out
 }
 
-pub fn filled(args: [str], model: str, draft: str, port: u64) -> Vec<str> {
-    [std.text.replace(std.text.replace(std.text.replace(a, "{model}", model), "{draft}", draft), "{port}", "$port") for a in args]
+pub fn filled(args: [str], model: str, draft: str, port: u64, count: i64) -> Vec<str> {
+    let out: Vec<str> = []
+    for a in args {
+        let x = a.clone()
+        for (name, value) in [("{model}", model.clone()), ("{draft}", draft.clone()), ("{port}", "$port"), ("{count}", "$count")] { x = std.text.replace(x, name, value) }
+        out.push(x)
+    }
+    out
 }
 
+/// The name of a Hugging Face page, which vLLM downloads from itself.
+priv fn repo_of(url: str) -> str { if source(url) is .Some(s) { s.repo.clone() } else { "" } }
+
 /// The command for people to copy, without what only a measurement needs.
-pub fn command(e: Engine, draft: Option<Draft>, drafting: bool) -> str {
-    let line = "${e.program} ${std.text.join(filled(args_of(e, draft, drafting), "MODEL.gguf", "DRAFT.gguf", 8080), " ")}"
-    for extra in [" --host 127.0.0.1", " --port 8080", " --access local", " --yes", " --no-tui", " --private", " --no-splash"] { line = std.text.replace(line, extra, "") }
+pub fn command(e: Engine, c: Choice, drafting: bool, count: i64 = 1) -> str {
+    let (model, draft) = match e.format {
+        "vLLM" => (repo_of(c.url), repo_of(beside(e, c.draft))),
+        "MLX" => ("MODEL", "DRAFT"),
+        _ => ("MODEL.gguf", "DRAFT.gguf"),
+    }
+    let line = e.program.clone()
+    for a in filled(args_of(e, c.draft, drafting), model, draft, 8080, count) { line = if std.text.contains(a, "\"") { "$line '$a'" } else { "$line $a" } }
+    for extra in [" --host 127.0.0.1", " --port 8080", " --access local", " --yes", " --no-tui", " --private", " --serve", " --tensor-parallel-size 1"] { line = std.text.replace(line, extra, "") }
     line
 }
 
@@ -98,7 +149,29 @@ pub fn sees_card(devices: str) -> bool {
     false
 }
 
-// --- getting llama.cpp for one run ---
+// --- getting engines for one run ---
+
+/// The newest release of a project. Its files come with checksums.
+pub fn latest(repo: str) -> str { "https://api.github.com/repos/$repo/releases/latest" }
+
+/// The file of a release whose name ends like this.
+pub fn asset(release: str, end: str) -> Option<Part> {
+    let r = try { std.json.decode<Release>(release)? } catch { std.json.Bad { .. } => return .None }
+    for a in r.assets { if std.text.ends_with(a.name, end) { return .Some(part(a)) } }
+    .None
+}
+
+pub const STRATA: str = "https://github.com/Niko1221/Strata/releases/latest/download"
+
+/// Strata's program from its list: `linux-x86_64 0.3.1 terminal.tar.gz SHA256 BYTES`.
+pub fn strata_part(manifest: str, platform: str) -> Option<Part> {
+    for line in std.text.lines(manifest) {
+        let w = [x.clone() for x in std.text.split(std.text.trim(line), " ") if x != ""]
+        if w.len() < 5 || w[0] != platform { continue }
+        return .Some(Part { url: "$STRATA/${w[2]}", name: std.path.file_name(w[2]) ?? "strata.tar.gz", size: std.num.parse_i64(w[4]) ?? 0, sha256: w[3].clone() })
+    }
+    .None
+}
 
 pub const RELEASES: str = "https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=12"
 /// NixOS can't start programs built for other systems.
