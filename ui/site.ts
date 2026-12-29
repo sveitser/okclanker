@@ -24,9 +24,12 @@ const choose = registerCustomAction("choose", async (d, w: any, list: number, op
 });
 const choices = actions(() => lists.current.flatMap((n, i) => Array.from({ length: n }, (_, k) => choose(i, k))));
 
+const typing = extract(({ document: d }) => d.activeElement?.matches("search input") ?? false);
+const type = actions(() => typing.current ? ["rtx", "m3 max", "opus", "zzz"].map(text => ({ TypeText: { text: { CharSet: [{ Literal: text }] } } as any })) : []);
+
 const scroll = actions(() => [-600, 600].map(y => ({ Scroll: { origin: { x: 100, y: 400 }, delta: { x: 0, y } } })));
 const history = extract(s => s.navigationHistory.back.length);
 const back = actions(() => history.current > 1 ? ["Back"] : []);
 const sizes = actions(() => [[1280, 900], [768, 1024], [390, 800], [360, 740]].map(([width, height]) => ({ SetViewport: { width, height } })));
 
-export const everything = weighted([[40, choices], [40, click(false)], [8, click(true)], [6, "Reload"], [4, sizes], [4, scroll], [2, back]]);
+export const everything = weighted([[15, type], [40, choices], [40, click(false)], [8, click(true)], [6, "Reload"], [4, sizes], [4, scroll], [2, back]]);

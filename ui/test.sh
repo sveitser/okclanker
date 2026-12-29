@@ -11,6 +11,7 @@ url=http://127.0.0.1:$port
 [ -f ../out/index.html ] || { echo "Run 'blood run' first."; exit 1; }
 [ -d node_modules ] || npm ci --silent || exit 1
 rm -rf failed && mkdir failed
+(exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null && { echo "Port $port is taken, set PORT to another."; exit 1; }
 python3 -m http.server "$port" --bind 127.0.0.1 --directory ../out >/dev/null 2>&1 &
 server=$!
 trap 'kill $server' EXIT
@@ -41,15 +42,23 @@ bad=0
 for name in "${!from[@]}"; do run "$name" "$seconds" "${from[$name]}" site.ts & pids+=($!); done
 for p in "${pids[@]}"; do wait "$p" || bad=1; done
 
+wait_for=()
+first() { grep -m1 -oE '^\w+ was violated' "failed/$1.log" | cut -d' ' -f1; }
+for name in "${!from[@]}"; do
+  [ -f "failed/$name.log" ] && property=$(first "$name") && [ -n "$property" ] || continue
+  "$bombadil" browser shrink "${options[@]}" --time-limit 40s --property "$property" --trace "failed/$name" \
+    --output-path "failed/$name.short" "$url${from[$name]}" site.ts >"failed/$name.shrink" 2>&1 &
+  wait_for+=($!)
+done
+for p in "${wait_for[@]}"; do wait "$p"; done
+
 for log in failed/*.log; do
   [ -f "$log" ] || continue
   name=$(basename "$log" .log)
-  property=$(grep -m1 -oE '^\w+ was violated' "$log" | cut -d' ' -f1)
+  property=$(first "$name")
   if [ -z "$property" ]; then tail -5 "$log"; continue; fi
   echo; echo "== $name: $property"
   grep -m1 -A8 "^$property was violated" "$log" | tail -n +5
-  "$bombadil" browser shrink "${options[@]}" --parallelism 2 --time-limit 40s --property "$property" \
-    --trace "failed/$name" --output-path "failed/$name.short" "$url${from[$name]}" site.ts >"failed/$name.shrink.log" 2>&1
   if [ -f "failed/$name.short" ]; then
     echo "Fewest steps:"; "$bombadil" trace "failed/$name.short" | grep -E '^#|url:' | cut -c1-220
   else

@@ -8,5 +8,6 @@
   { "bug": "fonts and pictures came after the first paint", "at": "/tasks/", "do": ["#look-edge", "reload", "/models/", "#look-wash", "reload", "#look-arcade"] },
   { "bug": "Dots: None also emptied Months behind", "at": "/", "do": ["#d3", "#a4", "#a2", "#a1"] },
   { "bug": "filters kept by the browser came after the first paint", "at": "/devices/rtx-3090/", "do": ["#x128", "#m30", "#j2", "reload"] },
+  { "bug": "the chart lay on top of the open list of devices", "at": "/devices/", "do": [".find input", ".find input", "/", ".find input", ".find input"] },
   { "bug": "opening a model logged an error", "at": "/", "do": ["/models/", "/tasks/", "/confidential/"] }
 ]

@@ -34,13 +34,14 @@ export const nothingJumps = never((d, w) => {
 export const noShiftOnLoad = never((d, w) => {
   if (!w.shifts) {
     w.shifts = [];
-    w.shiftLook = look(d);
+    w.shiftLook = `${look(d)} ${w.innerWidth}`;
     new w.PerformanceObserver((l: any) => {
       for (const e of l.getEntries()) if (!e.hadRecentInput && !(e.startTime - w.chosen < 600)) w.shifts.push(`${e.value.toFixed(4)} ${e.sources.map((s: any) => s.node ? `${s.node.nodeName}.${s.node.className ?? ""} ${text(s.node)} ${s.previousRect.y}→${s.currentRect.y}` : "?").join(", ")}`);
     }).observe({ type: "layout-shift", buffered: true });
   }
-  w.themed ||= look(d) !== w.shiftLook;
-  return w.themed ? [] : w.shifts;
+  // another theme or size does move things
+  w.changedLook ||= `${look(d)} ${w.innerWidth}` !== w.shiftLook;
+  return w.changedLook ? [] : w.shifts;
 });
 
 /** It is painted complete: its styles, fonts and pictures came before that, and so did the page itself. */
@@ -57,10 +58,23 @@ export const paintedWhole = never(d => {
   return mark && !mark.nextElementSibling && d.querySelector("link[rel=expect][blocking=render][href='#shown']") ? [] : ["it can be painted before main is complete"];
 });
 
+/** What is open lies on top of everything else. */
+export const openIsOnTop = never((d, w) => all(d, ".found,:popover-open").flatMap(e => {
+  const r = e.getBoundingClientRect(), over = new Set<string>();
+  for (let y = Math.max(r.y, 0) + 4; y < Math.min(r.bottom, w.innerHeight) - 4; y += 12)
+    for (let x = Math.max(r.x, 0) + 4; x < Math.min(r.right, w.innerWidth) - 4; x += 20) {
+      const top = d.elementFromPoint(x, y);
+      // the row of links stays on top when the page is scrolled, and so does what was opened later
+      // while one page fades into the next, all there is to hit is the root
+      if (top && top !== d.documentElement && !e.contains(top) && !top.closest("nav,[popover]")) over.add(`${top.nodeName}.${top.getAttribute("class") ?? ""}`);
+    }
+  return over.size ? [`${e.id} is covered by ${[...over].slice(0, 4).join(", ")}`] : [];
+}));
+
+/** The page itself clips what is too wide, so that would be cut off without a way to reach it. */
 export const fitsTheScreen = never((d, w) => {
   const width = d.documentElement.clientWidth;
-  if (d.documentElement.scrollWidth <= width) return [];
-  return all(d, "body *").filter(e => e.getBoundingClientRect().right + w.scrollX > width + 1 && !e.closest(".scroll,[popover],search")).slice(0, 5).map(e => `${e.nodeName}.${e.className} ${text(e)} reaches ${Math.round(e.getBoundingClientRect().right)} of ${width}`);
+  return all(d, d.documentElement.scrollWidth > width ? "body *" : "nav *,h1,h2,.ctl *,.legend *,.plot,p").filter(e => e.getBoundingClientRect().right + w.scrollX > width + 1 && !e.closest(".scroll,[popover],search")).slice(0, 5).map(e => `${e.nodeName}.${e.className} ${text(e)} reaches ${Math.round(e.getBoundingClientRect().right)} of ${width}`);
 });
 export const noClippedLabels = never(d => all(d, "button,.seg span,nav a").filter(e => e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1).map(text));
 export const switchesApart = never(d => {
