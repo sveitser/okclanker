@@ -1,5 +1,5 @@
 /* One block per look, with the same names as theme.css. Pairs are bright, dark.
-   A look is listed in look.js and may have a picture in scenes.js. */
+   A look is listed in page.html and has two pictures in scenes/, for bright and dark. */
 
 [data-look=wash]{
   --bg:light-dark(#f8f2e8,#12242f); --panel:light-dark(#e3ebe4,#1a3440); --ink:light-dark(#2b2a33,#f3ece0); --mute:light-dark(#5f5a60,#aebdc0); --line:light-dark(#d9cdbd,#34505c); --under:light-dark(#a88f86,#64848c); --track:light-dark(#e4dace,#28434f);
@@ -18,8 +18,8 @@
   --font:Figtree,system-ui,sans-serif; --display:Federo,Figtree,sans-serif; --heading:29px; --figure:27px;
   --radius:12px; --rule:1px; --bar:8px; --bar-radius:4px; --bold:600;
 }
-[data-look=solar] #enclaves{--bg:light-dark(#fff1c9,#2a2a12);--line:light-dark(#e6d193,#5a5628);--mute:light-dark(#655a33,#c9c296)}
-[data-look=solar] #tests{--bg:light-dark(#d9f0f2,#0d2b36);--line:light-dark(#a8d3d8,#28505e);--mute:light-dark(#3f6066,#a3c4cc)}
+[data-look=solar] .card{--bg:light-dark(#fff1c9,#2a2a12);--line:light-dark(#e6d193,#5a5628);--mute:light-dark(#655a33,#c9c296)}
+[data-look=solar] footer{--bg:light-dark(#d9f0f2,#0d2b36);--line:light-dark(#a8d3d8,#28505e);--mute:light-dark(#3f6066,#a3c4cc)}
 [data-look=solar] .meter i{background:linear-gradient(90deg,light-dark(#7cc13f,#5fb84a),var(--dot))}
 
 [data-look=alley]{
@@ -53,14 +53,14 @@
   --font:"Chakra Petch",system-ui,sans-serif; --display:"Chakra Petch","Chakra Petch",sans-serif; --heading:25px; --figure:28px;
   --radius:0px; --rule:1px; --bar:8px; --bar-radius:0; --bold:600;
 }
-[data-look=edge] #top h1{font-weight:700;font-style:italic;text-transform:uppercase}
+[data-look=edge] .scene>*{font-weight:700;font-style:italic;text-transform:uppercase}
 [data-look=edge] h2{font-weight:700;text-transform:uppercase;color:light-dark(#0c0c10,#f9ed12)}
 [data-look=edge] .val{font-weight:700;color:light-dark(#0c0c10,#f9ed12)}
-[data-look=edge] :is(.seg span,.cp,#wear button){clip-path:polygon(0 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%)}
-[data-look=edge] .rung:not(.on) .pt{border-radius:0;rotate:45deg}
+[data-look=edge] :is(.seg span,.cp,.tools button){clip-path:polygon(0 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%)}
+[data-look=edge] .pt{border-radius:0;rotate:45deg}
 [data-look=edge] .meter,[data-look=edge] .meter i{clip-path:polygon(0 0,100% 0,calc(100% - 5px) 100%,0 100%)}
-[data-look=edge] #compare{border-top:6px solid #f9ed12}
-[data-look=edge] #enclaves{border-top:6px solid light-dark(#0a9aa6,#27e1e8)}
+[data-look=edge] #compare{padding-top:1px;border-top:6px solid #f9ed12}
+[data-look=edge] .card{border-top:6px solid light-dark(#0a9aa6,#27e1e8)}
 
 [data-look=steam]{
   --bg:light-dark(#f5ead2,#1a120c); --panel:light-dark(#ead7b0,#2a1d13); --ink:light-dark(#33200f,#f7e8c8); --mute:light-dark(#6b4f33,#c7ab82); --line:light-dark(#d3b98a,#523a24); --under:light-dark(#a8834f,#8f6a3c); --track:light-dark(#dfcba0,#3f2c1b);
@@ -73,7 +73,7 @@
 [data-look=steam] *{font-variant-numeric:lining-nums tabular-nums!important}
 [data-look=steam]{--glow:0 0 5px light-dark(#f5ead2,#1a120c),0 0 14px light-dark(#f5ead2,#1a120c)}
 [data-look=steam] .meter i{background:linear-gradient(light-dark(#d79a4e,#ffd98a),light-dark(#8a4a24,#a8701f))}
-[data-look=steam] .rung:not(.on) .pt{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--dot)}
+[data-look=steam] .pt{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--dot)}
 
 [data-look=arcade]{
   --bg:light-dark(#fbf3ff,#0f0524); --panel:light-dark(#ecdcff,#1b0b3b); --ink:light-dark(#1c0b45,#f6efff); --mute:light-dark(#5d4a86,#b9a5de); --line:light-dark(#d3bdf0,#46307a); --under:light-dark(#a98cd8,#7c5fc0); --track:light-dark(#e2d0f7,#35205f);
@@ -83,12 +83,12 @@
   --radius:0px; --rule:1px; --bar:10px; --bar-radius:0; --bold:600;
 }
 [data-look=arcade]{--glow:4px 4px 0 light-dark(#fff,#ff2fa0)}
-[data-look=arcade] #top h1{font-size:clamp(20px,4vw,46px);bottom:26px}
-[data-look=arcade] :is(h2,#read h3){line-height:1.45}
+[data-look=arcade] .scene>*{font-size:clamp(20px,4vw,46px);bottom:26px}
+[data-look=arcade] h2{line-height:1.45}
 [data-look=arcade] :is(h2,.val){color:light-dark(#7a1390,#c6ff3d)}
 [data-look=arcade] .pt{border-radius:0}
 [data-look=arcade] .meter i{background:repeating-linear-gradient(90deg,var(--dot) 0 7px,transparent 7px 9px)}
-[data-look=arcade] tr:first-child .meter.s i{background:repeating-linear-gradient(90deg,var(--hot) 0 7px,transparent 7px 9px)}
+[data-look=arcade] .r:first-child .meter.s i{background:repeating-linear-gradient(90deg,var(--hot) 0 7px,transparent 7px 9px)}
 
 [data-look=acid]{
   --bg:light-dark(#fafbf4,#111210); --panel:light-dark(#eef0e4,#1c1e19); --ink:light-dark(#111111,#f3f6e8); --mute:light-dark(#50524a,#aeb39f); --line:light-dark(#cfd1c4,#3a3d33); --under:light-dark(#8f9180,#7d8a3a); --track:light-dark(#dfe1d5,#2d3028);
@@ -98,7 +98,7 @@
   --radius:0px; --rule:2px; --bar:10px; --bar-radius:0; --bold:600;
 }
 [data-look=acid] .val{font-family:var(--display);font-weight:400}
-[data-look=acid] h2:not(.head h2){width:fit-content;padding:5px 12px 7px;margin-left:-12px;background:#d4ff1f;color:#111}
+[data-look=acid] main h2{width:fit-content;padding:5px 12px 7px;margin-left:-12px;background:#d4ff1f;color:#111}
 [data-look=acid] footer{--panel:light-dark(#111,#d4ff1f);--ink:light-dark(#fff,#111);--mute:light-dark(#d4d4d4,#2f3512);--under:currentColor}
 
 [data-look=hack]{
@@ -109,14 +109,14 @@
   --radius:0px; --rule:1px; --bar:10px; --bar-radius:0; --bold:700;
 }
 [data-look=hack]{--text:15px;--text-m:14px;--text-s:13px;--glow:0 0 14px light-dark(#0000,#00ff41)}
-[data-look=hack] h2::before,[data-look=hack] #top h1::before{content:"> "}
+[data-look=hack] h2::before,[data-look=hack] .scene>*::before{content:"> "}
 [data-look=hack] .val{font-family:var(--display);font-size:32px;line-height:1;color:var(--dot)}
 [data-look=hack] table{font-size:13px}
 [data-look=hack] :is(td,th){padding-right:8px}
-[data-look=hack] #wear button{gap:7px;padding:0 7px;font-size:13px}
+[data-look=hack] .tools button{gap:7px;padding:0 7px;font-size:13px}
 [data-look=hack] .pt{border-radius:0}
 [data-look=hack] .meter i{background:repeating-linear-gradient(90deg,var(--dot) 0 5px,transparent 5px 7px)}
-[data-look=hack] #top h1{font-size:clamp(46px,7.4vw,92px)}
+[data-look=hack] .scene>*{font-size:clamp(46px,7.4vw,92px)}
 
 [data-look=gelato]{
   --bg:light-dark(#fff7ef,#2a1a2e); --panel:light-dark(#d5f3e5,#213c36); --ink:light-dark(#432548,#fff0f6); --mute:light-dark(#735578,#cdb2cc); --line:light-dark(#e6cfe0,#523a57); --under:light-dark(#c08bb5,#8f6a90); --track:light-dark(#f0dde9,#46304a);
@@ -125,9 +125,9 @@
   --font:Nunito,system-ui,sans-serif; --display:Chango,Nunito,sans-serif; --heading:25px; --figure:27px;
   --radius:16px; --rule:1px; --bar:10px; --bar-radius:6px; --bold:800;
 }
-[data-look=gelato] .panel{--bg:light-dark(#fff,#182c28);--line:light-dark(#a9d8c3,#3b5f56);--track:light-dark(#b7e2cf,#33564d);--mute:light-dark(#5a4a63,#b4cfc6)}
-[data-look=gelato] #enclaves{--bg:light-dark(#fff0a8,#3b3218);--line:light-dark(#e5cf6d,#665830);--mute:light-dark(#6b5160,#d3c69a)}
-[data-look=gelato] #tests{--bg:light-dark(#ffd9e6,#421d33);--line:light-dark(#efafc7,#6d3a56);--mute:light-dark(#6f4567,#dcb0c8)}
+[data-look=gelato] .facts{--bg:light-dark(#fff,#182c28);--line:light-dark(#a9d8c3,#3b5f56);--track:light-dark(#b7e2cf,#33564d);--mute:light-dark(#5a4a63,#b4cfc6)}
+[data-look=gelato] .card{--bg:light-dark(#fff0a8,#3b3218);--line:light-dark(#e5cf6d,#665830);--mute:light-dark(#6b5160,#d3c69a)}
+[data-look=gelato] footer{--bg:light-dark(#ffd9e6,#421d33);--line:light-dark(#efafc7,#6d3a56);--mute:light-dark(#6f4567,#dcb0c8)}
 [data-look=gelato]{--glow:0 3px 0 light-dark(#fff7ef,#3a0f26)}
 [data-look=gelato] .val{font-weight:800}
 
@@ -139,9 +139,9 @@
   --radius:10px; --rule:1px; --bar:9px; --bar-radius:5px; --bold:600;
 }
 [data-look=vapor]{--glow:3px 3px 0 light-dark(#9de8ea,#e0409a)}
-[data-look=vapor] .panel{--bg:light-dark(#f4f0ff,#1b1042);--line:light-dark(#b4a4ee,#4f3a94);--track:light-dark(#c3b6f5,#3f2c80)}
-[data-look=vapor] #enclaves{--bg:light-dark(#c9f1f0,#0d2a45);--line:light-dark(#93d3d4,#2a5270);--mute:light-dark(#3f4a86,#a5c6de)}
-[data-look=vapor] #tests{--bg:light-dark(#ffe3c9,#3f1740);--line:light-dark(#eebf95,#6d3568);--mute:light-dark(#6a4470,#dcafd6)}
+[data-look=vapor] .facts{--bg:light-dark(#f4f0ff,#1b1042);--line:light-dark(#b4a4ee,#4f3a94);--track:light-dark(#c3b6f5,#3f2c80)}
+[data-look=vapor] .card{--bg:light-dark(#c9f1f0,#0d2a45);--line:light-dark(#93d3d4,#2a5270);--mute:light-dark(#3f4a86,#a5c6de)}
+[data-look=vapor] footer{--bg:light-dark(#ffe3c9,#3f1740);--line:light-dark(#eebf95,#6d3568);--mute:light-dark(#6a4470,#dcafd6)}
 [data-look=vapor] .meter i{background:linear-gradient(90deg,#8f7cf0,#f0398f)}
 
 [data-look=dream]{
@@ -153,15 +153,29 @@
 }
 [data-look=dream]{--glow:0 0 4px light-dark(#fff,#2a2145),0 0 16px light-dark(#fff,#2a2145)}
 [data-look=dream] body{font-weight:500}
-[data-look=dream] :is(h2,#top h1){font-weight:700}
+[data-look=dream] :is(h2,.scene>*){font-weight:700}
 [data-look=dream] h2{color:light-dark(#5a47a5,#f5b8d8)}
 [data-look=dream] .val{font-weight:700;color:light-dark(#5a47a5,#ffe9a8)}
 [data-look=dream] .meter i{background:linear-gradient(90deg,#c3aae4,light-dark(#6a55b8,#a9d8f5))}
 
 /* phones: these two titles stand on black and pink, so they get a ground of their own */
 @media(max-width:600px){
-  [data-look=alley] #top h1{font-size:25px}
-  [data-look=arcade] #top h1{font-size:19px;bottom:18px}
-  [data-look=acid] #top h1,[data-look=edge] #top h1{left:0;bottom:22px;padding:9px 14px 9px max(4vw,16px);font-size:27px;background:#111;color:#d4ff1f}
-  [data-look=edge] #top h1{color:#f9ed12}
+  [data-look=alley] .scene>*{font-size:25px}
+  [data-look=arcade] .scene>*{font-size:19px;bottom:18px}
+  [data-look=acid] .scene>*,[data-look=edge] .scene>*{left:0;bottom:22px;padding:9px 14px 9px max(4vw,16px);font-size:27px;background:#111;color:#d4ff1f}
+  [data-look=edge] .scene>*{color:#f9ed12}
 }
+
+/* the pictures */
+[data-look=wash]{--scene:light-dark(url(/scenes/wash-light.svg),url(/scenes/wash-dark.svg))}
+[data-look=solar]{--scene:light-dark(url(/scenes/solar-light.svg),url(/scenes/solar-dark.svg))}
+[data-look=alley]{--scene:light-dark(url(/scenes/alley-light.svg),url(/scenes/alley-dark.svg))}
+[data-look=rain]{--scene:light-dark(url(/scenes/rain-light.svg),url(/scenes/rain-dark.svg))}
+[data-look=edge]{--scene:light-dark(url(/scenes/edge-light.svg),url(/scenes/edge-dark.svg))}
+[data-look=steam]{--scene:light-dark(url(/scenes/steam-light.svg),url(/scenes/steam-dark.svg))}
+[data-look=arcade]{--scene:light-dark(url(/scenes/arcade-light.svg),url(/scenes/arcade-dark.svg))}
+[data-look=acid]{--scene:light-dark(url(/scenes/acid-light.svg),url(/scenes/acid-dark.svg))}
+[data-look=hack]{--scene:light-dark(url(/scenes/hack-light.svg),url(/scenes/hack-dark.svg))}
+[data-look=gelato]{--scene:light-dark(url(/scenes/gelato-light.svg),url(/scenes/gelato-dark.svg))}
+[data-look=vapor]{--scene:light-dark(url(/scenes/vapor-light.svg),url(/scenes/vapor-dark.svg))}
+[data-look=dream]{--scene:light-dark(url(/scenes/dream-light.svg),url(/scenes/dream-dark.svg))}

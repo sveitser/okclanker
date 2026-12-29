@@ -1,0 +1,152 @@
+/// What fits a device and how fast it runs there. docs/speed.md explains the estimate.
+namespace okclanker.site
+
+pub const HOW: str = "https://github.com/sveitser/okclanker/blob/main/docs/speed.md"
+/// macOS gives the graphics two thirds of the memory up to 32 GB and three quarters above, unless told otherwise.
+pub const MACOS: str = "https://github.com/ggml-org/llama.cpp/discussions/2182"
+/// The memory figures of the leaderboard are for this many tokens.
+pub const FULL_CONTEXT: f64 = 262144.0
+
+/// What somebody has: equal devices with their memory pooled, how much context they want, and system RAM they would add.
+@derive(std.Eq, std.Show, Copy)
+pub struct Setup { pub cards: f64, pub context: f64, pub ram: f64 }
+
+pub const PLAIN: Setup = Setup { cards: 1.0, context: 32768.0, ram: 0.0 }
+
+pub fn macos_limit(d: Device) -> f64 { d.memory_gb * (if d.kind != "mac" { 1.0 } else if d.memory_gb > 32.0 { 0.75 } else { 2.0 / 3.0 }) }
+
+/// Whether the engine of a build exists for the device at all.
+pub fn engine_runs(engine: str, d: Device) -> bool {
+    if engine == "TabbyAPI" { std.text.starts_with(d.id, "rtx") } else if engine == "MLX" { d.kind == "mac" } else if engine == "vLLM" { d.kind != "mac" } else { true }
+}
+
+/// Memory for a build: all of it, and the part system RAM can take. Without a figure for it, the size of the file.
+@derive(std.Eq, std.Show, Copy)
+pub struct Need {
+    pub gb: f64,
+    /// What each token of context below the full 262,144 saves, times 262,144. None if only the file's size is known.
+    pub context: Option<f64>,
+    pub experts: Option<f64>,
+}
+
+pub fn need(m: Model, b: Build, shared: bool) -> Need {
+    let .Some(gpu) = b.gpu_gb else { return Need { gb: b.file_gb, context: .None, experts: .None } }
+    let gb = if shared { b.unified_gb ?? gpu } else { gpu }
+    Need { gb, context: .Some(m.context_gb ?? 0.0), experts: if shared || b.engine != "llama.cpp" { .None } else { b.experts_gb } }
+}
+
+pub fn need_at(n: Need, context: f64) -> f64 { n.gb - (n.context ?? 0.0) * (1.0 - context / FULL_CONTEXT) }
+
+/// Memory in use when it fits, and the system RAM beside it.
+pub fn fit_in(n: Need, d: Device, s: Setup) -> Option<(f64, f64)> {
+    let gb = need_at(n, s.context)
+    let have = s.cards * d.memory_gb
+    if gb <= have { return .Some((gb, 0.0)) }
+    let .Some(e) = n.experts else { return .None }
+    if e > 0.0 && e <= s.ram && gb - e <= have { .Some((gb - e, e)) } else { .None }
+}
+
+@derive(std.Eq, std.Show, Copy)
+pub struct Bar { pub low: f64, pub mid: f64, pub high: f64 }
+
+@derive(std.Eq, std.Show, Copy)
+pub struct Estimate { pub out: Bar, pub prompt: Option<Bar>, pub cards: i64 }
+
+/// The speed of a llama.cpp build nobody has measured on this device, all of it in graphics memory.
+pub fn estimate(m: Model, b: Build, d: Device, fit: SpeedFit) -> Option<Estimate> {
+    let .Some(z) = m.size else { return .None }
+    let .Some(bandwidth) = d.bandwidth_gb_s else { return .None }
+    if b.engine != "llama.cpp" { return .None }
+    for o in fit.output {
+        if o.backend != (d.backend ?? "") || o.moe != (z.moe ?? false) { continue }
+        let ms = b.file_gb * z.active_b / z.params_b / (bandwidth * o.efficiency) * 1000.0 + z.layers * o.layer_ms + o.token_ms
+        let t = 1000.0 / ms * (std.Map.lookup_str(o.devices, d.id) ?? 1.0) * (std.Map.lookup_str(fit.models, m.id) ?? 1.0)
+        let prompt: Option<Bar> = .None
+        if z.prompt_estimate ?? false && d.gpu_cores is .Some(_) {
+            for p in fit.prompt {
+                if p.generation != (d.generation ?? "") { continue }
+                let (few, many) = (d.gpu_cores ?? 0.0, d.gpu_cores_max ?? (d.gpu_cores ?? 0.0))
+                let each = p.k / z.active_b
+                prompt = .Some(Bar { low: few * each * p.low, mid: (few * many).sqrt() * each, high: many * each * p.high })
+            }
+        }
+        return .Some(Estimate { out: Bar { low: t * o.low, mid: t, high: t * o.high }, prompt, cards: o.cards })
+    }
+    .None
+}
+
+/// A build on a device, or measurements there of one that isn't among the builds. Both are places in the lists of the index.
+@derive(std.Eq, std.Show)
+pub struct Runnable { pub model: u64, pub build: Option<u64>, pub runs: Vec<u64> }
+
+/// Everything that could run on a device or was measured there, whatever its size.
+pub fn options_on(ix: Index, d: Device) -> Vec<Runnable> {
+    let out: Vec<Runnable> = []
+    for i in 0..ix.models.len() {
+        let m = ix.models[i]
+        let mine = [r for r in 0..ix.runs.len() if ix.runs[r].model == m.id && ix.runs[r].device.len() == 1 && ix.runs[r].device[0].id == d.id]
+        mine.sort_by({ a, b => ix.runs[b].speed.decode_tok_s.cmp(ix.runs[a].speed.decode_tok_s) })
+        let used = std.Vec.filled(ix.runs.len(), false)
+        let builds = m.build ?? []
+        for k in 0..builds.len() {
+            let runs = [r for r in mine if ix.runs[r].build == builds[k].name && std.text.starts_with(builds[k].url, ix.runs[r].url)]
+            for r in runs { used[r] = true }
+            if engine_runs(builds[k].engine, d) || runs.len() > 0 { out.push(Runnable { model: i, build: .Some(k), runs }) }
+        }
+        for r in mine {
+            if used[r] { continue }
+            let same = [q for q in mine if !used[q] && ix.runs[q].build == ix.runs[r].build && ix.runs[q].url == ix.runs[r].url && ix.runs[q].engine == ix.runs[r].engine]
+            for q in same { used[q] = true }
+            out.push(Runnable { model: i, build: .None, runs: same })
+        }
+    }
+    out
+}
+
+pub fn score_on(ix: Index, o: Runnable) -> f64 { match o.build { .Some(k) => (ix.models[o.model].build ?? [])[k].score ?? 0.0, .None => 0.0 } }
+pub fn size_of(ix: Index, o: Runnable) -> f64 { match o.build { .Some(k) => (ix.models[o.model].build ?? [])[k].file_gb, .None => ix.runs[o.runs[0]].file_gb ?? 0.0 } }
+pub fn eci_of(m: Model) -> f64 { match m.eci { .Some(e) => e.value, .None => 0.0 } }
+
+/// Best agent score first, then the best model, then the largest build of it.
+pub fn best_first(ix: Index, list: Vec<Runnable>) -> Vec<Runnable> {
+    let out = list.clone()
+    out.sort_by({ a, b =>
+        let first = score_on(ix, b).cmp(score_on(ix, a))
+        if first != .Equal { return first }
+        let second = eci_of(ix.models[b.model]).cmp(eci_of(ix.models[a.model]))
+        if second != .Equal { return second }
+        size_of(ix, b).cmp(size_of(ix, a))
+    })
+    out
+}
+
+/// Whether it runs on a device in a given setup: it fits, or it was measured there with as many cards or fewer.
+pub fn runs_in(ix: Index, o: Runnable, d: Device, s: Setup) -> bool {
+    for r in o.runs { if ix.runs[r].device[0].count.to_f64() <= s.cards { return true } }
+    let .Some(k) = o.build else { return false }
+    let m = ix.models[o.model]
+    let b = (m.build ?? [])[k]
+    engine_runs(b.engine, d) && fit_in(need(m, b, d.kind != "gpu"), d, s) is .Some(_)
+}
+
+/// The best build of every model that runs in a setup, as places in `list`, which is in order.
+pub fn best_in(ix: Index, list: [Runnable], d: Device, s: Setup) -> Vec<u64> {
+    let seen = std.Vec.filled(ix.models.len(), false)
+    let out: Vec<u64> = []
+    for i in 0..list.len() {
+        if seen[list[i].model] || !runs_in(ix, list[i], d, s) { continue }
+        seen[list[i].model] = true
+        out.push(i)
+    }
+    out
+}
+
+/// The fastest run, and the fastest without a draft model to compare it with; `runs` has fast ones first.
+pub fn telling(ix: Index, runs: [u64]) -> Vec<u64> {
+    if runs.len() == 0 { return [] }
+    let out = [runs[0]]
+    if ix.runs[runs[0]].speculative ?? false {
+        for r in runs { if !(ix.runs[r].speculative ?? false) { out.push(r); break } }
+    }
+    out
+}

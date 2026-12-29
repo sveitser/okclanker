@@ -218,7 +218,7 @@ pub fn check_list(d: Doc, key: str) -> Vec<Problem> {
             }
             if item.get("generation") is .Some(_) { need_numbers(d, item, "device.", ["gpu_cores"], mut out) }
         }
-        if key == "benchmark" { need_text(d, item, "benchmark.", ["topic", "about", "source_name"], mut out) }
+        if key == "benchmark" { need_text(d, item, "benchmark.", ["task", "topic", "about", "source_name"], mut out) }
         if key == "host" {
             need_text(d, item, "host.", ["attestation", "attestation_url", "source"], mut out)
             need_date(d, item, "host.", mut out)
@@ -264,7 +264,8 @@ pub fn check_families(d: Doc, orgs: Vec<str>) -> Vec<Problem> {
         }
         let ids: Vec<str> = [m.get_str("id") ?? ""]
         for f in m.get_array("family") ?? [] {
-            need_text(d, f, "maker.family.", ["id", "name", "match"], mut out)
+            need_text(d, f, "maker.family.", ["id", "name"], mut out)
+            if (f.get_array("match") ?? []).len() == 0 { out.push(Problem { path: d.path.clone(), message: "maker.family.match is missing" }) }
             ids.push(f.get_str("id") ?? "")
         }
         for id in ids {

@@ -49,5 +49,5 @@
    src/style.blood turns every light-dark pair into these two, because older browsers do not know it. */
 :root { --if-light: initial; --if-dark: ; }
 @media (prefers-color-scheme: dark) { :root { --if-light: ; --if-dark: initial; } }
-:root[data-theme="light"] { color-scheme: light; --if-light: initial; --if-dark: ; }
-:root[data-theme="dark"] { color-scheme: dark; --if-light: ; --if-dark: initial; }
+[data-mode=light] { color-scheme: light; --if-light: initial; --if-dark: ; }
+[data-mode=dark] { color-scheme: dark; --if-light: ; --if-dark: initial; }

@@ -1,6 +1,7 @@
 # The model families the chart can compare with. Each maker also gets a "best so far" line.
 # org: the maker's name in eci.csv
-# match: a JavaScript regular expression on the model's name in eci.csv
+# match: the model's name in eci.csv, one of these; * is anything, # a version number
+# not: but none of these
 # id: used in links to the page, so keep it once it is there
 
 [[maker]]
@@ -11,22 +12,22 @@ org = "Anthropic"
 [[maker.family]]
 id = "claude-opus"
 name = "Claude Opus"
-match = 'Opus'
+match = ["*Opus*"]
 
 [[maker.family]]
 id = "claude-sonnet"
 name = "Claude Sonnet"
-match = 'Sonnet'
+match = ["*Sonnet*"]
 
 [[maker.family]]
 id = "claude-haiku"
 name = "Claude Haiku"
-match = 'Haiku'
+match = ["*Haiku*"]
 
 [[maker.family]]
 id = "claude-fable"
 name = "Claude Fable"
-match = 'Fable'
+match = ["*Fable*"]
 
 [[maker]]
 id = "openai"
@@ -36,42 +37,42 @@ org = "OpenAI"
 [[maker.family]]
 id = "gpt"
 name = "GPT, up to 5.5"
-match = '^GPT-[\d.]+o?( Turbo)?( \(.*\))?$'
+match = ["GPT-#", "GPT-# (*)", "GPT-#o", "GPT-#o (*)", "GPT-# Turbo*"]
 
 [[maker.family]]
 id = "gpt-pro"
 name = "GPT Pro"
-match = ' Pro$'
+match = ["* Pro"]
 
 [[maker.family]]
 id = "gpt-sol"
 name = "GPT Sol"
-match = ' Sol$'
+match = ["* Sol"]
 
 [[maker.family]]
 id = "gpt-astra"
 name = "GPT Astra"
-match = ' Astra$'
+match = ["* Astra"]
 
 [[maker.family]]
 id = "gpt-luna"
 name = "GPT Luna"
-match = ' Luna$'
+match = ["* Luna"]
 
 [[maker.family]]
 id = "gpt-mini"
 name = "GPT mini"
-match = '^GPT.* [Mm]ini$'
+match = ["GPT* mini", "GPT* Mini"]
 
 [[maker.family]]
 id = "o-series"
 name = "OpenAI o-series"
-match = '^o\d'
+match = ["o#*"]
 
 [[maker.family]]
 id = "gpt-oss"
 name = "gpt-oss"
-match = '^gpt-oss'
+match = ["gpt-oss*"]
 
 [[maker]]
 id = "google"
@@ -81,17 +82,18 @@ org = "Google DeepMind"
 [[maker.family]]
 id = "gemini-pro"
 name = "Gemini Pro"
-match = '^Gemini.* Pro'
+match = ["Gemini* Pro*"]
 
 [[maker.family]]
 id = "gemini-flash"
 name = "Gemini Flash"
-match = '^Gemini.* Flash(?!-Lite| Thinking)'
+match = ["Gemini* Flash*"]
+not = ["* Flash-Lite*", "* Flash Thinking*"]
 
 [[maker.family]]
 id = "gemma"
 name = "Gemma"
-match = '^Gemma'
+match = ["Gemma*"]
 
 [[maker]]
 id = "xai"
@@ -106,12 +108,12 @@ org = "Meta AI"
 [[maker.family]]
 id = "llama"
 name = "Llama"
-match = '^L[Ll]a[Mm][Aa]'
+match = ["LLaMA*", "Llama*"]
 
 [[maker.family]]
 id = "muse"
 name = "Muse"
-match = '^Muse'
+match = ["Muse*"]
 
 [[maker]]
 id = "deepseek"
@@ -121,7 +123,7 @@ org = "DeepSeek"
 [[maker.family]]
 id = "deepseek-flash"
 name = "DeepSeek Flash"
-match = 'Flash'
+match = ["*Flash*"]
 
 [[maker]]
 id = "alibaba"
@@ -131,7 +133,7 @@ org = "Alibaba"
 [[maker.family]]
 id = "qwen-max"
 name = "Qwen Max"
-match = 'Max'
+match = ["*Max*"]
 
 [[maker]]
 id = "moonshot"

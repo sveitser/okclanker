@@ -6,3 +6,8 @@ test "light-dark becomes variables that old browsers know" {
     assert plain_colors("light-dark(rgb(1,2,3),rgb(4,5,6)) é") == "var(--if-light,rgb(1,2,3)) var(--if-dark,rgb(4,5,6)) é"
     assert plain_colors("a:hover{margin:0 calc(1px + 2px)}") == "a:hover{margin:0 calc(1px + 2px)}"
 }
+
+test "a theme applies when it is remembered and when it is picked" {
+    assert pick_looks("[data-look=acid] a{b:c}") == ":root:is([data-look=acid],:has(#look-acid:checked)) a{b:c}"
+    assert pick_looks("[data-mode=dark]{b:c}") == ":root:is([data-mode=dark],:has(#mode-dark:checked)){b:c}"
+}

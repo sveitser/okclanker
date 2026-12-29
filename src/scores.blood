@@ -1,0 +1,99 @@
+/// What models are judged by, and the families they are compared with.
+namespace okclanker.site
+
+/// A model's result on one test. If the model has a page here, `place` is where it is in the list and `page` its address.
+@derive(std.Eq, std.Show)
+pub struct Point { pub slug: str, pub name: str, pub org: str, pub date: str, pub at: f64, pub weights: str, pub value: f64, pub place: Option<u64>, pub page: str }
+
+/// ECI, the summary of all of them, comes first.
+pub fn tests(ix: Index) -> Vec<Test> {
+    let out = [Test { id: "eci", name: "ECI", task: "Everything", topic: "Overall", about: "Epoch's summary of many benchmarks in one number. Models with a similar score can have different strengths, and 2 to 3 points are within the error.", url: "https://epoch.ai/eci" }]
+    for t in ix.benchmarks { out.push(t.clone()) }
+    out
+}
+
+pub fn score_text(id: str, v: f64) -> str {
+    if id == "eci" { std.text.fmt_f64_fixed(v, 1) } else if v >= 99.95 { "100%" } else if v < 10.0 { "${short(v, 1)}%" } else { "${std.text.fmt_f64_fixed(v, 0)}%" }
+}
+
+pub fn score_page(t: Test, slug: str) -> str { if t.id == "eci" { "https://epoch.ai/models/$slug" } else { t.url.clone() } }
+
+/// Everything with a result on a test, oldest first.
+pub fn points(ix: Index, t: Test) -> Vec<Point> {
+    let places: std.Map<str, u64> = std.Map.new()
+    for i in 0..ix.models.len() { let s = slug_of(ix.models[i]); if s != "" { places.insert(s, i) } }
+    let results = std.Map.lookup_str(ix.results, t.id) ?? std.Map.new()
+    let out: Vec<Point> = []
+    for k in ix.eci {
+        let value: Option<f64> = if t.id == "eci" { .Some(k.value) } else { std.Map.lookup_str(results, k.slug) }
+        let .Some(v) = value else { continue }
+        let place = std.Map.lookup_str(places, k.slug)
+        out.push(Point { page: match place { .Some(i) => "/models/${ix.models[i].id}/", .None => "" }, slug: k.slug.clone(), name: k.name.clone(), org: k.org.clone(), date: k.date.clone(), at: months_at(k.date), weights: k.weights.clone(), value: v, place })
+    }
+    out.sort_by({ a, b => let o = a.at.cmp(b.at); if o == .Equal { a.value.cmp(b.value) } else { o } })
+    out
+}
+
+/// A line of models from one maker, as places in the list of points.
+pub struct Series { pub id: str, pub name: str, pub near: str, pub maker: str, pub list: Vec<u64> }
+
+pub fn series(ix: Index, list: [Point]) -> Vec<Series> {
+    let out: Vec<Series> = []
+    for m in ix.makers {
+        let best: Vec<u64> = []
+        for i in 0..list.len() {
+            if list[i].org == m.org && (best.len() == 0 || list[i].value > list[best[best.len() - 1]].value) { best.push(i) }
+        }
+        out.push(Series { id: m.id.clone(), name: "${m.name}, best so far", near: m.name.clone(), maker: m.name.clone(), list: best })
+        for f in m.family ?? [] {
+            out.push(Series { id: f.id.clone(), name: f.name.clone(), near: std.text.split(f.name, ",")[0].clone(), maker: m.name.clone(), list: [i for i in 0..list.len() if list[i].org == m.org && in_family(list[i].name, f)] })
+        }
+    }
+    out
+}
+
+/// `Claude Opus 5 (Preview)` is `Opus 5` where there is little room.
+pub fn brief(name: str) -> str {
+    let end = std.text.find(name, " (") ?? name.len()
+    let start: u64 = if std.text.starts_with(name, "Claude ") { 7 } else { 0 }
+    name[start..end].clone()
+}
+
+/// The best model of a list by a day.
+pub fn best_by(list: [Point], at: f64) -> Option<u64> {
+    let out: Option<u64> = .None
+    for i in 0..list.len() {
+        if list[i].at > at { continue }
+        if out is .Some(b) { if list[i].value <= list[b].value { continue } }
+        out = .Some(i)
+    }
+    out
+}
+
+/// The least memory a model needs for 32k tokens of context, with the build.
+pub fn smallest(m: Model) -> Option<(f64, u64)> {
+    let out: Option<(f64, u64)> = .None
+    let builds = m.build ?? []
+    for i in 0..builds.len() {
+        if builds[i].gpu_gb is .None { continue }
+        let gb = need_at(need(m, builds[i], false), PLAIN.context)
+        if out is .Some(b) { if b.0 <= gb { continue } }
+        out = .Some((gb, i))
+    }
+    out
+}
+
+/// The cheapest offer by the price of output.
+pub fn cheapest(m: Model) -> Option<Ask> {
+    let out: Option<Ask> = .None
+    let .Some(api) = m.api else { return .None }
+    for o in api.offer {
+        if out is .Some(b) { if b.out <= o.out { continue } }
+        out = .Some(o.clone())
+    }
+    out
+}
+
+pub fn offer_page(m: Model, o: Ask) -> str { if o.source is .Some(s) { return s.clone() }
+    match m.api { .Some(a) => a.source.clone(), .None => m.url.clone() }
+}

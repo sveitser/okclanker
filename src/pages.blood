@@ -1,0 +1,540 @@
+/// The other pages: home, models, tasks, comparison, confidential hosts, estimates.
+namespace okclanker.site
+
+priv const ECI: str = "https://epoch.ai/eci"
+/// The devices on the front page.
+priv const KNOWN: [str; 18] = ["rtx-3060-12gb", "rtx-4060", "rtx-5060-ti-16gb", "rtx-3090", "rtx-4090", "rtx-5090", "rx-6650-xt", "rx-9070-xt", "rx-7900-xtx", "arc-b580", "macbook-air-m4-16gb", "macbook-pro-m5-24gb", "macbook-pro-m3-max-64gb", "macbook-pro-m5-max-128gb", "mac-mini-m4-pro-24gb", "mac-studio-m3-ultra-256gb", "dgx-spark", "ryzen-ai-max-395"]
+priv const LINES: [str; 3] = ["anthropic", "openai", "google"]
+
+priv fn weights_word(w: str) -> str { if w == "open" { "Open" } else if w == "closed" { "Closed" } else { "Not stated" } }
+
+/// A model on Epoch's list: its page here if it has one, else Epoch's.
+priv fn known_link(t: Test, p: Point, ix: Index) -> Both {
+    match p.place { .Some(i) => go("/models/${ix.models[i].id}/", p.name), .None => from("https://epoch.ai/models/${p.slug}", p.name) }
+}
+
+priv fn months_apart(a: f64, b: f64) -> str {
+    let n = (a - b).abs().round().to_i64()
+    if n == 0 { return "same month" }
+    "$n month${if n == 1 { "" } else { "s" }} ${if a > b { "later" } else { "earlier" }}"
+}
+
+// --- home ---
+
+priv struct Step { title: str, about: str, name: str, href: str, score: Score }
+
+priv fn verified(ix: Index, m: Model) -> Vec<Ask> {
+    let out: Vec<Ask> = []
+    for o in m.confidential ?? [] { for h in ix.hosts { if h.id == o.host && h.attestation == "verified" { out.push(o.clone()) } } }
+    out.sort_by({ a, b => a.out.cmp(b.out) })
+    out
+}
+
+/// The best model for each way to run one.
+priv fn ladder(ix: Index) -> Vec<Step> {
+    let best: Vec<Option<u64>> = std.Vec.filled(4, .None)
+    for i in 0..ix.models.len() {
+        let m = ix.models[i]
+        if m.eci is .None { continue }
+        for (k, ok) in [(0u64, m.api is .None && m.tier == "closed"), (1u64, m.api is .Some(_)), (2u64, m.tier != "closed" && verified(ix, m).len() > 0), (3u64, m.api is .Some(_) && m.tier == "free")] {
+            if !ok { continue }
+            if best[k] is .Some(o) { if eci_of(ix.models[o]) >= eci_of(m) { continue } }
+            best[k] = .Some(i)
+        }
+    }
+    let out: Vec<Step> = []
+    let titles = ["Limited access", "Any API", "Open weights, confidential", "MIT / Apache"]
+    for k in 0..4u64 {
+        let .Some(i) = best[k] else { continue }
+        let m = ix.models[i]
+        if m.eci is .Some(e) { out.push(Step { title: titles[k].clone(), about: "", name: m.name.clone(), href: "/models/${m.id}/", score: e.clone() }) }
+    }
+    // tested by Epoch at 4 bits, which is how it fits
+    for m in ix.models {
+        let .Some(e) = m.eci_4bit else { continue }
+        out.push(Step { title: "24 GB graphics card", about: ", 4-bit", name: m.name.clone(), href: "/models/${m.id}/", score: e.clone() })
+    }
+    out
+}
+
+priv fn ladder_view(ix: Index, all: [Point]) -> Both {
+    let steps = ladder(ix)
+    let (low, high) = (1000.0f64, 0.0f64)
+    for s in steps { low = low.min(s.score.low); high = high.max(s.score.high) }
+    let now = all[all.len() - 1].at
+    let marks = ""
+    let names = ""
+    let days: Vec<(f64, f64)> = []
+    for back in [0.0f64, 4.0, 8.0, 13.0] { if best_by(all, now - back) is .Some(i) { days.push((now - back, all[i].value)); low = low.min(all[i].value) } }
+    low -= 1.0
+    high += 1.0
+    let written: Vec<f64> = []
+    for (at, v) in days {
+        let x = short((v - low) / (high - low) * 100.0, 1)
+        let m = at.floor().to_u64()
+        let place = (v - low) / (high - low) * 100.0
+        let room = true
+        for w in written { if (w - place).abs() < 17.0 { room = false } }
+        if room { written.push(place); names.push("<b style='left:$x%'>${month_name(m % 12 + 1)} ’${m / 12}</b>") }
+        marks.push("<i style='left:$x%'></i>")
+    }
+    let html = "<div class=ladder><div class='step axis'><p><a href='$ECI'>Epoch ECI</a>, best by date</p><div>$names</div></div>"
+    let md = "| Where it runs | Best model | ECI |\n|---|---|---|\n"
+    for s in steps {
+        let (a, b, x) = ((s.score.low - low) / (high - low) * 100.0, (s.score.high - low) / (high - low) * 100.0, (s.score.value - low) / (high - low) * 100.0)
+        html.push("<div class=step><p><b>${esc(s.title)}</b><a href='${s.href}'>${esc(s.name)}</a>${s.about}</p><div>$marks<span class=ci style='left:${short(a, 1)}%;width:${short(b - a, 1)}%'></span><span class=pt style='left:${short(x, 1)}%'></span></div><a class=val href='${esc(s.score.source)}'>${short(s.score.value, 1)}</a></div>")
+        md.push("| ${s.title} | [${s.name}]($SITE${s.href}index.md)${s.about} | ${short(s.score.value, 1)} |\n")
+    }
+    html.push("</div>")
+    md.push("\n")
+    Both { html, md }
+}
+
+/// The best model of a list that passes; the list is oldest first.
+priv fn top_where(list: [Point], ok: Point -> bool) -> Option<u64> {
+    let out: Option<u64> = .None
+    for i in 0..list.len() {
+        if !ok(list[i]) { continue }
+        if out is .Some(b) { if list[i].value <= list[b].value { continue } }
+        out = .Some(i)
+    }
+    out
+}
+
+/// `Lean 4 proofs` keeps its capital, `Hard maths` doesn't.
+priv fn lower_first(s: str) -> str { if std.text.starts_with(s, "Lean") { s.clone() } else { "${s[0..1].clone().lower()}${s[1..s.len()]}" } }
+
+priv fn task_cell(t: Test) -> Both { cat([Both { html: "<b><a href='/tasks/${t.id}/'>${esc(t.task)}</a></b>", md: "[${t.task}]($SITE/tasks/${t.id}/index.md)" }, small(words("${t.name}, ${t.topic.lower()}"))]) }
+
+priv fn leader(ix: Index, t: Test, list: [Point], i: Option<u64>) -> Both {
+    match i { .Some(k) => cat([known_link(t, list[k], ix), small(words(score_text(t.id, list[k].value)))]), .None => dash() }
+}
+
+priv fn task_table(ix: Index) -> Both {
+    let rows: Vec<Line> = []
+    for t in tests(ix) {
+        let list = points(ix, t)
+        rows.push(line([
+            task_cell(t),
+            leader(ix, t, list, top_where(list, { _ => true })), leader(ix, t, list, top_where(list, { p => p.weights == "open" })),
+            leader(ix, t, list, top_where(list, { p => match p.place { .Some(i) => (match smallest(ix.models[i]) { .Some(s) => s.0 <= 24.0, .None => false }), .None => false } })),
+        ]))
+    }
+    table(["Task", "Best", "Best with open weights", "Best that fits 24 GB"], rows, "tasks")
+}
+
+priv fn models_table(ix: Index) -> Both {
+    let list = [i for i in 0..ix.models.len()]
+    list.sort_by({ a, b => eci_of(ix.models[b]).cmp(eci_of(ix.models[a])) })
+    let price = [match cheapest(m) { .Some(o) => o.out, .None => 9999.0 } for m in ix.models]
+    let memory = [match smallest(m) { .Some(s) => s.0, .None => 9999.0 } for m in ix.models]
+    let by_price = list.clone()
+    by_price.sort_by({ a, b => price[a].cmp(price[b]) })
+    let by_memory = list.clone()
+    by_memory.sort_by({ a, b => memory[a].cmp(memory[b]) })
+    let rows: Vec<Line> = []
+    for i in list {
+        let m = ix.models[i]
+        let safe = verified(ix, m)
+        let hosts = match m.api { .Some(a) => a.hosts, .None => 0 }
+        let sealed = if safe.len() > 0 { cat([number_cell(from(safe[0].source ?? m.url, dollars(safe[0].out))), small(words("${safe.len()} host${if safe.len() == 1 { "" } else { "s" }}"))]) } else { dash() }
+        let runs = ((m.build ?? []).len() > 0)
+        let class = "r t-${m.tier}${if m.api is .Some(_) { " w-api" } else { "" }}${if safe.len() > 0 { " w-tee" } else { "" }}${if runs { " w-own" } else { "" }}"
+        rows.push(Line {
+            cells: [
+                model_cell(m), eci_cell(m),
+                match cheapest(m) { .Some(o) => cat([number_cell(from(offer_page(m, o), "${dollars(o.r#in)} / ${dollars(o.out)}")), small(words("${o.host}${if hosts > 1 { ", $hosts hosts" } else { "" }}"))]), .None => dash() },
+                sealed,
+                match smallest(m) { .Some((gb, k)) => { let b = (m.build ?? [])[k]; cat([number_cell(from(b.source ?? b.url, "${short(gb, 0)} GB")), small(words(b.name))]) }, .None => if runs { words("small, see its page") } else { dash() } },
+                Both { html: esc(match m.tier { "free" => "MIT / Apache", "open" => "Open weights", _ => "Closed" }), md: m.licence.clone() },
+            ],
+            attributes: " class='$class' style='--s:calc(var(--max) - ${short(if price[i] > 9000.0 { 0.0 } else { price[i] }, 3)});--o2:${by_price.find_index({ x => x == i }) ?? 0};--o3:${by_memory.find_index({ x => x == i }) ?? 0}'",
+        })
+    }
+    table(["Model", "ECI", "API $$/M in / out", "Confidential $$/M out", "Least graphics memory", "Licence"], rows, "list")
+}
+
+priv fn models_switches() -> str {
+    "<div class=ctl>${chips("w", "Runs on", [Chip { id: "w0", label: "Anything", on: true }, Chip { id: "w-api", label: "Any API", on: false }, Chip { id: "w-tee", label: "Confidential", on: false }, Chip { id: "w-own", label: "Your hardware", on: false }])}${chips("lic", "Licence", [Chip { id: "l0", label: "Any", on: true }, Chip { id: "l2", label: "Open weights", on: false }, Chip { id: "l1", label: "MIT / Apache", on: false }])}${chips("max", "Max $$/M out", [Chip { id: "p0", label: "Any", on: true }, Chip { id: "p1", label: "$$0.50", on: false }, Chip { id: "p2", label: "$$2", on: false }, Chip { id: "p10", label: "$$10", on: false }])}${chips("sort", "Sort by", [Chip { id: "o1", label: "ECI", on: true }, Chip { id: "o2", label: "Price", on: false }, Chip { id: "o3", label: "Memory", on: false }])}</div>"
+}
+
+/// The chart with its switches.
+priv fn chart_view(ix: Index, t: Test, list: [Point], other: bool) -> str {
+    let lines = series(ix, list)
+    let dated = time_chart(list, lines, t, LINES)
+    let views = ""
+    let pick = ""
+    if other {
+        let (prices, sizes): (Vec<Mark>, Vec<Mark>) = ([], [])
+        for p in list {
+            let .Some(i) = p.place else { continue }
+            let m = ix.models[i]
+            let tip = "${m.name}\n${t.name} ${score_text(t.id, p.value)}"
+            if cheapest(m) is .Some(o) { prices.push(Mark { x: o.out, y: p.value, name: brief(m.name), href: "/models/${m.id}/", tip: "$tip\n${dollars(o.out)} per million tokens out, ${o.host}", solid: p.weights == "open", class: "" }) }
+            if smallest(m) is .Some(s) { sizes.push(Mark { x: s.0, y: p.value, name: brief(m.name), href: "/models/${m.id}/", tip: "$tip\n${short(s.0, 0)} GB for the smallest build, 32k context", solid: true, class: "" }) }
+        }
+        pick = chips("ax", "Across", [Chip { id: "a1", label: "Release date", on: true }, Chip { id: "a2", label: "API price", on: false }, Chip { id: "a3", label: "Memory", on: false }])
+        views = "<div class=a2>${scatter(prices, "${t.name} by API price", "$", t.id != "eci")}<p class=legend><span class=open>open weights</span><span class=shut>closed</span><span>Lowest price for a million tokens out.</span></p></div><div class=a3>${scatter(sizes, "${t.name} by graphics memory", "GB", t.id != "eci")}<p class=legend><span>GB of graphics memory for the smallest build with 32k tokens of context. The score is for the full model; a small build loses some of it.</span></p></div>"
+    }
+    "<div class=chartbox><div class=ctl>$pick<div class=dated><button class=cp popovertarget=families>Choose models to compare with</button></div>${chips("sh", "Dots", [Chip { id: "d1", label: "Open weights", on: true }, Chip { id: "d2", label: "All", on: false }, Chip { id: "d3", label: "None", on: false }])}</div><div class=a1>$dated${family_key(lines)}</div>$views${family_picker(lines, LINES)}</div>"
+}
+
+/// The rules that depend on the data: one for each family and each engine.
+pub fn chart_css(ix: Index) -> str {
+    let ids: Vec<str> = []
+    for m in ix.makers { ids.push(m.id.clone()); for f in m.family ?? [] { ids.push(f.id.clone()) } }
+    let engines: Vec<str> = []
+    for m in ix.models { for b in m.build ?? [] { if !engines.contains(b.engine) { engines.push(b.engine.clone()) } } }
+    for r in ix.runs { if !engines.contains(r.engine) { engines.push(r.engine.clone()) } }
+    let out = family_css(ids, LINES)
+    for e in engines { let id = okclanker.slug(e); out.push(".rigbox:has(#g-$id:checked){--e:999}.rigbox:has(#g-$id:checked) .r:not(.g-$id){display:none}\n") }
+    out
+}
+
+pub fn home_page(ix: Index) -> Page {
+    let t = tests(ix)[0]
+    let list = points(ix, t)
+    let popular: Vec<Both> = []
+    for id in KNOWN { for d in ix.devices { if d.id == id { popular.push(go("/devices/$id/", d.name)) } } }
+    let body = cat([
+        ladder_view(ix, list),
+        heading("devices", "Your hardware"),
+        Both { html: "<p class=tags>${join(popular, " ").html} <a class=all href='/devices/'>All ${ix.devices.len()} devices</a> <a class=all href='/devices/#mix'>Mixed hardware</a></p>", md: "What fits and how fast it runs, by device: ${join(popular, ", ").md}, [all ${ix.devices.len()} devices]($SITE/devices/index.md)\n\n" },
+        heading("tasks", "Your task"), task_table(ix),
+        only_html("<section id=compare>"), only_html("<h2>Compare models</h2>${chart_view(ix, t, list, true)}<p class=small>${esc(t.about)} <a href='/compare/'>Which open model matches which Claude, GPT or Gemini</a></p></section>"),
+        only_md("Which open model matches which Claude, GPT or Gemini: [comparison]($SITE/compare/index.md)\n\n"),
+        heading("models", "Models"), only_html("<div class=listbox>${models_switches()}"), models_table(ix), only_html("</div>"),
+        only_html("<section id=measure class=card><h2>Add your benchmark</h2><p>Measures how fast models run on your computer and opens a pull request with the results. Linux and Apple silicon Macs.</p><pre class=copy>sh -c \"$$(curl -fsSL $SITE/bench.sh)\"</pre><p class=small>Or build it from source: <code>nix run github:sveitser/okclanker</code>, or <a href='$REPO#build-it-yourself'>without Nix</a>. <a href='$REPO#without-the-program'>By hand</a> works too.</p></section>"),
+    ])
+    page("/", "okclanker: which AI model to use, and what it runs on", "${ix.models.len()} AI models compared by score, price, licence, memory and speed on ${ix.devices.len()} devices. Every value links to its source.",
+        "Read $SITE/llms.txt and help me choose an AI model. First ask me what I want to use it for, whether it has to run on my own hardware (and which), and what it may cost.", body)
+}
+
+// --- one model ---
+
+priv fn ask_rows(ix: Index, m: Model, list: [Ask], sealed: bool) -> Both {
+    let rows: Vec<Line> = []
+    let sorted = list.to_vec()
+    sorted.sort_by({ a, b => a.out.cmp(b.out) })
+    for o in sorted {
+        let (who, state) = if sealed { match ix.hosts.find_index({ h => h.id == o.host }) { .Some(i) => (link(ix.hosts[i].url, ix.hosts[i].name), attestation(ix.hosts[i])), .None => (words(o.host), dash()) } } else { (words(o.host), nothing()) }
+        let cells: Vec<Both> = [who, number_cell(from(offer_page(m, o), dollars(o.r#in))), if o.cached_in is .Some(c) { words(dollars(c)) } else { dash() }, number_cell(words(dollars(o.out))), if o.precision is .Some(p) { words(p.upper()) } else { dash() }]
+        if sealed { cells.push(state) }
+        rows.push(line(cells))
+    }
+    let head: Vec<str> = ["Host", "$$/M in", "Cached in", "$$/M out", "Precision"]
+    if sealed { head.push("Attestation") }
+    table(head, rows, "")
+}
+
+priv fn attestation(h: Host) -> Both {
+    let (sign, word) = match h.attestation { "verified" => ("✓", "Passed"), "incomplete" => ("–", "Incomplete"), "failed" => ("✕", "Failed"), _ => ("?", "Unreachable") }
+    let l = from(h.attestation_url, word)
+    Both { html: "<span class=st data-i='$sign'>${l.html}</span>", md: l.md }
+}
+
+priv fn memory_at(b: Build, n: Need, context: f64) -> Both {
+    if n.context is .None { return dash() }
+    number_cell(from(b.source ?? b.url, short(need_at(n, context), 1)))
+}
+
+pub fn model_page(ix: Index, place: u64, scored: [(Test, Vec<Point>)]) -> Page {
+    let m = ix.models[place]
+    let slug = slug_of(m)
+    let builds = m.build ?? []
+    let (every, _) = (scored[0].1.clone(), 0u64)
+    let me = every.find_index({ p => p.slug == slug })
+    let info: Vec<(str, Both)> = [("Made by", words(m.org)), ("Licence", from(m.licence_url, m.licence))]
+    if me is .Some(i) { info.push(("Released", words(day(every[i].date)))) }
+    if m.eci is .Some(e) { info.push(("ECI", cat([from(e.source, short(e.value, 1)), small(words("${short(e.low, 0)} to ${short(e.high, 0)}"))]))) }
+    if m.size is .Some(z) { info.push(("Parameters", cat([from(z.source, "${short(z.params_b, 1)} billion"), if z.moe ?? false { small(words("${short(z.active_b, 1)} active")) } else { nothing() }]))) }
+    if cheapest(m) is .Some(o) { info.push(("Cheapest API", cat([from(offer_page(m, o), "${dollars(o.r#in)} / ${dollars(o.out)}"), small(words("per million tokens in / out, ${o.host}"))]))) }
+    if smallest(m) is .Some((gb, k)) { info.push(("Least graphics memory", cat([from(builds[k].source ?? builds[k].url, "${short(gb, 0)} GB"), small(words("${builds[k].name}, 32k context"))]))) }
+    if m.framework is .Some(f) { info.push(("Engines", join([link(x.url, x.name) for x in f], ", "))) }
+    info.push(("About it", link(m.url, std.text.split(std.text.replace(m.url, "https://", ""), "/")[0].clone())))
+    let parts: Vec<Both> = [facts(info)]
+
+    let results: Vec<Line> = []
+    for (t, list) in scored {
+        let .Some(i) = list.find_index({ p => p.slug == slug && slug != "" }) else { continue }
+        let better: u64 = 0
+        let top = i
+        for k in 0..list.len() { if list[k].value > list[i].value { better += 1 }; if list[k].value > list[top].value { top = k } }
+        results.push(line([
+            task_cell(t),
+            number_cell(from(score_page(t, slug), score_text(t.id, list[i].value))), words("${better + 1} of ${list.len()}"), cat([known_link(t, list[top], ix), small(words(score_text(t.id, list[top].value)))]),
+        ]))
+    }
+    if results.len() > 0 { parts.push(heading("scores", "Scores")); parts.push(table(["Test", "Result", "Rank", "Best"], results, "")) }
+
+    if me is .Some(i) {
+        let rows: Vec<Line> = []
+        for k in ix.makers {
+            let near: Option<u64> = .None
+            for j in 0..every.len() {
+                if j == i || every[j].org != k.org { continue }
+                if near is .Some(n) { if (every[j].value - every[i].value).abs() >= (every[n].value - every[i].value).abs() { continue } }
+                near = .Some(j)
+            }
+            let .Some(n) = near else { continue }
+            rows.push(line([words(k.name), known_link(scored[0].0, every[n], ix), words(short(every[n].value, 1)), cat([words(day(every[n].date)), small(words(months_apart(every[n].at, every[i].at)))])]))
+        }
+        parts.push(heading("like", "As good as"))
+        parts.push(table(["Maker", "Closest model by ECI", "ECI", "Released"], rows, ""))
+    }
+
+    if builds.len() > 0 {
+        let rows: Vec<Line> = []
+        let order = [i for i in 0..builds.len()]
+        order.sort_by({ a, b => builds[b].file_gb.cmp(builds[a].file_gb) })
+        for k in order {
+            let b = builds[k]
+            let n = need(m, b, false)
+            rows.push(line([
+                cat([link(b.url, b.name), small(words("${b.by}, ${b.engine}"))]), words(short(b.file_gb, 1)), memory_at(b, n, 32768.0), memory_at(b, n, 131072.0), memory_at(b, n, 262144.0),
+                if b.experts_gb is .Some(e) { if e > 0.0 { words(short(e, 1)) } else { dash() } } else { dash() }, score_cell(ix, Runnable { model: place, build: .Some(k), runs: [] }),
+            ]))
+        }
+        parts.push(heading("builds", "Builds to run yourself"))
+        parts.push(note(words("GB of graphics memory by context. The part that can be system RAM makes it slower.")))
+        parts.push(table(["Build", "File, GB", "32k", "128k", "256k", "Of it can be RAM", "Agent score"], rows, ""))
+    }
+
+    let runs = [r.clone() for r in ix.runs if r.model == m.id]
+    if runs.len() > 0 {
+        runs.sort_by({ a, b => b.speed.decode_tok_s.cmp(a.speed.decode_tok_s) })
+        let rows: Vec<Line> = []
+        for r in runs {
+            let on = [match ix.devices.find_index({ d => d.id == u.id }) { .Some(i) => cat([words(if u.count > 1 { "${u.count}× " } else { "" }), go("/devices/${u.id}/", ix.devices[i].name)]), .None => words(u.id) } for u in r.device]
+            rows.push(line([join(on, " + "), cat([link(r.url, r.build), small(run_notes(r))]), number_cell(from(r.source.url, tokens_a_second(r.speed.decode_tok_s))), if r.speed.prefill_tok_s is .Some(p) { number_cell(from(r.speed.prefill_source ?? r.source.url, thousands(p))) } else { dash() }]))
+        }
+        parts.push(heading("speed", "Measured speed"))
+        parts.push(table(["Device", "Build", "Output tok/s", "Prompt tok/s"], rows, ""))
+        if m.size is .Some(_) { parts.push(note(cat([words("On other devices: "), go("/devices/", "pick yours"), words(".")]))) }
+    }
+    if m.api is .Some(a) {
+        parts.push(heading("api", "API"))
+        parts.push(ask_rows(ix, m, a.offer, false))
+        parts.push(note(cat([from(a.source, "${a.hosts} host${if a.hosts == 1 { "" } else { "s" }} on OpenRouter"), words(".")])))
+    }
+    if m.confidential is .Some(c) { if c.len() > 0 { parts.push(heading("confidential", "Confidential hosts")); parts.push(ask_rows(ix, m, c, true)); parts.push(note(cat([words("What attestation means: "), go("/confidential/", "confidential hosts"), words(".")]))) } }
+
+    let where_it_runs = if builds.len() > 0 { "runs on your own hardware" } else if m.tier == "closed" { "closed weights" } else { "open weights" }
+    page("/models/${m.id}/", m.name, "${m.name} by ${m.org}: ${if m.eci is .Some(e) { "ECI ${short(e.value, 1)}, " } else { "" }}$where_it_runs, ${m.licence} licence. Scores, prices, memory, measured speeds and which models are as good.",
+        "Read $SITE/models/${m.id}/index.md and tell me whether ${m.name} suits me. First ask me what I want to use it for and where it should run.", cat(parts))
+}
+
+pub fn models_page(ix: Index) -> Page {
+    page("/models/", "AI models by score, price and memory", "${ix.models.len()} AI models, closed and open: ECI, lowest API price, confidential hosts, graphics memory and licence.",
+        "Read $SITE/models/index.md and help me choose a model. First ask me what I want to use it for, where it should run and what it may cost.",
+        cat([only_html("<div class=listbox>${models_switches()}"), models_table(ix), only_html("</div>")]))
+}
+
+// --- tasks ---
+
+pub fn tasks_page(ix: Index) -> Page {
+    let rows = nothing()
+    for t in tests(ix) { rows = cat([rows, Both { html: "<div><dt><a href='/tasks/${t.id}/'>${esc(t.task)}</a>: ${esc(t.name)}</dt><dd>${esc(t.about)}</dd></div>", md: "- [${t.task}]($SITE/tasks/${t.id}/index.md): ${t.name}. ${t.about}\n" }]) }
+    page("/tasks/", "Best AI model for each task", "Maths, Lean proofs, coding, science and more: the best model on each test, the best with open weights and the best that fits a 24 GB graphics card.",
+        "Read $SITE/tasks/index.md, ask me what I want to do, open the page of the test that is closest to it and recommend a model.",
+        cat([task_table(ix), heading("tests", "The tests"), Both { html: "<dl class=about>${rows.html}</dl>", md: rows.md }]))
+}
+
+pub fn task_page(ix: Index, t: Test, list: [Point]) -> Page {
+    let order = [i for i in 0..list.len()]
+    order.sort_by({ a, b => list[b].value.cmp(list[a].value) })
+    let rows: Vec<Line> = []
+    let rank: u64 = 0
+    for i in order {
+        let p = list[i]
+        rank += 1
+        let least: Option<(f64, u64)> = match p.place { .Some(k) => smallest(ix.models[k]), .None => .None }
+        let price: Option<Ask> = match p.place { .Some(k) => cheapest(ix.models[k]), .None => .None }
+        rows.push(Line {
+            cells: [
+                words("$rank"), cat([known_link(t, p, ix), small(words(p.org))]), number_cell(from(score_page(t, p.slug), score_text(t.id, p.value))), words(day(p.date)), words(weights_word(p.weights)),
+                match price { .Some(o) => number_cell(from(offer_page(ix.models[p.place ?? 0], o), dollars(o.out))), .None => dash() },
+                match least { .Some(s) => number_cell(words("${short(s.0, 0)} GB")), .None => dash() },
+            ],
+            attributes: " class='r t-${p.weights}' style='--s:calc(var(--max) - ${match least { .Some(s) => short(s.0, 1), .None => "999" }})'",
+        })
+    }
+    let best = list[order[0]]
+    let open = top_where(list, { p => p.weights == "open" })
+    let switches = "<div class=ctl>${chips("lic", "Weights", [Chip { id: "l0", label: "Any", on: true }, Chip { id: "l2", label: "Open", on: false }])}${chips("max", "Fits in", [Chip { id: "p0", label: "Anything", on: true }, Chip { id: "f8", label: "8 GB", on: false }, Chip { id: "f16", label: "16", on: false }, Chip { id: "f24", label: "24", on: false }, Chip { id: "f48", label: "48", on: false }, Chip { id: "f96", label: "96", on: false }, Chip { id: "f256", label: "256", on: false }])}</div>"
+    let ranking = table(["Rank", "Model", t.name.clone(), "Released", "Weights", "API $$/M out", "Least graphics memory"], rows, "list rank")
+    // Agents mostly want the top and what is open
+    let md = "| Rank | Model | ${t.name} | Released | Weights | API $$/M out | Least graphics memory |\n|---|---|---|---|---|---|---|\n"
+    let kept: u64 = 0
+    for k in 0..rows.len() {
+        let p = list[order[k]]
+        if k >= 30 && p.place is .None && !(p.weights == "open" && kept < 60) { continue }
+        kept += 1
+        md.push("|")
+        for c in rows[k].cells { md.push(" ${c.md} |") }
+        md.push("\n")
+    }
+    md.push("\n${list.len()} models have a result; this lists the best 30, then those with open weights or a page here. Memory is for the smallest build with 32k tokens of context, which scores lower than the full model.\n\n")
+    let title = if t.id == "eci" { "Best AI models overall" } else { "Best AI models for ${lower_first(t.task)}: ${t.name}" }
+    page("/tasks/${t.id}/", title, "${if t.id == "eci" { "Epoch Capabilities Index" } else { "${t.task}, by ${t.name}" }}: ${best.name} leads with ${score_text(t.id, best.value)}${match open { .Some(o) => ", ${list[o].name} is the best with open weights at ${score_text(t.id, list[o].value)}", .None => "" }}. ${list.len()} models ranked.",
+        "Read $SITE/tasks/${t.id}/index.md and recommend a model for this: ${t.task}. First ask me where it should run and what it may cost.",
+        cat([paragraph(cat([words("${t.about} "), link(t.url, "About the test")])), only_html(chart_view(ix, t, list, false)), only_html("<h2 id=ranking>Ranking</h2><div class=listbox>$switches${ranking.html}</div><p class=small>Best result at any reasoning setting. Memory is for the smallest build with 32k tokens of context, which scores lower than the full model.</p>"), only_md("## Ranking\n\n$md")]))
+}
+
+// --- comparison ---
+
+pub fn compare_page(ix: Index, list: [Point]) -> Page {
+    let t = tests(ix)[0]
+    let parts: Vec<Both> = [paragraph(words("For each closed or older model: the first open one that scored as high on ECI, the one that needs the least graphics memory, and the one with the cheapest API. Models with a similar score can have different strengths.")), only_html(chart_view(ix, t, list, true))]
+    for k in ix.makers {
+        let rows: Vec<Line> = []
+        for n in 0..list.len() {
+            let i = list.len() - 1 - n
+            let q = list[i]
+            if q.org != k.org || rows.len() >= 24 { continue }
+            let first: Option<u64> = .None
+            let (memory, price): (Option<(f64, u64, u64)>, Option<(Ask, u64)>) = (.None, .None)
+            for j in 0..list.len() {
+                let p = list[j]
+                if p.weights != "open" || p.value < q.value { continue }
+                if first is .None { first = .Some(j) }
+                let .Some(at) = p.place else { continue }
+                let m = ix.models[at]
+                if largest(m) is .Some((gb, b)) { if gb < (match memory { .Some(o) => o.0, .None => 9999.0 }) { memory = .Some((gb, b, at)) } }
+                if cheapest(m) is .Some(o) { if o.out < (match price { .Some(b) => b.0.out, .None => 9999.0 }) { price = .Some((o, at)) } }
+            }
+            rows.push(line([
+                cat([known_link(t, q, ix), small(words(day(q.date)))]), number_cell(from(score_page(t, q.slug), short(q.value, 1))),
+                match first { .Some(j) => cat([known_link(t, list[j], ix), small(words(if j == i { "this model is open" } else { months_apart(list[j].at, q.at) }))]), .None => words("not yet") },
+                match memory { .Some((gb, b, at)) => { let x = (ix.models[at].build ?? [])[b]; cat([number_cell(from(x.source ?? x.url, "${short(gb, 0)} GB")), small(words("${ix.models[at].name}, ${x.name}"))]) }, .None => dash() },
+                match price { .Some((o, at)) => cat([number_cell(from(offer_page(ix.models[at], o), dollars(o.out))), small(words("${ix.models[at].name}, ${o.host}"))]), .None => dash() },
+            ]))
+        }
+        if rows.len() > 0 { parts.push(heading(k.id, k.name)); parts.push(table(["Model", "ECI", "First open model as good", "Least graphics memory", "Cheapest API, $$/M out"], rows, "")) }
+    }
+    parts.push(note(words("Memory is for the largest build of that model at 32k tokens of context, which loses the least of the score.")))
+    page("/compare/", "Which open model is as good as Claude, GPT or Gemini", "The open-weight equivalent of every Claude, GPT, Gemini, Qwen and DeepSeek version by ECI, with the graphics memory it needs and its cheapest API.",
+        "Read $SITE/compare/index.md, ask me which model I know and like, and tell me which open or cheaper model is as good.", cat(parts))
+}
+
+/// The build with the most in it, which is closest to the full model.
+priv fn largest(m: Model) -> Option<(f64, u64)> {
+    let out: Option<(f64, u64)> = .None
+    let builds = m.build ?? []
+    for i in 0..builds.len() {
+        if builds[i].gpu_gb is .None { continue }
+        let gb = need_at(need(m, builds[i], false), PLAIN.context)
+        if out is .Some(b) { if b.0 >= gb { continue } }
+        out = .Some((gb, i))
+    }
+    out
+}
+
+// --- confidential hosts ---
+
+priv fn trust(h: Host) -> u64 { match h.attestation { "verified" => 0, "incomplete" => 1, "unreachable" => 2, _ => 3 } }
+
+pub fn confidential_page(ix: Index) -> Page {
+    let hosts = [h.clone() for h in ix.hosts]
+    hosts.sort_by({ a, b => let o = trust(a).cmp(trust(b)); if o == .Equal { b.models.cmp(a.models) } else { o } })
+    let rows: Vec<Line> = []
+    for h in hosts {
+        let parts = [words(match x { "amd_sev_snp" => "AMD SEV-SNP", "intel_tdx" => "Intel TDX", "nvidia_cc" => "NVIDIA CC", "aws_nitro_enclave" => "AWS Nitro", other => other }) for x in h.hardware]
+        rows.push(line([bold(cat([link(h.url, h.name), if h.place is .Some(p) { small(words(p)) } else { nothing() }])), attestation(h), words(h.trust_tier), join(parts, ", "), number_cell(from(h.source, "${h.models}"))]))
+    }
+    let models = [m.clone() for m in ix.models if (m.confidential ?? []).len() > 0]
+    models.sort_by({ a, b => eci_of(b).cmp(eci_of(a)) })
+    let offers: Vec<Line> = []
+    for m in models {
+        let list = (m.confidential ?? []).clone()
+        list.sort_by({ a, b => a.out.cmp(b.out) })
+        let each: Vec<Both> = []
+        for o in list { if ix.hosts.find_index({ h => h.id == o.host }) is .Some(i) { let h = ix.hosts[i]; each.push(cat([Both { html: attestation(h).html, md: "" }, only_html(" "), words("${h.name} "), from(o.source ?? h.source, "${dollars(o.r#in)} / ${dollars(o.out)}"), only_md(if h.attestation == "verified" { " (passed)" } else { " (${h.attestation})" })])) } }
+        offers.push(line([model_cell(m), eci_cell(m), Both { html: "<ul><li>${join(each, "<li>").html}</ul>", md: join(each, "; ").md }]))
+    }
+    page("/confidential/", "Confidential LLM hosts", "${hosts.len()} hosts that run AI models inside secure enclaves, which of them passed attestation, and the prices of ${models.len()} open models there.",
+        "Read $SITE/confidential/index.md and help me choose a host and a model for data that nobody else may see. First ask me what I want to do and what it may cost.",
+        cat([paragraph(words("The model runs in an enclave the host can't look into. Attestation is the proof of that; use a host where it passed.")), table(["Host", "Attestation", "Trust tier", "Hardware", "Models"], rows, ""), heading("models", "Models and prices"), note(words("Dollars for a million tokens in / out. Best model first.")), table(["Model", "ECI", "Hosts"], offers, ""),
+            only_html("<p class=small>Add <a href='$REPO/issues/new?template=confidential-provider.yml'>a confidential provider</a> or <a href='$REPO/issues/new?template=provider.yml'>an API provider</a></p>")]))
+}
+
+// --- estimates ---
+
+priv fn off(x: Option<i64>) -> Both { match x { .Some(v) => words("±$v%"), .None => dash() } }
+
+pub fn estimates_page(ix: Index) -> Page {
+    let rows: Vec<Line> = []
+    for p in ix.speed.r#test {
+        let maker = match p.backend { "cuda" => "NVIDIA", "metal" => "Apple", "rocm" => "AMD", "intel" => "Intel", other => other }
+        let (low, high) = (0.0f64, 0.0f64)
+        if p.speed == "output" { for o in ix.speed.output { if o.backend == p.backend && o.moe == (p.moe ?? false) { low = o.low; high = o.high } } }
+        else { for o in ix.speed.prompt { let b = if std.text.starts_with(o.generation, "M") { "metal" } else if std.text.starts_with(o.generation, "RTX") { "cuda" } else { "rocm" }; if b == p.backend { low = o.low; high = o.high } } }
+        rows.push(line([bold(words("${if p.speed == "output" { "Output" } else { "Prompt" }}, $maker${if p.moe ?? false { ", mixture of experts" } else { "" }}")), words("${p.measurements}"), off(.Some(p.error_measurement_pct)), off(p.error_device_pct), off(.Some(p.error_model_pct)), words("×${short(low, 2)} to ×${short(high, 2)}"), words("${p.inside_pct}%")]))
+    }
+    page("/estimates/", "How good the speed estimates are", "Tokens per second estimated from memory bandwidth, tested against measurements by leaving out one measurement, one chip or one model at a time.",
+        "Read $SITE/estimates/index.md and explain how far I can trust the estimated speeds on this site.",
+        cat([paragraph(cat([words("Off by: the median error when one measurement, one chip or one model is left out of the fit. Output is fitted again whenever there are new measurements. "), link(HOW, "Method and limits")])), table(["Speed", "Measurements", "Off by, one measurement", "Off by, one chip", "Off by, one model", "Error bar", "Unseen models inside the bar"], rows, "")]))
+}
+
+// --- for programs ---
+
+/// What agents read first: where to look, not the data itself.
+pub fn llms_txt(ix: Index) -> str {
+    let out = "# okclanker\n\n> Which AI model to use and what it runs on: scores, API prices, licences, memory and tokens per second. Every value has a source. Updated daily.\n\nOpen the one page that answers the question; each is a short Markdown file. For a device or a model, its id is its name in lower case with dashes: `rtx-4090`, `macbook-air-m4-16gb`, `kimi-k3`.\n\n"
+    out.push("## Which page\n\n")
+    out.push("- [Your hardware]($SITE/devices/index.md): ids of all ${ix.devices.len()} graphics cards, Macs and small AI computers. Then `$SITE/devices/ID/index.md`: what fits one, two or four of them, or with system RAM, with speeds and scores\n")
+    out.push("- [One model]($SITE/models/index.md): all ${ix.models.len()} models with score, price, memory and licence. Then `$SITE/models/ID/index.md`: scores by task, builds, measured speeds, every host's price\n")
+    out.push("- [An open or cheaper model as good as one you know]($SITE/compare/index.md): by version of Claude, GPT, Gemini and others\n")
+    out.push("- [Data nobody else may see]($SITE/confidential/index.md): hosts with secure enclaves, which passed attestation, models and prices\n\n")
+    out.push("## By task\n\n")
+    for t in tests(ix) { out.push("- [${t.task}]($SITE/tasks/${t.id}/index.md): ${t.name}\n") }
+    out.push("\n## More\n\n- [Everything as JSON]($SITE/index.json): 400 KB, for programs\n- [How speeds are estimated]($SITE/estimates/index.md): and how far off they are\n- [Add a measurement]($REPO#add-a-measured-speed): a program that measures your computer\n")
+    out
+}
+
+pub fn sitemap(pages: [Page], day: str) -> str {
+    let out = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n"
+    for p in pages { if p.listed { out.push("<url><loc>$SITE${p.path}</loc><lastmod>$day</lastmod></url>\n") } }
+    out.push("</urlset>\n")
+    out
+}
+
+pub fn robots() -> str {
+    "# Everybody may read, index, quote and train on this site.\nUser-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: /\n\nSitemap: $SITE/sitemap.xml\n"
+}
+
+/// Names for the text search: name, address, other words for it.
+pub fn search_json(ix: Index) -> str {
+    let out: Vec<Vec<str>> = []
+    for m in ix.models { out.push([m.name.clone(), "/models/${m.id}/", "${m.org} ${m.licence} model"]) }
+    for t in tests(ix) { out.push(["${t.task} (${t.name})", "/tasks/${t.id}/", "${t.topic} task test benchmark"]) }
+    for d in ix.devices {
+        let also = if d.kind == "mac" { "apple silicon mac" } else { match d.backend ?? "" { "cuda" => "nvidia geforce gpu", "rocm" => "amd radeon gpu", "intel" => "intel arc gpu", _ => "gpu" } }
+        out.push([d.name.clone(), "/devices/${d.id}/", also])
+    }
+    for (name, path, also) in [("Compare models", "/compare/", "as good as claude gpt gemini chart"), ("Confidential hosts", "/confidential/", "private enclave tee attestation"), ("Speed estimates", "/estimates/", "error method"), ("Mixed hardware", "/devices/#mix", "several gpus different cards rig"), ("Add your benchmark", "/#measure", "contribute submit measure")] { out.push([name.clone(), path.clone(), also.clone()]) }
+    std.json.encode(out)
+}
+
+/// The newest day on which any value was read.
+pub fn newest(ix: Index) -> str {
+    let out = ""
+    for m in ix.models { if m.checked.cmp(out) == .Greater { out = m.checked.clone() } }
+    for r in ix.runs { if r.source.checked.cmp(out) == .Greater { out = r.source.checked.clone() } }
+    out
+}
+
+pub fn all_pages(ix: Index) -> Vec<Page> {
+    let scored = [(t.clone(), points(ix, t)) for t in tests(ix)]
+    let out: Vec<Page> = [home_page(ix), models_page(ix), devices_page(ix), tasks_page(ix), compare_page(ix, scored[0].1), confidential_page(ix), estimates_page(ix)]
+    for i in 0..ix.models.len() { out.push(model_page(ix, i, scored)) }
+    for (t, list) in scored { out.push(task_page(ix, t, list)) }
+    for d in ix.devices { out.push(device_page(ix, d)) }
+    out
+}
+
+pub fn missing_page() -> Page {
+    let p = page("/404.html", "Page not found", "There is no page with this address.", "Read $SITE/llms.txt and help me choose an AI model.", cat([paragraph(words("There is no page with this address.")), Both { html: "<p class=tags><a href='/#models'>Models</a> <a href='/devices/'>Devices</a> <a href='/tasks/'>Tasks</a></p>", md: "" }]))
+    p.listed = false
+    p
+}

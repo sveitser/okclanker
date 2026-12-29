@@ -1,6 +1,6 @@
 // Text search for the device picker and the model table.
 // Every word of the query has to match. Lower is better; null is no match; FUZZY and up is a guess.
-export const FUZZY=5;
+const FUZZY=5;
 const strip=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 
 // edits between two words, a swap of neighbours counts as one
@@ -27,7 +27,7 @@ function word(q,words,main){
  // letters in order: "mbp" finds "MacBook Pro"
  return new RegExp('(^| )'+[...q].join('.*')).test(main)?FUZZY+3:null}
 
-export function score(query,name,extra=''){
+function score(query,name,extra=''){
  const main=strip(name),words=(main+' '+strip(extra)).split(' ').filter(Boolean);
  let sum=0,worst=0;
  for(const q of query.split(/\s+/).map(q=>strip(q).replaceAll(' ','')).filter(Boolean)){
@@ -35,7 +35,7 @@ export function score(query,name,extra=''){
  return{sum,guess:worst>=FUZZY}}
 
 // guesses only show when nothing matches as typed
-export function search(query,list,text){
+function search(query,list,text){
  const hit=list.map((item,i)=>({item,i,s:score(query,...text(item))})).filter(h=>h.s);
  const sure=hit.filter(h=>!h.s.guess);
  return(sure.length?sure:hit).sort((a,b)=>a.s.sum-b.s.sum||a.i-b.i).map(h=>h.item)}

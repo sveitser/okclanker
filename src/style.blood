@@ -39,3 +39,23 @@ pub fn plain_colors(css: str) -> str {
     }
     std.text.from_utf8_lossy(out.view_of())
 }
+
+/// `[data-look=hack]` also holds while the theme picker has that theme checked, so that picking one needs no script.
+/// Browsers that don't know `:has` skip that part of `:is`, and there the script sets the attribute.
+pub fn pick_looks(css: str) -> str {
+    let out = css.clone()
+    for (key, id) in [("look", "look"), ("mode", "mode")] {
+        let parts = std.text.split(out, "[data-$key=")
+        let next = parts[0].clone()
+        for i in 1..parts.len() {
+            let end = std.text.find(parts[i], "]") ?? 0
+            let name = parts[i][0..end].clone()
+            // the default also shows when nothing is checked yet
+            let usual = if name == "arcade" { ",:not([data-look]):not(:has(.looks :checked:not(#look-arcade)))" } else { "" }
+            next.push(":root:is([data-$key=$name],:has(#$id-$name:checked)$usual)")
+            next.push(parts[i][end + 1..parts[i].len()])
+        }
+        out = next
+    }
+    out
+}

@@ -77,14 +77,10 @@ test "a prompt estimate needs its constant" {
 }
 
 test "a family needs a known maker and an id of its own" {
-    let text = "[[maker]]\nid = \"lab\"\nname = \"Lab\"\norg = \"Lab\"\n[[maker.family]]\nid = \"lab-big\"\nname = \"Big\"\nmatch = \"Big\"\n"
+    let text = "[[maker]]\nid = \"lab\"\nname = \"Lab\"\norg = \"Lab\"\n[[maker.family]]\nid = \"lab-big\"\nname = \"Big\"\nmatch = [\"Big\"]\n"
     assert check_families(doc("families.toml", text)?, ["Lab"]).len() == 0
     assert messages(check_families(doc("families.toml", text)?, [])) == ["maker.org Lab is not in eci.csv"]
     assert messages(check_families(doc("families.toml", std.text.replace(text, "lab-big", "lab"))?, ["Lab"])) == ["id lab is used twice"]
-}
-
-test "data cannot close its script element" {
-    assert script_safe("\"</script>\"") == "\"<\\/script>\""
 }
 
 priv fn run_at(speed: str, draft: str) -> Doc fails { toml.Error } {

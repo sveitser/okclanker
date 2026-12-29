@@ -74,7 +74,9 @@
 
 Artificial Analysis does not allow its data to be republished without a licence, so it is not used.
 
-## Not built yet
+## Pages
 
-- Text files for agents (`/for/<device>.md`, `/llms.txt`). The page has the current list as text to copy; `index.json` has all the data.
-- The filters are JavaScript. A trial of the memory calculation in Blood compiled to a 1.9 kB WebAssembly file with the same result, so they can move.
+- Every page exists twice: `index.html` for people and `index.md` for language models, from the same function in `src/pages.blood` or `src/devices.blood`. `llms.txt` only says which page answers what. `sitemap.xml` lists the pages, `robots.txt` allows search, answers and training.
+- The switches are radio buttons read by CSS. A row of a device's table carries the memory it leaves free as a formula, `--s`, of the number of cards (`--n`), the context and the system RAM, and is visible while that is not negative.
+- `index.json` has all the data. The benchmark program reads it, so its fields only grow.
+- A device nobody has measured has only estimates on its page, so that page asks search engines not to list it and is not in the sitemap.

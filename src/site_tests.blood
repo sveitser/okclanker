@@ -1,0 +1,44 @@
+namespace okclanker.site
+
+test "patterns for families" {
+    assert fits_pattern("GPT-5.4", "GPT-#")
+    assert !fits_pattern("GPT-5.4 Pro", "GPT-#")
+    assert !fits_pattern("GPT-", "GPT-#")
+    assert fits_pattern("Claude Opus 5 é", "*Opus*")
+    assert !fits_pattern("Claude Sonnet 5", "*Opus*")
+    let f = Family { id: "a", name: "A", r#match: ["GPT-#*"], not: .Some(["*mini"]) }
+    assert [in_family(n, f) for n in ["GPT-5", "GPT-5 Pro", "GPT-5 mini", "o3"]] == [true, true, false, false]
+}
+
+test "context and system RAM change what fits" {
+    let card = Device { id: "c", name: "C", memory_gb: 24.0, kind: "gpu", url: "", backend: .None, bandwidth_gb_s: .None, bandwidth_url: .None, generation: .None, gpu_cores: .None, gpu_cores_max: .None }
+    let n = Need { gb: 30.0, context: .Some(8.0), experts: .Some(10.0) }
+    assert need_at(n, FULL_CONTEXT) == 30.0
+    assert need_at(n, PLAIN.context) == 23.0
+    assert fit_in(n, card, PLAIN) == .Some((23.0, 0.0))
+    assert fit_in(n, card, Setup { cards: 1.0, context: FULL_CONTEXT, ram: 0.0 }) == .None
+    assert fit_in(n, card, Setup { cards: 1.0, context: FULL_CONTEXT, ram: 16.0 }) == .Some((20.0, 10.0))
+    assert fit_in(n, card, Setup { cards: 2.0, context: FULL_CONTEXT, ram: 0.0 }) == .Some((30.0, 0.0))
+    assert fit_in(Need { gb: 25.0, context: .None, experts: .None }, card, PLAIN) == .None
+}
+
+test "numbers and dates as people write them" {
+    assert [short(12.0, 1), short(12.34, 1), short(-0.01, 0), short(0.5, 2)] == ["12", "12.3", "0", "0.5"]
+    assert [thousands(999.0), thousands(1234567.0)] == ["999", "1,234,567"]
+    assert [dollars(0.099), dollars(4.0)] == ["$$0.099", "$$4.00"]
+    assert day("2026-12-09") == "9 Dec 2026"
+    assert months_at("2026-02-01") - months_at("2025-12-01") == 2.0
+}
+
+test "both versions of a page are escaped" {
+    let b = go("/models/x/", "A <b>|B")
+    assert b.html == "<a href='/models/x/'>A &lt;b&gt;|B</a>"
+    assert words("a|b").md == "a/b"
+    assert esc("it's & \"so\"").len() > 13 && !std.text.contains(esc("it's"), "'")
+}
+
+test "devices are listed by number, not by letter" {
+    let list: Vec<str> = ["RTX 1080", "RTX 980", "RTX 980 Ti"]
+    list.sort_by({ a, b => natural(a, b) })
+    assert list == ["RTX 980", "RTX 980 Ti", "RTX 1080"]
+}

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+{{robots}}
+<link rel="canonical" href="{{url}}">
+<link rel="alternate" type="text/markdown" href="index.md" title="This page as Markdown">
+<link rel="describedby" type="text/plain" href="/llms.txt" title="Which page answers what, for AI agents">
+<link rel="icon" href="/scenes/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/press-start-2p-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?{{version}}">
+<meta name="color-scheme" content="light dark">
+<meta property="og:site_name" content="okclanker">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{url}}">
+<meta property="og:image" content="https://okclanker.app/scenes/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
+</head>
+<body class="{{kind}}">
+<a class="skip" href="#main">Skip to the content</a>
+<header>
+<div class="scene">{{name}}</div>
+<nav aria-label="Main">
+<a href="/devices/">Devices</a><a href="/tasks/">Tasks</a><a href="/models/">Models</a><a href="/compare/">Compare</a><a href="/confidential/">Confidential</a>
+<span class="tools"><search hidden><input type="search" placeholder="Search" aria-label="Search models, devices and tasks"></search><button popovertarget="ask" class="hot">Ask your AI</button><button popovertarget="looks">Theme</button></span>
+</nav>
+</header>
+<main id="main">
+{{heading}}
+{{body}}
+</main>
+<div id="looks" class="sheet looks" popover>
+<div class="modes"><label><input type=radio name=mode id=mode-auto value=auto checked><span>Auto</span></label><label><input type=radio name=mode id=mode-light value=light><span>Bright</span></label><label><input type=radio name=mode id=mode-dark value=dark><span>Dark</span></label></div>
+<label><input type=radio name=look id=look-wash value=wash><span><i style='background:linear-gradient(90deg,#d9432f 33%,#6fb3b0 33% 67%,#fbf5ea 67%)'></i>Watercolour</span></label>
+<label><input type=radio name=look id=look-solar value=solar><span><i style='background:linear-gradient(90deg,#3f9d55 33%,#ffcf5c 33% 67%,#6fcbe0 67%)'></i>Solarpunk</span></label>
+<label><input type=radio name=look id=look-alley value=alley><span><i style='background:linear-gradient(90deg,#8c3422 33%,#ffb14a 33% 67%,#3fc9b8 67%)'></i>Alley cat</span></label>
+<label><input type=radio name=look id=look-rain value=rain><span><i style='background:linear-gradient(90deg,#0c2b36 33%,#ff4fa3 33% 67%,#ffb45e 67%)'></i>Noodle bar</span></label>
+<label><input type=radio name=look id=look-edge value=edge><span><i style='background:linear-gradient(90deg,#f9ed12 33%,#ff3348 33% 67%,#27e1e8 67%)'></i>Night shift</span></label>
+<label><input type=radio name=look id=look-steam value=steam><span><i style='background:linear-gradient(90deg,#c98f3c 33%,#7d3b2c 33% 67%,#ead9b5 67%)'></i>Steampunk</span></label>
+<label><input type=radio name=look id=look-arcade value=arcade checked><span><i style='background:linear-gradient(90deg,#ff2fa0 33%,#19e3ff 33% 67%,#c6ff3d 67%)'></i>Arcade</span></label>
+<label><input type=radio name=look id=look-acid value=acid><span><i style='background:linear-gradient(90deg,#d4ff1f 33%,#ff2d87 33% 67%,#111111 67%)'></i>Acid</span></label>
+<label><input type=radio name=look id=look-hack value=hack><span><i style='background:linear-gradient(90deg,#000000 33%,#00ff41 33% 67%,#0a7a28 67%)'></i>Hacker</span></label>
+<label><input type=radio name=look id=look-gelato value=gelato><span><i style='background:linear-gradient(90deg,#ffc9dc 33%,#b9ecd4 33% 67%,#fff0a8 67%)'></i>Gelato</span></label>
+<label><input type=radio name=look id=look-vapor value=vapor><span><i style='background:linear-gradient(90deg,#ffb5d2 33%,#b9a7ff 33% 67%,#9de8ea 67%)'></i>Sunset 95</span></label>
+<label><input type=radio name=look id=look-dream value=dream><span><i style='background:linear-gradient(90deg,#c3aae4 33%,#f5b8d8 33% 67%,#a9d8f5 67%)'></i>Dream</span></label>
+<label><input type=radio name=look id=look-plain value=plain><span><i style='background:linear-gradient(90deg,#e9eaec 33%,#121314 33% 67%,#ff4f00 67%)'></i>Plain</span></label>
+</div>
+<!-- Themes switch without this. It only remembers the choice, and opens ?look=hack in that theme. -->
+<script>for(const i of document.querySelectorAll('#looks input')){const n=i.name,k='okclanker_'+n,put=()=>document.documentElement.dataset[n]=i.value;try{if((new URLSearchParams(location.search).get(n)||localStorage[k])==i.value)i.checked=true}catch{}if(i.checked)put();i.onchange=()=>{put();try{localStorage[k]=i.value}catch{}}}</script>
+<div id="ask" class="sheet ask" popover>
+<h2>Ask your AI</h2>
+<p>Opens a chat with this question, which you can change before you send it. The assistant needs web access.</p>
+<p class="tags"><a href="https://claude.ai/new?q={{ask}}">Claude</a> <a href="https://chatgpt.com/?q={{ask}}">ChatGPT</a> <a href="https://www.perplexity.ai/search?q={{ask}}">Perplexity</a> <a href="https://grok.com/?q={{ask}}">Grok</a></p>
+<p>For any other, click the text and copy it:</p>
+<pre class="copy">{{question}}</pre>
+<p class="small"><a href="index.md">This page as Markdown</a>, <a href="/llms.txt">llms.txt</a>, <a href="/index.json">all data as JSON</a></p>
+</div>
+<footer>
+<p><a class="hot" href="/#measure">Add your benchmark</a></p>
+<p>Prices, scores, measured speeds and attestation are pulled from their sources daily. Last change: {{checked}}. <a href="/estimates/">How good the speed estimates are</a>. <a href="https://github.com/sveitser/okclanker">Code</a>: <a href="https://github.com/sveitser/okclanker/blob/main/LICENSE">MIT</a></p>
+<p>Sources: <a href="https://epoch.ai/benchmarks">Epoch AI</a> (CC BY 4.0), <a href="https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard">Hugging Face Local LLM Leaderboard</a>, <a href="https://openrouter.ai/models">OpenRouter</a>, <a href="https://confidentialinference.net">confidentialinference.net</a>, <a href="https://www.localmaxxing.com">LocalMaxxing</a> and its users, <a href="https://llm-speed.com/data">llm-speed</a> (CC BY 4.0), <a href="https://magnitude.dev/benchmarks">Magnitude</a>, <a href="https://www.olares.com/benchmarks/models/muse-glimmer-1.5-30b">Olares</a>, <a href="https://www.liquid.ai/blog/lfm3">Liquid AI</a>, <a href="https://recipes.vllm.ai">vLLM Recipes</a>. Our own runs with a draft model answer questions from <a href="https://github.com/lm-sys/FastChat/tree/main/fastchat/llm_judge">MT-Bench</a> (Apache 2.0).</p>
+</footer>
+<script type="module" src="/search.js"></script>
+</body>
+</html>

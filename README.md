@@ -5,9 +5,9 @@
 Which model to use, and what it runs on. Every value links to its source.
 
 - `data/`: one TOML file per model and per measured speed
-- `src/`: Blood program that checks `data/`, fits the speed estimates to the measurements and writes `out/`
+- `src/`: Blood program that checks `data/`, fits the speed estimates to the measurements and writes every page to `out/`, as HTML and as Markdown
 - `bench/`: measures speeds on your computer
-- `site/`: the page. `theme.css` holds colours, type and shapes, `looks.css` the same for each theme, `looks.js` the list of themes and their fonts, `look.js` the theme picker, `scenes.js` the pictures, `layout.css` placement, `app.js` the filters, `chart.js` the chart, `own.js` what fits the visitor's hardware and how fast it runs, `score.js` what both judge models by, `pick.js` the lists, `fuzzy.js` their text search
+- `site/`: what the pages share. `page.html` is the frame, `layout.css` placement and the switches, `theme.css` colours, type and shapes, `looks.css` the same for each theme, `scenes/` the pictures, `search.js` and `fuzzy.js` the search. Everything else works without JavaScript
 - [`docs/representation.md`](docs/representation.md): how the data is laid out
 
 ## Add a measured speed
@@ -72,8 +72,8 @@ Hosts on OpenRouter and confidentialinference.net are [pulled daily](docs/repres
 ## Add a theme
 
 1. Add a `[data-look=name]` block to `site/looks.css`. Each colour is `light-dark(bright, dark)`; the build rewrites it for older browsers.
-2. List it in `site/looks.js` with its name, three button colours and Google Fonts.
-3. Optional: draw its picture in `site/scenes.js`.
+2. Add its button to the list in `site/page.html`, and its fonts to `site/fonts/` and `site/fonts.css`.
+3. Optional: draw its picture, 1200×240, as `site/scenes/name-light.svg` and `name-dark.svg`, and name them in `--scene`.
 
 `?look=name` opens the page with a theme.
 
@@ -83,7 +83,7 @@ Add a `[[benchmark]]` to `data/benchmarks.toml`, with its name in [Epoch's data]
 
 ## Add a family to the chart
 
-Add a `[[maker.family]]` to `data/families.toml`: a name, and a pattern for the model names that belong to it.
+Add a `[[maker.family]]` to `data/families.toml`: a name, and patterns for the model names that belong to it.
 
 ## Build
 

@@ -1,0 +1,143 @@
+/// What the pages are made from: `index.json`, read back with types. The pages can't say anything it doesn't.
+namespace okclanker.site
+
+@derive(std.Json, std.Eq, Copy)
+pub struct Rated { pub value: f64, pub low: f64, pub high: f64 }
+
+@derive(std.Json, std.Eq)
+pub struct Score { pub value: f64, pub low: f64, pub high: f64, pub source: str }
+
+/// A price in dollars for a million tokens. Without a `source` it is on the page that lists all of them.
+@derive(std.Json, std.Eq)
+pub struct Ask { pub host: str, pub r#in: f64, pub cached_in: Option<f64>, pub out: f64, pub precision: Option<str>, pub source: Option<str> }
+
+@derive(std.Json, std.Eq)
+pub struct Api { pub hosts: i64, pub source: str, pub offer: Vec<Ask> }
+
+@derive(std.Json, std.Eq)
+pub struct Named { pub name: str, pub url: str }
+
+/// The draft model of a build. Without `url` it is in the build.
+@derive(std.Json, std.Eq)
+pub struct Drafter { pub url: Option<str>, pub file_gb: Option<f64>, pub source: str }
+
+@derive(std.Json, std.Eq)
+pub struct Build {
+    pub name: str, pub by: str, pub engine: str, pub url: str, pub file_gb: f64,
+    /// With 262,144 tokens of context: in graphics memory, in shared memory, and the part that system RAM can take.
+    pub gpu_gb: Option<f64>, pub unified_gb: Option<f64>, pub experts_gb: Option<f64>,
+    pub score: Option<f64>, pub low: Option<f64>, pub high: Option<f64>, pub provisional: Option<bool>,
+    pub source: Option<str>, pub draft: Option<Drafter>,
+}
+
+@derive(std.Json, std.Eq)
+pub struct Size { pub params_b: f64, pub active_b: f64, pub layers: f64, pub moe: Option<bool>, pub prompt_estimate: Option<bool>, pub source: str }
+
+@derive(std.Json, std.Eq)
+pub struct Model {
+    pub id: str, pub name: str, pub org: str, pub url: str, pub licence: str, pub licence_url: str,
+    /// `free` (MIT or Apache), `open` (weights, other terms) or `closed`.
+    pub tier: str,
+    pub checked: str,
+    pub eci: Option<Score>, pub eci_4bit: Option<Score>, pub api: Option<Api>, pub confidential: Option<Vec<Ask>>,
+    pub framework: Option<Vec<Named>>, pub draft: Option<Drafter>, pub build: Option<Vec<Build>>, pub size: Option<Size>,
+    pub context_gb: Option<f64>,
+}
+
+@derive(std.Json, std.Eq)
+pub struct Cards { pub id: str, pub count: i64 }
+
+@derive(std.Json, std.Eq)
+pub struct Speeds { pub decode_tok_s: f64, pub prefill_tok_s: Option<f64>, pub low: Option<f64>, pub high: Option<f64>, pub prefill_source: Option<str> }
+
+@derive(std.Json, std.Eq)
+pub struct Origin { pub url: str, pub name: Option<str>, pub checked: str }
+
+@derive(std.Json, std.Eq)
+pub struct Bench {
+    pub model: str, pub build: str, pub url: str, pub engine: str, pub file_gb: Option<f64>, pub speculative: Option<bool>,
+    pub draft_url: Option<str>, pub settings: Option<str>, pub runs: Option<i64>,
+    pub device: Vec<Cards>, pub speed: Speeds, pub source: Origin,
+}
+
+@derive(std.Json, std.Eq)
+pub struct Device {
+    pub id: str, pub name: str, pub memory_gb: f64,
+    /// `gpu`, `mac` or `unified`.
+    pub kind: str,
+    pub url: str, pub backend: Option<str>, pub bandwidth_gb_s: Option<f64>, pub bandwidth_url: Option<str>, pub generation: Option<str>,
+    pub gpu_cores: Option<f64>, pub gpu_cores_max: Option<f64>,
+}
+
+@derive(std.Json, std.Eq)
+pub struct Host {
+    pub id: str, pub name: str, pub place: Option<str>, pub url: str, pub attestation: str, pub attestation_url: str,
+    pub trust_tier: str, pub hardware: Vec<str>, pub models: i64, pub source: str,
+}
+
+@derive(std.Json, std.Eq)
+pub struct OutFit {
+    pub backend: str, pub moe: bool, pub efficiency: f64, pub layer_ms: f64, pub token_ms: f64, pub low: f64, pub high: f64,
+    pub cards: i64, pub devices: std.Map<str, f64>,
+}
+
+@derive(std.Json, std.Eq)
+pub struct PromptFit { pub generation: str, pub k: f64, pub low: f64, pub high: f64 }
+
+@derive(std.Json, std.Eq)
+pub struct Proof {
+    pub speed: str, pub backend: str, pub moe: Option<bool>, pub measurements: i64, pub error_measurement_pct: i64,
+    pub error_device_pct: Option<i64>, pub error_model_pct: i64, pub inside_pct: i64,
+}
+
+@derive(std.Json, std.Eq)
+pub struct SpeedFit { pub output: Vec<OutFit>, pub models: std.Map<str, f64>, pub prompt: Vec<PromptFit>, pub r#test: Vec<Proof> }
+
+@derive(std.Json, std.Eq)
+pub struct Family { pub id: str, pub name: str, pub r#match: Vec<str>, pub not: Option<Vec<str>> }
+
+@derive(std.Json, std.Eq)
+pub struct Maker { pub id: str, pub name: str, pub org: str, pub family: Option<Vec<Family>> }
+
+/// A model on Epoch's list, whether it has a page of its own here or not.
+@derive(std.Json, std.Eq)
+pub struct Known { pub slug: str, pub name: str, pub org: str, pub date: str, pub weights: str, pub value: f64, pub low: Option<f64>, pub high: Option<f64> }
+
+@derive(std.Json, std.Eq)
+pub struct Test { pub id: str, pub name: str, pub task: str, pub topic: str, pub about: str, pub url: str }
+
+@derive(std.Json, std.Eq)
+pub struct Index {
+    pub models: Vec<Model>, pub runs: Vec<Bench>, pub devices: Vec<Device>, pub hosts: Vec<Host>, pub speed: SpeedFit,
+    pub makers: Vec<Maker>, pub eci: Vec<Known>, pub benchmarks: Vec<Test>, pub results: std.Map<str, std.Map<str, f64>>,
+}
+
+/// The page of a model on Epoch's site ends in its slug, which is how the lists are joined.
+pub fn slug_of(m: Model) -> str {
+    match m.eci { .Some(e) => { let at = std.text.rfind(e.source, "/") ?? 0; e.source[at + 1..e.source.len()].clone() }, .None => "" }
+}
+
+/// A name against a pattern in which `*` is anything and `#` a version number.
+pub fn fits_pattern(name: str, pattern: str) -> bool {
+    if pattern == "" { return name == "" }
+    let rest = pattern[1..pattern.len()]
+    let first = std.text.byte(pattern, 0)
+    if first == '*' {
+        for i in 0..name.len() + 1 { if name.is_char_boundary(i) && fits_pattern(name[i..name.len()], rest) { return true } }
+        return false
+    }
+    if name == "" { return false }
+    let c = std.text.byte(name, 0)
+    if first == '#' {
+        let i: u64 = 0
+        while i < name.len() && (std.text.byte(name, i) >= '0' && std.text.byte(name, i) <= '9' || std.text.byte(name, i) == '.') { i += 1 }
+        return i > 0 && fits_pattern(name[i..name.len()], rest)
+    }
+    c == first && fits_pattern(name[1..name.len()], rest)
+}
+
+pub fn in_family(name: str, f: Family) -> bool {
+    for p in f.not ?? [] { if fits_pattern(name, p) { return false } }
+    for p in f.r#match { if fits_pattern(name, p) { return true } }
+    false
+}

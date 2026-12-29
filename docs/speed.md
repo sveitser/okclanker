@@ -2,7 +2,7 @@
 
 Measured speeds come from `data/runs/`. Where there is none, the page shows an estimate (○) with an error bar.
 
-The output formula is fitted again on every build of the site, so also when a pull request with new runs is merged and after the daily pull. The current constants, factors, error bars and test results are in [index.json](https://okclanker.app/index.json) under `speed`, and the tests [on the page](https://okclanker.app/#tests). The code is `src/fit.blood`.
+The output formula is fitted again on every build of the site, so also when a pull request with new runs is merged and after the daily pull. The current constants, factors, error bars and test results are in [index.json](https://okclanker.app/index.json) under `speed`, and the tests [on the page](https://okclanker.app/estimates/). The code is `src/fit.blood`.
 
 ## Output
 
@@ -62,7 +62,7 @@ Prompt speed gets the same outlier test. Runs with a draft model do not, as thei
 
 How far the estimate is off for the median measurement, when one measurement, one device or one model is left out of the fit. The last column is stricter: neither the formula nor the error bar has seen the model.
 
-Output is on [the page](https://okclanker.app/#tests), as it changes with new runs. Prompt speed is not fitted again automatically:
+Output is on [the page](https://okclanker.app/estimates/), as it changes with new runs. Prompt speed is not fitted again automatically:
 
 | Prompt | Measurements | One measurement | One device | One model | Unseen models inside the bar |
 |---|---|---|---|---|---|
