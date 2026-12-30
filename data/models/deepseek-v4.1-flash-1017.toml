@@ -25,7 +25,7 @@ url = "https://ollama.com/library/deepseek-v4.1-flash"
 [api]
 hosts = 35
 source = "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1017#providers"
-checked = 2026-12-29
+checked = 2026-12-30
 
 [[api.offer]]
 host = "Ambient"
@@ -56,17 +56,16 @@ cached_in = 0.003
 out = 0.3
 
 [[api.offer]]
+host = "PrimaLabs"
+in = 0.05
+cached_in = 0.003
+out = 0.3
+
+[[api.offer]]
 host = "ModelRun"
 precision = "fp4"
 in = 0.06
 cached_in = 0.001
-out = 0.28
-
-[[api.offer]]
-host = "Hyperbolic"
-precision = "fp8"
-in = 0.07
-cached_in = 0.0014
 out = 0.28
 
 [[confidential]]

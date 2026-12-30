@@ -63,13 +63,13 @@ checked = 2026-12-28
 id = "libertai"
 name = "LibertAI"
 url = "https://libertai.io"
-attestation = "incomplete"
+attestation = "unreachable"
 attestation_url = "https://confidentialinference.net/attestation/libertai"
 trust_tier = "hw-verified-tls"
 hardware = ["amd_sev_snp", "nvidia_cc"]
 models = 2
 source = "https://confidentialinference.net/providers/libertai"
-checked = 2026-12-28
+checked = 2026-12-30
 
 [[host]]
 id = "redpill"
@@ -80,34 +80,34 @@ attestation = "incomplete"
 attestation_url = "https://confidentialinference.net/attestation/redpill"
 trust_tier = "app-e2ee"
 hardware = ["intel_tdx", "nvidia_cc"]
-models = 38
+models = 37
 source = "https://confidentialinference.net/providers/redpill"
-checked = 2026-12-29
+checked = 2026-12-30
 
 [[host]]
 id = "chutes"
 name = "Chutes"
 url = "https://chutes.ai"
-attestation = "unreachable"
+attestation = "failed"
 attestation_url = "https://confidentialinference.net/attestation/chutes"
 trust_tier = "tee-only"
 hardware = ["amd_sev_snp", "intel_tdx"]
-models = 26
+models = 27
 source = "https://confidentialinference.net/providers/chutes"
-checked = 2026-12-29
+checked = 2026-12-30
 
 [[host]]
 id = "near"
 name = "NEAR AI"
 place = "San Francisco, CA"
 url = "https://cloud.near.ai"
-attestation = "unreachable"
+attestation = "incomplete"
 attestation_url = "https://confidentialinference.net/attestation/near"
 trust_tier = "app-e2ee"
 hardware = ["intel_tdx", "amd_sev_snp", "nvidia_cc"]
-models = 17
+models = 16
 source = "https://confidentialinference.net/providers/near"
-checked = 2026-12-28
+checked = 2026-12-30
 
 [[host]]
 id = "maple"

@@ -21,7 +21,7 @@ url = "https://recipes.vllm.ai/zai-org/GLM-5.3"
 [api]
 hosts = 29
 source = "https://openrouter.ai/z-ai/glm-5.3#providers"
-checked = 2026-12-29
+checked = 2026-12-30
 
 [[api.offer]]
 host = "Wafer"
@@ -50,18 +50,18 @@ in = 0.45
 out = 2.0
 
 [[api.offer]]
-host = "Decart"
-precision = "fp4"
-in = 0.56
-cached_in = 0.1
-out = 1.78
-
-[[api.offer]]
 host = "ModelRun"
 precision = "fp4"
 in = 0.6
 cached_in = 0.1
 out = 1.8
+
+[[api.offer]]
+host = "Doubleword"
+precision = "nvfp4"
+in = 0.54
+cached_in = 0.081
+out = 2.1
 
 [[confidential]]
 host = "tinfoil"
@@ -95,8 +95,8 @@ source = "https://confidentialinference.net/providers/maple"
 
 [[confidential]]
 host = "privatemode"
-in = 1.655
-out = 6.129
+in = 1.653
+out = 6.12
 source = "https://confidentialinference.net/providers/privatemode"
 
 [[confidential]]

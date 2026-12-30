@@ -21,7 +21,7 @@ url = "https://recipes.vllm.ai/moonshotai/Kimi-K3.1-Pro"
 [api]
 hosts = 31
 source = "https://openrouter.ai/moonshotai/kimi-k3.1-pro#providers"
-checked = 2026-12-29
+checked = 2026-12-30
 
 [[api.offer]]
 host = "Ornn"
@@ -31,6 +31,27 @@ cached_in = 0.059
 out = 4.01
 
 [[api.offer]]
+host = "Morph"
+precision = "fp8"
+in = 0.827
+cached_in = 0.102
+out = 5.358
+
+[[api.offer]]
+host = "Sail Research"
+precision = "fp4"
+in = 0.54
+cached_in = 0.11
+out = 6.5
+
+[[api.offer]]
+host = "Wafer"
+precision = "mxfp4"
+in = 0.54
+cached_in = 0.117
+out = 6.5
+
+[[api.offer]]
 host = "KT"
 precision = "mxfp4"
 in = 0.3
@@ -38,31 +59,10 @@ cached_in = 0.15
 out = 8.0
 
 [[api.offer]]
-host = "Morph"
-precision = "fp8"
-in = 0.972
-cached_in = 0.12
-out = 6.304
-
-[[api.offer]]
-host = "Wafer"
-precision = "mxfp4"
-in = 0.54
-cached_in = 0.117
-out = 8.1
-
-[[api.offer]]
 host = "Nex AGI"
 precision = "mxfp4"
 in = 0.65
 cached_in = 0.2
-out = 8.0
-
-[[api.offer]]
-host = "Thinking Machines"
-precision = "fp4"
-in = 0.65
-cached_in = 0.08
 out = 8.0
 
 [[confidential]]

@@ -80,9 +80,3 @@ host = "chutes"
 in = 2.3
 out = 12
 source = "https://confidentialinference.net/providers/chutes"
-
-[[confidential]]
-host = "near"
-in = 3.3
-out = 16.5
-source = "https://confidentialinference.net/providers/near"
