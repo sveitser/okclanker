@@ -70,12 +70,6 @@ out = 9.5
 source = "https://confidentialinference.net/providers/nanogpt"
 
 [[confidential]]
-host = "redpill"
-in = 3
-out = 15
-source = "https://confidentialinference.net/providers/redpill"
-
-[[confidential]]
 host = "chutes"
 in = 2.3
 out = 12

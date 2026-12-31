@@ -55,9 +55,9 @@ name = "Ollama"
 url = "https://ollama.com/library/qwen4"
 
 [api]
-hosts = 15
+hosts = 16
 source = "https://openrouter.ai/qwen/qwen4-35b-a3b#providers"
-checked = 2026-12-30
+checked = 2026-12-31
 
 [[api.offer]]
 host = "Venice"
@@ -71,6 +71,12 @@ precision = "int4"
 in = 0.024
 cached_in = 0.0012
 out = 0.144
+
+[[api.offer]]
+host = "DekaLLM"
+in = 0.03
+cached_in = 0.0015
+out = 0.18
 
 [[api.offer]]
 host = "Wafer"
@@ -92,13 +98,6 @@ precision = "bf16"
 in = 0.045
 cached_in = 0.0023
 out = 0.27
-
-[[api.offer]]
-host = "Pearl Research"
-precision = "fp8"
-in = 0.04
-cached_in = 0.003
-out = 0.3
 
 [[confidential]]
 host = "redpill"

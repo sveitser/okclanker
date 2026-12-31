@@ -25,7 +25,14 @@ url = "https://ollama.com/library/deepseek-v4.1-flash"
 [api]
 hosts = 35
 source = "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1017#providers"
-checked = 2026-12-30
+checked = 2026-12-31
+
+[[api.offer]]
+host = "Baidu"
+precision = "fp8"
+in = 0.042
+cached_in = 0.0009
+out = 0.17
 
 [[api.offer]]
 host = "Ambient"
@@ -61,19 +68,6 @@ in = 0.05
 cached_in = 0.003
 out = 0.3
 
-[[api.offer]]
-host = "ModelRun"
-precision = "fp4"
-in = 0.06
-cached_in = 0.001
-out = 0.28
-
-[[confidential]]
-host = "redpill"
-in = 0.3
-out = 1.2
-source = "https://confidentialinference.net/providers/redpill"
-
 [[confidential]]
 host = "near"
 in = 0.3
@@ -85,3 +79,9 @@ host = "venice"
 in = 0.3
 out = 1.2
 source = "https://confidentialinference.net/providers/venice"
+
+[[confidential]]
+host = "prem"
+in = 0.35
+out = 1.4
+source = "https://confidentialinference.net/providers/prem"

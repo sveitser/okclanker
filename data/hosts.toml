@@ -43,33 +43,33 @@ attestation = "incomplete"
 attestation_url = "https://confidentialinference.net/attestation/prem"
 trust_tier = "app-e2ee"
 hardware = ["intel_tdx", "amd_sev_snp", "nvidia_cc"]
-models = 3
+models = 4
 source = "https://confidentialinference.net/providers/prem"
-checked = 2026-12-28
+checked = 2026-12-31
 
 [[host]]
 id = "adverserial"
 name = "Adverserial AI"
 url = "https://adverserial.ai/confidential/"
-attestation = "failed"
+attestation = "incomplete"
 attestation_url = "https://confidentialinference.net/attestation/adverserial"
 trust_tier = "app-e2ee"
 hardware = ["intel_tdx", "nvidia_cc"]
 models = 3
 source = "https://confidentialinference.net/providers/adverserial"
-checked = 2026-12-28
+checked = 2026-12-31
 
 [[host]]
 id = "libertai"
 name = "LibertAI"
 url = "https://libertai.io"
-attestation = "unreachable"
+attestation = "incomplete"
 attestation_url = "https://confidentialinference.net/attestation/libertai"
 trust_tier = "hw-verified-tls"
 hardware = ["amd_sev_snp", "nvidia_cc"]
 models = 2
 source = "https://confidentialinference.net/providers/libertai"
-checked = 2026-12-30
+checked = 2026-12-31
 
 [[host]]
 id = "redpill"
@@ -80,21 +80,21 @@ attestation = "incomplete"
 attestation_url = "https://confidentialinference.net/attestation/redpill"
 trust_tier = "app-e2ee"
 hardware = ["intel_tdx", "nvidia_cc"]
-models = 37
+models = 35
 source = "https://confidentialinference.net/providers/redpill"
-checked = 2026-12-30
+checked = 2026-12-31
 
 [[host]]
 id = "chutes"
 name = "Chutes"
 url = "https://chutes.ai"
-attestation = "failed"
+attestation = "unreachable"
 attestation_url = "https://confidentialinference.net/attestation/chutes"
 trust_tier = "tee-only"
 hardware = ["amd_sev_snp", "intel_tdx"]
 models = 27
 source = "https://confidentialinference.net/providers/chutes"
-checked = 2026-12-30
+checked = 2026-12-31
 
 [[host]]
 id = "near"

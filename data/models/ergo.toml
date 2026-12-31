@@ -21,7 +21,7 @@ url = "https://recipes.vllm.ai/Amazon-FMR/Ergo"
 [api]
 hosts = 8
 source = "https://openrouter.ai/amazon/ergo-1.0#providers"
-checked = 2026-12-30
+checked = 2026-12-31
 
 [[api.offer]]
 host = "InferenceNet"
@@ -31,18 +31,18 @@ cached_in = 0.03
 out = 2.1
 
 [[api.offer]]
+host = "Morph"
+precision = "fp4"
+in = 0.879
+cached_in = 0.03
+out = 2.634
+
+[[api.offer]]
 host = "Doubleword"
 precision = "mxfp4"
 in = 0.9
 cached_in = 0.0297
 out = 2.7
-
-[[api.offer]]
-host = "Morph"
-precision = "fp4"
-in = 0.992
-cached_in = 0.03
-out = 2.901
 
 [[api.offer]]
 host = "AkashML"
