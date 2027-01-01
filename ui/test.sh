@@ -43,6 +43,7 @@ if [ $part != random ]; then
 light() { local kb=$(($(gzip -c "$1" | wc -c) / 1000)); [ "$kb" -le "$2" ] || { echo "FAILED: $1 is $kb kB, at most $2"; exit 1; }; }
 light ../out/index.html 130; light ../out/compare/index.html 130; light ../out/devices/rtx-3090/index.html 80; light ../out/style.css 20
 for look in ../out/looks/*.css; do light "$look" 70; done
+for icon in $(grep -oE '<link rel="(apple-touch-)?icon" href="[^"]+' ../out/index.html | sed 's/.*"//'); do [ -s "../out$icon" ] || { echo "FAILED: $icon is missing"; exit 1; }; done
 
 # Text is in the font of the device, and some are wide: once more with one of those, where fontconfig has it.
 wide=$(mktemp -d)

@@ -50,7 +50,7 @@ export const nothingLate = never((d, w) => {
   w.firstLook ??= look(d);
   w.changed ||= look(d) !== w.firstLook; // another theme brings its own
   if (!paint || w.changed) return [];
-  return w.performance.getEntriesByType("resource").filter((e: any) => /\.(css|woff2|svg)/.test(e.name) && !e.name.endsWith("/icon.svg") && e.responseEnd > paint)
+  return w.performance.getEntriesByType("resource").filter((e: any) => /\.(css|woff2|svg)/.test(e.name) && e.responseEnd > paint)
     .map((e: any) => `${e.name} ${Math.round(e.responseEnd)} ms, painted at ${Math.round(paint)} ms`);
 });
 export const paintedWhole = never(d => {

@@ -181,6 +181,7 @@ pub fn main() -> u8 fails { std.sys.IoError, std.Malformed, toml.Error } {
             std.sys.Fs.make_dir_all("out/$dir")?
             for e in std.sys.Fs.list("site/$dir")? { if e.kind != .Dir { std.sys.Fs.write("out/$dir/${e.name}", std.sys.Fs.read("site/$dir/${e.name}")?)? } }
         }
+        for e in std.sys.Fs.list("site/icons")? { std.sys.Fs.write("out/${e.name}", std.sys.Fs.read("site/icons/${e.name}")?)? }
         std.sys.Fs.write("out/bench.sh", std.sys.Fs.read("bench/start.sh")?)?
         std.sys.Stdio.write_out("${pages.len()} pages, ${models.len()} models, ${runs.len()} runs, ${speeds_found.len()} speeds from LocalMaxxing, ${device_ids.len()} devices, ${host_ids.len()} hosts, ${scores.len()} scores, ${results.len()} benchmark results\n${fit_report(speed.value, fitted, slow)}")?
         0
