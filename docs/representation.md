@@ -48,7 +48,7 @@
 | `data/benchmarks.csv`: every result on the benchmarks in `data/benchmarks.toml` | `source_name`, the benchmark's name at Epoch |
 | `data/speeds.csv`: speeds from [LocalMaxxing](https://www.localmaxxing.com) | the model's and its builds' Hugging Face repositories; device by name (or `reported_as`) and memory |
 | `[eci]`, `[eci_4bit]` | the model in `source` |
-| `score`, `low`, `high`, `provisional` of a build | `row`, the key on the Local LLM Leaderboard; if another row superseded it there, that one |
+| `score`, `low`, `high`, `provisional` of a build | `row`, the key on the Local LLM Leaderboard; if another row superseded it there, that one. Hidden rows count too. Without a score in the leaderboard's present version the build has none here |
 | `[[api.offer]]`: the six cheapest | the model in `[api] source` |
 | `[[confidential]]` | `source`, and the model's name or `item` |
 | `attestation`, `trust_tier`, `hardware`, `models` of a host, and new hosts | `source` |
@@ -91,7 +91,7 @@ Artificial Analysis does not allow its data to be republished without a licence,
 
 ## Tests in a browser
 
-`ui/test.sh` runs [Bombadil](https://github.com/antithesishq/bombadil) (MIT), a property-based testing tool, on the built site, before every deploy.
+`ui/test.sh` runs [Bombadil](https://github.com/antithesishq/bombadil) (MIT), a property-based testing tool, on the built site, before every deploy. What the random parts find stops a change of the code, but not the daily data: for that it is a warning on the run.
 
 - `ui/rules.ts` has what must hold after every step, among others: nothing moves when something is chosen, nothing shifts or loads after the first paint, a chart or list is never empty, nothing is wider than the screen, no errors. `ui/test.sh` also has a limit for how much a page may weigh.
 - `ui/still.mjs` opens random pages in random themes and sizes in Chrome and Firefox, touches nothing, and compares pictures of the screen for three seconds. Nothing may change by itself.

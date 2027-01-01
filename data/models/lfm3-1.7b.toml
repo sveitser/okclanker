@@ -60,11 +60,12 @@ file_gb = 1.85
 gpu_gb = 9.6
 unified_gb = 9.9
 row = "lfm3-q80"
-score = 5.7
-low = 2.3
-high = 9.4
+score = 10.17
+low = 7.3
+high = 13.0
 provisional = false
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+checked = 2027-01-01
 
 [[build]]
 name = "BF16"
@@ -75,11 +76,12 @@ file_gb = 3.47
 gpu_gb = 11.2
 unified_gb = 11.7
 row = "lfm3-bf16"
-score = 4.65
-low = 1.5
-high = 8.2
+score = 9.43
+low = 6.5
+high = 12.4
 provisional = false
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+checked = 2027-01-01
 
 [[build]]
 name = "QAD-Q4_0"
@@ -90,11 +92,12 @@ file_gb = 1.05
 gpu_gb = 8.8
 unified_gb = 9.0
 row = "lfm3-qadq40"
-score = 4.05
-low = 1.1
-high = 7.4
+score = 8.9
+low = 6.5
+high = 11.3
 provisional = false
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+checked = 2027-01-01
 
 [[build]]
 name = "NVFP4"
@@ -105,11 +108,12 @@ file_gb = 1.28
 gpu_gb = 9.0
 unified_gb = 9.3
 row = "lfm3-nvfp4"
-score = 3.45
-low = 0.8
-high = 6.6
+score = 6.73
+low = 3.8
+high = 9.7
 provisional = false
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+checked = 2027-01-01
 
 [[build]]
 name = "Q4_K_M"
@@ -120,11 +124,12 @@ file_gb = 1.1
 gpu_gb = 8.9
 unified_gb = 9.1
 row = "lfm3-q4km"
-score = 2.35
-low = 0.0
-high = 5.1
+score = 6.67
+low = 3.7
+high = 9.6
 provisional = false
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+checked = 2027-01-01
 
 [[build]]
 name = "vLLM BF16"

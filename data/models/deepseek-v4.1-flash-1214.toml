@@ -30,20 +30,20 @@ url = "https://ollama.com/library/deepseek-v4.1-flash"
 [api]
 hosts = 47
 source = "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214#providers"
-checked = 2026-12-31
+checked = 2027-01-01
 
 [[api.offer]]
 host = "Baidu"
-in = 0.023
-cached_in = 0.0005
-out = 0.09
+in = 0.03
+cached_in = 0.0006
+out = 0.12
 
 [[api.offer]]
 host = "PrimaLabs"
 precision = "mxfp4"
-in = 0.028
-cached_in = 0.008
-out = 0.2
+in = 0.03
+cached_in = 0.01
+out = 0.19
 
 [[api.offer]]
 host = "ModelRun"
@@ -67,10 +67,11 @@ cached_in = 0.0011
 out = 0.22
 
 [[api.offer]]
-host = "DekaLLM"
-in = 0.036
-cached_in = 0.005
-out = 0.3
+host = "Wafer"
+precision = "mxfp4"
+in = 0.072
+cached_in = 0.02
+out = 0.175
 
 [[confidential]]
 host = "nanogpt"
@@ -111,7 +112,7 @@ source = "https://confidentialinference.net/providers/maple"
 [[confidential]]
 host = "privatemode"
 in = 0.212
-out = 0.848
+out = 0.847
 source = "https://confidentialinference.net/providers/privatemode"
 
 [[build]]
@@ -123,12 +124,13 @@ file_gb = 334.79
 gpu_gb = 201.3
 unified_gb = 337.2
 experts_gb = 191.14
-row = "dsf-q2kxl"
-score = 81.4
-low = 76.9
-high = 85.9
-provisional = true
+row = "dsf-q2kxl-max"
+score = 75.43
+low = 73.7
+high = 77.1
+provisional = false
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+checked = 2027-01-01
 
 [[build]]
 name = "UD-IQ1_S"
@@ -139,12 +141,13 @@ file_gb = 232.98
 gpu_gb = 124.2
 unified_gb = 235.4
 experts_gb = 115.23
-row = "dsf-iq1s"
-score = 78.0
-low = 73.1
-high = 82.9
-provisional = true
+row = "dsf-iq1s-max"
+score = 75.2
+low = 72.7
+high = 77.7
+provisional = false
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+checked = 2027-01-01
 
 [[build]]
 name = "UD-IQ2_XXS"
@@ -156,11 +159,12 @@ gpu_gb = 167.0
 unified_gb = 302.9
 experts_gb = 156.88
 row = "dsf-iq2xxs"
-score = 77.65
-low = 73.1
-high = 82.2
+score = 72.77
+low = 70.9
+high = 74.7
 provisional = true
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+checked = 2027-01-01
 
 [[build]]
 name = "GSQ-RCO IQ2_XXS"
@@ -172,11 +176,12 @@ gpu_gb = 140.5
 unified_gb = 251.8
 experts_gb = 132.39
 row = "dsfgsq-iq2xxs"
-score = 76.4
-low = 71.1
-high = 81.8
+score = 69.5
+low = 67.1
+high = 71.9
 provisional = true
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+checked = 2027-01-01
 
 [[build]]
 name = "GSQ-RCO IQ1_M"
@@ -188,12 +193,12 @@ gpu_gb = 123.0
 unified_gb = 234.0
 experts_gb = 114.87
 row = "dsfgsq-iq1m-max"
-score = 72.85
-low = 67.3
-high = 78.4
+score = 67.53
+low = 65.8
+high = 69.2
 provisional = false
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
-checked = 2026-12-29
+checked = 2027-01-01
 
 [[build]]
 name = "GSQ-RCO IQ1_S"
@@ -205,8 +210,9 @@ gpu_gb = 105.8
 unified_gb = 216.8
 experts_gb = 97.67
 row = "dsfgsq-iq1s"
-score = 64.05
-low = 57.9
-high = 70.2
+score = 58.03
+low = 55.6
+high = 60.5
 provisional = true
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+checked = 2027-01-01

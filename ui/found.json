@@ -9,5 +9,7 @@
   { "bug": "Dots: None also emptied Months behind", "at": "/", "do": ["#d3", "#a4", "#a2", "#a1"] },
   { "bug": "filters kept by the browser came after the first paint", "at": "/devices/rtx-3090/", "do": ["#x128", "#m30", "#j2", "reload"] },
   { "bug": "the chart lay on top of the open list of devices", "at": "/devices/", "do": [".find input", ".find input", "/", ".find input", ".find input"] },
-  { "bug": "opening a model logged an error", "at": "/", "do": ["/models/", "/tasks/", "/confidential/"] }
+  { "bug": "opening a model logged an error", "at": "/", "do": ["/models/", "/tasks/", "/confidential/"] },
+  { "bug": "the legend lost a line where a family has no result, and the list below moved", "at": "/", "size": [360, 740], "do": ["#s1-zai", "#s2-moonshot", "#s3-bytedance", "#j4", "#j13", "#j4"] },
+  { "bug": "a picked theme came before its font, and the page moved", "at": "/", "do": ["#look-hack", "#j4", "#look-acid", "#j5", "#look-gelato", "#j4", "#look-arcade"] }
 ]

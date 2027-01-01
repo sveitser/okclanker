@@ -27,10 +27,18 @@ jobs:
         run: |
           blood run
           chmod -R a+rX out
-      - name: Click through it
-        run: ui/test.sh 30
+      - name: Check its weight and the bugs found before
+        run: ui/test.sh fixed
+      - name: Click through it at random
+        id: random
+        # New data is started by the update workflow, and is not held up by what random clicks find in old code.
+        continue-on-error: ${{ github.event_name == 'workflow_dispatch' }}
+        run: ui/test.sh random 30
+      - name: Report what the random clicks found
+        if: steps.random.outcome == 'failure'
+        run: echo "::warning::The random clicks found a bug. It is in the log of that step and in the artifact."
       - uses: actions/upload-artifact@v7
-        if: failure()
+        if: failure() || steps.random.outcome == 'failure'
         with:
           name: failed
           path: ui/failed

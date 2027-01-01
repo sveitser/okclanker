@@ -211,9 +211,10 @@ pub fn family_picker(lines: [Series], shown: [str]) -> str {
 pub struct Families { pub picker: str, pub names: str }
 
 /// `every`: the chart has a line for every model of a family, not one for its best so far.
+/// A family without a result keeps its place, so that the key is as high for every test and nothing below it moves.
 pub fn family_names(lines: [Series], every: bool) -> str {
     let out = ""
-    for s in lines { if s.list.len() > 0 { out.push("<span class='fam-name f-${s.id}'>${esc(if every { s.maker } else { s.name })}</span>") } }
+    for s in lines { if s.list.len() > 0 || !every { out.push("<span class='fam-name f-${s.id}${if s.list.len() == 0 { " gone" } else { "" }}'>${esc(if every { s.maker } else { s.name })}</span>") } }
     out
 }
 

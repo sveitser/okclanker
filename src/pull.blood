@@ -37,12 +37,14 @@ pub struct Row {
 }
 
 @derive(std.Json)
-priv struct Rows { rows: Vec<Row>, unranked: Option<Vec<Row>> }
+priv struct Rows { rows: Vec<Row>, unranked: Option<Vec<Row>>, hidden_rows: Option<Vec<Row>> }
 
 pub fn parse_rows(text: str) -> Vec<Row> fails { Refused } {
     let all = json<Rows>(text)?
     let out = all.rows.clone()
     for r in all.unranked ?? [] { out.push(r.clone()) }
+    // Builds the leaderboard leaves out of its charts by default. Their scores still count.
+    for r in all.hidden_rows ?? [] { out.push(r.clone()) }
     out
 }
 
@@ -306,7 +308,8 @@ pub fn apply_eci(text: str, list: [Eci], today: str) -> str fails { Refused } {
     out
 }
 
-/// Sets the agent score of every build that names a leaderboard `row`.
+/// Sets the agent score of every build that names a leaderboard `row`. One the leaderboard has no score for
+/// in its present version loses its own, which was on another scale.
 pub fn apply_scores(text: str, rows: [Row], today: str) -> str fails { Refused } {
     let out = text.clone()
     let builds = parse(text)?.get_array("build") ?? []
@@ -318,8 +321,9 @@ pub fn apply_scores(text: str, rows: [Row], today: str) -> str fails { Refused }
         let found = false
         for r in rows {
             if r.key != key { continue }
+            found = true
+            if r.index is .None { out = unscored(out, i) }
             if r.index is .Some(score) && r.index_ci_low is .Some(low) && r.index_ci_high is .Some(high) {
-                found = true
                 let provisional = b.get_bool("provisional") ?? false
                 if key != old { out = set(out, "build[$i].row", std.json.encode(key))? }
                 if key != old || differs(b, "score", score) || differs(b, "low", low) || differs(b, "high", high) || provisional != r.provisional {
@@ -333,6 +337,20 @@ pub fn apply_scores(text: str, rows: [Row], today: str) -> str fails { Refused }
             break
         }
         if !found { fail Refused { why: "leaderboard row $key is gone" } }
+    }
+    out
+}
+
+/// The file without the score of its build number `n`.
+priv fn unscored(text: str, n: u64) -> str {
+    let out = ""
+    let at: u64 = 0
+    for s in sections(text) {
+        let build = std.text.starts_with(s, "[[build]]\n")
+        if build { at += 1 }
+        if !build || at != n + 1 { out.push(s); continue }
+        let kept = [l.clone() for l in std.text.split(s, "\n") if !["score ", "low ", "high ", "provisional "].any({ k => std.text.starts_with(l, k) })]
+        out.push(std.text.join(kept, "\n"))
     }
     out
 }

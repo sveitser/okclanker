@@ -177,7 +177,7 @@ main .legend{max-width:none}.ctl+h2{margin-top:34px}.legend{min-height:3.1em;ali
 .onmem{display:none}.rigbox:has(#xm:checked) .onspeed{display:none}.nospeed .onmem{display:block}.rigbox:has(#xm:checked) .onmem{display:block}.ins,.inm{color:var(--ink)}.inm{visibility:hidden}.rigbox:has(#xm:checked) .inm{visibility:visible}.rigbox:has(#xm:checked) .ins{visibility:hidden}
 .legend{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px;font-size:var(--text-s);color:var(--mute)}
 .open::before,.shut::before{content:"";display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;background:var(--ink)}.shut::before{background:none;border:1.5px solid var(--mute)}.small .shut{margin:0 14px 0 10px}
-.fam-name{display:none;display:var(--on,none);color:var(--ink)}
+.fam-name{display:none;display:var(--on,none);color:var(--ink)}.gone{visibility:hidden}
 .fam-name::before,.key::before{content:"";display:inline-block;width:30px;height:11px;margin-right:8px;vertical-align:-1px;background:var(--pat) center/100% var(--thick,2px) no-repeat}
 .fam-name{position:relative}.fam-name::after,.key::after{content:"";position:absolute;left:10px;top:.45em;width:10px;height:10px;background:var(--k);clip-path:var(--shape)}
 .key{position:relative;display:inline-block;width:30px;height:20px}.key::after{top:6px}

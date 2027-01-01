@@ -52,11 +52,12 @@ gpu_gb = 90.8
 unified_gb = 120.2
 experts_gb = 77.02
 row = "q38fn-q4"
-score = 67.95
-low = 63.0
-high = 73.0
+score = 62.6
+low = 60.9
+high = 64.3
 provisional = false
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+checked = 2027-01-01
 
 [[build]]
 name = "UD-Q2_K_XL"
@@ -68,11 +69,12 @@ gpu_gb = 59.3
 unified_gb = 88.5
 experts_gb = 46.03
 row = "q38fn-q2"
-score = 64.75
-low = 59.4
-high = 70.0
+score = 60.07
+low = 58.2
+high = 62.0
 provisional = false
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+checked = 2027-01-01
 
 [[build]]
 name = "UD-IQ1_S"
@@ -84,11 +86,12 @@ gpu_gb = 46.1
 unified_gb = 75.3
 experts_gb = 33.4
 row = "q38fn-iq1"
-score = 56.7
-low = 49.9
-high = 63.6
+score = 55.13
+low = 52.2
+high = 58.1
 provisional = false
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+checked = 2027-01-01
 
 [[build]]
 name = "NVFP4"

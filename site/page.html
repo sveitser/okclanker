@@ -15,11 +15,11 @@
 <!-- The theme, its font and its picture, before anything is painted. First, so that both style sheets load at the same time. -->
 <script data-look="wash solar alley rain edge steam arcade acid hack gelato vapor dream plain" data-mode="auto light dark">{const d=document.documentElement,q=new URLSearchParams(location.search);d.classList.add('js');for(const n of['look','mode']){let v=q.get(n);try{v??=localStorage['okclanker_'+n]}catch{}if(v&&document.currentScript.dataset[n].split(' ').includes(v))d.dataset[n]=v}d.dataset.look??='arcade';document.write(`<link rel=stylesheet href="/looks/${d.dataset.look}.css?{{version}}">`)}</script>
 <link rel="stylesheet" href="/style.css?{{version}}">
-<!-- The page is shown once its headings are set in the theme's font: a sample then is as wide whatever comes after it. -->
+<!-- The page is shown once its headings are set in the theme's font, when a sample is as wide whatever comes after it, and its picture is ready. -->
 <script>{const h=document.documentElement,p=document.createElement('p'),f=getComputedStyle(h).getPropertyValue('--display').split(',')[0].trim();
 h.classList.add('wait');p.className='probe';for(const b of['serif','monospace']){const s=document.createElement('span');s.style.fontFamily=f+','+b;s.textContent='okclanker MWil 0123';p.append(s)}h.append(p);
-let until=performance.now()+2000;document.fonts.load('16px '+f).catch(()=>{}).then(()=>until=performance.now()+200);
-const look=()=>{if(p.firstChild.offsetWidth==p.lastChild.offsetWidth||performance.now()>until){h.classList.remove('wait');p.remove()}else setTimeout(look,4)};look()}</script>
+let until=performance.now()+2000,drawn=false;const end=until;const i=new Image,u=getComputedStyle(h).getPropertyValue('--scene').match(/url\((['"]?)(.*)\1\)/s);i.src=u?u[2]:'data:,';i.decode().catch(()=>{}).then(()=>drawn=true);document.fonts.load('16px '+f).catch(()=>{}).then(()=>until=performance.now()+200);
+const look=()=>{if((p.firstChild.offsetWidth==p.lastChild.offsetWidth||performance.now()>until)&&(drawn||performance.now()>end)){h.classList.remove('wait');p.remove()}else setTimeout(look,4)};look()}</script>
 <noscript><link rel="stylesheet" href="/looks/all.css?{{version}}"></noscript>
 <meta name="color-scheme" content="light dark">
 <!-- There is a dark mode here. The extension Dark Reader would take the lines out of the charts. -->
@@ -65,7 +65,7 @@ const look=()=>{if(p.firstChild.offsetWidth==p.lastChild.offsetWidth||performanc
 <!-- Themes switch without this. It only remembers the choice. -->
 <script>for(const i of document.querySelectorAll('#looks input')){const n=i.name,d=document.documentElement.dataset;if(d[n])i.checked=d[n]==i.value;i.onchange=()=>{try{localStorage['okclanker_'+n]=i.value}catch{}
 if(n=='mode')return d.mode=i.value;
-const h=`/looks/${i.value}.css?{{version}}`,show=()=>{if(i.checked)d.look=i.value};let l=document.querySelector(`link[href="${h}"]`);
+const h=`/looks/${i.value}.css?{{version}}`,show=()=>Promise.allSettled([...document.fonts].map(f=>f.load())).then(()=>{if(i.checked)d.look=i.value});let l=document.querySelector(`link[href="${h}"]`);
 if(!l)document.head.append(l=Object.assign(document.createElement('link'),{rel:'stylesheet',href:h}));
 l.sheet?show():l.addEventListener('load',show)}}
 onpageshow=e=>{if(e.persisted)for(const i of document.querySelectorAll('#looks input'))try{if(localStorage['okclanker_'+i.name]==i.value&&!i.checked){i.checked=true;i.onchange()}}catch{}}</script>

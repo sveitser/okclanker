@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
 # Tests the site in out/ in a browser: first the bugs found before, then random clicks from several pages.
-#   ui/test.sh [seconds of random clicks, 30]
+#   ui/test.sh [seconds of random clicks, 30]   everything
+#   ui/test.sh fixed                            only what is the same every time: page weight and the bugs found before
+#   ui/test.sh random [seconds]                 only what is different every time
 # Needs Node, Python and Chrome or Chromium (or its path in CHROME), and uses Firefox (FIREFOX) where there is one. A failure is cut down to the fewest steps
 # that still show it; put those in found.json, so that it stays fixed.
 set -uo pipefail
 cd "$(dirname "$0")"
+part=all
+case ${1:-} in fixed | random) part=$1; shift ;; esac
 seconds=${1:-30}
 port=${PORT:-8199}
 url=http://127.0.0.1:$port
@@ -34,6 +38,7 @@ run() {
   return $code
 }
 
+if [ $part != random ]; then
 # What has to arrive before a page shows, packed as it is sent. There is room for more data, not for another font or a second chart.
 light() { local kb=$(($(gzip -c "$1" | wc -c) / 1000)); [ "$kb" -le "$2" ] || { echo "FAILED: $1 is $kb kB, at most $2"; exit 1; }; }
 light ../out/index.html 130; light ../out/compare/index.html 130; light ../out/devices/rtx-3090/index.html 80; light ../out/style.css 20
@@ -48,6 +53,8 @@ END
 FONTCONFIG_FILE=$wide/fonts.conf run wide 20 / found.ts & wide_run=$!
 run found 20 / found.ts || { grep -A12 'was violated' failed/found.log | head -40; tail -3 failed/found.log; exit 1; }
 wait $wide_run || { grep -A12 'was violated' failed/wide.log | head -40; exit 1; }
+fi
+[ $part = fixed ] && exit 0
 
 # Nobody touches anything: the picture has to stay the same, in every browser that is here.
 stills=()

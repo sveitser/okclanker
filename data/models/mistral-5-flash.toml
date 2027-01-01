@@ -25,9 +25,10 @@ url = "https://ollama.com/library/mistral-5-flash"
 [api]
 hosts = 1
 source = "https://openrouter.ai/mistralai/mistral-5-flash#providers"
+checked = 2027-01-01
 
 [[api.offer]]
 host = "Mistral"
-in = 0.105
-cached_in = 0.0125
-out = 0.3
+in = 0.21
+cached_in = 0.025
+out = 0.6

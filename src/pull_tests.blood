@@ -86,6 +86,23 @@ test "a build moves on to the row that replaced its own" {
     assert std.text.contains(text, "score = 60.5")
 }
 
+test "a build the leaderboard hides keeps its score up to date" {
+    let rows = parse_rows("{\"rows\":[],\"hidden_rows\":[{\"key\":\"m1-q4\",\"base_model\":\"M\",\"index\":44.5,\"index_ci_low\":42,\"index_ci_high\":47,\"hidden_level\":\"filter\"}]}")?
+    assert std.text.contains(apply_scores(model_text(), rows, "2027-01-02")?, "score = 44.5")
+}
+
+test "a build without a score in the leaderboard's present version loses the old one, and can get one again" {
+    let none = parse_rows("{\"rows\":[],\"hidden_rows\":[{\"key\":\"m1-q4\",\"base_model\":\"M\",\"index\":null}]}")?
+    let text = apply_scores(model_text(), none, "2027-01-02")?
+    assert !std.text.contains(text, "score")
+    assert !std.text.contains(text, "high = 55")
+    assert std.text.contains(text, "high = 151.0")
+    assert std.text.contains(text, "row = \"m1-q4\"")
+    assert apply_scores(text, none, "2027-01-03")? == text
+    let again = parse_rows("{\"rows\":[{\"key\":\"m1-q4\",\"base_model\":\"M\",\"index\":40,\"index_ci_low\":38,\"index_ci_high\":42}]}")?
+    assert std.text.contains(apply_scores(text, again, "2027-01-03")?, "score = 40")
+}
+
 test "offers: standard tier only, maker first at the same price" {
     let json = "{\"data\":{\"endpoints\":[${endpoint("A", "a/fp8", "0.000001", "0.000002")},${endpoint("Maker", "maker", "0.000001", "0.000002")},${endpoint("B", "b/fp8", "0.0000005", "0.000001")},${endpoint("C", "c/flex", "0.0000001", "0.0000001")},${endpoint("D", "d", "0", "0")}]}}"
     assert [o.host.clone() for o in parse_offers(json, "Maker")?] == ["B", "Maker", "A"]

@@ -19,9 +19,9 @@ name = "vLLM"
 url = "https://recipes.vllm.ai/zai-org/GLM-5.3"
 
 [api]
-hosts = 29
+hosts = 28
 source = "https://openrouter.ai/z-ai/glm-5.3#providers"
-checked = 2026-12-31
+checked = 2027-01-01
 
 [[api.offer]]
 host = "Wafer"
@@ -31,18 +31,18 @@ cached_in = 0.0765
 out = 1.554
 
 [[api.offer]]
-host = "InferenceNet"
-precision = "fp4"
-in = 0.336
-cached_in = 0.089
-out = 1.96
-
-[[api.offer]]
 host = "Pearl Research"
 precision = "fp4"
 in = 0.5
 cached_in = 0.03
 out = 1.5
+
+[[api.offer]]
+host = "InferenceNet"
+precision = "fp4"
+in = 0.352
+cached_in = 0.093
+out = 2.058
 
 [[api.offer]]
 host = "Cloudflare"
@@ -95,8 +95,8 @@ source = "https://confidentialinference.net/providers/maple"
 
 [[confidential]]
 host = "privatemode"
-in = 1.643
-out = 6.083
+in = 1.641
+out = 6.076
 source = "https://confidentialinference.net/providers/privatemode"
 
 [[confidential]]

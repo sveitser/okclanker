@@ -23,9 +23,9 @@ name = "SGLang"
 url = "https://cookbook.sglang.io/autoregressive/GLM/GLM-5.3-Flash"
 
 [api]
-hosts = 37
+hosts = 36
 source = "https://openrouter.ai/z-ai/glm-5.3-flash#providers"
-checked = 2026-12-31
+checked = 2027-01-01
 
 [[api.offer]]
 host = "Wafer"
@@ -35,11 +35,11 @@ cached_in = 0.041
 out = 0.184
 
 [[api.offer]]
-host = "Ornn"
-precision = "fp8"
-in = 0.058
-cached_in = 0.013
-out = 0.2
+host = "Ionstream"
+precision = "nvfp4"
+in = 0.08
+cached_in = 0.015
+out = 0.1
 
 [[api.offer]]
 host = "Pareto Inference"
@@ -49,11 +49,11 @@ cached_in = 0.0156
 out = 0.235
 
 [[api.offer]]
-host = "Ionstream"
-precision = "nvfp4"
+host = "Pearl Research"
+precision = "fp4"
 in = 0.07
-cached_in = 0.03
-out = 0.25
+cached_in = 0.015
+out = 0.24
 
 [[api.offer]]
 host = "Cohere"
@@ -96,7 +96,7 @@ source = "https://confidentialinference.net/providers/maple"
 [[confidential]]
 host = "privatemode"
 in = 0.212
-out = 0.689
+out = 0.688
 source = "https://confidentialinference.net/providers/privatemode"
 
 [[confidential]]

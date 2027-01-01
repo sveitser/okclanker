@@ -112,12 +112,13 @@ file_gb = 17.63
 gpu_gb = 23.0
 unified_gb = 23.5
 experts_gb = 15.8
-row = "inkling-q4"
-score = 45.6
-low = 38.8
-high = 52.7
-provisional = true
+row = "inkling-q4-xhigh"
+score = 40.77
+low = 39.1
+high = 42.5
+provisional = false
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+checked = 2027-01-01
 
 [[build]]
 name = "UD-Q8_K_XL"
@@ -129,11 +130,12 @@ gpu_gb = 27.8
 unified_gb = 28.8
 experts_gb = 19.62
 row = "inkling-q8"
-score = 44.55
-low = 37.6
-high = 51.6
+score = 39.47
+low = 36.5
+high = 42.4
 provisional = true
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+checked = 2027-01-01
 
 [[build]]
 name = "UD-Q2_K_XL"
@@ -145,11 +147,12 @@ gpu_gb = 14.8
 unified_gb = 15.0
 experts_gb = 7.89
 row = "inkling-q2"
-score = 37.4
-low = 31.0
-high = 44.3
+score = 33.83
+low = 30.9
+high = 36.8
 provisional = true
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+checked = 2027-01-01
 
 [[build]]
 name = "UD-IQ1_S"
@@ -161,11 +164,12 @@ gpu_gb = 13.4
 unified_gb = 13.7
 experts_gb = 6.53
 row = "inkling-iq1"
-score = 34.55
-low = 28.3
-high = 41.4
+score = 33.27
+low = 30.3
+high = 36.2
 provisional = true
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
+checked = 2027-01-01
 
 [[build]]
 name = "NVFP4"

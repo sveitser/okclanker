@@ -515,7 +515,7 @@ pub fn estimates_page(ix: Index) -> Page {
 pub fn llms_txt(ix: Index) -> str {
     let out = "# okclanker\n\n> Which AI model to use and what it runs on: scores, API prices, licences, memory and tokens per second. Every value has a source. Updated daily.\n\nOpen the one page that answers the question; each is a short Markdown file. For a device or a model, its id is its name in lower case with dashes: `rtx-4090`, `macbook-air-m4-16gb`, `kimi-k3`.\n\n"
     out.push("## Which page\n\n")
-    out.push("- [Your hardware]($SITE/devices/index.md): ids of all ${ix.devices.len()} graphics cards, Macs and small AI computers. Then `$SITE/devices/ID/index.md`: what fits one, two or four of them, or with system RAM, with speeds, and agent scores of these very builds for coding\n")
+    out.push("- [Your hardware]($SITE/devices/index.md): ids of all ${ix.devices.len()} graphics cards, Macs and small AI computers. Then `$SITE/devices/ID/index.md`: what fits one, two or four of them, or with system RAM, with speeds, and agent scores of these very builds for coding, terminal and office work\n")
     out.push("- [By price or licence]($SITE/models/index.md): all ${ix.models.len()} models in one table, with score, cheapest API, memory and licence. Then `$SITE/models/ID/index.md` for one: scores by task, builds, measured speeds, every host's price\n")
     out.push("- [An open or cheaper model as good as one you know]($SITE/compare/index.md): by version. `$SITE/compare/ID/index.md` with ${std.text.join([m.id.clone() for m in ix.makers], ", ")}\n")
     out.push("- [Data nobody else may see]($SITE/confidential/index.md): hosts with secure enclaves, which passed attestation, models and prices\n\n")
