@@ -28,18 +28,18 @@ source = "https://openrouter.ai/z-ai/glm-5.3-flash#providers"
 checked = 2027-01-01
 
 [[api.offer]]
+host = "Ionstream"
+precision = "nvfp4"
+in = 0.05
+cached_in = 0.03
+out = 0.1
+
+[[api.offer]]
 host = "Wafer"
 precision = "nvfp4"
 in = 0.042
 cached_in = 0.041
 out = 0.184
-
-[[api.offer]]
-host = "Ionstream"
-precision = "nvfp4"
-in = 0.08
-cached_in = 0.015
-out = 0.1
 
 [[api.offer]]
 host = "Pareto Inference"

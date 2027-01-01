@@ -19,7 +19,7 @@ name = "vLLM"
 url = "https://recipes.vllm.ai/moonshotai/Kimi-K3.1-Pro"
 
 [api]
-hosts = 30
+hosts = 29
 source = "https://openrouter.ai/moonshotai/kimi-k3.1-pro#providers"
 checked = 2027-01-01
 

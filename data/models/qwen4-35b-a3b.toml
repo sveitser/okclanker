@@ -55,9 +55,9 @@ name = "Ollama"
 url = "https://ollama.com/library/qwen4"
 
 [api]
-hosts = 16
+hosts = 17
 source = "https://openrouter.ai/qwen/qwen4-35b-a3b#providers"
-checked = 2026-12-31
+checked = 2027-01-01
 
 [[api.offer]]
 host = "Venice"
@@ -93,11 +93,11 @@ cached_in = 0.0015
 out = 0.1
 
 [[api.offer]]
-host = "Featherless"
-precision = "bf16"
-in = 0.045
-cached_in = 0.0023
-out = 0.27
+host = "Doubleword"
+precision = "fp8"
+in = 0.04
+cached_in = 0.002
+out = 0.24
 
 [[confidential]]
 host = "redpill"
@@ -155,7 +155,7 @@ gpu_gb = 25.5
 unified_gb = 37.1
 row = "qwen4-exl3"
 score = 45.87
-low = 43.6
+low = 43.7
 high = 48.1
 provisional = true
 source = "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard"
