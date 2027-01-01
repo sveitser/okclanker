@@ -5,14 +5,14 @@ namespace okclanker.site
 pub struct Rated { pub value: f64, pub low: f64, pub high: f64 }
 
 @derive(std.Json, std.Eq)
-pub struct Score { pub value: f64, pub low: f64, pub high: f64, pub source: str }
+pub struct Score { pub value: f64, pub low: f64, pub high: f64, pub source: str, pub checked: Option<str> }
 
 /// A price in dollars for a million tokens. Without a `source` it is on the page that lists all of them.
 @derive(std.Json, std.Eq)
 pub struct Ask { pub host: str, pub r#in: f64, pub cached_in: Option<f64>, pub out: f64, pub precision: Option<str>, pub source: Option<str> }
 
 @derive(std.Json, std.Eq)
-pub struct Api { pub hosts: i64, pub source: str, pub offer: Vec<Ask> }
+pub struct Api { pub hosts: i64, pub source: str, pub offer: Vec<Ask>, pub checked: Option<str> }
 
 @derive(std.Json, std.Eq)
 pub struct Named { pub name: str, pub url: str }
@@ -27,7 +27,7 @@ pub struct Build {
     /// With 262,144 tokens of context: in graphics memory, in shared memory, and the part that system RAM can take.
     pub gpu_gb: Option<f64>, pub unified_gb: Option<f64>, pub experts_gb: Option<f64>,
     pub score: Option<f64>, pub low: Option<f64>, pub high: Option<f64>, pub provisional: Option<bool>,
-    pub source: Option<str>, pub draft: Option<Drafter>,
+    pub source: Option<str>, pub draft: Option<Drafter>, pub checked: Option<str>,
 }
 
 @derive(std.Json, std.Eq)
@@ -72,7 +72,7 @@ pub struct Device {
 @derive(std.Json, std.Eq)
 pub struct Host {
     pub id: str, pub name: str, pub place: Option<str>, pub url: str, pub attestation: str, pub attestation_url: str,
-    pub trust_tier: str, pub hardware: Vec<str>, pub models: i64, pub source: str,
+    pub trust_tier: str, pub hardware: Vec<str>, pub models: i64, pub source: str, pub checked: Option<str>,
 }
 
 @derive(std.Json, std.Eq)
@@ -148,7 +148,7 @@ pub fn with_scores(move ix: Index) -> Index {
         if ix.models[i].eci is .Some(_) { continue }
         let .Some(k) = ix.eci.find_index({ k => k.name == ix.models[i].name }) else { continue }
         let e = ix.eci[k].clone()
-        ix.models[i].eci = .Some(Score { value: e.value, low: e.low ?? e.value, high: e.high ?? e.value, source: "https://epoch.ai/models/${e.slug}" })
+        ix.models[i].eci = .Some(Score { value: e.value, low: e.low ?? e.value, high: e.high ?? e.value, source: "https://epoch.ai/models/${e.slug}", checked: .None })
     }
     ix
 }

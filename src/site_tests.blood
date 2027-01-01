@@ -63,6 +63,13 @@ test "the lightest of the best builds that fit is picked" {
     assert picks(ix, best_first(ix, options_on(ix, mac)), mac, PLAIN) == ["file"]
 }
 
+test "the last change is the newest day of any value, not only that of the models" {
+    let ix = small_index()?
+    assert newest(ix) == "2026-01-01"
+    ix.models[0].api = .Some(Api { hosts: 1, source: "", offer: [], checked: .Some("2026-02-03") })
+    assert newest(ix) == "2026-02-03"
+}
+
 test "a measured build that is too big is shown only if nothing fits" {
     let ix = small_index()?
     let card = ix.devices[0]

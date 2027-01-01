@@ -551,9 +551,17 @@ pub fn search_json(ix: Index) -> str {
 
 /// The newest day on which any value was read.
 pub fn newest(ix: Index) -> str {
+    let days: Vec<str> = []
+    for m in ix.models {
+        days.push(m.checked.clone())
+        if m.eci is .Some(e) { days.push(e.checked.clone() ?? "") }
+        if m.api is .Some(a) { days.push(a.checked.clone() ?? "") }
+        for b in m.build ?? [] { days.push(b.checked.clone() ?? "") }
+    }
+    for r in ix.runs { days.push(r.source.checked.clone()) }
+    for h in ix.hosts { days.push(h.checked.clone() ?? "") }
     let out = ""
-    for m in ix.models { if m.checked.cmp(out) == .Greater { out = m.checked.clone() } }
-    for r in ix.runs { if r.source.checked.cmp(out) == .Greater { out = r.source.checked.clone() } }
+    for d in days { if d.cmp(out) == .Greater { out = d.clone() } }
     out
 }
 
